@@ -114,11 +114,6 @@
       "count": 1
     }
   },
-  "src/pages/creditNoteDetails/metadataEditDrawer/MetadataEditDrawer.tsx": {
-    "lago/use-design-system": {
-      "count": 1
-    }
-  },
   "src/pages/settings/Dunnings/CreateDunning.tsx": {
     "lago/use-design-system": {
       "count": 1
