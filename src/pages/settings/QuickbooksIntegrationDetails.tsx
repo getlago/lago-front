@@ -12,7 +12,7 @@ import {
   useQuickbooksAfterDeleteRedirect,
 } from '~/components/settings/integrations/useQuickbooksAfterDeleteRedirect'
 import { authorizeQuickbooksConnection } from '~/components/settings/integrations/utils'
-import { addToast } from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
 import {
   INTEGRATIONS_ROUTE,
@@ -22,9 +22,11 @@ import {
 import {
   DeleteQuickbooksIntegrationDialogFragmentDoc,
   IntegrationTypeEnum,
+  LagoApiError,
   QuickbooksForCreateDialogFragmentDoc,
   QuickbooksIntegrationItemsFragmentDoc,
   useGetQuickbooksIntegrationsDetailsQuery,
+  useVerifyQuickbooksIntegrationConnectionMutation,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { usePermissions } from '~/hooks/usePermissions'
@@ -67,6 +69,14 @@ gql`
     }
   }
 
+  mutation verifyQuickbooksIntegrationConnection(
+    $input: VerifyQuickbooksIntegrationConnectionInput!
+  ) {
+    verifyQuickbooksIntegrationConnection(input: $input) {
+      id
+    }
+  }
+
   ${DeleteQuickbooksIntegrationDialogFragmentDoc}
   ${QuickbooksForCreateDialogFragmentDoc}
   ${QuickbooksIntegrationItemsFragmentDoc}
@@ -92,6 +102,9 @@ const QuickbooksIntegrationDetails = () => {
     data?.integration?.__typename === 'QuickbooksIntegration' ? data.integration : undefined
   const isFirstLoad = loading && !data
   const activeTabContent = useMainHeaderTabContent()
+  const [verifyConnection] = useVerifyQuickbooksIntegrationConnectionMutation({
+    context: { silentErrorCodes: [LagoApiError.RealmIdChanged] },
+  })
   const deleteDialogCallback = useQuickbooksAfterDeleteRedirect(
     data?.integrations?.collection.length ?? 0,
   )
@@ -158,10 +171,21 @@ const QuickbooksIntegrationDetails = () => {
                     })
 
                     if (isAuthorized) {
-                      addToast({
-                        message: translate('text_174677760992972pm9p2l5on'),
-                        severity: 'success',
+                      const { data: verifyData, errors } = await verifyConnection({
+                        variables: { input: { id: quickbooksIntegration.id } },
                       })
+
+                      if (verifyData?.verifyQuickbooksIntegrationConnection?.id) {
+                        addToast({
+                          message: translate('text_174677760992972pm9p2l5on'),
+                          severity: 'success',
+                        })
+                      } else if (hasDefinedGQLError('RealmIdChanged', errors)) {
+                        addToast({
+                          message: translate('text_1795532229868ts0tccvyxrb'),
+                          severity: 'danger',
+                        })
+                      }
                     }
 
                     closePopper()

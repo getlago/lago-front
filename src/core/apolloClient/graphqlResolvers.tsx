@@ -25,6 +25,7 @@ export const typeDefs = gql`
     cannot_link_organization_to_itself
     not_found
     unprocessable_entity
+    realm_id_changed
 
     # Authentication & authentication errors
     token_encoding_error

@@ -2,6 +2,7 @@ import { cleanup, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { ENTITY_SECTION_VIEW_NAME_TEST_ID } from '~/components/MainHeader/mainHeaderTestIds'
+import { LagoApiError } from '~/generated/graphql'
 
 import { renderIntegrationPage } from './integrationTestHelpers'
 
@@ -48,11 +49,44 @@ jest.mock('~/hooks/usePermissions', () => ({
   usePermissions: () => ({ hasPermissions: mockHasPermissions }),
 }))
 const mockQueryResult = jest.fn()
+const mockVerifyConnection = jest.fn()
+const mockVerifyMutationOptions = jest.fn()
 
 jest.mock('~/generated/graphql', () => ({
   ...jest.requireActual('~/generated/graphql'),
   useGetQuickbooksIntegrationsDetailsQuery: (...args: unknown[]) => mockQueryResult(...args),
+  useVerifyQuickbooksIntegrationConnectionMutation: (options: unknown) => {
+    mockVerifyMutationOptions(options)
+
+    return [mockVerifyConnection, {}]
+  },
 }))
+
+const REALM_ID_CHANGED_TOAST =
+  'This login is for another QuickBooks company. Re-authenticate with the company first connected to this integration.'
+
+const loadedIntegration = () => ({
+  data: {
+    integration: {
+      __typename: 'QuickbooksIntegration',
+      id: 'test-id',
+      name: 'Test Integration',
+      connectionId: 'quickbooks-conn-123',
+      sandbox: false,
+    },
+    integrations: { __typename: 'IntegrationCollection', collection: [] },
+  },
+  loading: false,
+})
+
+const reauthenticate = async () => {
+  await renderIntegrationPage(QuickbooksIntegrationDetails, {
+    useParams: { integrationId: 'test-id' },
+  })
+
+  await userEvent.click(await screen.findByRole('button', { name: /Actions/ }))
+  await userEvent.click(await screen.findByRole('button', { name: /Re-authenticate/ }))
+}
 
 describe('QuickbooksIntegrationDetails', () => {
   beforeEach(() => mockHasPermissions.mockReturnValue(true))
@@ -122,6 +156,9 @@ describe('QuickbooksIntegrationDetails', () => {
     describe('WHEN re-authenticating', () => {
       it('THEN opens the sandbox Nango integration for the same connection', async () => {
         mockNangoAuth.mockResolvedValue({})
+        mockVerifyConnection.mockResolvedValue({
+          data: { verifyQuickbooksIntegrationConnection: { id: 'test-id' } },
+        })
         mockQueryResult.mockReturnValue({
           data: {
             integration: {
@@ -151,8 +188,9 @@ describe('QuickbooksIntegrationDetails', () => {
   })
 
   describe('GIVEN the re-authentication window is closed', () => {
-    it('THEN shows no toast', async () => {
+    it('THEN shows no toast and does not check the connection', async () => {
       mockAddToast.mockClear()
+      mockVerifyConnection.mockReset()
       mockNangoAuth.mockRejectedValue(Object.assign(new Error('closed'), { type: 'window_closed' }))
       mockQueryResult.mockReturnValue({
         data: {
@@ -179,6 +217,71 @@ describe('QuickbooksIntegrationDetails', () => {
         expect(mockNangoAuth).toHaveBeenCalledWith('quickbooks', 'quickbooks-conn-123'),
       )
       expect(mockAddToast).not.toHaveBeenCalled()
+      expect(mockVerifyConnection).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('GIVEN the re-authentication succeeds', () => {
+    beforeEach(() => {
+      mockAddToast.mockClear()
+      mockVerifyConnection.mockReset()
+      mockNangoAuth.mockResolvedValue({})
+      mockQueryResult.mockReturnValue(loadedIntegration())
+    })
+
+    describe('WHEN the connection still points at the same company', () => {
+      it('THEN checks the connection and shows the success toast', async () => {
+        mockVerifyConnection.mockResolvedValue({
+          data: {
+            verifyQuickbooksIntegrationConnection: {
+              __typename: 'QuickbooksIntegration',
+              id: 'test-id',
+            },
+          },
+        })
+
+        await reauthenticate()
+
+        await waitFor(() =>
+          expect(mockVerifyConnection).toHaveBeenCalledWith({
+            variables: { input: { id: 'test-id' } },
+          }),
+        )
+        expect(mockVerifyMutationOptions).toHaveBeenCalledWith({
+          context: { silentErrorCodes: [LagoApiError.RealmIdChanged] },
+        })
+        await waitFor(() =>
+          expect(mockAddToast).toHaveBeenCalledWith(
+            expect.objectContaining({ severity: 'success' }),
+          ),
+        )
+      })
+    })
+
+    describe('WHEN the login picked another QuickBooks company', () => {
+      it('THEN shows the company mismatch error and no success toast', async () => {
+        mockVerifyConnection.mockResolvedValue({
+          data: { verifyQuickbooksIntegrationConnection: null },
+          errors: [
+            {
+              message: 'Method Not Allowed',
+              extensions: { code: 'realm_id_changed', status: 405 },
+            },
+          ],
+        })
+
+        await reauthenticate()
+
+        await waitFor(() =>
+          expect(mockAddToast).toHaveBeenCalledWith({
+            message: REALM_ID_CHANGED_TOAST,
+            severity: 'danger',
+          }),
+        )
+        expect(mockAddToast).not.toHaveBeenCalledWith(
+          expect.objectContaining({ severity: 'success' }),
+        )
+      })
     })
   })
 
