@@ -265,7 +265,7 @@ describe('QuickbooksIntegrationDetails', () => {
           errors: [
             {
               message: 'Method Not Allowed',
-              extensions: { code: 'realm_id_changed', status: 405 },
+              extensions: { code: 'realm_id_changed', status: 403 },
             },
           ],
         })
