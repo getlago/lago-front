@@ -5649,5 +5649,12 @@
   "text_1795619686245q43n7s1yga8": "The plan of the {{itemType}} {{code}} has contracts in production, so its pricing can't change.",
   "text_17956196862456c39s3e4ks1": "In production, the plan of the {{itemType}} {{code}} already prices the same product or product filter with another rate card.",
   "text_1795619686245iakqtpjfy7d": "In production, a feature of the {{itemType}} {{code}} lacks a privilege it uses. Add the privilege in production first.",
-  "text_1795632678714bebtdd5na4n": "In production, a feature of the {{itemType}} {{code}} has a privilege of another value type. Align the privilege in production first."
+  "text_1795632678714bebtdd5na4n": "In production, a feature of the {{itemType}} {{code}} has a privilege of another value type. Align the privilege in production first.",
+  "text_17957965058011hxk7hvivk8": "Activate production",
+  "text_1795796505801yxcwr6uspw2": "\"{{organizationName}}\" opens without waiting for a payment method, and its members can use production right away.",
+  "text_1795796505801y82a7xs98or": "Production activated.",
+  "text_1795796505801xnldd1batza": "Only a self-serve production organization can be activated.",
+  "text_1795796505801omkv0m0deui": "Self-serve is not enabled on this deployment, so organizations cannot be activated.",
+  "text_1795796505802z103l5kthw9": "The organization does not exist.",
+  "text_1795796505802i85frah4ogj": "Failed to activate the organization. Please try again."
 }
