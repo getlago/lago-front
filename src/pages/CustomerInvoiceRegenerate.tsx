@@ -279,6 +279,7 @@ const CustomerInvoiceRegenerate = () => {
       ...feeData,
       // Preserve properties from input if mutation doesn't return them (needed for boundary grouping)
       properties: feeData?.properties ?? input?.properties,
+      succeededAt: feeData?.succeededAt ?? isUpdate?.succeededAt,
       id: isUpdate ? input?.feeId : `${TEMPORARY_ID_PREFIX}-${Math.random().toString()}`,
       adjustedFee: true,
       wasOnlyUnitsUpdate: typeof input?.unitPreciseAmount === 'undefined',
