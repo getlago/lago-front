@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react'
 
+import { OrganizationEnvironmentEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
 import CustomerPortal, {
@@ -81,7 +82,7 @@ const setupDefaultMocks = () => {
         name: 'Test Org',
         logoUrl: null,
         premiumIntegrations: [],
-        sandbox: false,
+        environment: OrganizationEnvironmentEnum.Production,
       },
     },
     loading: false,
@@ -198,8 +199,14 @@ describe('CustomerPortal', () => {
     })
   })
 
-  describe('GIVEN the portal organization sandbox flag', () => {
-    const mockPortalData = ({ sandbox, loading }: { sandbox: boolean; loading: boolean }) => {
+  describe('GIVEN the portal organization environment', () => {
+    const mockPortalData = ({
+      environment,
+      loading,
+    }: {
+      environment: OrganizationEnvironmentEnum
+      loading: boolean
+    }) => {
       mockUseCustomerPortalData.mockReturnValue({
         data: {
           customerPortalOrganization: {
@@ -207,7 +214,7 @@ describe('CustomerPortal', () => {
             name: 'Test Org',
             logoUrl: null,
             premiumIntegrations: [],
-            sandbox,
+            environment,
           },
         },
         loading,
@@ -217,7 +224,7 @@ describe('CustomerPortal', () => {
 
     describe('WHEN the organization is a sandbox', () => {
       it('THEN should render the test-mode banner above the page content', () => {
-        mockPortalData({ sandbox: true, loading: false })
+        mockPortalData({ environment: OrganizationEnvironmentEnum.Sandbox, loading: false })
 
         render(<CustomerPortal />)
 
@@ -231,9 +238,9 @@ describe('CustomerPortal', () => {
       })
     })
 
-    describe('WHEN the organization is not a sandbox', () => {
+    describe('WHEN the organization is a production one', () => {
       it('THEN should not render the test-mode banner', () => {
-        mockPortalData({ sandbox: false, loading: false })
+        mockPortalData({ environment: OrganizationEnvironmentEnum.Production, loading: false })
 
         render(<CustomerPortal />)
 
@@ -244,7 +251,7 @@ describe('CustomerPortal', () => {
 
     describe('WHEN the portal data is still loading', () => {
       it('THEN should not render the test-mode banner', () => {
-        mockPortalData({ sandbox: true, loading: true })
+        mockPortalData({ environment: OrganizationEnvironmentEnum.Sandbox, loading: true })
 
         render(<CustomerPortal />)
 
@@ -255,7 +262,7 @@ describe('CustomerPortal', () => {
 
     describe('WHEN the portal is in error state', () => {
       it('THEN should not render the test-mode banner', () => {
-        mockPortalData({ sandbox: true, loading: false })
+        mockPortalData({ environment: OrganizationEnvironmentEnum.Sandbox, loading: false })
         mockUseCustomerPortalTranslate.mockReturnValue({
           translate: jest.fn((key: string) => key),
           documentLocale: 'en',

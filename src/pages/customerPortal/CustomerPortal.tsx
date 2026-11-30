@@ -17,7 +17,7 @@ import useCustomerPortalTranslate from '~/components/customerPortal/common/useCu
 import { Alert } from '~/components/designSystem/Alert'
 import { Typography } from '~/components/designSystem/Typography'
 import { hasDefinedGQLError } from '~/core/apolloClient'
-import { PremiumIntegrationTypeEnum } from '~/generated/graphql'
+import { OrganizationEnvironmentEnum, PremiumIntegrationTypeEnum } from '~/generated/graphql'
 import { tw } from '~/styles/utils'
 
 export const CUSTOMER_PORTAL_ERROR_STATE_TEST_ID = 'customer-portal-error-state'
@@ -141,7 +141,7 @@ const CustomerPortal = () => {
 
           {!portalDataLoading && (
             <div className={pageContainerClassName}>
-              {portalOrganization?.sandbox && (
+              {portalOrganization?.environment === OrganizationEnvironmentEnum.Sandbox && (
                 <Alert type="warning" className="mb-8">
                   <Typography component="span" variant="bodyHl" color="inherit">
                     {translate('text_1796047506370tgiinbudj9w')}
