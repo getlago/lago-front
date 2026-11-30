@@ -209,12 +209,13 @@ describe('useMainHeaderDocumentTitle', () => {
     })
 
     describe('WHEN the header unmounts', () => {
-      it('THEN should restore the base title', () => {
+      it('THEN should restore the base title', async () => {
         const { unmount } = render(<TitleHost viewName="Acme Corp" />)
 
         expect(document.title).toBe('Acme Corp · Customers · Org')
 
         unmount()
+        await Promise.resolve()
 
         expect(document.title).toBe(initialTitle)
       })

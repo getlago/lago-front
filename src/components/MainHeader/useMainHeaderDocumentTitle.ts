@@ -1,7 +1,6 @@
-import { useEffect } from 'react'
-
 import { envGlobalVar } from '~/core/apolloClient/reactiveVars/envGlobalVar'
 import { isProductionAppEnv } from '~/core/utils/appEnv'
+import { useDocumentTitle } from '~/hooks/core/useDocumentTitle'
 
 import { MainHeaderConfig } from './types'
 
@@ -67,13 +66,5 @@ export const useMainHeaderDocumentTitle = (
     isProduction: isProductionAppEnv(envGlobalVar().appEnv),
   })
 
-  useEffect(() => {
-    document.title = title
-  }, [title])
-
-  useEffect(() => {
-    return () => {
-      document.title = BASE_DOCUMENT_TITLE
-    }
-  }, [])
+  useDocumentTitle(title)
 }
