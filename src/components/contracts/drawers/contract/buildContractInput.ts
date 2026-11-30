@@ -15,7 +15,10 @@ export const toUtcDateTime = (value: string): string | undefined =>
 export const toUtcCalendarDay = (value: string): string | undefined =>
   DateTime.fromISO(value).toUTC().toISODate() ?? undefined
 
-export const buildCreateContractInput = (value: ContractFormValues): CreateContractInput => ({
+export const buildCreateContractInput = (
+  value: ContractFormValues,
+  saveAsDraft: boolean,
+): CreateContractInput => ({
   externalCustomerId: value.externalCustomerId,
   externalId: value.externalId || undefined,
   code: value.code,
@@ -31,5 +34,5 @@ export const buildCreateContractInput = (value: ContractFormValues): CreateContr
   billingAnchorDate: value.billingAnchorDate
     ? toUtcCalendarDay(value.billingAnchorDate)
     : undefined,
-  status: value.saveAsDraft ? CreateContractStatusEnum.Draft : undefined,
+  status: saveAsDraft ? CreateContractStatusEnum.Draft : undefined,
 })

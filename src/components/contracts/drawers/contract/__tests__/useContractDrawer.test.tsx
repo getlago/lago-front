@@ -398,4 +398,16 @@ describe('useContractDrawer', () => {
       expect.objectContaining({ translateKey: 'text_1789552637141hilxjurcb4j' }),
     )
   })
+
+  // `saveAsDraft` travels as submit meta, not a form field: picking a dropdown item on
+  // an untouched form must not flip `isDirty` and trigger the discard-changes prompt.
+  it('leaves the form pristine when picking save as draft without editing any field', async () => {
+    const { result } = renderDrawerHook()
+
+    act(() => result.current.openDrawer())
+    renderDrawer()
+    await chooseMenuItem(CONTRACT_DRAWER_SAVE_AS_DRAFT_ITEM_TEST_ID)
+
+    expect(lastDrawerArgs?.shouldPromptOnClose?.()).toBe(false)
+  })
 })

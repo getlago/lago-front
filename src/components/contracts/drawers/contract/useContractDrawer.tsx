@@ -111,11 +111,14 @@ export const useContractDrawer = (): {
     defaultValues: buildContractFormDefaults(),
     validationLogic: revalidateLogic(),
     validators: { onDynamic: contractSchema },
+    onSubmitMeta: { saveAsDraft: false } as { saveAsDraft: boolean },
     onSubmitInvalid: ({ formApi }) => {
       scrollToFirstInputError(CONTRACT_FORM_ID, formApi.state.errorMap.onDynamic || {})
     },
-    onSubmit: async ({ value, formApi }) => {
-      const result = await createContract({ variables: { input: buildCreateContractInput(value) } })
+    onSubmit: async ({ value, formApi, meta }) => {
+      const result = await createContract({
+        variables: { input: buildCreateContractInput(value, meta.saveAsDraft) },
+      })
       const contract = result.data?.createContract
 
       if (hasDefinedGQLError('ValueAlreadyExist', result.errors, 'code')) {
@@ -153,7 +156,7 @@ export const useContractDrawer = (): {
       navigate(contractDetailsPath)
       addToast({
         severity: 'success',
-        translateKey: value.saveAsDraft
+        translateKey: meta.saveAsDraft
           ? CONTRACT_DRAWER_DRAFT_SUCCESS_KEY
           : 'text_1789552637141hilxjurcb4j',
       })
@@ -161,9 +164,8 @@ export const useContractDrawer = (): {
   })
 
   const submitWithStatus = (saveAsDraft: boolean, closePopper: () => void): void => {
-    form.setFieldValue('saveAsDraft', saveAsDraft)
     closePopper()
-    void form.handleSubmit()
+    void form.handleSubmit({ saveAsDraft })
   }
 
   const openDrawer = (args: OpenContractDrawerArgs = {}): void => {
