@@ -6382,6 +6382,7 @@ export enum LagoApiError {
   ProductRequiredForUnits = 'product_required_for_units',
   ProductionAlreadyHasSandbox = 'production_already_has_sandbox',
   ProductionIsASandbox = 'production_is_a_sandbox',
+  RealmIdChanged = 'realm_id_changed',
   RecurringNotSupported = 'recurring_not_supported',
   RecurringValueIsNegative = 'recurring_value_is_negative',
   ResendLimitReached = 'resend_limit_reached',
@@ -21077,6 +21078,13 @@ export type GetQuickbooksIntegrationsDetailsQuery = { __typename?: 'Query', inte
       | { __typename?: 'SalesforceIntegration' }
       | { __typename?: 'XeroIntegration' }
     > } | null };
+
+export type VerifyQuickbooksIntegrationConnectionMutationVariables = Exact<{
+  input: VerifyQuickbooksIntegrationConnectionInput;
+}>;
+
+
+export type VerifyQuickbooksIntegrationConnectionMutation = { __typename?: 'Mutation', verifyQuickbooksIntegrationConnection?: { __typename?: 'QuickbooksIntegration', id: string } | null };
 
 export type QuickbooksIntegrationsFragment = { __typename?: 'QuickbooksIntegration', id: string, name: string, code: string, connectionId: string, sandbox: boolean, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null };
 
@@ -58723,6 +58731,39 @@ export type GetQuickbooksIntegrationsDetailsQueryHookResult = ReturnType<typeof 
 export type GetQuickbooksIntegrationsDetailsLazyQueryHookResult = ReturnType<typeof useGetQuickbooksIntegrationsDetailsLazyQuery>;
 export type GetQuickbooksIntegrationsDetailsSuspenseQueryHookResult = ReturnType<typeof useGetQuickbooksIntegrationsDetailsSuspenseQuery>;
 export type GetQuickbooksIntegrationsDetailsQueryResult = Apollo.QueryResult<GetQuickbooksIntegrationsDetailsQuery, GetQuickbooksIntegrationsDetailsQueryVariables>;
+export const VerifyQuickbooksIntegrationConnectionDocument = gql`
+    mutation verifyQuickbooksIntegrationConnection($input: VerifyQuickbooksIntegrationConnectionInput!) {
+  verifyQuickbooksIntegrationConnection(input: $input) {
+    id
+  }
+}
+    `;
+export type VerifyQuickbooksIntegrationConnectionMutationFn = Apollo.MutationFunction<VerifyQuickbooksIntegrationConnectionMutation, VerifyQuickbooksIntegrationConnectionMutationVariables>;
+
+/**
+ * __useVerifyQuickbooksIntegrationConnectionMutation__
+ *
+ * To run a mutation, you first call `useVerifyQuickbooksIntegrationConnectionMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useVerifyQuickbooksIntegrationConnectionMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [verifyQuickbooksIntegrationConnectionMutation, { data, loading, error }] = useVerifyQuickbooksIntegrationConnectionMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useVerifyQuickbooksIntegrationConnectionMutation(baseOptions?: Apollo.MutationHookOptions<VerifyQuickbooksIntegrationConnectionMutation, VerifyQuickbooksIntegrationConnectionMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<VerifyQuickbooksIntegrationConnectionMutation, VerifyQuickbooksIntegrationConnectionMutationVariables>(VerifyQuickbooksIntegrationConnectionDocument, options);
+      }
+export type VerifyQuickbooksIntegrationConnectionMutationHookResult = ReturnType<typeof useVerifyQuickbooksIntegrationConnectionMutation>;
+export type VerifyQuickbooksIntegrationConnectionMutationResult = Apollo.MutationResult<VerifyQuickbooksIntegrationConnectionMutation>;
+export type VerifyQuickbooksIntegrationConnectionMutationOptions = Apollo.BaseMutationOptions<VerifyQuickbooksIntegrationConnectionMutation, VerifyQuickbooksIntegrationConnectionMutationVariables>;
 export const GetQuickbooksIntegrationsListDocument = gql`
     query getQuickbooksIntegrationsList($limit: Int, $types: [IntegrationTypeEnum!]) {
   integrations(limit: $limit, types: $types) {
