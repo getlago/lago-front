@@ -48,6 +48,7 @@ gql`
       logoUrl
       premiumIntegrations
       customerPortalLockedFields
+      sandbox
     }
   }
 `
