@@ -6,12 +6,16 @@ import { ComponentProps, ReactNode } from 'react'
 
 import { addToast } from '~/core/apolloClient'
 import { scrollToFirstInputError } from '~/core/form/scrollToFirstInputError'
-import { CreateContractDocument } from '~/generated/graphql'
+import { CreateContractDocument, CreateContractStatusEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
 import { contractForDrawerFixture } from './fixtures'
 
 import {
+  CONTRACT_DRAWER_DRAFT_SUCCESS_KEY,
+  CONTRACT_DRAWER_PUBLISH_ITEM_TEST_ID,
+  CONTRACT_DRAWER_SAVE_AS_DRAFT_ITEM_TEST_ID,
+  CONTRACT_DRAWER_SUBMIT_TEST_ID,
   CONTRACT_DRAWER_TITLE_CREATE_KEY,
   CONTRACT_EXISTING_CODE_FIELD_ERRORS,
   CONTRACT_FORM_ID,
@@ -21,6 +25,7 @@ import { useContractDrawer } from '../useContractDrawer'
 
 type CapturedDrawerArgs = {
   title?: string
+  mainAction?: ReactNode
   secondaryAction?: ReactNode
   children?: ReactNode
   form?: { id: string; submit: () => void | Promise<void> }
@@ -123,10 +128,41 @@ const renderDrawerHook = (mocks: MockedResponse[] = []) =>
     ),
   })
 
-const submit = async (): Promise<void> => {
-  await act(async () => {
-    await lastDrawerArgs?.form?.submit()
-  })
+const renderDrawer = (): void => {
+  render(
+    <MockedProvider>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          void lastDrawerArgs?.form?.submit()
+        }}
+      >
+        {lastDrawerArgs?.children}
+        {lastDrawerArgs?.mainAction}
+      </form>
+    </MockedProvider>,
+  )
+}
+
+const seedContract = async (): Promise<void> => {
+  await userEvent.click(screen.getByRole('button', { name: 'seed contract' }))
+}
+
+const chooseMenuItem = async (itemTestId: string): Promise<void> => {
+  await userEvent.click(screen.getByTestId(CONTRACT_DRAWER_SUBMIT_TEST_ID))
+  await userEvent.click(await screen.findByTestId(itemTestId))
+}
+
+const publish = (): Promise<void> => chooseMenuItem(CONTRACT_DRAWER_PUBLISH_ITEM_TEST_ID)
+
+const createdContractResult = {
+  data: {
+    createContract: {
+      id: 'contract-1',
+      name: 'Enterprise agreement',
+      externalId: 'customer-contract-id',
+    },
+  },
 }
 
 describe('useContractDrawer', () => {
@@ -167,22 +203,14 @@ describe('useContractDrawer', () => {
         capturedInput = input
         return true
       },
-      result: {
-        data: {
-          createContract: {
-            id: 'contract-1',
-            name: 'Enterprise agreement',
-            externalId: 'customer-contract-id',
-          },
-        },
-      },
+      result: createdContractResult,
     }
     const { result } = renderDrawerHook([createContractMock])
 
     act(() => result.current.openDrawer())
-    render(<MockedProvider>{lastDrawerArgs?.children}</MockedProvider>)
-    await userEvent.click(screen.getByRole('button', { name: 'seed contract' }))
-    await submit()
+    renderDrawer()
+    await seedContract()
+    await publish()
 
     await waitFor(() => expect(mockClose).toHaveBeenCalledTimes(1))
     expect(capturedInput).toEqual({
@@ -203,6 +231,7 @@ describe('useContractDrawer', () => {
       endedAt: '2099-02-01T00:00:00.000Z',
       billingAnchorDate: '2099-01-01',
     })
+    expect(capturedInput.status).toBeUndefined()
     expect(mockNavigate).toHaveBeenCalledWith('/contracts/contract-1')
     expect(addToast).toHaveBeenCalledWith({
       severity: 'success',
@@ -214,7 +243,8 @@ describe('useContractDrawer', () => {
     const { result } = renderDrawerHook()
 
     act(() => result.current.openDrawer())
-    await submit()
+    renderDrawer()
+    await publish()
 
     expect(scrollToFirstInputError).toHaveBeenCalledWith(
       CONTRACT_FORM_ID,
@@ -251,9 +281,9 @@ describe('useContractDrawer', () => {
     ])
 
     act(() => result.current.openDrawer())
-    render(<MockedProvider>{lastDrawerArgs?.children}</MockedProvider>)
-    await userEvent.click(screen.getByRole('button', { name: 'seed contract' }))
-    await submit()
+    renderDrawer()
+    await seedContract()
+    await publish()
 
     expect(
       await screen.findByText(CONTRACT_EXISTING_CODE_FIELD_ERRORS.code.message),
@@ -272,7 +302,7 @@ describe('useContractDrawer', () => {
     expect(
       screen.queryByText(CONTRACT_EXISTING_CODE_FIELD_ERRORS.code.message),
     ).not.toBeInTheDocument()
-    await submit()
+    await publish()
 
     await waitFor(() => expect(mockClose).toHaveBeenCalledTimes(1))
   })
@@ -289,9 +319,9 @@ describe('useContractDrawer', () => {
     ])
 
     act(() => result.current.openDrawer())
-    render(<MockedProvider>{lastDrawerArgs?.children}</MockedProvider>)
-    await userEvent.click(screen.getByRole('button', { name: 'seed contract' }))
-    await submit()
+    renderDrawer()
+    await seedContract()
+    await publish()
 
     await waitFor(() =>
       expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' })),
@@ -299,5 +329,58 @@ describe('useContractDrawer', () => {
     expect(mockClose).not.toHaveBeenCalled()
     expect(lastDrawerArgs?.shouldPromptOnClose?.()).toBe(false)
     expect(screen.getByRole('textbox', { name: 'Code' })).toHaveValue('')
+  })
+
+  it('opens the publish menu on Enter instead of submitting', async () => {
+    const createContractMatcher = jest.fn(() => true)
+    const { result } = renderDrawerHook([
+      {
+        request: { query: CreateContractDocument },
+        variableMatcher: createContractMatcher,
+        result: createdContractResult,
+      },
+    ])
+
+    act(() => result.current.openDrawer())
+    renderDrawer()
+    await seedContract()
+    await userEvent.type(screen.getByRole('textbox', { name: 'Code' }), '{Enter}')
+
+    expect(await screen.findByTestId(CONTRACT_DRAWER_PUBLISH_ITEM_TEST_ID)).toBeVisible()
+    expect(screen.getByTestId(CONTRACT_DRAWER_SAVE_AS_DRAFT_ITEM_TEST_ID)).toBeVisible()
+    expect(createContractMatcher).not.toHaveBeenCalled()
+    expect(mockClose).not.toHaveBeenCalled()
+  })
+
+  it('saves the contract as a draft from the menu', async () => {
+    let capturedInput: Record<string, unknown> = {}
+    const { result } = renderDrawerHook([
+      {
+        request: { query: CreateContractDocument },
+        variableMatcher: ({ input }) => {
+          capturedInput = input
+          return true
+        },
+        result: createdContractResult,
+      },
+    ])
+
+    act(() => result.current.openDrawer())
+    renderDrawer()
+    await seedContract()
+    await chooseMenuItem(CONTRACT_DRAWER_SAVE_AS_DRAFT_ITEM_TEST_ID)
+
+    await waitFor(() => expect(mockClose).toHaveBeenCalledTimes(1))
+    expect(capturedInput).toEqual(
+      expect.objectContaining({ code: 'initial', status: CreateContractStatusEnum.Draft }),
+    )
+    expect(mockNavigate).toHaveBeenCalledWith('/contracts/contract-1')
+    expect(addToast).toHaveBeenCalledWith({
+      severity: 'success',
+      translateKey: CONTRACT_DRAWER_DRAFT_SUCCESS_KEY,
+    })
+    expect(addToast).not.toHaveBeenCalledWith(
+      expect.objectContaining({ translateKey: 'text_1789552637141hilxjurcb4j' }),
+    )
   })
 })
