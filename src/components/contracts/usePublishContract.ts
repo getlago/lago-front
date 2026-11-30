@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client'
 
 import { addToast } from '~/core/apolloClient'
-import { hasDefinedGQLError } from '~/core/apolloClient/errorUtils'
+import { LagoGQLError } from '~/core/apolloClient/errorUtils'
 import { LagoApiError, usePublishContractMutation } from '~/generated/graphql'
 
 gql`
@@ -31,19 +31,23 @@ export const usePublishContract: UsePublishContract = () => {
     try {
       const result = await publishContractMutation({ variables: { input: { id } } })
 
-      // `silentErrorCodes` swallows the rejection, so without this the failed publish
-      // would look like a no-op.
-      if (!result.data?.publishContract) {
-        throw new Error('Publish contract mutation returned no contract')
-      }
-
       if (result.errors?.length) {
         // A non-UnprocessableEntity error already gets its toast from the global
         // error link; only the silenced code needs one raised here.
-        if (!hasDefinedGQLError('UnprocessableEntity', result.errors, 'code')) {
+        const isSilencedValidationError =
+          (result.errors[0]?.extensions as LagoGQLError['extensions'] | undefined)?.code ===
+          LagoApiError.UnprocessableEntity
+
+        if (!isSilencedValidationError) {
           return
         }
 
+        throw new Error('Publish contract mutation returned a validation error')
+      }
+
+      // `silentErrorCodes` swallows the rejection, so without this the failed publish
+      // would look like a no-op.
+      if (!result.data?.publishContract) {
         throw new Error('Publish contract mutation returned no contract')
       }
 
