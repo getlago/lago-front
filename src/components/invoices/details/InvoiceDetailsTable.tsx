@@ -333,6 +333,12 @@ export const InvoiceDetailsTable = memo(
                       }
                     }
                     hasTaxProviderError={hasTaxProviderError}
+                    {...getRegenerateModeProps(
+                      onAdd,
+                      onDelete,
+                      localFees,
+                      fee.subscription?.id ?? '',
+                    )}
                   />
                 )
               })}
