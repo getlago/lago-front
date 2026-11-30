@@ -181,15 +181,17 @@ export const useContractDrawer = (): {
       mainAction: (
         <>
           <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
-          <form.Subscribe selector={(state) => ({ isSubmitting: state.isSubmitting })}>
-            {({ isSubmitting }) => (
+          <form.Subscribe
+            selector={(state) => ({ isSubmitting: state.isSubmitting, canSubmit: state.canSubmit })}
+          >
+            {({ isSubmitting, canSubmit }) => (
               <DropdownActionButton
                 ref={popperRef}
                 label={translate(PUBLISH_CONTRACT_ACTION_LABEL_KEY)}
                 dataTest={CONTRACT_DRAWER_SUBMIT_TEST_ID}
                 placement="top-end"
                 endIcon="chevron-top"
-                disabled={isSubmitting}
+                disabled={isSubmitting || !canSubmit}
                 loading={isSubmitting}
                 items={[
                   {
