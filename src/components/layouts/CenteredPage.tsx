@@ -1,6 +1,7 @@
 import { PropsWithChildren, ReactNode } from 'react'
 
 import { Button, ButtonProps } from '~/components/designSystem/Button'
+import { IconName } from '~/components/designSystem/Icon'
 import { Skeleton } from '~/components/designSystem/Skeleton'
 import { Typography, TypographyProps } from '~/components/designSystem/Typography'
 import { useDocumentTitle } from '~/hooks/core/useDocumentTitle'
@@ -31,13 +32,20 @@ const CenteredPageWrapper = ({ children }: PropsWithChildren) => {
   )
 }
 
+type CloseButtonProps = Omit<
+  Extract<ButtonProps, { icon: IconName }>,
+  'onClick' | 'icon' | 'variant'
+> & {
+  'data-test'?: string
+}
+
 export type PageBannerHeaderProps = {
   title: string
   badge?: ReactNode
-  titleProps?: Omit<TypographyProps, 'variant' | 'color' | 'children'>
+  titleProps?: Omit<TypographyProps, 'variant' | 'color' | 'children'> & { 'data-test'?: string }
   loading?: boolean
   onClose?: () => void
-  closeButtonProps?: Omit<ButtonProps, 'onClick' | 'icon' | 'variant'>
+  closeButtonProps?: CloseButtonProps
 }
 
 const PageBannerHeader = ({
