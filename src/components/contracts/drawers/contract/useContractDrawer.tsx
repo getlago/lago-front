@@ -179,31 +179,34 @@ export const useContractDrawer = (): {
       shouldPromptOnClose: () => form.state.isDirty,
       secondaryAction: createMoreControl,
       mainAction: (
-        <form.Subscribe selector={(state) => ({ isSubmitting: state.isSubmitting })}>
-          {({ isSubmitting }) => (
-            <DropdownActionButton
-              ref={popperRef}
-              label={translate(PUBLISH_CONTRACT_ACTION_LABEL_KEY)}
-              dataTest={CONTRACT_DRAWER_SUBMIT_TEST_ID}
-              placement="top-end"
-              endIcon="chevron-top"
-              disabled={isSubmitting}
-              loading={isSubmitting}
-              items={[
-                {
-                  label: translate(CONTRACT_DRAWER_SAVE_AS_DRAFT_LABEL_KEY),
-                  dataTest: CONTRACT_DRAWER_SAVE_AS_DRAFT_ITEM_TEST_ID,
-                  onClick: (closePopper) => submitWithStatus(true, closePopper),
-                },
-                {
-                  label: translate(PUBLISH_CONTRACT_ACTION_LABEL_KEY),
-                  dataTest: CONTRACT_DRAWER_PUBLISH_ITEM_TEST_ID,
-                  onClick: (closePopper) => submitWithStatus(false, closePopper),
-                },
-              ]}
-            />
-          )}
-        </form.Subscribe>
+        <>
+          <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
+          <form.Subscribe selector={(state) => ({ isSubmitting: state.isSubmitting })}>
+            {({ isSubmitting }) => (
+              <DropdownActionButton
+                ref={popperRef}
+                label={translate(PUBLISH_CONTRACT_ACTION_LABEL_KEY)}
+                dataTest={CONTRACT_DRAWER_SUBMIT_TEST_ID}
+                placement="top-end"
+                endIcon="chevron-top"
+                disabled={isSubmitting}
+                loading={isSubmitting}
+                items={[
+                  {
+                    label: translate(CONTRACT_DRAWER_SAVE_AS_DRAFT_LABEL_KEY),
+                    dataTest: CONTRACT_DRAWER_SAVE_AS_DRAFT_ITEM_TEST_ID,
+                    onClick: (closePopper) => submitWithStatus(true, closePopper),
+                  },
+                  {
+                    label: translate(PUBLISH_CONTRACT_ACTION_LABEL_KEY),
+                    dataTest: CONTRACT_DRAWER_PUBLISH_ITEM_TEST_ID,
+                    onClick: (closePopper) => submitWithStatus(false, closePopper),
+                  },
+                ]}
+              />
+            )}
+          </form.Subscribe>
+        </>
       ),
       children: (
         <ContractDrawerContent

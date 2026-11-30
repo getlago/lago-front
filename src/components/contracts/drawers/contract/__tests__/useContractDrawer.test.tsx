@@ -87,6 +87,9 @@ jest.mock('../ContractDrawerContent', () => ({
         <form.AppField name="code">
           {(field) => <field.TextInputField label="Code" />}
         </form.AppField>
+        <form.AppField name="name">
+          {(field) => <field.TextInputField label="Name" />}
+        </form.AppField>
         <button
           type="button"
           onClick={() => {
