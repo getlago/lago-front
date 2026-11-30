@@ -45,7 +45,15 @@ describe('usePublishContract', () => {
   it('shows exactly one danger toast when the mutation resolves with GraphQL errors', async () => {
     mockPublishContractMutation.mockResolvedValue({
       data: { publishContract: null },
-      errors: [{ message: 'Validation failed' }],
+      errors: [
+        {
+          message: 'Validation failed',
+          extensions: {
+            code: LagoApiError.UnprocessableEntity,
+            details: { startedAt: ['value_is_mandatory'] },
+          },
+        },
+      ],
     })
     const { result } = renderHook(() => usePublishContract())
 
@@ -60,7 +68,7 @@ describe('usePublishContract', () => {
 
   it('does not show its own danger toast for a non-UnprocessableEntity error', async () => {
     mockPublishContractMutation.mockResolvedValue({
-      data: { publishContract: { id: 'contract-1', status: ContractStatusEnum.Active } },
+      data: { publishContract: null },
       errors: [{ message: 'Not found', extensions: { code: LagoApiError.NotFound } }],
     })
     const { result } = renderHook(() => usePublishContract())
