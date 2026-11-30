@@ -1,5 +1,5 @@
 import { gql } from '@apollo/client'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { PaginatedContent } from '~/components/designSystem/Pagination/PaginatedContent'
 import { usePageSearchParam } from '~/components/designSystem/Pagination/usePageSearchParam'
@@ -69,7 +69,7 @@ export const CatalogPlanMetadataSection = ({
   const { translate } = useInternationalization()
   const { hasPermissions } = usePermissions()
   const { page, goToPage } = usePageSearchParam()
-  const [readMetadata] = useGetCatalogPlanMetadataForEditionLazyQuery({
+  const [readMetadata, { loading: isReading }] = useGetCatalogPlanMetadataForEditionLazyQuery({
     fetchPolicy: 'network-only',
     context: { silentErrorCodes: [LagoApiError.NotFound] },
   })
@@ -77,6 +77,8 @@ export const CatalogPlanMetadataSection = ({
     errorPolicy: 'all',
     context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },
   })
+
+  const isOpeningRef = useRef(false)
 
   const isLoading = loading || (metadata === undefined && !hasError)
   const isReady = !isLoading && !hasError && metadata !== undefined
@@ -94,17 +96,27 @@ export const CatalogPlanMetadataSection = ({
     .map(({ key, value }) => ({ id: key, key, value }))
 
   const handleSave = async (values: ItemMetadataFormValues): Promise<boolean> => {
+    const showErrorToast = (): void =>
+      addToast({ severity: 'danger', message: translate(SOMETHING_WENT_WRONG_KEY) })
+
     try {
       const { data, errors } = await updateCatalogPlanMetadata({
         variables: { input: { id: catalogPlanId, metadata: values.metadata } },
       })
 
       if (errors?.length || !data?.updateCatalogPlan) {
-        addToast({ severity: 'danger', message: translate(SOMETHING_WENT_WRONG_KEY) })
+        // The global error link toasts every GraphQL error that is not silenced.
+        const isOnlySilenced = errors?.every(
+          ({ extensions }) => extensions?.code === LagoApiError.UnprocessableEntity,
+        )
+
+        if (!errors?.length || isOnlySilenced) showErrorToast()
 
         return false
       }
     } catch {
+      showErrorToast()
+
       return false
     }
 
@@ -130,11 +142,16 @@ export const CatalogPlanMetadataSection = ({
   // The save replaces every pair, so seed from a fresh read: a change made elsewhere
   // since the page loaded must not be wiped, and an unreadable plan must not open empty.
   const openFreshDrawer = async (): Promise<void> => {
+    if (isOpeningRef.current) return
+
+    isOpeningRef.current = true
+
     try {
       const result = await readMetadata({ variables: { id: catalogPlanId } })
       const plan = result.data?.catalogPlan
 
-      if (!plan) {
+      // On error Apollo still spreads the previous result into `data`, so check both.
+      if (result.error || !plan) {
         addToast({ severity: 'danger', translateKey: READ_FAILED_KEY })
 
         return
@@ -143,8 +160,8 @@ export const CatalogPlanMetadataSection = ({
       openDrawer({
         metadata: (plan.metadata ?? []).map(({ key, value }) => ({ key, value: value || '' })),
       })
-    } catch {
-      addToast({ severity: 'danger', translateKey: READ_FAILED_KEY })
+    } finally {
+      isOpeningRef.current = false
     }
   }
 
@@ -178,6 +195,7 @@ export const CatalogPlanMetadataSection = ({
             hasMetadata ? 'text_6405cac5c833dcf18cacff2a' : 'text_6405cac5c833dcf18cad0196',
           ),
           dataTest: CATALOG_PLAN_METADATA_ACTION_TEST_ID,
+          isDisabled: isReading,
           onClick: openFreshDrawer,
         }
       : undefined

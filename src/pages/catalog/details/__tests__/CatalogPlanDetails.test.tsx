@@ -16,7 +16,7 @@ import {
   GetCatalogPlanForDetailsDocument,
 } from '~/generated/graphql'
 import { TMembershipPermissions } from '~/hooks/usePermissions'
-import { AllTheProviders, testMockNavigateFn } from '~/test-utils'
+import { AllTheProviders, testMockNavigateFn, TestMocksType } from '~/test-utils'
 
 import CatalogPlanDetails from '../CatalogPlanDetails'
 
@@ -54,7 +54,19 @@ jest.mock('~/pages/catalog/dialogs/useDeleteCatalogPlanDialog', () => ({
 }))
 
 jest.mock('../CatalogPlanDetailsOverview', () => ({
-  CatalogPlanDetailsOverview: () => <div data-test="overview-tab" />,
+  CatalogPlanDetailsOverview: ({
+    metadata,
+    hasError,
+  }: {
+    metadata?: unknown[]
+    hasError?: boolean
+  }) => (
+    <div
+      data-test="overview-tab"
+      data-metadata-count={metadata?.length}
+      data-has-error={String(hasError)}
+    />
+  ),
 }))
 
 const mockContractsProps = jest.fn()
@@ -140,6 +152,7 @@ const CatalogPlanDetailsWithHeader = () => (
 const renderPage = (
   tab: CatalogPlanDetailsTabsOptionsEnum = CatalogPlanDetailsTabsOptionsEnum.overview,
   section?: string,
+  mocks: TestMocksType = [detailsQueryMock],
 ) => {
   const sectionSuffix = section ? `/${section}` : ''
 
@@ -149,7 +162,7 @@ const renderPage = (
     wrapper: ({ children }) => (
       <AllTheProviders
         forceTypenames
-        mocks={[detailsQueryMock]}
+        mocks={mocks}
         useParams={
           section ? { catalogPlanId: 'plan-1', tab, section } : { catalogPlanId: 'plan-1', tab }
         }
@@ -323,6 +336,31 @@ describe('CatalogPlanDetails', () => {
         expect.objectContaining({ snapshotKey: expect.stringContaining('tier') }),
       )
     })
+  })
+
+  it('passes the loaded metadata and no error to the overview', async () => {
+    await act(() => renderPage())
+
+    await waitFor(() =>
+      expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-metadata-count', '1'),
+    )
+    expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-has-error', 'false')
+  })
+
+  it('passes hasError and no metadata to the overview when the details query fails', async () => {
+    await act(() =>
+      renderPage(CatalogPlanDetailsTabsOptionsEnum.overview, undefined, [
+        {
+          request: { query: GetCatalogPlanForDetailsDocument, variables: { id: 'plan-1' } },
+          error: new Error('network down'),
+        },
+      ]),
+    )
+
+    await waitFor(() =>
+      expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-has-error', 'true'),
+    )
+    expect(screen.getByTestId('overview-tab')).not.toHaveAttribute('data-metadata-count')
   })
 
   it('opens the edit drawer with the loaded plan from the actions dropdown', async () => {

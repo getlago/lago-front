@@ -130,9 +130,10 @@ describe('CatalogPlanMetadataSection', () => {
       expect(screen.queryByText('No metadata have been added yet')).not.toBeInTheDocument()
     })
 
-    it('WHEN the query failed THEN shows no action', () => {
-      renderSection({ metadata: undefined, hasError: true })
+    it('WHEN the query failed THEN shows no action and no endless skeleton', () => {
+      const { container } = renderSection({ metadata: undefined, hasError: true })
 
+      expect(container.querySelectorAll('.animate-pulse')).toHaveLength(0)
       expect(screen.queryByTestId(CATALOG_PLAN_METADATA_ACTION_TEST_ID)).not.toBeInTheDocument()
       expect(screen.queryByText('No metadata have been added yet')).not.toBeInTheDocument()
     })
@@ -291,6 +292,84 @@ describe('CatalogPlanMetadataSection', () => {
     })
   })
 
+  describe('GIVEN repeated opens', () => {
+    const readRequest = {
+      query: GetCatalogPlanMetadataForEditionDocument,
+      variables: { id: 'plan-1' },
+    }
+
+    it('WHEN the second read fails after a first success THEN refuses to open and raises a danger toast', async () => {
+      const user = userEvent.setup()
+
+      renderSection({
+        metadata: [{ key: 'region', value: 'eu' }],
+        mocks: [
+          buildReadMock([{ key: 'region', value: 'eu' }]),
+          { request: readRequest, error: new Error('network down') },
+        ],
+      })
+
+      await user.click(await screen.findByTestId(CATALOG_PLAN_METADATA_ACTION_TEST_ID))
+      await waitFor(() => expect(mockOpenDrawer).toHaveBeenCalledTimes(1))
+      mockOpenDrawer.mockClear()
+
+      await user.click(screen.getByTestId(CATALOG_PLAN_METADATA_ACTION_TEST_ID))
+
+      await waitFor(() =>
+        expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'danger' })),
+      )
+      expect(mockOpenDrawer).not.toHaveBeenCalled()
+    })
+
+    it('THEN reads from the network each time, seeding the last open from the latest read', async () => {
+      const user = userEvent.setup()
+
+      renderSection({
+        metadata: [{ key: 'region', value: 'eu' }],
+        mocks: [
+          buildReadMock([{ key: 'region', value: 'eu' }]),
+          buildReadMock([{ key: 'region', value: 'us' }]),
+        ],
+      })
+
+      await user.click(await screen.findByTestId(CATALOG_PLAN_METADATA_ACTION_TEST_ID))
+      await waitFor(() => expect(mockOpenDrawer).toHaveBeenCalledTimes(1))
+
+      await user.click(screen.getByTestId(CATALOG_PLAN_METADATA_ACTION_TEST_ID))
+      await waitFor(() => expect(mockOpenDrawer).toHaveBeenCalledTimes(2))
+
+      expect(mockOpenDrawer).toHaveBeenLastCalledWith({
+        metadata: [{ key: 'region', value: 'us' }],
+      })
+    })
+
+    it('WHEN the action is double clicked during the read THEN opens the drawer once', async () => {
+      const user = userEvent.setup()
+
+      renderSection({
+        metadata: [{ key: 'region', value: 'eu' }],
+        mocks: [buildReadMock([{ key: 'region', value: 'eu' }])],
+      })
+
+      await user.dblClick(await screen.findByTestId(CATALOG_PLAN_METADATA_ACTION_TEST_ID))
+
+      await waitFor(() => expect(mockOpenDrawer).toHaveBeenCalledTimes(1))
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50))
+      })
+      expect(mockOpenDrawer).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe('GIVEN the plan is loading', () => {
+    it('THEN renders skeletons for the title and the table rows', () => {
+      const { container } = renderSection({ metadata: undefined, loading: true })
+
+      expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0)
+      expect(screen.queryByText('Metadata')).not.toBeInTheDocument()
+    })
+  })
+
   describe('GIVEN the drawer configuration', () => {
     it('THEN passes the description, the whole copy set and no delete-all', async () => {
       renderSection({ metadata: [] })
@@ -410,6 +489,44 @@ describe('CatalogPlanMetadataSection', () => {
         message:
           'Something went wrong. Please refresh the page or contact us if the error persists.',
       })
+    })
+
+    it('WHEN the API answers not_found THEN keeps the drawer open and leaves the toast to the global handler', async () => {
+      const pairs = [{ key: 'a', value: 'b' }]
+
+      renderSection({
+        metadata: [],
+        mocks: [
+          buildMutationMock(pairs, {
+            data: { updateCatalogPlan: null },
+            errors: [new GraphQLError('Not found', { extensions: { code: 'not_found' } })],
+          }),
+        ],
+      })
+
+      expect(await save({ metadata: pairs })).toBe(false)
+      expect(addToast).not.toHaveBeenCalled()
+    })
+
+    it('WHEN the save hits a network error THEN keeps the drawer open with one danger toast', async () => {
+      const pairs = [{ key: 'a', value: 'b' }]
+
+      renderSection({
+        metadata: [],
+        mocks: [
+          {
+            request: {
+              query: UpdateCatalogPlanMetadataDocument,
+              variables: { input: { id: 'plan-1', metadata: pairs } },
+            },
+            error: new Error('network down'),
+          },
+        ],
+      })
+
+      expect(await save({ metadata: pairs })).toBe(false)
+      expect(addToast).toHaveBeenCalledTimes(1)
+      expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'danger' }))
     })
 
     it('WHEN the API answers unprocessable_entity THEN keeps the drawer open with the error toast', async () => {
