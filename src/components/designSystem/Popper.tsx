@@ -123,7 +123,10 @@ export const Popper = forwardRef<PopperRef, PopperProps>(
       openPopper: () => {
         if (!isOpen) {
           setTimeout(() => {
-            cardRef?.current?.focus()
+            if (cardRef.current) {
+              cardRef.current.tabIndex = -1
+              cardRef.current.focus()
+            }
           }, 200)
         }
         updateIsOpen(true)
@@ -190,7 +193,6 @@ export const Popper = forwardRef<PopperRef, PopperProps>(
           >
             <div
               ref={cardRef}
-              tabIndex={-1}
               className={tw(POPPER_WRAPPER_CLASSES)}
               style={{
                 maxHeight: getMaxHeight(),
