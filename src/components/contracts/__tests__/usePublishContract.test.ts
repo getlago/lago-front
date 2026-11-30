@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 
 import { addToast } from '~/core/apolloClient'
-import { ContractStatusEnum } from '~/generated/graphql'
+import { ContractStatusEnum, LagoApiError } from '~/generated/graphql'
 
 import {
   PUBLISH_CONTRACT_ERROR_KEY,
@@ -10,10 +10,14 @@ import {
 } from '../usePublishContract'
 
 const mockPublishContractMutation = jest.fn()
+const mockUsePublishContractMutation = jest.fn()
 
 jest.mock('~/generated/graphql', () => ({
   ...jest.requireActual('~/generated/graphql'),
-  usePublishContractMutation: () => [mockPublishContractMutation],
+  usePublishContractMutation: (options?: unknown) => {
+    mockUsePublishContractMutation(options)
+    return [mockPublishContractMutation]
+  },
 }))
 
 jest.mock('~/core/apolloClient', () => ({
@@ -26,6 +30,30 @@ describe('usePublishContract', () => {
     jest.clearAllMocks()
     mockPublishContractMutation.mockResolvedValue({
       data: { publishContract: { id: 'contract-1', status: ContractStatusEnum.Active } },
+    })
+  })
+
+  it('silences the global error toast for a validation failure, to avoid a double toast', () => {
+    renderHook(() => usePublishContract())
+
+    expect(mockUsePublishContractMutation).toHaveBeenCalledWith({
+      context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },
+    })
+  })
+
+  it('shows exactly one danger toast when the mutation resolves with GraphQL errors', async () => {
+    mockPublishContractMutation.mockResolvedValue({
+      data: { publishContract: null },
+      errors: [{ message: 'Validation failed' }],
+    })
+    const { result } = renderHook(() => usePublishContract())
+
+    await act(async () => result.current.publishContract('contract-1'))
+
+    expect(addToast).toHaveBeenCalledTimes(1)
+    expect(addToast).toHaveBeenCalledWith({
+      severity: 'danger',
+      translateKey: PUBLISH_CONTRACT_ERROR_KEY,
     })
   })
 
