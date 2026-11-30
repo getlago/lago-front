@@ -10,6 +10,7 @@ import { useFormDialog } from '~/components/dialogs/FormDialog'
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import {
+  notifySandboxCredentialsError,
   SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE,
   SANDBOX_CREDENTIALS_ERROR_CONTEXT,
   SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
@@ -196,20 +197,11 @@ const useSuccessRedirectUrlMutations = () => {
     }
   }
 
-  const submit = async (params: Parameters<typeof sendUpdate>[0]): Promise<MutationResult> => {
-    const res = await sendUpdate(params)
-
-    const refusalMessage = SANDBOX_REFUSAL_MESSAGES[params.type]
-
-    if (
-      refusalMessage &&
-      hasDefinedGQLError('SandboxRequiresTestCredentials', res.errors ?? undefined)
-    ) {
-      addToast({ severity: 'danger', translateKey: refusalMessage })
-    }
-
-    return res
-  }
+  const submit = (params: Parameters<typeof sendUpdate>[0]): Promise<MutationResult> =>
+    notifySandboxCredentialsError({
+      message: SANDBOX_REFUSAL_MESSAGES[params.type],
+      mutate: () => sendUpdate(params),
+    })
 
   return { submit }
 }

@@ -9,10 +9,11 @@ import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
 import {
+  notifySandboxCredentialsError,
   SANDBOX_CREDENTIALS_ERROR_CONTEXT,
   SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE,
 } from '~/components/settings/integrations/sandboxCredentialsError'
-import { addToast, envGlobalVar, hasDefinedGQLError } from '~/core/apolloClient'
+import { addToast, envGlobalVar } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { buildGocardlessAuthUrl } from '~/core/constants/externalUrls'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
@@ -159,15 +160,16 @@ export const useAddGocardlessDialog = () => {
       }
 
       if (isEdition) {
-        const { errors } = await updateApiKey({
-          variables: {
-            input: { ...value, id: gocardlessProvider?.id || '' },
-          },
+        await notifySandboxCredentialsError({
+          field: 'accessCode',
+          message: SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE,
+          mutate: () =>
+            updateApiKey({
+              variables: {
+                input: { ...value, id: gocardlessProvider?.id || '' },
+              },
+            }),
         })
-
-        if (hasDefinedGQLError('SandboxRequiresTestCredentials', errors, 'accessCode')) {
-          addToast({ severity: 'danger', translateKey: SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE })
-        }
       } else {
         const myWindow = window.open('', '_blank')
 

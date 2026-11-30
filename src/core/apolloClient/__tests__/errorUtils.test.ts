@@ -225,6 +225,19 @@ describe('Test apollo utils', () => {
       expect(result).toBe(false)
     })
 
+    it('should not be silent when only some fields carry a listed detail', () => {
+      const result = isSilencedGQLError({
+        extensions: extensionsOf({
+          secretKey: ['sandbox_requires_test_credentials'],
+          name: ['value_is_invalid'],
+        }),
+        silentErrorCodes: [],
+        silentErrorDetails: ['sandbox_requires_test_credentials'],
+      })
+
+      expect(result).toBe(false)
+    })
+
     it('should not be silent when the error has no details', () => {
       const result = isSilencedGQLError({
         extensions: extensionsOf(undefined, 'internal_error'),

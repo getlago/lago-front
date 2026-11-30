@@ -1,7 +1,7 @@
 import { AnyFormApi } from '@tanstack/react-form'
 import { GraphQLFormattedError } from 'graphql'
 
-import { hasDefinedGQLError } from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { LagoApiError } from '~/generated/graphql'
 
 export const SANDBOX_STRIPE_TEST_KEYS_MESSAGE = 'text_17960424387034w219aw89ig'
@@ -14,13 +14,63 @@ export const SANDBOX_CREDENTIALS_ERROR_CONTEXT = {
   silentErrorDetails: [LagoApiError.SandboxRequiresTestCredentials],
 }
 
-export const applySandboxCredentialsError = (
-  formApi: AnyFormApi,
-  errors: readonly GraphQLFormattedError[] | undefined,
-  field: string,
-  message: string,
-): void => {
-  if (!hasDefinedGQLError('SandboxRequiresTestCredentials', errors, field)) return
+type MutationResultWithErrors = {
+  errors?: readonly GraphQLFormattedError[] | null
+}
 
-  formApi.setErrorMap({ onDynamic: { fields: { [field]: { message, path: [field] } } } })
+const awaitSandboxCredentialsRefusal = async <TResult extends MutationResultWithErrors>({
+  field,
+  mutate,
+}: {
+  field?: string
+  mutate: () => Promise<TResult>
+}): Promise<{ result: TResult; isSandboxRefusal: boolean }> => {
+  const result = await mutate()
+
+  return {
+    result,
+    isSandboxRefusal: !!hasDefinedGQLError(
+      'SandboxRequiresTestCredentials',
+      result.errors ?? undefined,
+      field,
+    ),
+  }
+}
+
+export const applySandboxCredentialsError = async <TResult extends MutationResultWithErrors>({
+  formApi,
+  field,
+  message,
+  mutate,
+}: {
+  formApi: AnyFormApi
+  field: string
+  message: string
+  mutate: () => Promise<TResult>
+}): Promise<TResult> => {
+  const { result, isSandboxRefusal } = await awaitSandboxCredentialsRefusal({ field, mutate })
+
+  if (isSandboxRefusal) {
+    formApi.setErrorMap({ onDynamic: { fields: { [field]: { message, path: [field] } } } })
+  }
+
+  return result
+}
+
+export const notifySandboxCredentialsError = async <TResult extends MutationResultWithErrors>({
+  field,
+  message,
+  mutate,
+}: {
+  field?: string
+  message: string | undefined
+  mutate: () => Promise<TResult>
+}): Promise<TResult> => {
+  const { result, isSandboxRefusal } = await awaitSandboxCredentialsRefusal({ field, mutate })
+
+  if (message && isSandboxRefusal) {
+    addToast({ severity: 'danger', translateKey: message })
+  }
+
+  return result
 }

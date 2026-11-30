@@ -51,15 +51,8 @@ export const buildGraphQLErrorFingerprint = (
   errorCode: string,
 ): Array<string> => ['graphql-error', operationName || UNKNOWN_ERROR_IDENTIFIER, errorCode]
 
-/**
- * Whether a GraphQL error was declared silent by the operation's context:
- * either its top-level code is listed in `silentErrorCodes`, or one of its
- * detail codes is listed in `silentErrorDetails`. Silent errors are the ones
- * the caller handles itself, so the global error link neither toasts nor
- * reports them to Sentry. Detail-level silencing exists for errors sharing a
- * generic top-level code (a handled validation rule is `unprocessable_entity`
- * like any other 422, only its details tell it apart).
- */
+// Silent when the top-level code matches `silentErrorCodes`, or when every
+// detail code matches `silentErrorDetails` — a partial match still surfaces.
 export const isSilencedGQLError = ({
   extensions,
   silentErrorCodes,
@@ -76,7 +69,9 @@ export const isSilencedGQLError = ({
   const details = (extensions?.details || {}) as LagoGQLError['extensions']['details']
   const detailCodes = Object.values(details).flat()
 
-  return silentErrorDetails.some((code) => detailCodes.includes(code as string))
+  if (!detailCodes.length) return false
+
+  return detailCodes.every((code) => silentErrorDetails.includes(code))
 }
 
 export const getDetailError = (

@@ -1,10 +1,18 @@
 import { AnyFormApi } from '@tanstack/react-form'
 import { GraphQLFormattedError } from 'graphql'
 
+import { addToast } from '~/core/apolloClient'
+
 import {
   applySandboxCredentialsError,
+  notifySandboxCredentialsError,
   SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
 } from '../sandboxCredentialsError'
+
+jest.mock('~/core/apolloClient', () => ({
+  ...jest.requireActual('~/core/apolloClient'),
+  addToast: jest.fn(),
+}))
 
 const buildErrors = (details: Record<string, string[]>): GraphQLFormattedError[] => [
   { message: 'Unprocessable Entity', extensions: { code: 'unprocessable_entity', details } },
@@ -20,15 +28,15 @@ describe('sandboxCredentialsError', () => {
       ({ setErrorMap: jest.fn() }) as unknown as AnyFormApi & { setErrorMap: jest.Mock }
 
     describe('WHEN the refusal targets the field', () => {
-      it('THEN should set the message under that field', () => {
+      it('THEN should set the message under that field', async () => {
         const formApi = buildFormApi()
 
-        applySandboxCredentialsError(
+        await applySandboxCredentialsError({
           formApi,
-          SANDBOX_REFUSAL_ON_SECRET_KEY,
-          'secretKey',
-          SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
-        )
+          field: 'secretKey',
+          message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+          mutate: () => Promise.resolve({ errors: SANDBOX_REFUSAL_ON_SECRET_KEY }),
+        })
 
         expect(formApi.setErrorMap).toHaveBeenCalledWith({
           onDynamic: {
@@ -41,32 +49,96 @@ describe('sandboxCredentialsError', () => {
     })
 
     describe('WHEN the refusal targets another field', () => {
-      it('THEN should leave the form untouched', () => {
+      it('THEN should leave the form untouched', async () => {
         const formApi = buildFormApi()
 
-        applySandboxCredentialsError(
+        await applySandboxCredentialsError({
           formApi,
-          SANDBOX_REFUSAL_ON_SECRET_KEY,
-          'apiKey',
-          SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
-        )
+          field: 'apiKey',
+          message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+          mutate: () => Promise.resolve({ errors: SANDBOX_REFUSAL_ON_SECRET_KEY }),
+        })
 
         expect(formApi.setErrorMap).not.toHaveBeenCalled()
       })
     })
 
     describe('WHEN the error is not a sandbox refusal', () => {
-      it('THEN should leave the form untouched', () => {
+      it('THEN should leave the form untouched', async () => {
         const formApi = buildFormApi()
 
-        applySandboxCredentialsError(
+        await applySandboxCredentialsError({
           formApi,
-          buildErrors({ secretKey: ['value_is_invalid'] }),
-          'secretKey',
-          SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
-        )
+          field: 'secretKey',
+          message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+          mutate: () =>
+            Promise.resolve({ errors: buildErrors({ secretKey: ['value_is_invalid'] }) }),
+        })
 
         expect(formApi.setErrorMap).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN mutate resolves without error', () => {
+      it('THEN should return the mutation result untouched', async () => {
+        const formApi = buildFormApi()
+
+        const result = await applySandboxCredentialsError({
+          formApi,
+          field: 'secretKey',
+          message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+          mutate: () => Promise.resolve({ data: { id: '1' }, errors: undefined }),
+        })
+
+        expect(result).toEqual({ data: { id: '1' }, errors: undefined })
+        expect(formApi.setErrorMap).not.toHaveBeenCalled()
+      })
+    })
+  })
+
+  describe('GIVEN notifySandboxCredentialsError', () => {
+    beforeEach(() => {
+      jest.clearAllMocks()
+    })
+
+    describe('WHEN the refusal matches and a message is provided', () => {
+      it('THEN should toast the message', async () => {
+        await notifySandboxCredentialsError({
+          field: 'accessCode',
+          message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+          mutate: () =>
+            Promise.resolve({
+              errors: buildErrors({ accessCode: ['sandbox_requires_test_credentials'] }),
+            }),
+        })
+
+        expect(addToast).toHaveBeenCalledWith({
+          severity: 'danger',
+          translateKey: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+        })
+      })
+    })
+
+    describe('WHEN no message is provided for the refusal', () => {
+      it('THEN should not toast', async () => {
+        await notifySandboxCredentialsError({
+          message: undefined,
+          mutate: () => Promise.resolve({ errors: SANDBOX_REFUSAL_ON_SECRET_KEY }),
+        })
+
+        expect(addToast).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN the error is not a sandbox refusal', () => {
+      it('THEN should not toast', async () => {
+        await notifySandboxCredentialsError({
+          message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+          mutate: () =>
+            Promise.resolve({ errors: buildErrors({ secretKey: ['value_is_invalid'] }) }),
+        })
+
+        expect(addToast).not.toHaveBeenCalled()
       })
     })
   })
