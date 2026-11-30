@@ -8,6 +8,11 @@ import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeni
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
+import {
+  applySandboxCredentialsError,
+  SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+  SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+} from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
@@ -105,6 +110,7 @@ export const useAddMoneyhashDialog = () => {
   const successRef = useRef(false)
 
   const [addApiKey] = useAddMoneyhashApiKeyMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted({ addMoneyhashPaymentProvider }) {
       if (addMoneyhashPaymentProvider?.id) {
         successRef.current = true
@@ -123,6 +129,7 @@ export const useAddMoneyhashDialog = () => {
   })
 
   const [updateApiKey] = useUpdateMoneyhashApiKeyMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted({ updateMoneyhashPaymentProvider }) {
       if (updateMoneyhashPaymentProvider?.id) {
         successRef.current = true
@@ -169,7 +176,7 @@ export const useAddMoneyhashDialog = () => {
       const { apiKey, flowId, name, code } = value
 
       if (isEdition) {
-        await updateApiKey({
+        const { errors } = await updateApiKey({
           variables: {
             input: {
               id: provider.id,
@@ -179,8 +186,15 @@ export const useAddMoneyhashDialog = () => {
             },
           },
         })
+
+        applySandboxCredentialsError(
+          formApi,
+          errors,
+          'apiKey',
+          SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+        )
       } else {
-        await addApiKey({
+        const { errors } = await addApiKey({
           variables: {
             input: {
               name,
@@ -190,6 +204,13 @@ export const useAddMoneyhashDialog = () => {
             },
           },
         })
+
+        applySandboxCredentialsError(
+          formApi,
+          errors,
+          'apiKey',
+          SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+        )
       }
     },
   })

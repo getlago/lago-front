@@ -8,6 +8,11 @@ import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeni
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
+import {
+  applySandboxCredentialsError,
+  SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+  SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+} from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
@@ -112,6 +117,7 @@ export const useAddFlutterwaveDialog = () => {
   const successRef = useRef(false)
 
   const [addFlutterwaveProvider] = useAddFlutterwavePaymentProviderMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted(data) {
       if (data?.addFlutterwavePaymentProvider) {
         successRef.current = true
@@ -130,6 +136,7 @@ export const useAddFlutterwaveDialog = () => {
   })
 
   const [updateFlutterwaveProvider] = useUpdateFlutterwavePaymentProviderMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted(data) {
       if (data?.updateFlutterwavePaymentProvider) {
         successRef.current = true
@@ -180,7 +187,7 @@ export const useAddFlutterwaveDialog = () => {
       }
 
       if (isEdition) {
-        await updateFlutterwaveProvider({
+        const { errors } = await updateFlutterwaveProvider({
           variables: {
             input: {
               id: flutterwaveProvider?.id || '',
@@ -190,8 +197,15 @@ export const useAddFlutterwaveDialog = () => {
             },
           },
         })
+
+        applySandboxCredentialsError(
+          formApi,
+          errors,
+          'secretKey',
+          SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+        )
       } else {
-        await addFlutterwaveProvider({
+        const { errors } = await addFlutterwaveProvider({
           variables: {
             input: {
               name,
@@ -201,6 +215,13 @@ export const useAddFlutterwaveDialog = () => {
             },
           },
         })
+
+        applySandboxCredentialsError(
+          formApi,
+          errors,
+          'secretKey',
+          SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+        )
       }
     },
   })

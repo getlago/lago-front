@@ -8,6 +8,11 @@ import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeni
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
+import {
+  applySandboxCredentialsError,
+  SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+  SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+} from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
@@ -122,6 +127,7 @@ export const useAddCashfreeDialog = () => {
   const successRef = useRef(false)
 
   const [addApiKey] = useAddCashfreeApiKeyMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted({ addCashfreePaymentProvider }) {
       if (addCashfreePaymentProvider?.id) {
         successRef.current = true
@@ -141,6 +147,7 @@ export const useAddCashfreeDialog = () => {
   })
 
   const [updateApiKey] = useUpdateCashfreeApiKeyMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted({ updateCashfreePaymentProvider }) {
       if (updateCashfreePaymentProvider?.id) {
         successRef.current = true
@@ -193,7 +200,7 @@ export const useAddCashfreeDialog = () => {
       const { clientId, clientSecret, successRedirectUrl, name, code } = value
 
       if (isEdition) {
-        await updateApiKey({
+        const { errors } = await updateApiKey({
           variables: {
             input: {
               id: cashfreeProvider?.id || '',
@@ -203,8 +210,15 @@ export const useAddCashfreeDialog = () => {
             },
           },
         })
+
+        applySandboxCredentialsError(
+          formApi,
+          errors,
+          'clientSecret',
+          SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+        )
       } else {
-        await addApiKey({
+        const { errors } = await addApiKey({
           variables: {
             input: {
               name,
@@ -215,6 +229,13 @@ export const useAddCashfreeDialog = () => {
             },
           },
         })
+
+        applySandboxCredentialsError(
+          formApi,
+          errors,
+          'clientSecret',
+          SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+        )
       }
     },
   })

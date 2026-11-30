@@ -21,6 +21,8 @@ export const typeDefs = gql`
     sandbox_has_other_roles
     sandbox_has_other_member_roles
     sandbox_managed_by_production
+    sandbox_has_live_payment_provider
+    sandbox_requires_test_credentials
     lock_acquisition_failed
     cannot_link_organization_to_itself
     not_found

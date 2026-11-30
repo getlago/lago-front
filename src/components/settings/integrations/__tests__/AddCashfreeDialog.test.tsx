@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook, screen } from '@testing-library/react'
 import { ReactNode } from 'react'
 
+import { SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE } from '~/components/settings/integrations/sandboxCredentialsError'
 import { EXISTING_CODE_ERROR_MESSAGE } from '~/core/form/existingCodeError'
 import { AddCashfreeProviderDialogFragment } from '~/generated/graphql'
 import { AllTheProviders, render } from '~/test-utils'
@@ -93,6 +94,42 @@ describe('useAddCashfreeDialog', () => {
         })
 
         expect(mockUpdate).not.toHaveBeenCalled()
+      })
+    })
+  })
+
+  describe('GIVEN the organization is a sandbox, which refuses this provider', () => {
+    describe('WHEN saving the connection', () => {
+      it('THEN shows the unavailable-in-sandboxes message under the credential field', async () => {
+        mockGetProviderByCode.mockResolvedValue({ data: { paymentProvider: { id: provider.id } } })
+        mockUpdate.mockResolvedValue({
+          data: null,
+          errors: [
+            {
+              message: 'Unprocessable Entity',
+              extensions: {
+                code: 'unprocessable_entity',
+                details: { clientSecret: ['sandbox_requires_test_credentials'] },
+              },
+            },
+          ],
+        })
+
+        const { result } = renderHook(() => useAddCashfreeDialog(), { wrapper })
+
+        act(() => {
+          result.current.openAddCashfreeDialog({ provider })
+        })
+
+        const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+        await act(() => render(<>{dialogProps.children}</>))
+
+        await act(async () => {
+          await expect(dialogProps.form.submit()).rejects.toThrow()
+        })
+
+        expect(await screen.findByText(SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE)).toBeInTheDocument()
       })
     })
   })

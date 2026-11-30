@@ -5,7 +5,11 @@ import { generatePath, useSearchParams } from 'react-router'
 import { GenericPlaceholder } from '~/components/designSystem/GenericPlaceholder'
 import { Spinner } from '~/components/designSystem/Spinner'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
-import { addToast } from '~/core/apolloClient'
+import {
+  SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+  SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE,
+} from '~/components/settings/integrations/sandboxCredentialsError'
+import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
 import {
   GOCARDLESS_INTEGRATION_DETAILS_ROUTE,
@@ -46,7 +50,14 @@ const GocardlessIntegrationOauthCallback = () => {
 
   const navigate = useNavigate()
   const { translate } = useInternationalization()
-  const [addGocardlessApiKey, { loading, error }] = useAddGocardlessApiKeyMutation()
+  const [addGocardlessApiKey, { loading, error }] = useAddGocardlessApiKeyMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+  })
+  const isSandboxRefusal = !!hasDefinedGQLError(
+    'SandboxRequiresTestCredentials',
+    error,
+    'accessCode',
+  )
 
   useEffect(() => {
     const createIntegration = async () => {
@@ -59,10 +70,13 @@ const GocardlessIntegrationOauthCallback = () => {
           },
         },
       })
+      const integrationId = res.data?.addGocardlessPaymentProvider?.id
+
+      if (!integrationId) return
 
       navigate(
         generatePath(GOCARDLESS_INTEGRATION_DETAILS_ROUTE, {
-          integrationId: res.data?.addGocardlessPaymentProvider?.id as string,
+          integrationId,
           integrationGroup: IntegrationsTabsOptionsEnum.Lago,
         }),
       )
@@ -110,8 +124,14 @@ const GocardlessIntegrationOauthCallback = () => {
       ) : (
         <GenericPlaceholder
           image={<ErrorImage width="136" height="104" />}
-          title={translate('text_62bac37900192b773560e82d')}
-          subtitle={translate('text_62bac37900192b773560e82f')}
+          title={translate(
+            isSandboxRefusal ? 'text_62bb102b66ff57dbfe7905c0' : 'text_62bac37900192b773560e82d',
+          )}
+          subtitle={translate(
+            isSandboxRefusal
+              ? SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE
+              : 'text_62bac37900192b773560e82f',
+          )}
           buttonTitle={translate('text_62bac37900192b773560e831')}
           buttonAction={() =>
             navigate(

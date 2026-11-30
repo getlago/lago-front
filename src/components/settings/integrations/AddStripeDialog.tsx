@@ -9,6 +9,11 @@ import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
 import { useDeleteStripeIntegrationDialog } from '~/components/settings/integrations/DeleteStripeIntegrationDialog'
+import {
+  applySandboxCredentialsError,
+  SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+  SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
+} from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast } from '~/core/apolloClient'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
 import { applyExistingCodeError } from '~/core/form/existingCodeError'
@@ -121,6 +126,7 @@ export const useAddStripeDialog = () => {
   const successRef = useRef(false)
 
   const [addApiKey] = useAddStripeApiKeyMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted({ addStripePaymentProvider }) {
       if (addStripePaymentProvider?.id) {
         successRef.current = true
@@ -140,6 +146,7 @@ export const useAddStripeDialog = () => {
   })
 
   const [updateApiKey] = useUpdateStripeApiKeyMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted({ updateStripePaymentProvider }) {
       if (updateStripePaymentProvider?.id) {
         successRef.current = true
@@ -184,7 +191,7 @@ export const useAddStripeDialog = () => {
       const rest = isStorefrontEnabled ? { ...values, sellerProfile } : values
 
       if (isEdition) {
-        await updateApiKey({
+        const { errors } = await updateApiKey({
           variables: {
             input: {
               ...rest,
@@ -192,12 +199,16 @@ export const useAddStripeDialog = () => {
             },
           },
         })
+
+        applySandboxCredentialsError(formApi, errors, 'secretKey', SANDBOX_STRIPE_TEST_KEYS_MESSAGE)
       } else {
-        await addApiKey({
+        const { errors } = await addApiKey({
           variables: {
             input: { ...rest, secretKey },
           },
         })
+
+        applySandboxCredentialsError(formApi, errors, 'secretKey', SANDBOX_STRIPE_TEST_KEYS_MESSAGE)
       }
     },
   })

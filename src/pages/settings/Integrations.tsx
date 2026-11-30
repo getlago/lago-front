@@ -68,6 +68,7 @@ import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { usePermissions } from '~/hooks/usePermissions'
+import { useSandbox } from '~/hooks/useSandbox'
 import Adyen from '~/public/images/adyen.svg'
 import AgentStorefront from '~/public/images/agentic-storefront.svg'
 import Airbyte from '~/public/images/airbyte.svg'
@@ -97,6 +98,9 @@ export const INTEGRATIONS_SALESFORCE_TEST_ID = 'integrations-salesforce'
 export const INTEGRATIONS_SEGMENT_TEST_ID = 'integrations-segment'
 export const INTEGRATIONS_AGENT_STOREFRONT_TEST_ID = 'integrations-agent-storefront'
 export const INTEGRATIONS_QUICKBOOKS_TEST_ID = 'integrations-quickbooks'
+export const INTEGRATIONS_CASHFREE_TEST_ID = 'integrations-cashfree'
+export const INTEGRATIONS_FLUTTERWAVE_TEST_ID = 'integrations-flutterwave'
+export const INTEGRATIONS_MONEYHASH_TEST_ID = 'integrations-moneyhash'
 
 gql`
   query integrationsSetting($limit: Int, $withX402: Boolean!) {
@@ -196,6 +200,7 @@ const Integrations = () => {
   const { openAddMoneyhashDialog } = useAddMoneyhashDialog()
   const { openAddAgentStorefrontDialog } = useAddAgentStorefrontDialog()
   const { openAddX402Dialog } = useAddX402Dialog()
+  const { isSandbox } = useSandbox()
 
   const { data, loading } = useIntegrationsSettingQuery({
     variables: { limit: 1000, withX402: isX402Enabled },
@@ -231,6 +236,9 @@ const Integrations = () => {
   const hasFlutterwaveIntegration = data?.paymentProviders?.collection?.some(
     (provider) => provider?.__typename === 'FlutterwaveProvider',
   )
+  const showCashfree = !isSandbox || !!hasCashfreeIntegration
+  const showFlutterwave = !isSandbox || !!hasFlutterwaveIntegration
+  const showMoneyhash = !isSandbox || !!hasMoneyhashIntegration
   const hasTaxManagement = !!hasBillingEntitiesWithTaxManagement
   const hasAccessToAvalaraPremiumIntegration = !!premiumIntegrations?.includes(
     PremiumIntegrationTypeEnum.Avalara,
@@ -888,63 +896,69 @@ const Integrations = () => {
                           }}
                         />
                       )}
-                      <Selector
-                        fullWidth
-                        title={translate('text_1727619878796wmgcntkfycn')}
-                        subtitle={translate('text_634ea0ecc6147de10ddb6631')}
-                        icon={
-                          <Avatar size="big" variant="connector-full">
-                            <Cashfree />
-                          </Avatar>
-                        }
-                        endContent={getEndContent({
-                          showConnectedBadge: hasCashfreeIntegration,
-                        })}
-                        hoverActions={getHoverActions(
-                          hasCashfreeIntegration,
-                          generatePath(CASHFREE_INTEGRATION_ROUTE, {
-                            integrationGroup: IntegrationsTabsOptionsEnum.Community,
-                          }),
-                        )}
-                        onClick={() => {
-                          if (hasCashfreeIntegration) {
-                            navigate(
-                              generatePath(CASHFREE_INTEGRATION_ROUTE, {
-                                integrationGroup: IntegrationsTabsOptionsEnum.Community,
-                              }),
-                            )
-                          } else {
-                            openAddCashfreeDialog()
+                      {showCashfree && (
+                        <Selector
+                          fullWidth
+                          data-test={INTEGRATIONS_CASHFREE_TEST_ID}
+                          title={translate('text_1727619878796wmgcntkfycn')}
+                          subtitle={translate('text_634ea0ecc6147de10ddb6631')}
+                          icon={
+                            <Avatar size="big" variant="connector-full">
+                              <Cashfree />
+                            </Avatar>
                           }
-                        }}
-                      />
-                      <Selector
-                        title={translate('text_1749724395108m0swrna0zt4')}
-                        subtitle={translate('text_634ea0ecc6147de10ddb6631')}
-                        icon={
-                          <Avatar size="big" variant="connector-full" className="bg-white">
-                            <Flutterwave />
-                          </Avatar>
-                        }
-                        endContent={getEndContent({
-                          showConnectedBadge: hasFlutterwaveIntegration,
-                        })}
-                        hoverActions={getHoverActions(
-                          hasFlutterwaveIntegration,
-                          FLUTTERWAVE_INTEGRATION_ROUTE,
-                        )}
-                        onClick={() => {
-                          if (hasFlutterwaveIntegration) {
-                            navigate(FLUTTERWAVE_INTEGRATION_ROUTE)
-                          } else {
-                            const element = document.activeElement as HTMLElement
+                          endContent={getEndContent({
+                            showConnectedBadge: hasCashfreeIntegration,
+                          })}
+                          hoverActions={getHoverActions(
+                            hasCashfreeIntegration,
+                            generatePath(CASHFREE_INTEGRATION_ROUTE, {
+                              integrationGroup: IntegrationsTabsOptionsEnum.Community,
+                            }),
+                          )}
+                          onClick={() => {
+                            if (hasCashfreeIntegration) {
+                              navigate(
+                                generatePath(CASHFREE_INTEGRATION_ROUTE, {
+                                  integrationGroup: IntegrationsTabsOptionsEnum.Community,
+                                }),
+                              )
+                            } else {
+                              openAddCashfreeDialog()
+                            }
+                          }}
+                        />
+                      )}
+                      {showFlutterwave && (
+                        <Selector
+                          data-test={INTEGRATIONS_FLUTTERWAVE_TEST_ID}
+                          title={translate('text_1749724395108m0swrna0zt4')}
+                          subtitle={translate('text_634ea0ecc6147de10ddb6631')}
+                          icon={
+                            <Avatar size="big" variant="connector-full" className="bg-white">
+                              <Flutterwave />
+                            </Avatar>
+                          }
+                          endContent={getEndContent({
+                            showConnectedBadge: hasFlutterwaveIntegration,
+                          })}
+                          hoverActions={getHoverActions(
+                            hasFlutterwaveIntegration,
+                            FLUTTERWAVE_INTEGRATION_ROUTE,
+                          )}
+                          onClick={() => {
+                            if (hasFlutterwaveIntegration) {
+                              navigate(FLUTTERWAVE_INTEGRATION_ROUTE)
+                            } else {
+                              const element = document.activeElement as HTMLElement
 
-                            element.blur && element.blur()
-                            openAddFlutterwaveDialog()
-                          }
-                        }}
-                        fullWidth
-                      />
+                              element.blur && element.blur()
+                              openAddFlutterwaveDialog()
+                            }
+                          }}
+                          fullWidth
+                        />
+                      )}
                       <Selector
                         fullWidth
                         title={translate('text_657078c28394d6b1ae1b9713')}
@@ -975,33 +989,36 @@ const Integrations = () => {
                           }
                         }}
                       />
-                      <Selector
-                        title={translate('text_1733427981129n3wxjui0bex')}
-                        subtitle={translate('text_634ea0ecc6147de10ddb6631')}
-                        icon={
-                          <Avatar size="big" variant="connector-full">
-                            <Moneyhash />
-                          </Avatar>
-                        }
-                        endContent={getEndContent({
-                          showConnectedBadge: hasMoneyhashIntegration,
-                        })}
-                        hoverActions={getHoverActions(
-                          hasMoneyhashIntegration,
-                          MONEYHASH_INTEGRATION_ROUTE,
-                        )}
-                        onClick={() => {
-                          if (hasMoneyhashIntegration) {
-                            navigate(MONEYHASH_INTEGRATION_ROUTE)
-                          } else {
-                            const element = document.activeElement as HTMLElement
-
-                            element.blur && element.blur()
-                            openAddMoneyhashDialog()
+                      {showMoneyhash && (
+                        <Selector
+                          data-test={INTEGRATIONS_MONEYHASH_TEST_ID}
+                          title={translate('text_1733427981129n3wxjui0bex')}
+                          subtitle={translate('text_634ea0ecc6147de10ddb6631')}
+                          icon={
+                            <Avatar size="big" variant="connector-full">
+                              <Moneyhash />
+                            </Avatar>
                           }
-                        }}
-                        fullWidth
-                      />
+                          endContent={getEndContent({
+                            showConnectedBadge: hasMoneyhashIntegration,
+                          })}
+                          hoverActions={getHoverActions(
+                            hasMoneyhashIntegration,
+                            MONEYHASH_INTEGRATION_ROUTE,
+                          )}
+                          onClick={() => {
+                            if (hasMoneyhashIntegration) {
+                              navigate(MONEYHASH_INTEGRATION_ROUTE)
+                            } else {
+                              const element = document.activeElement as HTMLElement
+
+                              element.blur && element.blur()
+                              openAddMoneyhashDialog()
+                            }
+                          }}
+                          fullWidth
+                        />
+                      )}
                     </SettingsListItem>
                   )}
                 </SettingsListWrapper>

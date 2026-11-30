@@ -94,6 +94,7 @@ type LinkRefusalCode =
   | LagoApiError.SandboxHasOtherMembers
   | LagoApiError.SandboxHasOtherRoles
   | LagoApiError.SandboxHasOtherMemberRoles
+  | LagoApiError.SandboxHasLivePaymentProvider
   | LagoApiError.LockAcquisitionFailed
 
 const LINK_REFUSAL_MESSAGES: Record<LinkRefusalCode, string> = {
@@ -123,6 +124,8 @@ const LINK_REFUSAL_MESSAGES: Record<LinkRefusalCode, string> = {
     'This organization has custom roles the production organization lacks or defines differently. Align them first.',
   [LagoApiError.SandboxHasOtherMemberRoles]:
     'Some members hold other roles here than on the production organization. Align their roles first.',
+  [LagoApiError.SandboxHasLivePaymentProvider]:
+    'This organization has a live payment provider, or one a sandbox cannot use. Remove it before linking.',
   [LagoApiError.LockAcquisitionFailed]: 'Another link is in progress. Try again in a moment.',
 }
 
