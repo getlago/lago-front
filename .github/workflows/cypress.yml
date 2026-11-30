@@ -78,10 +78,18 @@ jobs:
         if: steps.cypress-cache.outputs.cache-hit != 'true'
         run: pnpm cypress install
 
+      # Cypress 16.2.1 stops on its second spec with Chrome 158 ("* is not a valid URL"), fixed in Cypress 16.3.0.
+      # Remove this step and use browser: chrome again once Cypress is upgraded.
+      - name: Install Chrome 157
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v2.2.0
+        with:
+          chrome-version: 157
+
       - name: Cypress run
         uses: cypress-io/github-action@v7.4.10
         with:
-          browser: chrome
+          browser: ${{ steps.setup-chrome.outputs.chrome-path }}
           install: false
           record: false
           config-file: ./cypress/cypress.config.js
