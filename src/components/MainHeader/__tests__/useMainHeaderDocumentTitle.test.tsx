@@ -4,7 +4,7 @@ import { render } from '~/test-utils'
 
 import { MainHeader } from '../MainHeader'
 import { MainHeaderConfig } from '../types'
-import { buildDocumentTitle } from '../useMainHeaderDocumentTitle'
+import { buildDocumentTitle, getBaseDocumentTitle } from '../useMainHeaderDocumentTitle'
 
 jest.mock('~/core/utils/appEnv', () => ({
   ...jest.requireActual('~/core/utils/appEnv'),
@@ -218,6 +218,22 @@ describe('useMainHeaderDocumentTitle', () => {
 
         expect(document.title).toBe(initialTitle)
       })
+    })
+  })
+})
+
+describe('getBaseDocumentTitle', () => {
+  describe('GIVEN the document already holds a page title', () => {
+    it('THEN should keep only the build title', () => {
+      expect(getBaseDocumentTitle('Acme Corp · Customers · Org · Lago - Local')).toBe(
+        'Lago - Local',
+      )
+    })
+  })
+
+  describe('GIVEN the document holds the build title', () => {
+    it('THEN should return it unchanged', () => {
+      expect(getBaseDocumentTitle('Lago')).toBe('Lago')
     })
   })
 })

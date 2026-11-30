@@ -7,7 +7,11 @@ import { MainHeaderConfig } from './types'
 
 const DOCUMENT_TITLE_SEPARATOR = ' · '
 
-const BASE_DOCUMENT_TITLE = document.title
+// A hot reload re-evaluates this module after a page title was set: keep only the build title.
+export const getBaseDocumentTitle = (currentTitle: string): string =>
+  currentTitle.split(DOCUMENT_TITLE_SEPARATOR).at(-1) ?? ''
+
+const BASE_DOCUMENT_TITLE = getBaseDocumentTitle(document.title)
 
 const EMPTY_VALUE_PLACEHOLDER = '-'
 
