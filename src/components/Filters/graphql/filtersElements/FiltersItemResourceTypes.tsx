@@ -17,10 +17,12 @@ export const FiltersItemResourceTypes = ({
   const { translate } = useInternationalization()
   const { displayInDialog } = useFilters()
   const { getResourceType } = useActivityLogsInformation()
-  const resourceTypes = Object.entries(ResourceTypeEnum).map(([resourceTypeName, resourceType]) => ({
-    label: getResourceType(resourceTypeName),
-    value: resourceType,
-  }))
+  const resourceTypes = Object.entries(ResourceTypeEnum).map(
+    ([resourceTypeName, resourceType]) => ({
+      label: getResourceType(resourceTypeName),
+      value: resourceType,
+    }),
+  )
 
   return (
     <MultipleComboBox
@@ -37,7 +39,10 @@ export const FiltersItemResourceTypes = ({
       value={value
         ?.split(',')
         .filter((v) => !!v)
-        .map((v) => resourceTypes.find(({ value: resourceType }) => resourceType === v) ?? { value: v })}
+        .map(
+          (v) =>
+            resourceTypes.find(({ value: resourceType }) => resourceType === v) ?? { value: v },
+        )}
     />
   )
 }
