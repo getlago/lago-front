@@ -12,6 +12,7 @@ import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import {
   SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE,
   SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+  SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
   SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE,
   SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
   SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
@@ -150,19 +151,18 @@ type MutationResult = {
   data?: Record<string, unknown> | null | undefined
 }
 
-const SANDBOX_REFUSAL_MESSAGES: Record<SuccessRedirectUrlProviderTypeKey, string> = {
+const SANDBOX_REFUSAL_MESSAGES: Partial<Record<SuccessRedirectUrlProviderTypeKey, string>> = {
   Adyen: SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE,
   Stripe: SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
   GoCardless: SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE,
-  Cashfree: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
-  Flutterwave: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+  Flutterwave: SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
   Moneyhash: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
 }
 
 const useSuccessRedirectUrlMutations = () => {
   const mutationOptions = { context: SANDBOX_CREDENTIALS_ERROR_CONTEXT }
   const [updateAdyenProvider] = useUpdateAdyenPaymentProviderMutation(mutationOptions)
-  const [updateCashfreeProvider] = useUpdateCashfreePaymentProviderMutation(mutationOptions)
+  const [updateCashfreeProvider] = useUpdateCashfreePaymentProviderMutation()
   const [updateFlutterwaveProvider] =
     useUpdateFlutterwavePaymentProviderSuccessRedirectUrlMutation(mutationOptions)
   const [updateGocardlessProvider] = useUpdateGocardlessPaymentProviderMutation(mutationOptions)
@@ -199,8 +199,13 @@ const useSuccessRedirectUrlMutations = () => {
   const submit = async (params: Parameters<typeof sendUpdate>[0]): Promise<MutationResult> => {
     const res = await sendUpdate(params)
 
-    if (hasDefinedGQLError('SandboxRequiresTestCredentials', res.errors ?? undefined)) {
-      addToast({ severity: 'danger', translateKey: SANDBOX_REFUSAL_MESSAGES[params.type] })
+    const refusalMessage = SANDBOX_REFUSAL_MESSAGES[params.type]
+
+    if (
+      refusalMessage &&
+      hasDefinedGQLError('SandboxRequiresTestCredentials', res.errors ?? undefined)
+    ) {
+      addToast({ severity: 'danger', translateKey: refusalMessage })
     }
 
     return res

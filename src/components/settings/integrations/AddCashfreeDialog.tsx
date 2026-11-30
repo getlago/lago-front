@@ -8,11 +8,6 @@ import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeni
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
-import {
-  applySandboxCredentialsError,
-  SANDBOX_CREDENTIALS_ERROR_CONTEXT,
-  SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
-} from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
@@ -127,7 +122,6 @@ export const useAddCashfreeDialog = () => {
   const successRef = useRef(false)
 
   const [addApiKey] = useAddCashfreeApiKeyMutation({
-    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted({ addCashfreePaymentProvider }) {
       if (addCashfreePaymentProvider?.id) {
         successRef.current = true
@@ -147,7 +141,6 @@ export const useAddCashfreeDialog = () => {
   })
 
   const [updateApiKey] = useUpdateCashfreeApiKeyMutation({
-    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted({ updateCashfreePaymentProvider }) {
       if (updateCashfreePaymentProvider?.id) {
         successRef.current = true
@@ -199,35 +192,30 @@ export const useAddCashfreeDialog = () => {
 
       const { clientId, clientSecret, successRedirectUrl, name, code } = value
 
-      const { errors } = isEdition
-        ? await updateApiKey({
-            variables: {
-              input: {
-                id: cashfreeProvider?.id || '',
-                name,
-                code,
-                successRedirectUrl: successRedirectUrl || undefined,
-              },
+      if (isEdition) {
+        await updateApiKey({
+          variables: {
+            input: {
+              id: cashfreeProvider?.id || '',
+              name,
+              code,
+              successRedirectUrl: successRedirectUrl || undefined,
             },
-          })
-        : await addApiKey({
-            variables: {
-              input: {
-                name,
-                code,
-                clientId,
-                clientSecret,
-                successRedirectUrl: successRedirectUrl || undefined,
-              },
+          },
+        })
+      } else {
+        await addApiKey({
+          variables: {
+            input: {
+              name,
+              code,
+              clientId,
+              clientSecret,
+              successRedirectUrl: successRedirectUrl || undefined,
             },
-          })
-
-      applySandboxCredentialsError(
-        formApi,
-        errors,
-        'clientSecret',
-        SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
-      )
+          },
+        })
+      }
     },
   })
 

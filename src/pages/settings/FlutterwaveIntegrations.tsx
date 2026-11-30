@@ -22,7 +22,6 @@ import {
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { usePermissions } from '~/hooks/usePermissions'
-import { useSandbox } from '~/hooks/useSandbox'
 import Flutterwave from '~/public/images/flutterwave.svg'
 import { MenuPopper, PopperOpener } from '~/styles'
 
@@ -48,15 +47,12 @@ gql`
   ${DeleteFlutterwaveIntegrationDialogFragmentDoc}
 `
 
-export const FLUTTERWAVE_INTEGRATIONS_ADD_BUTTON_TEST_ID = 'flutterwave-integrations-add-button'
-
 const FlutterwaveIntegrations = () => {
   const navigate = useNavigate()
   const { translate } = useInternationalization()
   const { openAddFlutterwaveDialog } = useAddFlutterwaveDialog()
   const { openDeleteFlutterwaveIntegrationDialog } = useDeleteFlutterwaveIntegrationDialog()
   const { hasPermissions } = usePermissions()
-  const { isSandbox } = useSandbox()
 
   const { data, loading } = useGetFlutterwaveIntegrationsListQuery({
     variables: { limit: 1000, type: ProviderTypeEnum.Flutterwave },
@@ -74,7 +70,7 @@ const FlutterwaveIntegrations = () => {
           )
       : undefined
 
-  const canCreateIntegration = hasPermissions(['organizationIntegrationsCreate']) && !isSandbox
+  const canCreateIntegration = hasPermissions(['organizationIntegrationsCreate'])
   const canEditIntegration = hasPermissions(['organizationIntegrationsUpdate'])
   const canDeleteIntegration = hasPermissions(['organizationIntegrationsDelete'])
 
@@ -104,7 +100,6 @@ const FlutterwaveIntegrations = () => {
               label: translate('text_65846763e6140b469140e235'),
               variant: 'primary',
               hidden: !canCreateIntegration,
-              dataTest: FLUTTERWAVE_INTEGRATIONS_ADD_BUTTON_TEST_ID,
               onClick: () => {
                 openAddFlutterwaveDialog()
               },

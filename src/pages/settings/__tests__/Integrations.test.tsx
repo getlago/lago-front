@@ -25,8 +25,6 @@ import { AllTheProviders, testMockNavigateFn, TestMocksType } from '~/test-utils
 
 import Integrations, {
   INTEGRATIONS_AGENT_STOREFRONT_TEST_ID,
-  INTEGRATIONS_CASHFREE_TEST_ID,
-  INTEGRATIONS_FLUTTERWAVE_TEST_ID,
   INTEGRATIONS_HUBSPOT_TEST_ID,
   INTEGRATIONS_MONEYHASH_TEST_ID,
   INTEGRATIONS_NETSUITE_TEST_ID,
@@ -924,13 +922,7 @@ describe('Integrations', () => {
     })
   })
 
-  describe('GIVEN the payment providers a sandbox cannot tell test from live', () => {
-    const NO_CHECK_PROVIDER_TEST_IDS = [
-      ['Cashfree', INTEGRATIONS_CASHFREE_TEST_ID],
-      ['Flutterwave', INTEGRATIONS_FLUTTERWAVE_TEST_ID],
-      ['Moneyhash', INTEGRATIONS_MONEYHASH_TEST_ID],
-    ]
-
+  describe('GIVEN Moneyhash, which a sandbox refuses', () => {
     const prepareCommunityTab = async (
       paymentProviders: NonNullable<
         IntegrationsSettingQuery['paymentProviders']
@@ -951,29 +943,28 @@ describe('Integrations', () => {
     }
 
     describe('WHEN the organization is a production one', () => {
-      it.each(NO_CHECK_PROVIDER_TEST_IDS)('THEN should list %s', async (_, testId) => {
+      it('THEN should list it', async () => {
         await prepareCommunityTab()
 
-        expect(screen.getByTestId(testId)).toBeInTheDocument()
+        expect(screen.getByTestId(INTEGRATIONS_MONEYHASH_TEST_ID)).toBeInTheDocument()
       })
     })
 
     describe('WHEN the organization is a sandbox', () => {
-      it.each(NO_CHECK_PROVIDER_TEST_IDS)('THEN should hide %s', async (_, testId) => {
+      it('THEN should hide it', async () => {
         mockIsSandbox = true
 
         await prepareCommunityTab()
 
-        expect(screen.queryByTestId(testId)).not.toBeInTheDocument()
+        expect(screen.queryByTestId(INTEGRATIONS_MONEYHASH_TEST_ID)).not.toBeInTheDocument()
       })
 
-      it('THEN should keep a provider that is already connected', async () => {
+      it('THEN should keep it once already connected', async () => {
         mockIsSandbox = true
 
-        await prepareCommunityTab([{ __typename: 'CashfreeProvider', id: 'cashfree-123' }])
+        await prepareCommunityTab([{ __typename: 'MoneyhashProvider', id: 'moneyhash-123' }])
 
-        expect(screen.getByTestId(INTEGRATIONS_CASHFREE_TEST_ID)).toBeInTheDocument()
-        expect(screen.queryByTestId(INTEGRATIONS_MONEYHASH_TEST_ID)).not.toBeInTheDocument()
+        expect(screen.getByTestId(INTEGRATIONS_MONEYHASH_TEST_ID)).toBeInTheDocument()
       })
     })
   })

@@ -11,7 +11,7 @@ import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGrou
 import {
   applySandboxCredentialsError,
   SANDBOX_CREDENTIALS_ERROR_CONTEXT,
-  SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+  SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
 } from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
@@ -212,7 +212,7 @@ export const useAddFlutterwaveDialog = () => {
         formApi,
         errors,
         'secretKey',
-        SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+        SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
       )
     },
   })

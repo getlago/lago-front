@@ -98,8 +98,6 @@ export const INTEGRATIONS_SALESFORCE_TEST_ID = 'integrations-salesforce'
 export const INTEGRATIONS_SEGMENT_TEST_ID = 'integrations-segment'
 export const INTEGRATIONS_AGENT_STOREFRONT_TEST_ID = 'integrations-agent-storefront'
 export const INTEGRATIONS_QUICKBOOKS_TEST_ID = 'integrations-quickbooks'
-export const INTEGRATIONS_CASHFREE_TEST_ID = 'integrations-cashfree'
-export const INTEGRATIONS_FLUTTERWAVE_TEST_ID = 'integrations-flutterwave'
 export const INTEGRATIONS_MONEYHASH_TEST_ID = 'integrations-moneyhash'
 
 gql`
@@ -236,8 +234,6 @@ const Integrations = () => {
   const hasFlutterwaveIntegration = data?.paymentProviders?.collection?.some(
     (provider) => provider?.__typename === 'FlutterwaveProvider',
   )
-  const showCashfree = !isSandbox || !!hasCashfreeIntegration
-  const showFlutterwave = !isSandbox || !!hasFlutterwaveIntegration
   const showMoneyhash = !isSandbox || !!hasMoneyhashIntegration
   const hasTaxManagement = !!hasBillingEntitiesWithTaxManagement
   const hasAccessToAvalaraPremiumIntegration = !!premiumIntegrations?.includes(
@@ -896,69 +892,63 @@ const Integrations = () => {
                           }}
                         />
                       )}
-                      {showCashfree && (
-                        <Selector
-                          fullWidth
-                          data-test={INTEGRATIONS_CASHFREE_TEST_ID}
-                          title={translate('text_1727619878796wmgcntkfycn')}
-                          subtitle={translate('text_634ea0ecc6147de10ddb6631')}
-                          icon={
-                            <Avatar size="big" variant="connector-full">
-                              <Cashfree />
-                            </Avatar>
+                      <Selector
+                        fullWidth
+                        title={translate('text_1727619878796wmgcntkfycn')}
+                        subtitle={translate('text_634ea0ecc6147de10ddb6631')}
+                        icon={
+                          <Avatar size="big" variant="connector-full">
+                            <Cashfree />
+                          </Avatar>
+                        }
+                        endContent={getEndContent({
+                          showConnectedBadge: hasCashfreeIntegration,
+                        })}
+                        hoverActions={getHoverActions(
+                          hasCashfreeIntegration,
+                          generatePath(CASHFREE_INTEGRATION_ROUTE, {
+                            integrationGroup: IntegrationsTabsOptionsEnum.Community,
+                          }),
+                        )}
+                        onClick={() => {
+                          if (hasCashfreeIntegration) {
+                            navigate(
+                              generatePath(CASHFREE_INTEGRATION_ROUTE, {
+                                integrationGroup: IntegrationsTabsOptionsEnum.Community,
+                              }),
+                            )
+                          } else {
+                            openAddCashfreeDialog()
                           }
-                          endContent={getEndContent({
-                            showConnectedBadge: hasCashfreeIntegration,
-                          })}
-                          hoverActions={getHoverActions(
-                            hasCashfreeIntegration,
-                            generatePath(CASHFREE_INTEGRATION_ROUTE, {
-                              integrationGroup: IntegrationsTabsOptionsEnum.Community,
-                            }),
-                          )}
-                          onClick={() => {
-                            if (hasCashfreeIntegration) {
-                              navigate(
-                                generatePath(CASHFREE_INTEGRATION_ROUTE, {
-                                  integrationGroup: IntegrationsTabsOptionsEnum.Community,
-                                }),
-                              )
-                            } else {
-                              openAddCashfreeDialog()
-                            }
-                          }}
-                        />
-                      )}
-                      {showFlutterwave && (
-                        <Selector
-                          data-test={INTEGRATIONS_FLUTTERWAVE_TEST_ID}
-                          title={translate('text_1749724395108m0swrna0zt4')}
-                          subtitle={translate('text_634ea0ecc6147de10ddb6631')}
-                          icon={
-                            <Avatar size="big" variant="connector-full" className="bg-white">
-                              <Flutterwave />
-                            </Avatar>
-                          }
-                          endContent={getEndContent({
-                            showConnectedBadge: hasFlutterwaveIntegration,
-                          })}
-                          hoverActions={getHoverActions(
-                            hasFlutterwaveIntegration,
-                            FLUTTERWAVE_INTEGRATION_ROUTE,
-                          )}
-                          onClick={() => {
-                            if (hasFlutterwaveIntegration) {
-                              navigate(FLUTTERWAVE_INTEGRATION_ROUTE)
-                            } else {
-                              const element = document.activeElement as HTMLElement
+                        }}
+                      />
+                      <Selector
+                        title={translate('text_1749724395108m0swrna0zt4')}
+                        subtitle={translate('text_634ea0ecc6147de10ddb6631')}
+                        icon={
+                          <Avatar size="big" variant="connector-full" className="bg-white">
+                            <Flutterwave />
+                          </Avatar>
+                        }
+                        endContent={getEndContent({
+                          showConnectedBadge: hasFlutterwaveIntegration,
+                        })}
+                        hoverActions={getHoverActions(
+                          hasFlutterwaveIntegration,
+                          FLUTTERWAVE_INTEGRATION_ROUTE,
+                        )}
+                        onClick={() => {
+                          if (hasFlutterwaveIntegration) {
+                            navigate(FLUTTERWAVE_INTEGRATION_ROUTE)
+                          } else {
+                            const element = document.activeElement as HTMLElement
 
-                              element.blur && element.blur()
-                              openAddFlutterwaveDialog()
-                            }
-                          }}
-                          fullWidth
-                        />
-                      )}
+                            element.blur && element.blur()
+                            openAddFlutterwaveDialog()
+                          }
+                        }}
+                        fullWidth
+                      />
                       <Selector
                         fullWidth
                         title={translate('text_657078c28394d6b1ae1b9713')}

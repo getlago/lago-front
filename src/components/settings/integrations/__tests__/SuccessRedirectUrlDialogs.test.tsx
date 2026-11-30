@@ -3,6 +3,7 @@ import { ReactNode } from 'react'
 
 import {
   SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE,
+  SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
   SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE,
   SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
   SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
@@ -417,16 +418,10 @@ const SANDBOX_REFUSALS = [
     message: SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE,
   },
   {
-    type: 'Cashfree' as const,
-    mock: mockUpdateCashfreeProvider,
-    field: 'clientSecret',
-    message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
-  },
-  {
     type: 'Flutterwave' as const,
     mock: mockUpdateFlutterwaveProvider,
     field: 'secretKey',
-    message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+    message: SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
   },
   {
     type: 'Moneyhash' as const,

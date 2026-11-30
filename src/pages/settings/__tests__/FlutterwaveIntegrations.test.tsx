@@ -8,18 +8,8 @@ import {
   renderIntegrationPage,
 } from './integrationTestHelpers'
 
-import FlutterwaveIntegrations, {
-  FLUTTERWAVE_INTEGRATIONS_ADD_BUTTON_TEST_ID,
-} from '../FlutterwaveIntegrations'
+import FlutterwaveIntegrations from '../FlutterwaveIntegrations'
 
-let mockIsSandbox = false
-
-jest.mock('~/hooks/useSandbox', () => ({
-  useSandbox: () => ({ isSandbox: mockIsSandbox, productionPath: null }),
-}))
-jest.mock('~/hooks/usePermissions', () => ({
-  usePermissions: () => ({ hasPermissions: () => true }),
-}))
 jest.mock('~/components/settings/integrations/AddFlutterwaveDialog', () => ({
   useAddFlutterwaveDialog: () => ({ openAddFlutterwaveDialog: jest.fn() }),
 }))
@@ -60,46 +50,6 @@ describe('FlutterwaveIntegrations', () => {
 
       expect(screen.queryByText('Test Connection')).not.toBeInTheDocument()
       expect(container.querySelector('.animate-pulse')).toBeInTheDocument()
-    })
-  })
-
-  describe('GIVEN the organization can create integrations', () => {
-    const renderLoadedPage = async (): Promise<void> => {
-      await renderIntegrationPage(FlutterwaveIntegrations, {
-        mocks: createPaymentProviderListMock(
-          GetFlutterwaveIntegrationsListDocument,
-          ProviderTypeEnum.Flutterwave,
-          'FlutterwaveProvider',
-        ),
-      })
-
-      await waitFor(() => {
-        expect(screen.getByText('Test Connection')).toBeInTheDocument()
-      })
-    }
-
-    afterEach(() => {
-      mockIsSandbox = false
-    })
-
-    describe('WHEN the organization is a production one', () => {
-      it('THEN offers to add a connection', async () => {
-        await renderLoadedPage()
-
-        expect(screen.getByTestId(FLUTTERWAVE_INTEGRATIONS_ADD_BUTTON_TEST_ID)).toBeInTheDocument()
-      })
-    })
-
-    describe('WHEN the organization is a sandbox', () => {
-      it('THEN does not offer to add a connection, which a sandbox refuses', async () => {
-        mockIsSandbox = true
-
-        await renderLoadedPage()
-
-        expect(
-          screen.queryByTestId(FLUTTERWAVE_INTEGRATIONS_ADD_BUTTON_TEST_ID),
-        ).not.toBeInTheDocument()
-      })
     })
   })
 })

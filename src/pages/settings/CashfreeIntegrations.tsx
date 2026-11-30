@@ -20,7 +20,6 @@ import {
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { usePermissions } from '~/hooks/usePermissions'
-import { useSandbox } from '~/hooks/useSandbox'
 import Cashfree from '~/public/images/cashfree.svg'
 import { MenuPopper, PopperOpener } from '~/styles'
 
@@ -48,12 +47,9 @@ gql`
   ${AddCashfreeProviderDialogFragmentDoc}
 `
 
-export const CASHFREE_INTEGRATIONS_ADD_BUTTON_TEST_ID = 'cashfree-integrations-add-button'
-
 const CashfreeIntegrations = () => {
   const navigate = useNavigate()
   const { hasPermissions } = usePermissions()
-  const { isSandbox } = useSandbox()
   const { openAddCashfreeDialog } = useAddCashfreeDialog()
   const { openDeleteCashfreeIntegrationDialog } = useDeleteCashfreeIntegrationDialog()
   const { translate } = useInternationalization()
@@ -71,7 +67,7 @@ const CashfreeIntegrations = () => {
           )
       : undefined
 
-  const canCreateIntegration = hasPermissions(['organizationIntegrationsCreate']) && !isSandbox
+  const canCreateIntegration = hasPermissions(['organizationIntegrationsCreate'])
   const canEditIntegration = hasPermissions(['organizationIntegrationsUpdate'])
   const canDeleteIntegration = hasPermissions(['organizationIntegrationsDelete'])
 
@@ -101,7 +97,6 @@ const CashfreeIntegrations = () => {
               label: translate('text_65846763e6140b469140e235'),
               variant: 'primary',
               hidden: !canCreateIntegration,
-              dataTest: CASHFREE_INTEGRATIONS_ADD_BUTTON_TEST_ID,
               onClick: () => {
                 openAddCashfreeDialog()
               },
