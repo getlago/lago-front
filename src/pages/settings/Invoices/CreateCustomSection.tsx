@@ -121,21 +121,17 @@ const CreateInvoiceCustomSection = () => {
           className="flex min-h-full flex-col"
           onSubmit={handleSubmit}
         >
-          <CenteredPage.Header>
-            <Typography variant="bodyHl" color="textSecondary" noWrap>
-              {isEdition
+          <CenteredPage.Header
+            title={
+              isEdition
                 ? translate('text_1733841825248s6mxx67rsw7')
-                : translate('text_1732553358445p5bxpiijc65')}
-            </Typography>
-            <Button
-              variant="quaternary"
-              icon="close"
-              data-test={CREATE_CUSTOM_SECTION_CLOSE_BUTTON_TEST_ID}
-              onClick={() =>
-                isDirty ? openDirtyAttributesWarning() : navigate(INVOICE_SETTINGS_ROUTE)
-              }
-            />
-          </CenteredPage.Header>
+                : translate('text_1732553358445p5bxpiijc65')
+            }
+            onClose={() =>
+              isDirty ? openDirtyAttributesWarning() : navigate(INVOICE_SETTINGS_ROUTE)
+            }
+            closeButtonProps={{ 'data-test': CREATE_CUSTOM_SECTION_CLOSE_BUTTON_TEST_ID }}
+          />
 
           <CenteredPage.Container>
             {loading ? (

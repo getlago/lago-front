@@ -489,19 +489,13 @@ const CreateSubscription = () => {
     <>
       <form className="contents" onSubmit={handleFormSubmit}>
         <CenteredPage.Wrapper>
-          <CenteredPage.Header>
-            <Typography variant="bodyHl" color="textSecondary" noWrap>
-              {pageHeaderTitle}
-            </Typography>
-            {!isRunningInSalesForceIframe && !isRunningInIframeContext && (
-              <Button
-                variant="quaternary"
-                icon="close"
-                onClick={handleClose}
-                data-test="close-create-subscription-button"
-              />
-            )}
-          </CenteredPage.Header>
+          <CenteredPage.Header
+            title={pageHeaderTitle}
+            onClose={
+              !isRunningInSalesForceIframe && !isRunningInIframeContext ? handleClose : undefined
+            }
+            closeButtonProps={{ 'data-test': 'close-create-subscription-button' }}
+          />
 
           <CenteredPage.Container>
             {!!subscriptionLoading && formType === FORM_TYPE_ENUM.edition ? (

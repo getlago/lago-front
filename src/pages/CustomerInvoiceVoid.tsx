@@ -178,13 +178,10 @@ const CustomerInvoiceVoid = () => {
   }
 
   const header = (
-    <CenteredPage.Header>
-      <Typography className="font-medium text-grey-700">
-        {translate('text_65269b43d4d2b15dd929a259')}
-      </Typography>
-
-      <Button variant="quaternary" icon="close" onClick={() => onClose()} />
-    </CenteredPage.Header>
+    <CenteredPage.Header
+      title={translate('text_65269b43d4d2b15dd929a259')}
+      onClose={() => onClose()}
+    />
   )
 
   if (error) {
