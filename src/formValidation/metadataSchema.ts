@@ -8,6 +8,7 @@ export enum MetadataErrorsEnum {
   uniqueness = 'uniqueness',
   maxLength = 'maxLength',
   required = 'required',
+  maxCount = 'maxCount',
 }
 
 export const metadataSchema = ({

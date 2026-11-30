@@ -59,11 +59,22 @@ jest.mock('../CatalogPlanMetadataSection', () => ({
   CatalogPlanMetadataSection: ({
     catalogPlanId,
     metadata,
+    loading,
+    hasError,
   }: {
     catalogPlanId: string
-    metadata: unknown[]
+    metadata?: unknown[]
+    loading?: boolean
+    hasError?: boolean
   }) => (
-    <div data-test="metadata-section" data-plan-id={catalogPlanId} data-count={metadata.length} />
+    <div
+      data-test="metadata-section"
+      data-plan-id={catalogPlanId}
+      data-count={metadata?.length}
+      data-loaded={String(metadata !== undefined)}
+      data-loading={String(loading)}
+      data-has-error={String(hasError)}
+    />
   ),
 }))
 
@@ -162,19 +173,40 @@ describe('CatalogPlanDetailsOverview', () => {
     expect(screen.getByTestId('nav')).toHaveAttribute('data-metadata-count', '2')
   })
 
-  it('GIVEN a plan without metadata THEN the nav count is 0 and the section gets an empty list', () => {
+  it('GIVEN an empty metadata list THEN the section gets an empty list and the nav shows 0', () => {
     mockParams.section = CatalogPlanOverviewSectionsEnum.metadata
     render(
       <CatalogPlanDetailsOverview
         currency={CurrencyEnum.Usd}
         isRateCardsLocked={false}
-        metadata={null}
+        metadata={[]}
       />,
       { wrapper: AllTheProviders },
     )
 
     expect(screen.getByTestId('metadata-section')).toHaveAttribute('data-count', '0')
+    expect(screen.getByTestId('metadata-section')).toHaveAttribute('data-loaded', 'true')
     expect(screen.getByTestId('nav')).toHaveAttribute('data-metadata-count', '0')
+  })
+
+  it('GIVEN the plan is not loaded THEN does not turn the missing metadata into an empty list', () => {
+    mockParams.section = CatalogPlanOverviewSectionsEnum.metadata
+    render(
+      <CatalogPlanDetailsOverview
+        currency={undefined}
+        isRateCardsLocked={false}
+        loading
+        hasError
+      />,
+      { wrapper: AllTheProviders },
+    )
+
+    const section = screen.getByTestId('metadata-section')
+
+    expect(section).toHaveAttribute('data-loaded', 'false')
+    expect(section).toHaveAttribute('data-loading', 'true')
+    expect(section).toHaveAttribute('data-has-error', 'true')
+    expect(screen.getByTestId('nav')).not.toHaveAttribute('data-metadata-count')
   })
 
   it('GIVEN an unknown section THEN falls back to the plan overview section', () => {

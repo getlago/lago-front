@@ -2413,8 +2413,6 @@ export type CreateCatalogPlanInput = {
   currency: CurrencyEnum;
   description?: InputMaybe<Scalars['String']['input']>;
   invoiceDisplayName?: InputMaybe<Scalars['String']['input']>;
-  /** Omit or null for none, [] to store an empty set. */
-  metadata?: InputMaybe<Array<MetadataInput>>;
   name: Scalars['String']['input'];
   taxCodes?: InputMaybe<Array<Scalars['String']['input']>>;
 };
@@ -19091,6 +19089,13 @@ export type GetCatalogPlanForDetailsQueryVariables = Exact<{
 export type GetCatalogPlanForDetailsQuery = { __typename?: 'Query', catalogPlan?: { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
 
 export type CatalogPlanMetadataForSectionFragment = { __typename?: 'CatalogPlan', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
+
+export type GetCatalogPlanMetadataForEditionQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type GetCatalogPlanMetadataForEditionQuery = { __typename?: 'Query', catalogPlan?: { __typename?: 'CatalogPlan', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
 
 export type UpdateCatalogPlanMetadataMutationVariables = Exact<{
   input: UpdateCatalogPlanInput;
@@ -50872,6 +50877,50 @@ export type GetCatalogPlanForDetailsQueryHookResult = ReturnType<typeof useGetCa
 export type GetCatalogPlanForDetailsLazyQueryHookResult = ReturnType<typeof useGetCatalogPlanForDetailsLazyQuery>;
 export type GetCatalogPlanForDetailsSuspenseQueryHookResult = ReturnType<typeof useGetCatalogPlanForDetailsSuspenseQuery>;
 export type GetCatalogPlanForDetailsQueryResult = Apollo.QueryResult<GetCatalogPlanForDetailsQuery, GetCatalogPlanForDetailsQueryVariables>;
+export const GetCatalogPlanMetadataForEditionDocument = gql`
+    query getCatalogPlanMetadataForEdition($id: ID!) {
+  catalogPlan(id: $id) {
+    id
+    ...CatalogPlanMetadataForSection
+  }
+}
+    ${CatalogPlanMetadataForSectionFragmentDoc}`;
+
+/**
+ * __useGetCatalogPlanMetadataForEditionQuery__
+ *
+ * To run a query within a React component, call `useGetCatalogPlanMetadataForEditionQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetCatalogPlanMetadataForEditionQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetCatalogPlanMetadataForEditionQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useGetCatalogPlanMetadataForEditionQuery(baseOptions: Apollo.QueryHookOptions<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables> & ({ variables: GetCatalogPlanMetadataForEditionQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>(GetCatalogPlanMetadataForEditionDocument, options);
+      }
+export function useGetCatalogPlanMetadataForEditionLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>(GetCatalogPlanMetadataForEditionDocument, options);
+        }
+// @ts-ignore
+export function useGetCatalogPlanMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>): Apollo.UseSuspenseQueryResult<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>;
+export function useGetCatalogPlanMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>): Apollo.UseSuspenseQueryResult<GetCatalogPlanMetadataForEditionQuery | undefined, GetCatalogPlanMetadataForEditionQueryVariables>;
+export function useGetCatalogPlanMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>(GetCatalogPlanMetadataForEditionDocument, options);
+        }
+export type GetCatalogPlanMetadataForEditionQueryHookResult = ReturnType<typeof useGetCatalogPlanMetadataForEditionQuery>;
+export type GetCatalogPlanMetadataForEditionLazyQueryHookResult = ReturnType<typeof useGetCatalogPlanMetadataForEditionLazyQuery>;
+export type GetCatalogPlanMetadataForEditionSuspenseQueryHookResult = ReturnType<typeof useGetCatalogPlanMetadataForEditionSuspenseQuery>;
+export type GetCatalogPlanMetadataForEditionQueryResult = Apollo.QueryResult<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>;
 export const UpdateCatalogPlanMetadataDocument = gql`
     mutation updateCatalogPlanMetadata($input: UpdateCatalogPlanInput!) {
   updateCatalogPlan(input: $input) {

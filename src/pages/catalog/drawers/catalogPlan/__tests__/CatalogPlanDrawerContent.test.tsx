@@ -74,8 +74,7 @@ describe('CatalogPlanDrawerContent', () => {
   ])('GIVEN the %s drawer THEN offers no metadata', (_, isEdit) => {
     renderHost({ isEdit })
 
-    expect(screen.queryByText('text_63fcc3218d35b9377840f59b')).not.toBeInTheDocument()
-    expect(screen.queryByText('text_6405cac5c833dcf18cad0196')).not.toBeInTheDocument()
+    expect(document.querySelector('[data-test*="metadata"]')).not.toBeInTheDocument()
   })
 
   describe('lock matrix', () => {

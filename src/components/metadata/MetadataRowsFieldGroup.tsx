@@ -21,7 +21,13 @@ type MetadataRowsFieldGroupProps = {
   addRowLabel: string
   addRowDataTest: string
   gridClassName: string
+  keyPlaceholder?: string
+  valuePlaceholder?: string
+  removeRowTooltip?: string
+  maxCountError?: string
 }
+
+export const METADATA_ROWS_MAX_COUNT_ERROR_TEST_ID = 'metadata-rows-max-count-error'
 
 const defaultValues: MetadataRowsValues = {
   metadata: [],
@@ -57,6 +63,9 @@ const getRowError = (errors: unknown): string => {
   )
 }
 
+const hasMaxCountError = (errors: unknown): boolean =>
+  isZodErrors(errors) && errors.some(({ message }) => message === MetadataErrorsEnum.maxCount)
+
 export const MetadataRowsFieldGroup = withFieldGroup({
   defaultValues,
   props: defaultProps,
@@ -70,6 +79,10 @@ export const MetadataRowsFieldGroup = withFieldGroup({
     addRowLabel,
     addRowDataTest,
     gridClassName,
+    keyPlaceholder,
+    valuePlaceholder,
+    removeRowTooltip,
+    maxCountError,
   }) {
     const { translate } = useInternationalization()
 
@@ -106,7 +119,10 @@ export const MetadataRowsFieldGroup = withFieldGroup({
               >
                 <field.TextInputField
                   silentError={!hasCustomError}
-                  placeholder={translate(isKey ? KEY_PLACEHOLDER : VALUE_PLACEHOLDER)}
+                  placeholder={
+                    (isKey ? keyPlaceholder : valuePlaceholder) ??
+                    translate(isKey ? KEY_PLACEHOLDER : VALUE_PLACEHOLDER)
+                  }
                   displayErrorText={false}
                 />
               </Tooltip>
@@ -138,7 +154,7 @@ export const MetadataRowsFieldGroup = withFieldGroup({
                   <Tooltip
                     className="flex items-center"
                     placement="top-end"
-                    title={translate(REMOVE_ROW_TOOLTIP)}
+                    title={removeRowTooltip ?? translate(REMOVE_ROW_TOOLTIP)}
                   >
                     <Button
                       variant="quaternary"
@@ -150,6 +166,13 @@ export const MetadataRowsFieldGroup = withFieldGroup({
                 </React.Fragment>
               ))}
             </div>
+            {!!maxCountError && hasMaxCountError(field.state.meta.errors) && (
+              <div className="mt-2" data-test={METADATA_ROWS_MAX_COUNT_ERROR_TEST_ID}>
+                <Typography variant="caption" color="danger600">
+                  {maxCountError}
+                </Typography>
+              </div>
+            )}
             <Button
               className={field.state.value.length > 0 ? 'mt-4' : undefined}
               startIcon="plus"

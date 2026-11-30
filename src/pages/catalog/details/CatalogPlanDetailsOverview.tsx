@@ -20,9 +20,10 @@ const isOverviewSection = (value?: string): value is CatalogPlanOverviewSections
 
 type CatalogPlanDetailsOverviewComponentProps = {
   currency: CurrencyEnum | undefined
-  metadata?: Array<{ key: string; value?: string | null }> | null
+  metadata?: Array<{ key: string; value?: string | null }>
   rateCardsCount?: number
   loading?: boolean
+  hasError?: boolean
   isRateCardsLocked: boolean
 }
 
@@ -31,6 +32,7 @@ export const CatalogPlanDetailsOverview = ({
   metadata,
   rateCardsCount,
   loading = false,
+  hasError = false,
   isRateCardsLocked,
 }: CatalogPlanDetailsOverviewComponentProps): JSX.Element => {
   const { catalogPlanId = '', section } = useParams()
@@ -62,7 +64,14 @@ export const CatalogPlanDetailsOverview = ({
 
   const renderSection = (): ReactNode => {
     if (activeSection === CatalogPlanOverviewSectionsEnum.metadata) {
-      return <CatalogPlanMetadataSection catalogPlanId={catalogPlanId} metadata={metadata ?? []} />
+      return (
+        <CatalogPlanMetadataSection
+          catalogPlanId={catalogPlanId}
+          metadata={metadata}
+          loading={loading}
+          hasError={hasError}
+        />
+      )
     }
 
     if (activeSection === CatalogPlanOverviewSectionsEnum.rateCards) {
@@ -87,7 +96,7 @@ export const CatalogPlanDetailsOverview = ({
       <CatalogPlanOverviewNav
         catalogPlanId={catalogPlanId}
         activeSection={activeSection}
-        metadataCount={metadata?.length ?? 0}
+        metadataCount={metadata?.length}
         rateCardsCount={rateCardsCount}
         loading={loading}
       />

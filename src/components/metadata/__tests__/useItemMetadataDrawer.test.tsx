@@ -1,6 +1,6 @@
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createRef, ReactNode } from 'react'
+import { ReactNode } from 'react'
 
 import { render } from '~/test-utils'
 
@@ -9,33 +9,38 @@ import {
   ITEM_METADATA_VALUE_MAX_LENGTH,
   MAX_ITEM_METADATA_COUNT,
 } from '../constants'
+import { METADATA_ROWS_MAX_COUNT_ERROR_TEST_ID } from '../MetadataRowsFieldGroup'
 import {
-  ItemMetadataDrawer,
-  ItemMetadataDrawerLabelKeys,
-  ItemMetadataDrawerRef,
-} from '../ItemMetadataDrawer'
+  ITEM_METADATA_DRAWER_DELETE_ALL_TEST_ID,
+  ITEM_METADATA_DRAWER_SAVE_TEST_ID,
+  ItemMetadataDrawerCopy,
+  useItemMetadataDrawer,
+} from '../useItemMetadataDrawer'
 
-const SAVE_BUTTON_TEST_ID = 'item-metadata-drawer-save'
+const SAVE_BUTTON_TEST_ID = ITEM_METADATA_DRAWER_SAVE_TEST_ID
 
 // Readable labels keyed by the real translation keys the component uses, so
 // assertions never reference raw translation keys.
 const LABELS: Record<string, string> = {
   text_63fcc3218d35b9377840f59b: 'Metadata', // title / add
   text_6405cac5c833dcf18cad0196: 'Add metadata', // save label (add mode)
-  text_17295436903260tlyb1gp1i7: 'Save', // save label (edit mode)
+  text_17295436903260tlyb1gp1i7: 'Save edits', // save label (edit mode)
+  text_63fcc3218d35b9377840f5a3: 'Key',
+  text_63fcc3218d35b9377840f5ab: 'Value',
   text_1784637373017e1som6d92em: 'Delete all',
   text_6411e6b530cb47007488b027: 'Cancel',
-  create_title: 'Create metadata',
-  edit_title: 'Edit metadata',
-  create_submit: 'Create metadata',
-  key_placeholder: 'Type a key',
-  value_placeholder: 'Type a value',
-  remove_tooltip: 'Delete metadata',
+  text_63fcc3218d35b9377840f5a7: 'Enter a key',
+  text_63fcc3218d35b9377840f5af: 'Enter a value',
+  text_63fcc3218d35b9377840f5e1: 'Remove metadata',
+  text_63fcc3218d35b9377840f5d9: 'Key must be a string under {{max}} characters',
+  text_63fcc3218d35b9377840f5e5: 'Value must be a string of {{max}} characters maximum',
+  text_1796053200138uj11ayu2c83: 'You can store up to {{max}} metadata pairs.',
 }
 
 jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({
-    translate: (key: string) => LABELS[key] ?? key,
+    translate: (key: string, data?: Record<string, unknown>) =>
+      (LABELS[key] ?? key).replace('{{max}}', String(data?.max)),
   }),
 }))
 
@@ -86,7 +91,7 @@ const CapturedDrawer = () => (
   </form>
 )
 
-describe('ItemMetadataDrawer', () => {
+describe('useItemMetadataDrawer', () => {
   beforeEach(() => {
     capturedConfig = undefined
     capturedDialogConfig = undefined
@@ -95,26 +100,31 @@ describe('ItemMetadataDrawer', () => {
     mockDialogOpen.mockClear()
   })
 
+  type DrawerApi = ReturnType<typeof useItemMetadataDrawer>
+
   const renderDrawer = ({
     onSave = jest.fn(),
     onDelete,
-    labelKeys,
+    copy,
   }: {
     onSave?: jest.Mock
     onDelete?: jest.Mock
-    labelKeys?: ItemMetadataDrawerLabelKeys
+    copy?: ItemMetadataDrawerCopy
   } = {}) => {
-    const ref = createRef<ItemMetadataDrawerRef>()
+    const ref: { current: DrawerApi | undefined } = { current: undefined }
 
-    render(
-      <ItemMetadataDrawer
-        ref={ref}
-        description="Store pairs on this plan."
-        labelKeys={labelKeys}
-        onSave={onSave}
-        onDelete={onDelete}
-      />,
-    )
+    const Host = () => {
+      ref.current = useItemMetadataDrawer({
+        description: 'Store pairs on this plan.',
+        copy,
+        onSave,
+        onDelete,
+      })
+
+      return null
+    }
+
+    render(<Host />)
 
     return { ref, onSave, onDelete }
   }
@@ -157,48 +167,115 @@ describe('ItemMetadataDrawer', () => {
     })
   })
 
-  describe('GIVEN custom label keys', () => {
-    const labelKeys: ItemMetadataDrawerLabelKeys = {
-      addTitle: 'create_title',
-      editTitle: 'edit_title',
-      addSubmit: 'create_submit',
-      keyPlaceholder: 'key_placeholder',
-      valuePlaceholder: 'value_placeholder',
-      removeTooltip: 'remove_tooltip',
+  describe('GIVEN no copy overrides (v1 plan copy)', () => {
+    it('WHEN opened in add mode THEN keeps the default title, submit label, placeholders and tooltip', () => {
+      const { ref } = renderDrawer({ onDelete: jest.fn() })
+
+      act(() => ref.current?.openDrawer())
+      render(<CapturedDrawer />)
+
+      expect(capturedConfig?.title).toBe('Metadata')
+      expect(screen.getByTestId(SAVE_BUTTON_TEST_ID)).toHaveTextContent('Add metadata')
+      expect(screen.getByPlaceholderText('Enter a key')).toBeInTheDocument()
+      expect(screen.getByPlaceholderText('Enter a value')).toBeInTheDocument()
+      expect(screen.getByLabelText('Remove metadata')).toBeInTheDocument()
+    })
+
+    it('WHEN opened in edit mode THEN keeps the default title and Save label', () => {
+      const { ref } = renderDrawer()
+
+      act(() => ref.current?.openDrawer({ metadata: [{ key: 'a', value: 'b' }] }))
+      render(<CapturedDrawer />)
+
+      expect(capturedConfig?.title).toBe('Metadata')
+      expect(screen.getByTestId(SAVE_BUTTON_TEST_ID)).toHaveTextContent('Save edits')
+    })
+  })
+
+  describe('GIVEN a copy set', () => {
+    const copy: ItemMetadataDrawerCopy = {
+      addTitle: 'Create metadata',
+      editTitle: 'Edit metadata',
+      addSubmitLabel: 'Create metadata',
+      tableLabel: 'Metadata key/value',
+      keyPlaceholder: 'Type a key',
+      valuePlaceholder: 'Type a value',
+      removeRowTooltip: 'Delete metadata',
     }
 
-    it('WHEN opened in add mode THEN should use the create title, heading and submit label', () => {
-      const { ref } = renderDrawer({ labelKeys })
+    it('WHEN opened in add mode THEN uses the create title and submit label and the table copy', () => {
+      const { ref } = renderDrawer({ copy })
 
       act(() => ref.current?.openDrawer())
       render(<CapturedDrawer />)
 
       expect(capturedConfig?.title).toBe('Create metadata')
-      expect(
-        screen.getByText('Create metadata', { selector: 'h1, h2, h3, h4, p, div' }),
-      ).toBeInTheDocument()
+      expect(screen.getAllByText('Create metadata').length).toBeGreaterThan(1)
       expect(screen.getByTestId(SAVE_BUTTON_TEST_ID)).toHaveTextContent('Create metadata')
+      expect(screen.getByText('Metadata key/value')).toBeInTheDocument()
+      expect(screen.getByPlaceholderText('Type a key')).toBeInTheDocument()
+      expect(screen.getByPlaceholderText('Type a value')).toBeInTheDocument()
+      expect(screen.getByLabelText('Delete metadata')).toBeInTheDocument()
     })
 
-    it('WHEN opened in edit mode THEN should use the edit title, heading and edit submit label', () => {
-      const { ref } = renderDrawer({ labelKeys })
+    it('WHEN opened in edit mode THEN uses the edit title and Save edits, with no delete-all', () => {
+      const { ref } = renderDrawer({ copy })
 
       act(() => ref.current?.openDrawer({ metadata: [{ key: 'a', value: 'b' }] }))
       render(<CapturedDrawer />)
 
       expect(capturedConfig?.title).toBe('Edit metadata')
-      expect(screen.getAllByText('Edit metadata').length).toBeGreaterThan(0)
-      expect(screen.getByTestId(SAVE_BUTTON_TEST_ID)).toHaveTextContent('Save')
+      expect(screen.getByText('Edit metadata')).toBeInTheDocument()
+      expect(screen.getByTestId(SAVE_BUTTON_TEST_ID)).toHaveTextContent('Save edits')
+      expect(screen.getByText('Key')).toBeInTheDocument()
+      expect(screen.getByText('Metadata key/value')).toBeInTheDocument()
+      expect(screen.queryByTestId(ITEM_METADATA_DRAWER_DELETE_ALL_TEST_ID)).not.toBeInTheDocument()
     })
+  })
 
-    it('THEN should use the custom placeholders', () => {
-      const { ref } = renderDrawer({ labelKeys })
+  describe('GIVEN the metadata limits are exceeded', () => {
+    const submitWith = async (metadata: Array<{ key: string; value: string }>) => {
+      const user = userEvent.setup()
+      const { ref } = renderDrawer({ onSave: jest.fn() })
 
-      act(() => ref.current?.openDrawer())
+      act(() => ref.current?.openDrawer({ metadata }))
       render(<CapturedDrawer />)
 
-      expect(screen.getByPlaceholderText('Type a key')).toBeInTheDocument()
-      expect(screen.getByPlaceholderText('Type a value')).toBeInTheDocument()
+      await user.click(screen.getByTestId(SAVE_BUTTON_TEST_ID))
+    }
+
+    it('WHEN a key has 101 characters THEN shows the key length error', async () => {
+      await submitWith([{ key: 'k'.repeat(101), value: 'v' }])
+
+      expect(
+        await screen.findByLabelText('Key must be a string under 100 characters'),
+      ).toBeInTheDocument()
+    })
+
+    it('WHEN a value has 256 characters THEN shows the value length error', async () => {
+      await submitWith([{ key: 'k', value: 'v'.repeat(256) }])
+
+      expect(
+        await screen.findByLabelText('Value must be a string of 255 characters maximum'),
+      ).toBeInTheDocument()
+    })
+
+    it('WHEN 51 rows are submitted THEN shows the max count error', async () => {
+      await submitWith(
+        Array.from({ length: 51 }, (_, index) => ({ key: `key_${index}`, value: 'value' })),
+      )
+
+      expect(await screen.findByTestId(METADATA_ROWS_MAX_COUNT_ERROR_TEST_ID)).toHaveTextContent(
+        'You can store up to 50 metadata pairs.',
+      )
+    })
+
+    it('WHEN 50 rows are submitted THEN shows no max count error', async () => {
+      await submitWith(
+        Array.from({ length: 50 }, (_, index) => ({ key: `key_${index}`, value: 'value' })),
+      )
+
+      expect(screen.queryByTestId(METADATA_ROWS_MAX_COUNT_ERROR_TEST_ID)).not.toBeInTheDocument()
     })
   })
 
@@ -221,7 +298,7 @@ describe('ItemMetadataDrawer', () => {
       act(() => ref.current?.openDrawer(values))
       render(<CapturedDrawer />)
 
-      expect(screen.getByTestId(SAVE_BUTTON_TEST_ID)).toHaveTextContent('Save')
+      expect(screen.getByTestId(SAVE_BUTTON_TEST_ID)).toHaveTextContent('Save edits')
     })
 
     it('THEN should render the delete button when onDelete is provided', () => {
@@ -487,16 +564,6 @@ describe('ItemMetadataDrawer', () => {
         expect(onDelete).toHaveBeenCalledTimes(1)
       })
       expect(mockClose).not.toHaveBeenCalled()
-    })
-  })
-
-  describe('GIVEN closeDrawer is called imperatively', () => {
-    it('THEN should close the drawer', () => {
-      const { ref } = renderDrawer()
-
-      act(() => ref.current?.closeDrawer())
-
-      expect(mockClose).toHaveBeenCalled()
     })
   })
 })

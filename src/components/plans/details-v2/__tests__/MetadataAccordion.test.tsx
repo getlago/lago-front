@@ -1,32 +1,36 @@
 import { MockedProvider } from '@apollo/client/testing'
 import NiceModal from '@ebay/nice-modal-react'
-import { act, render, screen } from '@testing-library/react'
+import { act, configure, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ReactNode } from 'react'
 
 import { FORM_DIALOG_NAME } from '~/components/dialogs/const'
 import FormDialog from '~/components/dialogs/FormDialog'
+import { MAX_ITEM_METADATA_COUNT } from '~/components/metadata/constants'
 
 import { planDetailsV2Fixture } from './fixtures'
 
-import { MetadataAccordion } from '../accordions/MetadataAccordion'
+import { ADD_PLAN_METADATA_V2_TEST_ID, MetadataAccordion } from '../accordions/MetadataAccordion'
 
 NiceModal.register(FORM_DIALOG_NAME, FormDialog)
 
+configure({ testIdAttribute: 'data-test' })
+
 // ── Drawer mock ────────────────────────────────────────────────────────────────
 const mockOpenDrawer = jest.fn()
-const mockCloseDrawer = jest.fn()
+let mockDrawerProps: {
+  copy?: unknown
+  onSave: (values: { metadata: Array<{ key: string; value: string }> }) => unknown
+  onDelete?: () => unknown
+} = { onSave: jest.fn() }
 
-jest.mock('~/components/metadata/ItemMetadataDrawer', () => {
-  const { forwardRef, useImperativeHandle } = jest.requireActual('react')
+jest.mock('~/components/metadata/useItemMetadataDrawer', () => ({
+  useItemMetadataDrawer: (props: typeof mockDrawerProps) => {
+    mockDrawerProps = props
 
-  const ItemMetadataDrawer = forwardRef((_props: unknown, ref: unknown) => {
-    useImperativeHandle(ref, () => ({ openDrawer: mockOpenDrawer, closeDrawer: mockCloseDrawer }))
-    return null
-  })
-
-  return { __esModule: true, ItemMetadataDrawer }
-})
+    return { openDrawer: mockOpenDrawer }
+  },
+}))
 
 // ── Hook mocks ─────────────────────────────────────────────────────────────────
 const mockSetFieldValue = jest.fn()
@@ -88,7 +92,6 @@ describe('MetadataAccordion', () => {
     capturedDialogConfig = undefined
     mockDialogOpen.mockClear()
     mockOpenDrawer.mockClear()
-    mockCloseDrawer.mockClear()
     mockSetFieldValue.mockClear()
     mockApplyAndSubmit.mockReset().mockImplementation((mutate: () => void) => {
       mutate()
@@ -199,5 +202,50 @@ describe('MetadataAccordion', () => {
     expect(
       screen.getByRole('button', { name: 'text_6405cac5c833dcf18cad0196' }),
     ).toBeInTheDocument()
+  })
+
+  it('hands the drawer the v1 copy (no overrides) and wires save and delete-all to the plan update', async () => {
+    render(<MetadataAccordion plan={planWithMetadata} />, { wrapper: Wrapper })
+
+    expect(mockDrawerProps.copy).toBeUndefined()
+
+    await act(async () => {
+      await mockDrawerProps.onSave({ metadata: [{ key: 'a', value: 'b' }] })
+    })
+
+    expect(mockSetFieldValue).toHaveBeenCalledWith('metadata', [{ key: 'a', value: 'b' }])
+
+    await act(async () => {
+      await mockDrawerProps.onDelete?.()
+    })
+
+    expect(mockSetFieldValue).toHaveBeenCalledWith('metadata', [])
+  })
+
+  describe('GIVEN the pair cap', () => {
+    const buildPlan = (count: number) => ({
+      ...planDetailsV2Fixture,
+      metadata: Array.from({ length: count }, (_, index) => ({
+        __typename: 'ItemMetadata' as const,
+        key: `key_${index}`,
+        value: 'value',
+      })),
+    })
+
+    it('WHEN the plan has 49 pairs THEN the Add action is enabled', () => {
+      render(<MetadataAccordion plan={buildPlan(MAX_ITEM_METADATA_COUNT - 1)} />, {
+        wrapper: Wrapper,
+      })
+
+      expect(screen.getByTestId(ADD_PLAN_METADATA_V2_TEST_ID)).toBeEnabled()
+    })
+
+    it('WHEN the plan has 50 pairs THEN the Add action is disabled', () => {
+      render(<MetadataAccordion plan={buildPlan(MAX_ITEM_METADATA_COUNT)} />, {
+        wrapper: Wrapper,
+      })
+
+      expect(screen.getByTestId(ADD_PLAN_METADATA_V2_TEST_ID)).toBeDisabled()
+    })
   })
 })

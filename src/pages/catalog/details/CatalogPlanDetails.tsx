@@ -135,7 +135,8 @@ const CatalogPlanDetails = (): JSX.Element => {
               <DetailsPage.Container className="pb-0 pt-6">
                 <CatalogPlanDetailsOverview
                   currency={catalogPlan?.currency}
-                  metadata={catalogPlan?.metadata}
+                  metadata={catalogPlan ? (catalogPlan.metadata ?? []) : undefined}
+                  hasError={!!error}
                   rateCardsCount={catalogPlan?.appliedRateCardsCount}
                   isRateCardsLocked={catalogPlan?.attachedToContracts !== false}
                   loading={loading}
