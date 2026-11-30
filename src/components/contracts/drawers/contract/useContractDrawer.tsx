@@ -3,6 +3,11 @@ import { revalidateLogic } from '@tanstack/react-form'
 import { useRef } from 'react'
 import { generatePath, useParams } from 'react-router'
 
+import { PUBLISH_CONTRACT_ACTION_LABEL_KEY } from '~/components/contracts/usePublishContract'
+import {
+  DropdownActionButton,
+  DropdownActionButtonRef,
+} from '~/components/designSystem/DropdownActionButton'
 import { useCreateMore } from '~/components/drawers/createMore/useCreateMore'
 import { useFormDrawer } from '~/components/drawers/useDrawer'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
@@ -19,6 +24,10 @@ import { useAppForm } from '~/hooks/forms/useAppform'
 import { buildCreateContractInput } from './buildContractInput'
 import {
   buildContractFormDefaults,
+  CONTRACT_DRAWER_DRAFT_SUCCESS_KEY,
+  CONTRACT_DRAWER_PUBLISH_ITEM_TEST_ID,
+  CONTRACT_DRAWER_SAVE_AS_DRAFT_ITEM_TEST_ID,
+  CONTRACT_DRAWER_SAVE_AS_DRAFT_LABEL_KEY,
   CONTRACT_DRAWER_SUBMIT_TEST_ID,
   CONTRACT_DRAWER_TITLE_CREATE_KEY,
   CONTRACT_EXISTING_CODE_FIELD_ERRORS,
@@ -96,6 +105,7 @@ export const useContractDrawer = (): {
   // A ref, not a local: `onSubmit` is created with the form and would otherwise close
   // over the seed from whichever render built it.
   const seededCustomerRef = useRef<ContractDrawerCustomer | undefined>(undefined)
+  const popperRef = useRef<DropdownActionButtonRef>(null)
 
   const form = useAppForm({
     defaultValues: buildContractFormDefaults(),
@@ -141,9 +151,20 @@ export const useContractDrawer = (): {
 
       drawer.close()
       navigate(contractDetailsPath)
-      addToast({ severity: 'success', translateKey: 'text_1789552637141hilxjurcb4j' })
+      addToast({
+        severity: 'success',
+        translateKey: value.saveAsDraft
+          ? CONTRACT_DRAWER_DRAFT_SUCCESS_KEY
+          : 'text_1789552637141hilxjurcb4j',
+      })
     },
   })
+
+  const submitWithStatus = (saveAsDraft: boolean, closePopper: () => void): void => {
+    form.setFieldValue('saveAsDraft', saveAsDraft)
+    closePopper()
+    void form.handleSubmit()
+  }
 
   const openDrawer = (args: OpenContractDrawerArgs = {}): void => {
     seededCustomerRef.current = args.customer
@@ -152,15 +173,37 @@ export const useContractDrawer = (): {
 
     drawer.open({
       title,
-      form: { id: CONTRACT_FORM_ID, submit: form.handleSubmit },
+      form: { id: CONTRACT_FORM_ID, submit: () => popperRef.current?.openPopper() },
       closeOnSubmitSuccess: false,
       onEntered: focusFirstInput,
       shouldPromptOnClose: () => form.state.isDirty,
       secondaryAction: createMoreControl,
       mainAction: (
-        <form.AppForm>
-          <form.SubmitButton dataTest={CONTRACT_DRAWER_SUBMIT_TEST_ID}>{title}</form.SubmitButton>
-        </form.AppForm>
+        <form.Subscribe selector={(state) => ({ isSubmitting: state.isSubmitting })}>
+          {({ isSubmitting }) => (
+            <DropdownActionButton
+              ref={popperRef}
+              label={translate(PUBLISH_CONTRACT_ACTION_LABEL_KEY)}
+              dataTest={CONTRACT_DRAWER_SUBMIT_TEST_ID}
+              placement="top-end"
+              endIcon="chevron-top"
+              disabled={isSubmitting}
+              loading={isSubmitting}
+              items={[
+                {
+                  label: translate(CONTRACT_DRAWER_SAVE_AS_DRAFT_LABEL_KEY),
+                  dataTest: CONTRACT_DRAWER_SAVE_AS_DRAFT_ITEM_TEST_ID,
+                  onClick: (closePopper) => submitWithStatus(true, closePopper),
+                },
+                {
+                  label: translate(PUBLISH_CONTRACT_ACTION_LABEL_KEY),
+                  dataTest: CONTRACT_DRAWER_PUBLISH_ITEM_TEST_ID,
+                  onClick: (closePopper) => submitWithStatus(false, closePopper),
+                },
+              ]}
+            />
+          )}
+        </form.Subscribe>
       ),
       children: (
         <ContractDrawerContent
