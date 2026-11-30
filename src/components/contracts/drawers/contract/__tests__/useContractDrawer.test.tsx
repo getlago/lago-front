@@ -12,6 +12,7 @@ import { render } from '~/test-utils'
 import { contractForDrawerFixture } from './fixtures'
 
 import {
+  CONTRACT_DRAWER_DRAFT_CREATE_MORE_SUCCESS_KEY,
   CONTRACT_DRAWER_DRAFT_SUCCESS_KEY,
   CONTRACT_DRAWER_PUBLISH_ITEM_TEST_ID,
   CONTRACT_DRAWER_SAVE_AS_DRAFT_ITEM_TEST_ID,
@@ -344,6 +345,34 @@ describe('useContractDrawer', () => {
     expect(mockClose).not.toHaveBeenCalled()
     expect(lastDrawerArgs?.shouldPromptOnClose?.()).toBe(false)
     expect(screen.getByRole('textbox', { name: 'Code' })).toHaveValue('')
+  })
+
+  it('uses the draft-specific success copy on a create-more draft save', async () => {
+    mockIsCreateMoreEnabled = true
+    const { result } = renderDrawerHook([
+      {
+        request: { query: CreateContractDocument },
+        variableMatcher: () => true,
+        result: { data: { createContract: contractForDrawerFixture } },
+      },
+    ])
+
+    act(() => result.current.openDrawer())
+    renderDrawer()
+    await seedContract()
+    await chooseMenuItem(CONTRACT_DRAWER_SAVE_AS_DRAFT_ITEM_TEST_ID)
+
+    await waitFor(() =>
+      expect(addToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          severity: 'success',
+          message: CONTRACT_DRAWER_DRAFT_CREATE_MORE_SUCCESS_KEY,
+        }),
+      ),
+    )
+    expect(addToast).not.toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'text_1789552637141ul3xbbl8uu5' }),
+    )
   })
 
   it('opens the publish menu on Enter instead of submitting', async () => {

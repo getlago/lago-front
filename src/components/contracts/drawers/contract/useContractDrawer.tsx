@@ -24,6 +24,7 @@ import { useAppForm } from '~/hooks/forms/useAppform'
 import { buildCreateContractInput } from './buildContractInput'
 import {
   buildContractFormDefaults,
+  CONTRACT_DRAWER_DRAFT_CREATE_MORE_SUCCESS_KEY,
   CONTRACT_DRAWER_DRAFT_SUCCESS_KEY,
   CONTRACT_DRAWER_PUBLISH_ITEM_TEST_ID,
   CONTRACT_DRAWER_SAVE_AS_DRAFT_ITEM_TEST_ID,
@@ -144,10 +145,15 @@ export const useContractDrawer = (): {
         // in the toast cannot auto-prepend the org slug; bake it in here.
         addToast({
           severity: 'success',
-          message: translate('text_1789552637141ul3xbbl8uu5', {
-            contractName: escapeDoubleQuotes(contract.name || contract.externalId),
-            contractUrl: prependOrgSlug(contractDetailsPath, organizationSlug),
-          }),
+          message: translate(
+            meta.saveAsDraft
+              ? CONTRACT_DRAWER_DRAFT_CREATE_MORE_SUCCESS_KEY
+              : 'text_1789552637141ul3xbbl8uu5',
+            {
+              contractName: escapeDoubleQuotes(contract.name || contract.externalId),
+              contractUrl: prependOrgSlug(contractDetailsPath, organizationSlug),
+            },
+          ),
         })
         return
       }
