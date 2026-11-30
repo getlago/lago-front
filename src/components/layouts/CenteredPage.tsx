@@ -1,6 +1,9 @@
-import { PropsWithChildren } from 'react'
+import { PropsWithChildren, ReactNode } from 'react'
 
-import { Typography } from '~/components/designSystem/Typography'
+import { Button, ButtonProps } from '~/components/designSystem/Button'
+import { Skeleton } from '~/components/designSystem/Skeleton'
+import { Typography, TypographyProps } from '~/components/designSystem/Typography'
+import { useDocumentTitle } from '~/hooks/core/useDocumentTitle'
 import { tw } from '~/styles/utils'
 
 // Test ID constants
@@ -28,10 +31,47 @@ const CenteredPageWrapper = ({ children }: PropsWithChildren) => {
   )
 }
 
-const PageBannerHeader = ({ children }: PropsWithChildren) => {
+export type PageBannerHeaderProps = {
+  /** Rendered as the title, and sets the browser tab title while this page is mounted. */
+  title: string
+  /** Rendered next to the title (e.g. an "edit" Chip). */
+  badge?: ReactNode
+  /** Spread onto the title's Typography, after the defaults it's rendered with (variant/color fixed, noWrap on by default — pass `noWrap: false` to override). */
+  titleProps?: Omit<TypographyProps, 'variant' | 'color' | 'children'>
+  /** Shows a skeleton instead of the title and close button, e.g. while an edited entity is still loading. */
+  loading?: boolean
+  /** Omit to render no close button at all (e.g. embedded-iframe contexts that can't be left). */
+  onClose?: () => void
+  closeButtonProps?: Omit<ButtonProps, 'onClick' | 'icon' | 'variant'>
+}
+
+const PageBannerHeader = ({
+  title,
+  badge,
+  titleProps,
+  loading,
+  onClose,
+  closeButtonProps,
+}: PageBannerHeaderProps) => {
+  useDocumentTitle(title)
+
   return (
     <header className="sticky top-0 z-navBar flex h-nav items-center justify-between gap-2 bg-white p-4 shadow-b md:px-12">
-      {children}
+      {loading ? (
+        <Skeleton className="w-50" variant="text" />
+      ) : (
+        <>
+          <div className="flex items-center gap-2">
+            <Typography variant="bodyHl" color="grey700" noWrap {...titleProps}>
+              {title}
+            </Typography>
+            {badge}
+          </div>
+          {onClose && (
+            <Button variant="quaternary" icon="close" onClick={onClose} {...closeButtonProps} />
+          )}
+        </>
+      )}
     </header>
   )
 }
