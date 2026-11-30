@@ -32,15 +32,10 @@ const CenteredPageWrapper = ({ children }: PropsWithChildren) => {
 }
 
 export type PageBannerHeaderProps = {
-  /** Rendered as the title, and sets the browser tab title while this page is mounted. */
   title: string
-  /** Rendered next to the title (e.g. an "edit" Chip). */
   badge?: ReactNode
-  /** Spread onto the title's Typography, after the defaults it's rendered with (variant/color fixed, noWrap on by default, pass `noWrap: false` to override). */
   titleProps?: Omit<TypographyProps, 'variant' | 'color' | 'children'>
-  /** Shows a skeleton instead of the title and close button, e.g. while an edited entity is still loading. */
   loading?: boolean
-  /** Omit to render no close button at all (e.g. embedded-iframe contexts that can't be left). */
   onClose?: () => void
   closeButtonProps?: Omit<ButtonProps, 'onClick' | 'icon' | 'variant'>
 }

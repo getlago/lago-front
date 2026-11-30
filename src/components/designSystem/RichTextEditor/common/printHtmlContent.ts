@@ -156,12 +156,8 @@ export const printHtmlContent = (html: string, options?: { title?: string }): vo
         return
       }
 
-      // The browser's "Save as PDF" dialog derives its suggested filename from
-      // the TOP document's title (not the iframe's), so temporarily swap it to
-      // the requested title and restore it once printing finishes. Printing can
-      // take a while (user-facing dialog), so the restore reads the page header's
-      // live title via getCurrentDocumentTitle() instead of a snapshot taken
-      // before the swap, which could by then be stale (e.g. polled data changed it).
+      // "Save as PDF" names the file after the top document's title, not the iframe's.
+      // Restore reads getCurrentDocumentTitle(), not a pre-swap snapshot that could go stale.
       if (options?.title) {
         document.title = options.title
       }

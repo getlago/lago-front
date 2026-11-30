@@ -26,12 +26,8 @@ export const useDocumentTitle = (title: string): void => {
     const baseTitle = baseTitleRef.current
 
     return () => {
-      // Deferred: a sibling layout's header can mount in the same commit and claim the
-      // title before this microtask runs, so re-check instead of restoring blind and
-      // flashing the base title between the two. The generation check also covers
-      // React StrictMode's dev-only mount→cleanup→remount: that remount bumps
-      // `mountGeneration` before this microtask runs, so the stale cleanup no-ops
-      // instead of reverting the title right after every page mount.
+      // Deferred and generation-checked: a sibling mounting in the same commit, or
+      // StrictMode's dev-only remount, must not trigger this restore.
       queueMicrotask(() => {
         if (mountGeneration === generation) {
           document.title = baseTitle
