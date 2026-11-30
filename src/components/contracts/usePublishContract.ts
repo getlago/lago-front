@@ -1,6 +1,7 @@
 import { gql } from '@apollo/client'
 
 import { addToast } from '~/core/apolloClient'
+import { hasDefinedGQLError } from '~/core/apolloClient/errorUtils'
 import { LagoApiError, usePublishContractMutation } from '~/generated/graphql'
 
 gql`
@@ -23,6 +24,7 @@ type UsePublishContract = () => {
 export const usePublishContract: UsePublishContract = () => {
   const [publishContractMutation] = usePublishContractMutation({
     context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },
+    refetchQueries: ['getContractsList', 'getCustomerContractsList'],
   })
 
   const publishContract = async (id: string): Promise<void> => {
@@ -31,7 +33,17 @@ export const usePublishContract: UsePublishContract = () => {
 
       // `silentErrorCodes` swallows the rejection, so without this the failed publish
       // would look like a no-op.
-      if (!result.data?.publishContract || result.errors?.length) {
+      if (!result.data?.publishContract) {
+        throw new Error('Publish contract mutation returned no contract')
+      }
+
+      if (result.errors?.length) {
+        // A non-UnprocessableEntity error already gets its toast from the global
+        // error link; only the silenced code needs one raised here.
+        if (!hasDefinedGQLError('UnprocessableEntity', result.errors, 'code')) {
+          return
+        }
+
         throw new Error('Publish contract mutation returned no contract')
       }
 
