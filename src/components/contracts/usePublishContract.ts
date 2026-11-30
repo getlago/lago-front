@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client'
 
 import { addToast } from '~/core/apolloClient'
-import { usePublishContractMutation } from '~/generated/graphql'
+import { LagoApiError, usePublishContractMutation } from '~/generated/graphql'
 
 gql`
   mutation publishContract($input: PublishContractInput!) {
@@ -21,13 +21,17 @@ type UsePublishContract = () => {
 }
 
 export const usePublishContract: UsePublishContract = () => {
-  const [publishContractMutation] = usePublishContractMutation()
+  const [publishContractMutation] = usePublishContractMutation({
+    context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },
+  })
 
   const publishContract = async (id: string): Promise<void> => {
     try {
       const result = await publishContractMutation({ variables: { input: { id } } })
 
-      if (!result.data?.publishContract) {
+      // `silentErrorCodes` swallows the rejection, so without this the failed publish
+      // would look like a no-op.
+      if (!result.data?.publishContract || result.errors?.length) {
         throw new Error('Publish contract mutation returned no contract')
       }
 
