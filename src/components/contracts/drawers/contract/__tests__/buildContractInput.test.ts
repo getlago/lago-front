@@ -20,7 +20,6 @@ const values: ContractFormValues = {
   startedAt: '2099-01-01T00:00:00.000Z',
   endedAt: '2099-02-01T00:00:00.000Z',
   billingAnchorDate: '2099-01-01T00:00:00.000Z',
-  saveAsDraft: false,
 }
 
 const clearedValues: ContractFormValues = {
@@ -35,7 +34,7 @@ const clearedValues: ContractFormValues = {
 
 describe('buildCreateContractInput', () => {
   it('builds the create input keyed on the customer external id', () => {
-    expect(buildCreateContractInput(values)).toEqual({
+    expect(buildCreateContractInput(values, false)).toEqual({
       externalCustomerId: 'customer-external-id',
       externalId: 'customer-contract-id',
       code: 'initial',
@@ -53,7 +52,7 @@ describe('buildCreateContractInput', () => {
   })
 
   it('sets the draft status when saving as draft', () => {
-    expect(buildCreateContractInput({ ...values, saveAsDraft: true })).toEqual({
+    expect(buildCreateContractInput(values, true)).toEqual({
       externalCustomerId: 'customer-external-id',
       externalId: 'customer-contract-id',
       code: 'initial',
@@ -72,7 +71,7 @@ describe('buildCreateContractInput', () => {
   })
 
   it('omits the status when not saving as draft', () => {
-    expect(buildCreateContractInput({ ...values, saveAsDraft: false })).toEqual({
+    expect(buildCreateContractInput(values, false)).toEqual({
       externalCustomerId: 'customer-external-id',
       externalId: 'customer-contract-id',
       code: 'initial',
@@ -90,7 +89,7 @@ describe('buildCreateContractInput', () => {
   })
 
   it('omits empty optional values', () => {
-    expect(buildCreateContractInput(clearedValues)).toEqual(
+    expect(buildCreateContractInput(clearedValues, false)).toEqual(
       expect.objectContaining({
         externalId: undefined,
         name: undefined,

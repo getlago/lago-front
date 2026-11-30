@@ -50,7 +50,6 @@ export interface ContractFormValues {
   // The stored end date: `Contracts::UpdateService` accepts it resent unchanged, even once passed.
   initialEndedAt?: string
   billingAnchorDate?: string
-  saveAsDraft: boolean
 }
 
 export interface ContractDrawerCustomer {
@@ -88,7 +87,6 @@ export const buildContractFormDefaults = (
     // Left empty: `Contracts::CreateService` anchors billing to `startedAt` when
     // omitted, which a client default of `today` would silently override.
     billingAnchorDate: undefined,
-    saveAsDraft: false,
   }
 }
 
@@ -111,5 +109,4 @@ export const CONTRACT_FORM_DEFAULTS: ContractFormValues = {
   endedAt: undefined,
   initialEndedAt: undefined,
   billingAnchorDate: undefined,
-  saveAsDraft: false,
 }
