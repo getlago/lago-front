@@ -46,7 +46,8 @@ const CANCEL_COPY: ContractTerminationCopy = {
 export const getContractTerminationCopy = (
   status: ContractStatusEnum,
 ): ContractTerminationCopy | null => {
-  if (status === ContractStatusEnum.Pending) return CANCEL_COPY
+  if (status === ContractStatusEnum.Pending || status === ContractStatusEnum.Draft)
+    return CANCEL_COPY
   if (status === ContractStatusEnum.Active) return TERMINATE_COPY
 
   return null

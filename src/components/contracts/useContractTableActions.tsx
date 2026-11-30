@@ -37,10 +37,9 @@ export const useContractTableActions = () => {
       actions.push({
         startIcon: 'stop',
         title: translate(terminationCopy.actionText),
-        dataTest:
-          contract.status === ContractStatusEnum.Pending
-            ? CONTRACT_TABLE_CANCEL_TEST_ID
-            : CONTRACT_TABLE_TERMINATE_TEST_ID,
+        dataTest: [ContractStatusEnum.Pending, ContractStatusEnum.Draft].includes(contract.status)
+          ? CONTRACT_TABLE_CANCEL_TEST_ID
+          : CONTRACT_TABLE_TERMINATE_TEST_ID,
         onAction: () => openTerminateContractDialog(contract),
       })
     }

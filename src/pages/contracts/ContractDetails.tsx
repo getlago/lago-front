@@ -115,10 +115,11 @@ const ContractDetails = (): JSX.Element => {
                   {
                     label: translate(terminationCopy.actionText),
                     startIcon: 'stop' as const,
-                    dataTest:
-                      contract.status === ContractStatusEnum.Pending
-                        ? CONTRACT_DETAILS_CANCEL_TEST_ID
-                        : CONTRACT_DETAILS_TERMINATE_TEST_ID,
+                    dataTest: [ContractStatusEnum.Pending, ContractStatusEnum.Draft].includes(
+                      contract.status,
+                    )
+                      ? CONTRACT_DETAILS_CANCEL_TEST_ID
+                      : CONTRACT_DETAILS_TERMINATE_TEST_ID,
                     onClick: (closePopper: () => void) => {
                       closePopper()
                       openTerminateContractDialog(contract)
@@ -162,7 +163,10 @@ const ContractDetails = (): JSX.Element => {
                 <ContractDetailsOverview
                   currency={contract?.currency}
                   rateCardsCount={contract?.appliedRateCardsCount}
-                  isRateCardsLocked={contract?.status !== ContractStatusEnum.Pending}
+                  isRateCardsLocked={
+                    contract?.status !== ContractStatusEnum.Pending &&
+                    contract?.status !== ContractStatusEnum.Draft
+                  }
                   isAlertsReadOnly={isContractAlertsReadOnly(contract?.status)}
                   loading={loading}
                 />
