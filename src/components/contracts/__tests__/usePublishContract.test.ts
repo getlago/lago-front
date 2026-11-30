@@ -38,6 +38,7 @@ describe('usePublishContract', () => {
 
     expect(mockUsePublishContractMutation).toHaveBeenCalledWith({
       context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },
+      refetchQueries: ['getContractsList', 'getCustomerContractsList'],
     })
   })
 
@@ -55,6 +56,20 @@ describe('usePublishContract', () => {
       severity: 'danger',
       translateKey: PUBLISH_CONTRACT_ERROR_KEY,
     })
+  })
+
+  it('does not show its own danger toast for a non-UnprocessableEntity error', async () => {
+    mockPublishContractMutation.mockResolvedValue({
+      data: { publishContract: { id: 'contract-1', status: ContractStatusEnum.Active } },
+      errors: [{ message: 'Not found', extensions: { code: LagoApiError.NotFound } }],
+    })
+    const { result } = renderHook(() => usePublishContract())
+
+    await act(async () => result.current.publishContract('contract-1'))
+
+    expect(addToast).not.toHaveBeenCalledWith(
+      expect.objectContaining({ translateKey: PUBLISH_CONTRACT_ERROR_KEY }),
+    )
   })
 
   it('calls the mutation with the contract id', async () => {
