@@ -92,7 +92,11 @@ const AdminOrganizationDetail = () => {
     },
   })
 
-  const { openActivateProductionDialog } = useActivateProductionDialog()
+  const { openActivateProductionDialog } = useActivateProductionDialog({
+    onSettled: () => {
+      void refetch()
+    },
+  })
 
   const [toggleFeature] = useAdminToggleFeatureMutation()
   const [isSaving, setIsSaving] = useState(false)

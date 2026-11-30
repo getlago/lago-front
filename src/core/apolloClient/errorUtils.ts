@@ -25,7 +25,7 @@ export const extractThirdPartyErrorMessage = (
 
   if (!errors?.length) return undefined
 
-  const { code, details } = errors[0]?.extensions as LagoGQLError['extensions']
+  const { code, details } = (errors[0]?.extensions ?? {}) as LagoGQLError['extensions']
 
   if (code !== PspErrorCode.ThirdPartyError || !details?.error) return undefined
 
@@ -91,7 +91,7 @@ export const hasDefinedGQLError = (
 
   if (!errors?.length) return false
 
-  const { code, details } = errors[0]?.extensions as LagoGQLError['extensions']
+  const { code, details } = (errors[0]?.extensions ?? {}) as LagoGQLError['extensions']
 
   if (!!details) {
     return key

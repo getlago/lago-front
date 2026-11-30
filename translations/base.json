@@ -5656,5 +5656,6 @@
   "text_1795796505801xnldd1batza": "Only a self-serve production organization can be activated.",
   "text_1795796505801omkv0m0deui": "Self-serve is not enabled on this deployment, so organizations cannot be activated.",
   "text_1795796505802z103l5kthw9": "The organization does not exist.",
-  "text_1795796505802i85frah4ogj": "Failed to activate the organization. Please try again."
+  "text_1795796505802i85frah4ogj": "Failed to activate the organization. Please try again.",
+  "text_1796030112500qh2nd6w4rzx": "Production environment activated"
 }

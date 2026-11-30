@@ -159,6 +159,10 @@ describe('Test apollo utils', () => {
       expect(hasDefinedGQLError('Forbidden', emailError)).toBeTruthy()
       expect(hasDefinedGQLError('CurrenciesDoesNotMatch', emailError)).toBeFalsy()
     })
+
+    it('should return false for an error without extensions', () => {
+      expect(hasDefinedGQLError('NotFound', [{ message: 'Internal error' }])).toBeFalsy()
+    })
   })
 
   describe('isSilencedGQLError', () => {

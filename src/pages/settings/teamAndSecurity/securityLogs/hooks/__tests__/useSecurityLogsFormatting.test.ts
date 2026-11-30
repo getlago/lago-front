@@ -638,6 +638,22 @@ describe('useSecurityLogsFormatting', () => {
       })
     })
 
+    describe('GIVEN an organization activated event', () => {
+      describe('WHEN the event is OrganizationActivated', () => {
+        it('THEN should call translate with the activation description', () => {
+          const { result } = renderHook(() => useSecurityLogsFormatting())
+          const log = createMockSecurityLog({
+            logEvent: LogEventEnum.OrganizationActivated,
+            logType: LogTypeEnum.Organization,
+          })
+
+          result.current.getSecurityLogDescription(log)
+
+          expect(mockTranslate).toHaveBeenCalledWith('text_1796030112500qh2nd6w4rzx')
+        })
+      })
+    })
+
     describe('GIVEN an unknown event', () => {
       describe('WHEN the event is not in the switch statement', () => {
         it('THEN should return a dash', () => {

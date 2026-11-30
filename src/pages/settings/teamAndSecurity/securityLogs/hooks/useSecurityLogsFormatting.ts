@@ -251,6 +251,8 @@ export const useSecurityLogsFormatting = () => {
         return translate('text_177193798706284nfb2tmxkb', getWebhookResources(securityLog))
       case LogEventEnum.WebhookEndpointUpdated:
         return getWebhookEditedDescription(securityLog)
+      case LogEventEnum.OrganizationActivated:
+        return translate('text_1796030112500qh2nd6w4rzx')
       case LogEventEnum.UserNewDeviceLoggedIn:
         return translate('text_1773415705134l01iamqr6fk', {
           email: securityLog.userEmail,

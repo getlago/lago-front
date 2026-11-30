@@ -3,7 +3,7 @@ import NiceModal from '@ebay/nice-modal-react'
 import { GraphQLFormattedError } from 'graphql'
 
 import { REASON_MODAL_NAME } from '~/components/admin/const'
-import { ReasonModalProps } from '~/components/admin/ReasonModal'
+import { ReasonModalError, ReasonModalProps } from '~/components/admin/ReasonModal'
 import { addToast, getGraphQLErrorCode, hasDefinedGQLError } from '~/core/apolloClient'
 import { LagoApiError, useAdminActivateOrganizationMutation } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
@@ -29,7 +29,7 @@ const getActivateErrorMessageKey = (errors: readonly GraphQLFormattedError[]): s
     return 'text_1795796505802z103l5kthw9'
   }
 
-  const errorCode = getGraphQLErrorCode(errors[0].extensions)
+  const errorCode = getGraphQLErrorCode(errors[0]?.extensions)
 
   if (errorCode === LagoApiError.OrganizationNotSelfServeProduction) {
     return 'text_1795796505801xnldd1batza'
@@ -42,7 +42,13 @@ const getActivateErrorMessageKey = (errors: readonly GraphQLFormattedError[]): s
   return 'text_1795796505802i85frah4ogj'
 }
 
-export const useActivateProductionDialog = (): {
+type UseActivateProductionDialogProps = {
+  onSettled: () => void
+}
+
+export const useActivateProductionDialog = ({
+  onSettled,
+}: UseActivateProductionDialogProps): {
   openActivateProductionDialog: (organization: { id: string; name: string }) => void
 } => {
   const { translate } = useInternationalization()
@@ -55,10 +61,13 @@ export const useActivateProductionDialog = (): {
       errorPolicy: 'all',
     })
 
+    onSettled()
+
     if (result.errors?.length) {
       const messageKey = getActivateErrorMessageKey(result.errors)
 
-      if (messageKey) addToast({ severity: 'danger', message: translate(messageKey) })
+      // The reason modal shows the message and stays open, so the typed reason is kept
+      if (messageKey) throw new ReasonModalError(translate(messageKey))
 
       return
     }

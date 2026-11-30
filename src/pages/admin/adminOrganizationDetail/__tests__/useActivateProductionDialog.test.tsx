@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react'
 import { GraphQLFormattedError } from 'graphql'
 
 import { REASON_MODAL_NAME } from '~/components/admin/const'
-import { ReasonModalProps } from '~/components/admin/ReasonModal'
+import { ReasonModalError, ReasonModalProps } from '~/components/admin/ReasonModal'
 import { addToast, initializeTranslations } from '~/core/apolloClient'
 import { AdminActivateOrganizationMutation, LagoApiError } from '~/generated/graphql'
 import { AllTheProviders } from '~/test-utils'
@@ -14,6 +14,7 @@ const ORGANIZATION = { id: 'production-org', name: 'Acme' }
 const REASON = 'Prospect opened without a card by sales'
 
 const mockActivateOrganization = jest.fn()
+const mockOnSettled = jest.fn()
 
 jest.mock('~/core/apolloClient', () => ({
   ...jest.requireActual('~/core/apolloClient'),
@@ -26,7 +27,7 @@ jest.mock('~/generated/graphql', () => ({
 }))
 
 const openActivateProductionDialog = (): void => {
-  const { result } = renderHook(() => useActivateProductionDialog(), {
+  const { result } = renderHook(() => useActivateProductionDialog({ onSettled: mockOnSettled }), {
     wrapper: AllTheProviders,
   })
 
@@ -38,6 +39,20 @@ const getReasonModalProps = (): ReasonModalProps =>
 
 const confirmReason = async (): Promise<void> => {
   await act(() => getReasonModalProps().onConfirm(REASON, false))
+}
+
+const confirmReasonExpectingRefusal = async (): Promise<unknown> => {
+  let refusal: unknown
+
+  await act(async () => {
+    try {
+      await getReasonModalProps().onConfirm(REASON, false)
+    } catch (error) {
+      refusal = error
+    }
+  })
+
+  return refusal
 }
 
 const buildErrorResult = (
@@ -120,6 +135,10 @@ describe('useActivateProductionDialog', () => {
           message: 'Production activated.',
         })
       })
+
+      it('THEN should let the page refresh the organization', () => {
+        expect(mockOnSettled).toHaveBeenCalledTimes(1)
+      })
     })
 
     describe.each([
@@ -144,15 +163,22 @@ describe('useActivateProductionDialog', () => {
         'Failed to activate the organization. Please try again.',
       ],
     ])('WHEN %s', (_, errorResult, expectedMessage) => {
+      let refusal: unknown
+
       beforeEach(async () => {
         mockActivateOrganization.mockResolvedValue(errorResult)
         openActivateProductionDialog()
-        await confirmReason()
+        refusal = await confirmReasonExpectingRefusal()
       })
 
-      it('THEN should show the matching danger toast and no success toast', () => {
-        expect(addToast).toHaveBeenCalledTimes(1)
-        expect(addToast).toHaveBeenCalledWith({ severity: 'danger', message: expectedMessage })
+      it('THEN should refuse with the matching message, so the reason modal stays open', () => {
+        expect(refusal).toBeInstanceOf(ReasonModalError)
+        expect((refusal as ReasonModalError).message).toBe(expectedMessage)
+      })
+
+      it('THEN should add no toast of its own and let the page refresh the organization', () => {
+        expect(addToast).not.toHaveBeenCalled()
+        expect(mockOnSettled).toHaveBeenCalledTimes(1)
       })
     })
 
@@ -164,6 +190,21 @@ describe('useActivateProductionDialog', () => {
       })
 
       it('THEN should not add a toast of its own', () => {
+        expect(addToast).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN the mutation fails with an error that has no extensions', () => {
+      beforeEach(() => {
+        mockActivateOrganization.mockResolvedValue({
+          data: { adminActivateOrganization: null },
+          errors: [{ message: 'Internal error' }],
+        })
+        openActivateProductionDialog()
+      })
+
+      it('THEN should leave it to the global error link without throwing', async () => {
+        await expect(confirmReasonExpectingRefusal()).resolves.toBeUndefined()
         expect(addToast).not.toHaveBeenCalled()
       })
     })

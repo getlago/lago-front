@@ -475,8 +475,8 @@ describe('AdminOrganizationDetail', () => {
       })
     })
 
-    describe('WHEN the organization becomes active after the activation', () => {
-      it('THEN should hide the action', () => {
+    describe('WHEN the loaded organization turns from pending to active', () => {
+      it('THEN should hide the action once the page renders the active status', () => {
         setSelfServeEnabled(true)
         const { rerender } = renderWithOrganization(PENDING_SELF_SERVE_PRODUCTION)
 
