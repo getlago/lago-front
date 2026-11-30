@@ -120,7 +120,14 @@ export const Popper = forwardRef<PopperRef, PopperProps>(
     }, [popperGroupName, close])
 
     useImperativeHandle(ref, () => ({
-      openPopper: () => updateIsOpen(true),
+      openPopper: () => {
+        if (!isOpen) {
+          setTimeout(() => {
+            cardRef?.current?.focus()
+          }, 200)
+        }
+        updateIsOpen(true)
+      },
       closePopper: () => updateIsOpen(false),
     }))
 
@@ -183,6 +190,7 @@ export const Popper = forwardRef<PopperRef, PopperProps>(
           >
             <div
               ref={cardRef}
+              tabIndex={-1}
               className={tw(POPPER_WRAPPER_CLASSES)}
               style={{
                 maxHeight: getMaxHeight(),
