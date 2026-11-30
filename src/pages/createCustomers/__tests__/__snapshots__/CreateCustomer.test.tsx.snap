@@ -18,6 +18,7 @@ exports[`CreateCustomer Integration Tests WHEN checking on expanded features THE
         >
           <div
             class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
+            data-test="bodyHl"
           >
             Create a customer
           </div>
@@ -2071,6 +2072,7 @@ exports[`CreateCustomer Integration Tests WHEN checking on expanded features THE
         >
           <div
             class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
+            data-test="bodyHl"
           >
             Create a customer
           </div>
@@ -3002,6 +3004,7 @@ exports[`CreateCustomer Integration Tests WHEN checking on expanded features THE
         >
           <div
             class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
+            data-test="bodyHl"
           >
             Create a customer
           </div>
@@ -3933,6 +3936,7 @@ exports[`CreateCustomer Integration Tests WHEN checking on expanded features THE
         >
           <div
             class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
+            data-test="bodyHl"
           >
             Create a customer
           </div>
@@ -4861,6 +4865,7 @@ exports[`CreateCustomer Integration Tests WHEN checking on expanded features THE
         >
           <div
             class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
+            data-test="bodyHl"
           >
             Create a customer
           </div>
@@ -5744,6 +5749,7 @@ exports[`CreateCustomer Integration Tests WHEN rendering the component THEN shou
         >
           <div
             class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
+            data-test="bodyHl"
           >
             Create a customer
           </div>
