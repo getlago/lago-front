@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 
 import { envGlobalVar } from '~/core/apolloClient/reactiveVars/envGlobalVar'
 import { isProductionAppEnv } from '~/core/utils/appEnv'
-import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
 import { MainHeaderConfig } from './types'
 
@@ -46,19 +45,20 @@ export const buildDocumentTitle = ({
   if (!parts.length) return baseTitle
 
   const organizationPart = organizationName?.trim()
+  const withOrganization =
+    organizationPart && organizationPart !== parts.at(-1) ? [...parts, organizationPart] : parts
   const suffix = isProduction ? [] : [baseTitle]
 
-  return [...parts, ...(organizationPart ? [organizationPart] : []), ...suffix].join(
-    DOCUMENT_TITLE_SEPARATOR,
-  )
+  return [...withOrganization, ...suffix].join(DOCUMENT_TITLE_SEPARATOR)
 }
 
-export const useMainHeaderDocumentTitle = (config: MainHeaderConfig | null): void => {
-  const { organization } = useOrganizationInfos()
-
+export const useMainHeaderDocumentTitle = (
+  config: MainHeaderConfig | null,
+  organizationName?: string,
+): void => {
   const title = buildDocumentTitle({
     config,
-    organizationName: organization?.name,
+    organizationName,
     baseTitle: BASE_DOCUMENT_TITLE,
     isProduction: isProductionAppEnv(envGlobalVar().appEnv),
   })

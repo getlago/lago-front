@@ -6,12 +6,6 @@ import { MainHeader } from '../MainHeader'
 import { MainHeaderConfig } from '../types'
 import { buildDocumentTitle } from '../useMainHeaderDocumentTitle'
 
-const mockOrganizationInfos = { organization: { name: 'Org' } }
-
-jest.mock('~/hooks/useOrganizationInfos', () => ({
-  useOrganizationInfos: () => mockOrganizationInfos,
-}))
-
 jest.mock('~/core/utils/appEnv', () => ({
   ...jest.requireActual('~/core/utils/appEnv'),
   isProductionAppEnv: () => true,
@@ -115,6 +109,12 @@ describe('buildDocumentTitle', () => {
     })
   })
 
+  describe('GIVEN the last part equals the organization name', () => {
+    it('THEN should not repeat the organization', () => {
+      expect(build({ entity: { viewName: 'Org' } })).toBe('Org')
+    })
+  })
+
   describe('GIVEN the organization is not loaded', () => {
     it('THEN should omit it', () => {
       expect(build({ entity: { viewName: 'Plans' } }, { organizationName: undefined })).toBe(
@@ -180,7 +180,7 @@ type TitleHostProps = { viewName: string; viewNameLoading?: boolean }
 
 const TitleHost: FC<TitleHostProps> = ({ viewName, viewNameLoading }) => (
   <>
-    <MainHeader />
+    <MainHeader organizationName="Org" />
     <MainHeader.Configure
       breadcrumb={[{ label: 'Customers', path: '/customers' }]}
       entity={{ viewName, viewNameLoading }}
