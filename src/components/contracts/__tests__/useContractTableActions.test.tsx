@@ -64,6 +64,7 @@ describe('useContractTableActions', () => {
   it.each([
     [ContractStatusEnum.Active, CONTRACT_TABLE_TERMINATE_TEST_ID],
     [ContractStatusEnum.Pending, CONTRACT_TABLE_CANCEL_TEST_ID],
+    [ContractStatusEnum.Draft, CONTRACT_TABLE_CANCEL_TEST_ID],
   ])('adds the matching lifecycle action for %s contracts', (status, dataTest) => {
     const { result } = renderHook(() => useContractTableActions())
     const target = { ...contract, status }

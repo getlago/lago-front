@@ -72,8 +72,13 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({ translate: (key: string) => key }),
 }))
 
+const mockContractDetailsOverview: jest.Mock<void, [{ isRateCardsLocked: boolean }]> = jest.fn()
+
 jest.mock('../details/ContractDetailsOverview', () => ({
-  ContractDetailsOverview: () => <div data-test="contract-overview" />,
+  ContractDetailsOverview: (props: { isRateCardsLocked: boolean }) => {
+    mockContractDetailsOverview(props)
+    return <div data-test="contract-overview" />
+  },
 }))
 
 jest.mock('../details/ContractUsageSection', () => ({
@@ -232,6 +237,32 @@ describe('ContractDetails', () => {
       expect(screen.queryByTestId(CONTRACT_DETAILS_CANCEL_TEST_ID)).not.toBeInTheDocument()
     },
   )
+
+  it('shows the cancel action and unlocks rate cards for a draft contract', async () => {
+    const draftContract = { ...contractFixture, status: ContractStatusEnum.Draft }
+    const draftMock = {
+      request: detailsQueryMock.request,
+      result: { data: { contract: draftContract } },
+    }
+
+    await act(() => renderPage(ContractDetailsTabsOptionsEnum.overview, undefined, [draftMock]))
+
+    await userEvent.click(await screen.findByTestId(CONTRACT_DETAILS_ACTIONS_TEST_ID))
+
+    expect(screen.getByTestId(CONTRACT_DETAILS_CANCEL_TEST_ID)).toBeInTheDocument()
+    expect(screen.queryByTestId(CONTRACT_DETAILS_TERMINATE_TEST_ID)).not.toBeInTheDocument()
+    expect(mockContractDetailsOverview).toHaveBeenCalledWith(
+      expect.objectContaining({ isRateCardsLocked: false }),
+    )
+  })
+
+  it('keeps rate cards locked for an active contract', async () => {
+    await act(() => renderPage())
+
+    expect(mockContractDetailsOverview).toHaveBeenCalledWith(
+      expect.objectContaining({ isRateCardsLocked: true }),
+    )
+  })
 
   it('shows usage and premium activity-log tabs', async () => {
     await act(() => renderPage())

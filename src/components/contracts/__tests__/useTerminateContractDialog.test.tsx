@@ -129,4 +129,10 @@ describe('getContractTerminationCopy', () => {
     expect(getContractTerminationCopy(ContractStatusEnum.Canceled)).toBeNull()
     expect(getContractTerminationCopy(ContractStatusEnum.Terminated)).toBeNull()
   })
+
+  it('treats a draft contract the same as a pending contract', () => {
+    expect(getContractTerminationCopy(ContractStatusEnum.Draft)).toEqual(
+      getContractTerminationCopy(ContractStatusEnum.Pending),
+    )
+  })
 })
