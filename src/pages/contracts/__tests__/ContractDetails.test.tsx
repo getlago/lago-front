@@ -29,13 +29,16 @@ import ContractDetails, {
   CONTRACT_DETAILS_ACTIONS_TEST_ID,
   CONTRACT_DETAILS_CANCEL_TEST_ID,
   CONTRACT_DETAILS_COPY_ID_TEST_ID,
+  CONTRACT_DETAILS_PUBLISH_TEST_ID,
   CONTRACT_DETAILS_TERMINATE_TEST_ID,
 } from '../ContractDetails'
 
 const mockCopyContractExternalId = jest.fn()
 const mockOpenTerminateContractDialog = jest.fn()
+const mockPublishContract = jest.fn()
 const mockHasPermissions = jest.fn()
 const mockCanTerminateContract = jest.fn()
+const mockCanEditContract = jest.fn()
 let mockIsPremium = true
 
 jest.mock('~/components/contracts/useCopyContractExternalId', () => ({
@@ -54,6 +57,11 @@ jest.mock('~/components/contracts/useTerminateContractDialog', () => ({
   }),
 }))
 
+jest.mock('~/components/contracts/usePublishContract', () => ({
+  ...jest.requireActual('~/components/contracts/usePublishContract'),
+  usePublishContract: () => ({ publishContract: mockPublishContract }),
+}))
+
 jest.mock('~/hooks/usePermissions', () => ({
   usePermissions: () => ({ hasPermissions: mockHasPermissions }),
 }))
@@ -61,6 +69,7 @@ jest.mock('~/hooks/usePermissions', () => ({
 jest.mock('~/hooks/useContractPermissionsActions', () => ({
   useContractPermissionsActions: () => ({
     canTerminateContract: mockCanTerminateContract,
+    canEditContract: mockCanEditContract,
   }),
 }))
 
@@ -149,6 +158,7 @@ describe('ContractDetails', () => {
     jest.clearAllMocks()
     mockHasPermissions.mockReturnValue(true)
     mockCanTerminateContract.mockReturnValue(true)
+    mockCanEditContract.mockReturnValue(true)
     mockIsPremium = true
   })
 
@@ -237,6 +247,42 @@ describe('ContractDetails', () => {
       expect(screen.queryByTestId(CONTRACT_DETAILS_CANCEL_TEST_ID)).not.toBeInTheDocument()
     },
   )
+
+  it('shows the publish action between copy and cancel for a draft contract', async () => {
+    const draftContract = { ...contractFixture, status: ContractStatusEnum.Draft }
+    const draftMock = {
+      request: detailsQueryMock.request,
+      result: { data: { contract: draftContract } },
+    }
+
+    await act(() => renderPage(ContractDetailsTabsOptionsEnum.overview, undefined, [draftMock]))
+
+    await userEvent.click(await screen.findByTestId(CONTRACT_DETAILS_ACTIONS_TEST_ID))
+
+    const dropdownItems = screen.getAllByTestId(
+      new RegExp(
+        `^(${CONTRACT_DETAILS_COPY_ID_TEST_ID}|${CONTRACT_DETAILS_PUBLISH_TEST_ID}|${CONTRACT_DETAILS_CANCEL_TEST_ID})$`,
+      ),
+    )
+
+    expect(dropdownItems.map((item) => item.dataset.test)).toEqual([
+      CONTRACT_DETAILS_COPY_ID_TEST_ID,
+      CONTRACT_DETAILS_PUBLISH_TEST_ID,
+      CONTRACT_DETAILS_CANCEL_TEST_ID,
+    ])
+
+    await userEvent.click(screen.getByTestId(CONTRACT_DETAILS_PUBLISH_TEST_ID))
+
+    expect(mockPublishContract).toHaveBeenCalledWith('contract-1')
+  })
+
+  it('hides the publish action for a non-draft contract', async () => {
+    await act(() => renderPage())
+
+    await userEvent.click(await screen.findByTestId(CONTRACT_DETAILS_ACTIONS_TEST_ID))
+
+    expect(screen.queryByTestId(CONTRACT_DETAILS_PUBLISH_TEST_ID)).not.toBeInTheDocument()
+  })
 
   it('shows the cancel action and unlocks rate cards for a draft contract', async () => {
     const draftContract = { ...contractFixture, status: ContractStatusEnum.Draft }

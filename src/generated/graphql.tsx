@@ -6850,6 +6850,8 @@ export type Mutation = {
   oktaLogin?: Maybe<LoginUser>;
   /** Preview Adjusted Fee */
   previewAdjustedFee?: Maybe<Fee>;
+  /** Publishes a draft contract so billing can start */
+  publishContract?: Maybe<Contract>;
   /** Refresh a draft invoice */
   refreshInvoice?: Maybe<Invoice>;
   /** Regenerate an invoice from a voided invoice */
@@ -7860,6 +7862,11 @@ export type MutationOktaLoginArgs = {
 
 export type MutationPreviewAdjustedFeeArgs = {
   input: PreviewAdjustedFeeInput;
+};
+
+
+export type MutationPublishContractArgs = {
+  input: PublishContractInput;
 };
 
 
@@ -9637,6 +9644,13 @@ export enum ProviderTypeEnum {
   Moneyhash = 'moneyhash',
   Stripe = 'stripe'
 }
+
+/** Publish contract input arguments */
+export type PublishContractInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+};
 
 export type Query = {
   __typename?: 'Query';
@@ -14809,6 +14823,13 @@ export type CreateContractMutationVariables = Exact<{
 
 
 export type CreateContractMutation = { __typename?: 'Mutation', createContract?: { __typename?: 'Contract', id: string, externalId: string, code?: string | null, name?: string | null, status: ContractStatusEnum, startedAt?: any | null, endedAt?: any | null, billingAnchorDate?: any | null, billingEntityId?: string | null, consolidateInvoice: boolean, skipInvoiceCustomSections: boolean, purchaseOrderNumber?: string | null, paymentMethodType: PaymentMethodTypeEnum, selectedInvoiceCustomSections?: Array<{ __typename?: 'InvoiceCustomSection', id: string, name: string }> | null, paymentMethod?: { __typename?: 'PaymentMethod', id: string } | null, customer: { __typename?: 'Customer', id: string, externalId: string, displayName: string, applicableTimezone: TimezoneEnum, billingEntity: { __typename?: 'BillingEntity', id: string } }, plan?: { __typename?: 'CatalogPlan', id: string, name: string, code: string } | null } | null };
+
+export type PublishContractMutationVariables = Exact<{
+  input: PublishContractInput;
+}>;
+
+
+export type PublishContractMutation = { __typename?: 'Mutation', publishContract?: { __typename?: 'Contract', id: string, status: ContractStatusEnum } | null };
 
 export type TerminateContractMutationVariables = Exact<{
   input: TerminateContractInput;
@@ -31968,6 +31989,40 @@ export function useCreateContractMutation(baseOptions?: Apollo.MutationHookOptio
 export type CreateContractMutationHookResult = ReturnType<typeof useCreateContractMutation>;
 export type CreateContractMutationResult = Apollo.MutationResult<CreateContractMutation>;
 export type CreateContractMutationOptions = Apollo.BaseMutationOptions<CreateContractMutation, CreateContractMutationVariables>;
+export const PublishContractDocument = gql`
+    mutation publishContract($input: PublishContractInput!) {
+  publishContract(input: $input) {
+    id
+    status
+  }
+}
+    `;
+export type PublishContractMutationFn = Apollo.MutationFunction<PublishContractMutation, PublishContractMutationVariables>;
+
+/**
+ * __usePublishContractMutation__
+ *
+ * To run a mutation, you first call `usePublishContractMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `usePublishContractMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [publishContractMutation, { data, loading, error }] = usePublishContractMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function usePublishContractMutation(baseOptions?: Apollo.MutationHookOptions<PublishContractMutation, PublishContractMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<PublishContractMutation, PublishContractMutationVariables>(PublishContractDocument, options);
+      }
+export type PublishContractMutationHookResult = ReturnType<typeof usePublishContractMutation>;
+export type PublishContractMutationResult = Apollo.MutationResult<PublishContractMutation>;
+export type PublishContractMutationOptions = Apollo.BaseMutationOptions<PublishContractMutation, PublishContractMutationVariables>;
 export const TerminateContractDocument = gql`
     mutation terminateContract($input: TerminateContractInput!) {
   terminateContract(input: $input) {
