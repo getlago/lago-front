@@ -3,6 +3,10 @@ import { generatePath, useParams } from 'react-router'
 
 import { useCopyContractExternalId } from '~/components/contracts/useCopyContractExternalId'
 import {
+  PUBLISH_CONTRACT_ACTION_LABEL_KEY,
+  usePublishContract,
+} from '~/components/contracts/usePublishContract'
+import {
   getContractTerminationCopy,
   useTerminateContractDialog,
 } from '~/components/contracts/useTerminateContractDialog'
@@ -61,6 +65,7 @@ gql`
 
 export const CONTRACT_DETAILS_ACTIONS_TEST_ID = 'contract-details-actions'
 export const CONTRACT_DETAILS_COPY_ID_TEST_ID = 'contract-details-copy-external-id'
+export const CONTRACT_DETAILS_PUBLISH_TEST_ID = 'contract-details-publish'
 export const CONTRACT_DETAILS_TERMINATE_TEST_ID = 'contract-details-terminate'
 export const CONTRACT_DETAILS_CANCEL_TEST_ID = 'contract-details-cancel'
 
@@ -69,9 +74,10 @@ const ContractDetails = (): JSX.Element => {
   const { translate } = useInternationalization()
   const { isPremium } = useCurrentUser()
   const { hasPermissions } = usePermissions()
-  const { canTerminateContract } = useContractPermissionsActions()
+  const { canTerminateContract, canEditContract } = useContractPermissionsActions()
   const { copyContractExternalId, copyContractExternalIdLabel } = useCopyContractExternalId()
   const { openTerminateContractDialog } = useTerminateContractDialog()
+  const { publishContract } = usePublishContract()
 
   const { data, loading, error } = useGetContractForDetailsQuery({
     variables: { id },
@@ -110,6 +116,18 @@ const ContractDetails = (): JSX.Element => {
                 closePopper()
               },
             },
+            ...(contract.status === ContractStatusEnum.Draft && canEditContract(contract.status)
+              ? [
+                  {
+                    label: translate(PUBLISH_CONTRACT_ACTION_LABEL_KEY),
+                    dataTest: CONTRACT_DETAILS_PUBLISH_TEST_ID,
+                    onClick: (closePopper: () => void) => {
+                      closePopper()
+                      void publishContract(contract.id)
+                    },
+                  },
+                ]
+              : []),
             ...(terminationCopy && canTerminateContract(contract.status)
               ? [
                   {
