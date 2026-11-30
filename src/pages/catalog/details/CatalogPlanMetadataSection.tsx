@@ -53,7 +53,6 @@ type CatalogPlanMetadataPair = { key: string; value?: string | null }
 
 type CatalogPlanMetadataSectionProps = {
   catalogPlanId: string
-  // Undefined until the plan is loaded: an empty list means the plan has no pairs.
   metadata: CatalogPlanMetadataPair[] | undefined
   loading?: boolean
   hasError?: boolean

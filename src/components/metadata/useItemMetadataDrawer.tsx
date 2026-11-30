@@ -45,8 +45,6 @@ export type ItemMetadataDrawerCopy = {
 export type OpenItemMetadataDrawerOptions = { appendEmptyRow?: boolean }
 
 type UseItemMetadataDrawerProps = {
-  // Owner-specific copy shown under the drawer title, e.g.
-  // "Store custom key-value pairs on this plan."
   description: string
   copy?: ItemMetadataDrawerCopy
   onSave: (values: ItemMetadataFormValues) => void | boolean | Promise<void | boolean>
