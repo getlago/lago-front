@@ -23,6 +23,7 @@ export const VALUE_REQUIRED_KEY = 'text_620bc4d4269a55014d493f98'
 export const CONTRACT_DRAWER_TITLE_CREATE_KEY = 'text_1789552637140uev14bbwspq'
 export const CONTRACT_DRAWER_SAVE_AS_DRAFT_LABEL_KEY = 'text_1796067291727seku7m8n1nr'
 export const CONTRACT_DRAWER_DRAFT_SUCCESS_KEY = 'text_1796067291727pez4wzylnwd'
+export const CONTRACT_DRAWER_DRAFT_CREATE_MORE_SUCCESS_KEY = 'text_1796076139835etnyg1gasnk'
 
 export const CONTRACT_EXISTING_CODE_FIELD_ERRORS = {
   code: { message: 'text_1795033589870p2xxngsuzlk', path: ['code'] },
