@@ -98,6 +98,7 @@ const catalogPlanFixture = {
   invoiceDisplayName: 'Premium invoice name',
   appliedRateCardsCount: 2,
   attachedToContracts: false,
+  metadata: [{ __typename: 'ItemMetadata', key: 'region', value: 'eu' }],
 }
 
 const detailsQueryMock = {
@@ -294,6 +295,32 @@ describe('CatalogPlanDetails', () => {
     await waitFor(() => {
       expect(mainHeaderConfigSpy).toHaveBeenCalledWith(
         expect.objectContaining({ snapshotKey: expect.stringContaining('premium-v2') }),
+      )
+    })
+  })
+
+  it('pushes a new header config when the metadata changes', async () => {
+    await act(() => renderPage())
+
+    await waitFor(() => {
+      expect(mainHeaderConfigSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ snapshotKey: expect.stringContaining('region') }),
+      )
+    })
+
+    act(() => {
+      const client = getCapturedApolloClient()
+      const catalogPlanCacheId = client.cache.identify({ __typename: 'CatalogPlan', id: 'plan-1' })
+
+      client.cache.modify({
+        id: catalogPlanCacheId,
+        fields: { metadata: () => [{ __typename: 'ItemMetadata', key: 'tier', value: 'gold' }] },
+      })
+    })
+
+    await waitFor(() => {
+      expect(mainHeaderConfigSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ snapshotKey: expect.stringContaining('tier') }),
       )
     })
   })

@@ -9,7 +9,11 @@ import {
   ITEM_METADATA_VALUE_MAX_LENGTH,
   MAX_ITEM_METADATA_COUNT,
 } from '../constants'
-import { ItemMetadataDrawer, ItemMetadataDrawerRef } from '../ItemMetadataDrawer'
+import {
+  ItemMetadataDrawer,
+  ItemMetadataDrawerLabelKeys,
+  ItemMetadataDrawerRef,
+} from '../ItemMetadataDrawer'
 
 const SAVE_BUTTON_TEST_ID = 'item-metadata-drawer-save'
 
@@ -21,6 +25,12 @@ const LABELS: Record<string, string> = {
   text_17295436903260tlyb1gp1i7: 'Save', // save label (edit mode)
   text_1784637373017e1som6d92em: 'Delete all',
   text_6411e6b530cb47007488b027: 'Cancel',
+  create_title: 'Create metadata',
+  edit_title: 'Edit metadata',
+  create_submit: 'Create metadata',
+  key_placeholder: 'Type a key',
+  value_placeholder: 'Type a value',
+  remove_tooltip: 'Delete metadata',
 }
 
 jest.mock('~/hooks/core/useInternationalization', () => ({
@@ -88,9 +98,11 @@ describe('ItemMetadataDrawer', () => {
   const renderDrawer = ({
     onSave = jest.fn(),
     onDelete,
+    labelKeys,
   }: {
     onSave?: jest.Mock
     onDelete?: jest.Mock
+    labelKeys?: ItemMetadataDrawerLabelKeys
   } = {}) => {
     const ref = createRef<ItemMetadataDrawerRef>()
 
@@ -98,6 +110,7 @@ describe('ItemMetadataDrawer', () => {
       <ItemMetadataDrawer
         ref={ref}
         description="Store pairs on this plan."
+        labelKeys={labelKeys}
         onSave={onSave}
         onDelete={onDelete}
       />,
@@ -141,6 +154,51 @@ describe('ItemMetadataDrawer', () => {
       render(<CapturedDrawer />)
 
       expect(screen.queryByRole('button', { name: 'Delete all' })).not.toBeInTheDocument()
+    })
+  })
+
+  describe('GIVEN custom label keys', () => {
+    const labelKeys: ItemMetadataDrawerLabelKeys = {
+      addTitle: 'create_title',
+      editTitle: 'edit_title',
+      addSubmit: 'create_submit',
+      keyPlaceholder: 'key_placeholder',
+      valuePlaceholder: 'value_placeholder',
+      removeTooltip: 'remove_tooltip',
+    }
+
+    it('WHEN opened in add mode THEN should use the create title, heading and submit label', () => {
+      const { ref } = renderDrawer({ labelKeys })
+
+      act(() => ref.current?.openDrawer())
+      render(<CapturedDrawer />)
+
+      expect(capturedConfig?.title).toBe('Create metadata')
+      expect(
+        screen.getByText('Create metadata', { selector: 'h1, h2, h3, h4, p, div' }),
+      ).toBeInTheDocument()
+      expect(screen.getByTestId(SAVE_BUTTON_TEST_ID)).toHaveTextContent('Create metadata')
+    })
+
+    it('WHEN opened in edit mode THEN should use the edit title, heading and edit submit label', () => {
+      const { ref } = renderDrawer({ labelKeys })
+
+      act(() => ref.current?.openDrawer({ metadata: [{ key: 'a', value: 'b' }] }))
+      render(<CapturedDrawer />)
+
+      expect(capturedConfig?.title).toBe('Edit metadata')
+      expect(screen.getAllByText('Edit metadata').length).toBeGreaterThan(0)
+      expect(screen.getByTestId(SAVE_BUTTON_TEST_ID)).toHaveTextContent('Save')
+    })
+
+    it('THEN should use the custom placeholders', () => {
+      const { ref } = renderDrawer({ labelKeys })
+
+      act(() => ref.current?.openDrawer())
+      render(<CapturedDrawer />)
+
+      expect(screen.getByPlaceholderText('Type a key')).toBeInTheDocument()
+      expect(screen.getByPlaceholderText('Type a value')).toBeInTheDocument()
     })
   })
 

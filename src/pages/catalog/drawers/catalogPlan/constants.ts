@@ -1,4 +1,3 @@
-import { ItemMetadataFormValues } from '~/components/metadata/constants'
 import { CurrencyEnum } from '~/generated/graphql'
 
 export const CATALOG_PLAN_FORM_ID = 'catalog-plan-drawer-form'
@@ -6,8 +5,6 @@ export const CATALOG_PLAN_FORM_ID = 'catalog-plan-drawer-form'
 export const CATALOG_PLAN_DRAWER_SHOW_DESCRIPTION_TEST_ID = 'catalog-plan-drawer-show-description'
 export const CATALOG_PLAN_DRAWER_REMOVE_DESCRIPTION_TEST_ID =
   'catalog-plan-drawer-remove-description'
-
-export const CATALOG_PLAN_METADATA_TEST_ID = 'catalog-plan-metadata'
 
 export const VALUE_REQUIRED_KEY = 'text_624ea7c29103fd010732ab7d'
 
@@ -20,7 +17,6 @@ export interface CatalogPlanFormValues {
   currency: CurrencyEnum | undefined
   description: string
   invoiceDisplayName: string
-  metadata: ItemMetadataFormValues['metadata']
 }
 
 export const CATALOG_PLAN_FORM_DEFAULTS: CatalogPlanFormValues = {
@@ -29,5 +25,4 @@ export const CATALOG_PLAN_FORM_DEFAULTS: CatalogPlanFormValues = {
   currency: undefined,
   description: '',
   invoiceDisplayName: '',
-  metadata: [],
 }

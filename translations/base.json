@@ -5739,5 +5739,11 @@
   "text_17956196862456c39s3e4ks1": "In production, the plan of the {{itemType}} {{code}} already prices the same product or product filter with another rate card.",
   "text_1795619686245iakqtpjfy7d": "In production, a feature of the {{itemType}} {{code}} lacks a privilege it uses. Add the privilege in production first.",
   "text_1795632678714bebtdd5na4n": "In production, a feature of the {{itemType}} {{code}} has a privilege of another value type. Align the privilege in production first.",
-  "text_1795532229868ts0tccvyxrb": "This login is for another QuickBooks company. Re-authenticate with the company first connected to this integration."
+  "text_1795532229868ts0tccvyxrb": "This login is for another QuickBooks company. Re-authenticate with the company first connected to this integration.",
+  "text_1796047505677gnljfp6qkcq": "Stored custom key-value pairs on this plan.",
+  "text_1796047505677q87kcgb807w": "Create metadata",
+  "text_1796047505677zxju1z4h0s7": "Store up to 50 custom key-value pairs on this plan.",
+  "text_1796047505677b879ezzha6x": "No metadata have been added yet",
+  "text_17960475056777fkv8gir7z8": "Metadata defined on this plan will appear here.",
+  "text_17960475056772usk6ygbzsn": "Delete metadata"
 }

@@ -33,16 +33,26 @@ export interface ItemMetadataDrawerRef {
   closeDrawer: () => void
 }
 
+export interface ItemMetadataDrawerLabelKeys {
+  addTitle?: string
+  editTitle?: string
+  addSubmit?: string
+  keyPlaceholder?: string
+  valuePlaceholder?: string
+  removeTooltip?: string
+}
+
 interface ItemMetadataDrawerProps {
   // Owner-specific copy shown under the drawer title, e.g.
   // "Store custom key-value pairs on this plan."
   description: string
+  labelKeys?: ItemMetadataDrawerLabelKeys
   onSave: (values: ItemMetadataFormValues) => void | boolean | Promise<void | boolean>
   onDelete?: () => void | boolean | Promise<void | boolean>
 }
 
 export const ItemMetadataDrawer = forwardRef<ItemMetadataDrawerRef, ItemMetadataDrawerProps>(
-  ({ description, onSave, onDelete }, ref) => {
+  ({ description, labelKeys, onSave, onDelete }, ref) => {
     const { translate } = useInternationalization()
     const metadataDrawer = useFormDrawer()
     const { openDeleteAllMetadataDialog } = useDeleteAllMetadataDialog()
@@ -65,6 +75,10 @@ export const ItemMetadataDrawer = forwardRef<ItemMetadataDrawerRef, ItemMetadata
     })
 
     const openMetadataDrawer = () => {
+      const title = translate(
+        (isAddModeRef.current ? labelKeys?.addTitle : labelKeys?.editTitle) ||
+          'text_63fcc3218d35b9377840f59b',
+      )
       const showDelete = !isAddModeRef.current && !!onDelete
 
       // The dialog's action button shows its loading state while the deletion
@@ -81,7 +95,7 @@ export const ItemMetadataDrawer = forwardRef<ItemMetadataDrawerRef, ItemMetadata
         })
 
       metadataDrawer.open({
-        title: translate('text_63fcc3218d35b9377840f59b'),
+        title,
         // Closing is handled in the form's onSubmit (stay open on a failed save)
         form: { id: ITEM_METADATA_FORM_ID, submit: form.handleSubmit },
         closeOnSubmitSuccess: false,
@@ -96,13 +110,22 @@ export const ItemMetadataDrawer = forwardRef<ItemMetadataDrawerRef, ItemMetadata
 
           keyInputs[keyInputs.length - 1]?.focus()
         },
-        children: <ItemMetadataDrawerContent form={form} description={description} />,
+        children: (
+          <ItemMetadataDrawerContent
+            form={form}
+            description={description}
+            title={title}
+            keyPlaceholderKey={labelKeys?.keyPlaceholder}
+            valuePlaceholderKey={labelKeys?.valuePlaceholder}
+            removeTooltipKey={labelKeys?.removeTooltip}
+          />
+        ),
         mainAction: (
           <form.AppForm>
             <form.SubmitButton dataTest="item-metadata-drawer-save">
               {translate(
                 isAddModeRef.current
-                  ? 'text_6405cac5c833dcf18cad0196'
+                  ? labelKeys?.addSubmit || 'text_6405cac5c833dcf18cad0196'
                   : 'text_17295436903260tlyb1gp1i7',
               )}
             </form.SubmitButton>

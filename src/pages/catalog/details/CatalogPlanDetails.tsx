@@ -11,6 +11,7 @@ import { CATALOG_PLAN_DETAILS_ROUTE, PLAN_PRICING_ROUTE, useNavigate } from '~/c
 import {
   CatalogPlanForCatalogPlanDrawerFragmentDoc,
   CatalogPlanForDeleteCatalogPlanDialogFragmentDoc,
+  CatalogPlanMetadataForSectionFragmentDoc,
   LagoApiError,
   useGetCatalogPlanForDetailsQuery,
 } from '~/generated/graphql'
@@ -35,6 +36,7 @@ gql`
     invoiceDisplayName
     appliedRateCardsCount
     attachedToContracts
+    ...CatalogPlanMetadataForSection
     ...CatalogPlanForCatalogPlanDrawer
     ...CatalogPlanForDeleteCatalogPlanDialog
   }
@@ -46,6 +48,7 @@ gql`
     }
   }
 
+  ${CatalogPlanMetadataForSectionFragmentDoc}
   ${CatalogPlanForCatalogPlanDrawerFragmentDoc}
   ${CatalogPlanForDeleteCatalogPlanDialogFragmentDoc}
 `
@@ -107,7 +110,7 @@ const CatalogPlanDetails = (): JSX.Element => {
       <MainHeader.Configure
         // Snapshot strips functions and tab content, so encode every mutable field the
         // closures/panes use but the header doesn't render, including the two lock-driving fields.
-        snapshotKey={`${catalogPlan?.code}|${catalogPlan?.description}|${catalogPlan?.invoiceDisplayName}|${catalogPlan?.currency}|${catalogPlan?.appliedRateCardsCount}|${catalogPlan?.attachedToContracts}`}
+        snapshotKey={`${catalogPlan?.code}|${catalogPlan?.description}|${catalogPlan?.invoiceDisplayName}|${catalogPlan?.currency}|${catalogPlan?.appliedRateCardsCount}|${catalogPlan?.attachedToContracts}|${JSON.stringify(catalogPlan?.metadata)}`}
         breadcrumb={[
           { label: translate('text_62442e40cea25600b0b6d85a'), path: PLAN_PRICING_ROUTE },
           { label: translate('text_1789030049530nkyhqgwxpkt') },
@@ -132,6 +135,7 @@ const CatalogPlanDetails = (): JSX.Element => {
               <DetailsPage.Container className="pb-0 pt-6">
                 <CatalogPlanDetailsOverview
                   currency={catalogPlan?.currency}
+                  metadata={catalogPlan?.metadata}
                   rateCardsCount={catalogPlan?.appliedRateCardsCount}
                   isRateCardsLocked={catalogPlan?.attachedToContracts !== false}
                   loading={loading}

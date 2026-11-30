@@ -18998,7 +18998,7 @@ export type ConfirmSignupEmailMutationVariables = Exact<{
 
 export type ConfirmSignupEmailMutation = { __typename?: 'Mutation', confirmSignupEmail?: { __typename?: 'LoginUser', token: string } | null };
 
-export type CatalogPlanForListFragment = { __typename?: 'CatalogPlan', id: string, name: string, code: string, invoiceDisplayName?: string | null, createdAt: any, appliedRateCardsCount: number, contractsCount: number, currency: CurrencyEnum, description?: string | null, attachedToContracts: boolean, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
+export type CatalogPlanForListFragment = { __typename?: 'CatalogPlan', id: string, name: string, code: string, invoiceDisplayName?: string | null, createdAt: any, appliedRateCardsCount: number, contractsCount: number, currency: CurrencyEnum, description?: string | null, attachedToContracts: boolean };
 
 export type CatalogPlansQueryVariables = Exact<{
   page?: InputMaybe<Scalars['Int']['input']>;
@@ -19007,7 +19007,7 @@ export type CatalogPlansQueryVariables = Exact<{
 }>;
 
 
-export type CatalogPlansQuery = { __typename?: 'Query', catalogPlans: { __typename?: 'CatalogPlanCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'CatalogPlan', id: string, name: string, code: string, invoiceDisplayName?: string | null, createdAt: any, appliedRateCardsCount: number, contractsCount: number, currency: CurrencyEnum, description?: string | null, attachedToContracts: boolean, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null }> } };
+export type CatalogPlansQuery = { __typename?: 'Query', catalogPlans: { __typename?: 'CatalogPlanCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'CatalogPlan', id: string, name: string, code: string, invoiceDisplayName?: string | null, createdAt: any, appliedRateCardsCount: number, contractsCount: number, currency: CurrencyEnum, description?: string | null, attachedToContracts: boolean }> } };
 
 export type ProductCategoryListItemFragment = { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null, productsCount: number, createdAt: any, description?: string | null, attachedToPlanOrSubscription: boolean };
 
@@ -19090,14 +19090,23 @@ export type GetCatalogPlanForDetailsQueryVariables = Exact<{
 
 export type GetCatalogPlanForDetailsQuery = { __typename?: 'Query', catalogPlan?: { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
 
-export type CatalogPlanForCatalogPlanDetailsOverviewFragment = { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
+export type CatalogPlanMetadataForSectionFragment = { __typename?: 'CatalogPlan', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
+
+export type UpdateCatalogPlanMetadataMutationVariables = Exact<{
+  input: UpdateCatalogPlanInput;
+}>;
+
+
+export type UpdateCatalogPlanMetadataMutation = { __typename?: 'Mutation', updateCatalogPlan?: { __typename?: 'CatalogPlan', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
+
+export type CatalogPlanForCatalogPlanDetailsOverviewFragment = { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean };
 
 export type GetCatalogPlanForDetailsOverviewQueryVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
 
 
-export type GetCatalogPlanForDetailsOverviewQuery = { __typename?: 'Query', catalogPlan?: { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
+export type GetCatalogPlanForDetailsOverviewQuery = { __typename?: 'Query', catalogPlan?: { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean } | null };
 
 export type GetPlanAppliedRateCardsForRateCardsSectionQueryVariables = Exact<{
   planId: Scalars['ID']['input'];
@@ -19116,7 +19125,7 @@ export type GetPlanAppliedRateCardsForRateCardsSectionQueryVariables = Exact<{
 
 export type GetPlanAppliedRateCardsForRateCardsSectionQuery = { __typename?: 'Query', planAppliedRateCards: { __typename?: 'PlanAppliedRateCardCollection', collection: Array<{ __typename?: 'PlanAppliedRateCard', id: string, ratePhasesCount: number, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null } }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } };
 
-export type CatalogPlanForCatalogPlansTabListFragment = { __typename?: 'CatalogPlan', id: string, name: string, code: string, invoiceDisplayName?: string | null, createdAt: any, appliedRateCardsCount: number, contractsCount: number, currency: CurrencyEnum, description?: string | null, attachedToContracts: boolean, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
+export type CatalogPlanForCatalogPlansTabListFragment = { __typename?: 'CatalogPlan', id: string, name: string, code: string, invoiceDisplayName?: string | null, createdAt: any, appliedRateCardsCount: number, contractsCount: number, currency: CurrencyEnum, description?: string | null, attachedToContracts: boolean };
 
 export type GetCatalogPlansForCatalogObjectDetailsQueryVariables = Exact<{
   productIds?: InputMaybe<Array<Scalars['ID']['input']> | Scalars['ID']['input']>;
@@ -19129,7 +19138,7 @@ export type GetCatalogPlansForCatalogObjectDetailsQueryVariables = Exact<{
 }>;
 
 
-export type GetCatalogPlansForCatalogObjectDetailsQuery = { __typename?: 'Query', catalogPlans: { __typename?: 'CatalogPlanCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'CatalogPlan', id: string, name: string, code: string, invoiceDisplayName?: string | null, createdAt: any, appliedRateCardsCount: number, contractsCount: number, currency: CurrencyEnum, description?: string | null, attachedToContracts: boolean, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null }> } };
+export type GetCatalogPlansForCatalogObjectDetailsQuery = { __typename?: 'Query', catalogPlans: { __typename?: 'CatalogPlanCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'CatalogPlan', id: string, name: string, code: string, invoiceDisplayName?: string | null, createdAt: any, appliedRateCardsCount: number, contractsCount: number, currency: CurrencyEnum, description?: string | null, attachedToContracts: boolean }> } };
 
 export type ProductCategoryForCatalogRelationsFragment = { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null };
 
@@ -19366,21 +19375,21 @@ export type DestroyRateCardRateMutationVariables = Exact<{
 
 export type DestroyRateCardRateMutation = { __typename?: 'Mutation', destroyRateCardRate?: { __typename?: 'DestroyRateCardRatePayload', id?: string | null } | null };
 
-export type CatalogPlanForCatalogPlanDrawerFragment = { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
+export type CatalogPlanForCatalogPlanDrawerFragment = { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean };
 
 export type CreateCatalogPlanMutationVariables = Exact<{
   input: CreateCatalogPlanInput;
 }>;
 
 
-export type CreateCatalogPlanMutation = { __typename?: 'Mutation', createCatalogPlan?: { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
+export type CreateCatalogPlanMutation = { __typename?: 'Mutation', createCatalogPlan?: { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean } | null };
 
 export type UpdateCatalogPlanMutationVariables = Exact<{
   input: UpdateCatalogPlanInput;
 }>;
 
 
-export type UpdateCatalogPlanMutation = { __typename?: 'Mutation', updateCatalogPlan?: { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
+export type UpdateCatalogPlanMutation = { __typename?: 'Mutation', updateCatalogPlan?: { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean } | null };
 
 export type GetProductCategoriesForProductDrawerQueryVariables = Exact<{
   page?: InputMaybe<Scalars['Int']['input']>;
@@ -27110,10 +27119,6 @@ export const CatalogPlanForCatalogPlanDrawerFragmentDoc = gql`
   invoiceDisplayName
   appliedRateCardsCount
   attachedToContracts
-  metadata {
-    key
-    value
-  }
 }
     `;
 export const CatalogPlanForDeleteCatalogPlanDialogFragmentDoc = gql`
@@ -27269,6 +27274,15 @@ export const ContractForCatalogPlanContractsFragmentDoc = gql`
   }
 }
     `;
+export const CatalogPlanMetadataForSectionFragmentDoc = gql`
+    fragment CatalogPlanMetadataForSection on CatalogPlan {
+  id
+  metadata {
+    key
+    value
+  }
+}
+    `;
 export const CatalogPlanForCatalogPlanDetailsFragmentDoc = gql`
     fragment CatalogPlanForCatalogPlanDetails on CatalogPlan {
   id
@@ -27279,10 +27293,12 @@ export const CatalogPlanForCatalogPlanDetailsFragmentDoc = gql`
   invoiceDisplayName
   appliedRateCardsCount
   attachedToContracts
+  ...CatalogPlanMetadataForSection
   ...CatalogPlanForCatalogPlanDrawer
   ...CatalogPlanForDeleteCatalogPlanDialog
 }
-    ${CatalogPlanForCatalogPlanDrawerFragmentDoc}
+    ${CatalogPlanMetadataForSectionFragmentDoc}
+${CatalogPlanForCatalogPlanDrawerFragmentDoc}
 ${CatalogPlanForDeleteCatalogPlanDialogFragmentDoc}`;
 export const CatalogPlanForCatalogPlanDetailsOverviewFragmentDoc = gql`
     fragment CatalogPlanForCatalogPlanDetailsOverview on CatalogPlan {
@@ -27293,10 +27309,6 @@ export const CatalogPlanForCatalogPlanDetailsOverviewFragmentDoc = gql`
   description
   invoiceDisplayName
   appliedRateCardsCount
-  metadata {
-    key
-    value
-  }
   ...CatalogPlanForCatalogPlanDrawer
 }
     ${CatalogPlanForCatalogPlanDrawerFragmentDoc}`;
@@ -50860,6 +50872,40 @@ export type GetCatalogPlanForDetailsQueryHookResult = ReturnType<typeof useGetCa
 export type GetCatalogPlanForDetailsLazyQueryHookResult = ReturnType<typeof useGetCatalogPlanForDetailsLazyQuery>;
 export type GetCatalogPlanForDetailsSuspenseQueryHookResult = ReturnType<typeof useGetCatalogPlanForDetailsSuspenseQuery>;
 export type GetCatalogPlanForDetailsQueryResult = Apollo.QueryResult<GetCatalogPlanForDetailsQuery, GetCatalogPlanForDetailsQueryVariables>;
+export const UpdateCatalogPlanMetadataDocument = gql`
+    mutation updateCatalogPlanMetadata($input: UpdateCatalogPlanInput!) {
+  updateCatalogPlan(input: $input) {
+    id
+    ...CatalogPlanMetadataForSection
+  }
+}
+    ${CatalogPlanMetadataForSectionFragmentDoc}`;
+export type UpdateCatalogPlanMetadataMutationFn = Apollo.MutationFunction<UpdateCatalogPlanMetadataMutation, UpdateCatalogPlanMetadataMutationVariables>;
+
+/**
+ * __useUpdateCatalogPlanMetadataMutation__
+ *
+ * To run a mutation, you first call `useUpdateCatalogPlanMetadataMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateCatalogPlanMetadataMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateCatalogPlanMetadataMutation, { data, loading, error }] = useUpdateCatalogPlanMetadataMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateCatalogPlanMetadataMutation(baseOptions?: Apollo.MutationHookOptions<UpdateCatalogPlanMetadataMutation, UpdateCatalogPlanMetadataMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateCatalogPlanMetadataMutation, UpdateCatalogPlanMetadataMutationVariables>(UpdateCatalogPlanMetadataDocument, options);
+      }
+export type UpdateCatalogPlanMetadataMutationHookResult = ReturnType<typeof useUpdateCatalogPlanMetadataMutation>;
+export type UpdateCatalogPlanMetadataMutationResult = Apollo.MutationResult<UpdateCatalogPlanMetadataMutation>;
+export type UpdateCatalogPlanMetadataMutationOptions = Apollo.BaseMutationOptions<UpdateCatalogPlanMetadataMutation, UpdateCatalogPlanMetadataMutationVariables>;
 export const GetCatalogPlanForDetailsOverviewDocument = gql`
     query getCatalogPlanForDetailsOverview($id: ID!) {
   catalogPlan(id: $id) {

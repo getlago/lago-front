@@ -10,12 +10,14 @@ import {
 
 type Props = {
   activeSection?: CatalogPlanOverviewSectionsEnum
+  metadataCount?: number
   rateCardsCount?: number
   loading?: boolean
 }
 
 const renderNav = ({
   activeSection = CatalogPlanOverviewSectionsEnum.planOverview,
+  metadataCount = 0,
   rateCardsCount = 0,
   loading = false,
 }: Props = {}): void => {
@@ -23,6 +25,7 @@ const renderNav = ({
     <CatalogPlanOverviewNav
       catalogPlanId="plan-1"
       activeSection={activeSection}
+      metadataCount={metadataCount}
       rateCardsCount={rateCardsCount}
       loading={loading}
     />,
@@ -35,14 +38,45 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
 }))
 
 const PLAN_OVERVIEW_LABEL = 'text_1789030049529z30uq3e7z48'
+const METADATA_LABEL = 'text_63fcc3218d35b9377840f59b'
 const RATE_CARDS_LABEL = 'text_1783104239825nxqno33u945'
 
 describe('CatalogPlanOverviewNav', () => {
-  it('GIVEN the nav THEN lists both sections', () => {
+  it('GIVEN the nav THEN lists plan overview, metadata and rate cards in that order', () => {
     renderNav()
 
-    expect(screen.getByText(PLAN_OVERVIEW_LABEL)).toBeInTheDocument()
-    expect(screen.getByText(RATE_CARDS_LABEL)).toBeInTheDocument()
+    const labels = screen.getAllByRole('link').map((link) => link.textContent)
+
+    expect(labels).toEqual([
+      expect.stringContaining(PLAN_OVERVIEW_LABEL),
+      expect.stringContaining(METADATA_LABEL),
+      expect.stringContaining(RATE_CARDS_LABEL),
+    ])
+  })
+
+  it('GIVEN a metadata count THEN renders it beside the metadata item', () => {
+    renderNav({ metadataCount: 7, rateCardsCount: 4 })
+
+    const metadataLink = screen.getByRole('link', { name: new RegExp(METADATA_LABEL) })
+
+    expect(within(metadataLink).getByText('7')).toBeInTheDocument()
+  })
+
+  it('GIVEN no metadata THEN renders a zero count', () => {
+    renderNav({ metadataCount: 0, rateCardsCount: 4 })
+
+    const metadataLink = screen.getByRole('link', { name: new RegExp(METADATA_LABEL) })
+
+    expect(within(metadataLink).getByText('0')).toBeInTheDocument()
+  })
+
+  it('GIVEN the metadata section THEN links it to the section path', () => {
+    renderNav()
+
+    expect(screen.getByRole('link', { name: new RegExp(METADATA_LABEL) })).toHaveAttribute(
+      'href',
+      '/plan-pricing/plan-1/overview/metadata',
+    )
   })
 
   it('GIVEN a rate card count THEN renders it beside the rate cards item', () => {

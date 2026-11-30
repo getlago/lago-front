@@ -55,19 +55,34 @@ jest.mock('../CatalogPlanRateCardsSection', () => ({
   CatalogPlanRateCardsSection: () => <div data-test="rate-cards-section" />,
 }))
 
+jest.mock('../CatalogPlanMetadataSection', () => ({
+  CatalogPlanMetadataSection: ({
+    catalogPlanId,
+    metadata,
+  }: {
+    catalogPlanId: string
+    metadata: unknown[]
+  }) => (
+    <div data-test="metadata-section" data-plan-id={catalogPlanId} data-count={metadata.length} />
+  ),
+}))
+
 jest.mock('../CatalogPlanOverviewNav', () => ({
   CatalogPlanOverviewNav: ({
     activeSection,
+    metadataCount,
     rateCardsCount,
     loading,
   }: {
     activeSection: string
+    metadataCount?: number
     rateCardsCount?: number
     loading?: boolean
   }) => (
     <div
       data-test="nav"
       data-active={activeSection}
+      data-metadata-count={metadataCount}
       data-rate-cards-count={rateCardsCount}
       data-loading={String(loading)}
     />
@@ -124,6 +139,42 @@ describe('CatalogPlanDetailsOverview', () => {
     expect(screen.queryByTestId('plan-overview-section')).not.toBeInTheDocument()
     expect(screen.getByTestId('rate-cards-section')).toBeInTheDocument()
     expect(screen.getByTestId('nav')).toHaveAttribute('data-active', 'rate-cards')
+  })
+
+  it('GIVEN the metadata section THEN renders it with the plan metadata and its count in the nav', () => {
+    mockParams.section = CatalogPlanOverviewSectionsEnum.metadata
+    render(
+      <CatalogPlanDetailsOverview
+        currency={CurrencyEnum.Usd}
+        isRateCardsLocked={false}
+        metadata={[
+          { key: 'region', value: 'eu' },
+          { key: 'tier', value: 'gold' },
+        ]}
+      />,
+      { wrapper: AllTheProviders },
+    )
+
+    expect(screen.queryByTestId('plan-overview-section')).not.toBeInTheDocument()
+    expect(screen.getByTestId('metadata-section')).toHaveAttribute('data-plan-id', 'plan-1')
+    expect(screen.getByTestId('metadata-section')).toHaveAttribute('data-count', '2')
+    expect(screen.getByTestId('nav')).toHaveAttribute('data-active', 'metadata')
+    expect(screen.getByTestId('nav')).toHaveAttribute('data-metadata-count', '2')
+  })
+
+  it('GIVEN a plan without metadata THEN the nav count is 0 and the section gets an empty list', () => {
+    mockParams.section = CatalogPlanOverviewSectionsEnum.metadata
+    render(
+      <CatalogPlanDetailsOverview
+        currency={CurrencyEnum.Usd}
+        isRateCardsLocked={false}
+        metadata={null}
+      />,
+      { wrapper: AllTheProviders },
+    )
+
+    expect(screen.getByTestId('metadata-section')).toHaveAttribute('data-count', '0')
+    expect(screen.getByTestId('nav')).toHaveAttribute('data-metadata-count', '0')
   })
 
   it('GIVEN an unknown section THEN falls back to the plan overview section', () => {

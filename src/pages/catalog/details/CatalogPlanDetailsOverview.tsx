@@ -10,6 +10,7 @@ import { CATALOG_PLAN_DETAILS_ROUTE, useNavigate } from '~/core/router'
 import { CurrencyEnum } from '~/generated/graphql'
 import { usePermissions } from '~/hooks/usePermissions'
 
+import { CatalogPlanMetadataSection } from './CatalogPlanMetadataSection'
 import { CatalogPlanOverviewNav } from './CatalogPlanOverviewNav'
 import { CatalogPlanOverviewSection } from './CatalogPlanOverviewSection'
 import { CatalogPlanRateCardsSection } from './CatalogPlanRateCardsSection'
@@ -19,6 +20,7 @@ const isOverviewSection = (value?: string): value is CatalogPlanOverviewSections
 
 type CatalogPlanDetailsOverviewComponentProps = {
   currency: CurrencyEnum | undefined
+  metadata?: Array<{ key: string; value?: string | null }> | null
   rateCardsCount?: number
   loading?: boolean
   isRateCardsLocked: boolean
@@ -26,6 +28,7 @@ type CatalogPlanDetailsOverviewComponentProps = {
 
 export const CatalogPlanDetailsOverview = ({
   currency,
+  metadata,
   rateCardsCount,
   loading = false,
   isRateCardsLocked,
@@ -58,6 +61,10 @@ export const CatalogPlanDetailsOverview = ({
   }
 
   const renderSection = (): ReactNode => {
+    if (activeSection === CatalogPlanOverviewSectionsEnum.metadata) {
+      return <CatalogPlanMetadataSection catalogPlanId={catalogPlanId} metadata={metadata ?? []} />
+    }
+
     if (activeSection === CatalogPlanOverviewSectionsEnum.rateCards) {
       return (
         <CatalogPlanRateCardsSection
@@ -80,6 +87,7 @@ export const CatalogPlanDetailsOverview = ({
       <CatalogPlanOverviewNav
         catalogPlanId={catalogPlanId}
         activeSection={activeSection}
+        metadataCount={metadata?.length ?? 0}
         rateCardsCount={rateCardsCount}
         loading={loading}
       />
