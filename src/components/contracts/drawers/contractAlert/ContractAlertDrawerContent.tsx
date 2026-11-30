@@ -80,10 +80,7 @@ export const ContractAlertDrawerContent = withForm({
 
     const isWholeContractRequired = isWholeContractTaken(takenScopeKeys)
     const isScopeRemovable =
-      alertType === ContractAlertTypeEnum.UsageAmount &&
-      !isWholeContractRequired &&
-      !isEdition &&
-      !isEdition
+      alertType === ContractAlertTypeEnum.UsageAmount && !isWholeContractRequired && !isEdition
 
     const alertTypeOptions = [
       {

@@ -1,4 +1,4 @@
-import { ApolloLink } from '@apollo/client'
+import { ApolloLink, InMemoryCache } from '@apollo/client'
 import { MockedProvider, MockedResponse, MockLink } from '@apollo/client/testing'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { GraphQLError } from 'graphql'
@@ -125,9 +125,12 @@ const appliedRateCard = (id: string, filterId?: string) => ({
   },
 })
 
-const scopeOptionsMock = (delay = 0): MockedResponse => ({
+const scopeOptionsMock = (delay = 0, onRequest?: () => void): MockedResponse => ({
   request: { query: GetContractAlertDrawerScopeOptionsDocument },
-  variableMatcher: () => true,
+  variableMatcher: () => {
+    onRequest?.()
+    return true
+  },
   maxUsageCount: Number.POSITIVE_INFINITY,
   delay,
   result: {
@@ -297,6 +300,7 @@ type CapturedOperation = { operationName: string; silentErrorDetails: unknown }
 const renderHost = async (
   mocks: MockedResponse[],
   capturedOperations: CapturedOperation[] = [],
+  cache?: InMemoryCache,
 ): Promise<void> => {
   const captureLink = new ApolloLink((operation, forward) => {
     capturedOperations.push({
@@ -312,8 +316,12 @@ const renderHost = async (
       <AllTheProviders>
         <MockedProvider
           addTypename={false}
+          cache={cache}
           link={ApolloLink.from([captureLink, new MockLink(mocks, false)])}
-          defaultOptions={{ mutate: { errorPolicy: 'all' }, watchQuery: { errorPolicy: 'all' } }}
+          defaultOptions={{
+            mutate: { errorPolicy: 'all' },
+            watchQuery: { nextFetchPolicy: 'cache-first', errorPolicy: 'all' },
+          }}
         >
           <Host />
         </MockedProvider>
@@ -554,6 +562,38 @@ describe('useContractAlertDrawer', () => {
         expect(getNameInput()).toHaveValue('')
         expect(screen.queryByTestId(THRESHOLDS_ADD_ROW_TEST_ID)).not.toBeInTheDocument()
       })
+
+      it('THEN should keep the refetched existing alerts out of the Apollo cache', async () => {
+        const cache = new InMemoryCache({ addTypename: false })
+        const onExistingAlertsRequest = jest.fn()
+
+        await renderHost(
+          [
+            scopeOptionsMock(),
+            existingAlertsMock([], { onRequest: onExistingAlertsRequest }),
+            createMock(() => undefined),
+          ],
+          [],
+          cache,
+        )
+        await openDrawer()
+
+        await act(async () => {
+          fireEvent.click(screen.getByTestId(CREATE_MORE_SWITCH_TEST_ID))
+        })
+        await typeInto(getNameInput(), 'My alert')
+        await pickAlertType(ContractAlertTypeEnum.UsageAmount)
+        await typeInto(await screen.findByPlaceholderText('0.00'), '10')
+        onExistingAlertsRequest.mockClear()
+        await submit()
+
+        await waitFor(() => expect(onExistingAlertsRequest).toHaveBeenCalled())
+        await waitFor(() => expect(getNameInput()).toHaveValue(''))
+
+        const cachedRootFields = Object.keys(cache.extract().ROOT_QUERY ?? {})
+
+        expect(cachedRootFields.filter((field) => field.startsWith('contractAlerts'))).toEqual([])
+      })
     })
 
     describe('WHEN the backend answers alert_already_exists on a whole-contract alert', () => {
@@ -769,10 +809,11 @@ describe('useContractAlertDrawer', () => {
   describe('GIVEN the edit drawer is opened', () => {
     describe('WHEN it renders', () => {
       it('THEN should lock the code, the type and the scope', async () => {
+        const onScopeOptionsRequest = jest.fn()
         const onExistingAlertsRequest = jest.fn()
 
         await renderHost([
-          scopeOptionsMock(),
+          scopeOptionsMock(0, onScopeOptionsRequest),
           existingAlertsMock([], { onRequest: onExistingAlertsRequest }),
         ])
         await openDrawer({ alert: EXISTING_ALERT })
@@ -783,6 +824,7 @@ describe('useContractAlertDrawer', () => {
         expect(screen.getByDisplayValue('usage_alert')).toBeDisabled()
         expect(screen.queryByTestId(SCOPE_ROW_REMOVE_TEST_ID)).not.toBeInTheDocument()
         expect(screen.queryByTestId(CREATE_MORE_SWITCH_TEST_ID)).not.toBeInTheDocument()
+        expect(onScopeOptionsRequest).not.toHaveBeenCalled()
         expect(onExistingAlertsRequest).not.toHaveBeenCalled()
       })
     })

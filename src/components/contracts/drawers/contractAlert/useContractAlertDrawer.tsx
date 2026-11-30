@@ -231,7 +231,7 @@ export const useContractAlertDrawer = (): {
   const { data: scopeOptionsData, loading: scopeOptionsLoading } =
     useGetContractAlertDrawerScopeOptionsQuery({
       variables: { contractId },
-      skip: !openContext,
+      skip: !isCreation,
     })
   const {
     data: existingAlertsData,
@@ -241,6 +241,7 @@ export const useContractAlertDrawer = (): {
     variables: { contractId, limit: EXISTING_ALERTS_LIMIT },
     skip: !isCreation,
     fetchPolicy: 'no-cache',
+    nextFetchPolicy: 'no-cache',
   })
 
   const [createContractAlert] = useCreateContractAlertMutation({
@@ -248,7 +249,6 @@ export const useContractAlertDrawer = (): {
     context: MUTATION_CONTEXT,
   })
   const [updateContractAlert] = useUpdateContractAlertMutation({
-    refetchQueries: CONTRACT_ALERTS_REFETCH_QUERIES,
     context: MUTATION_CONTEXT,
   })
 

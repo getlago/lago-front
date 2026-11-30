@@ -65,6 +65,7 @@ export const ContractDetailsOverview = ({
       variables: { contractId: id },
       skip: !id || !isAlertsEnabled || !isPremium,
       fetchPolicy: 'no-cache',
+      nextFetchPolicy: 'no-cache',
     })
 
   const renderSection = (): ReactNode => {

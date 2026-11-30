@@ -1,4 +1,6 @@
-import { render, RenderResult, screen, waitFor } from '@testing-library/react'
+import { ApolloClient, ApolloProvider, InMemoryCache } from '@apollo/client'
+import { MockLink } from '@apollo/client/testing'
+import { act, render, RenderResult, screen, waitFor } from '@testing-library/react'
 
 import { GetContractAlertsCountForOverviewNavDocument } from '~/generated/graphql'
 import { AllTheProviders, TestMocksType } from '~/test-utils'
@@ -130,6 +132,53 @@ describe('ContractDetailsOverview', () => {
           ),
         )
         expect(onRequest).toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN the count is refetched under the app default fetch policies', () => {
+      it('THEN should keep it out of the Apollo cache', async () => {
+        const onRequest = jest.fn()
+        const countMock = buildCountMock(onRequest)
+        const cache = new InMemoryCache()
+        const client = new ApolloClient({
+          cache,
+          link: new MockLink([countMock, countMock]),
+          defaultOptions: {
+            watchQuery: {
+              fetchPolicy: 'cache-and-network',
+              nextFetchPolicy: 'cache-first',
+              errorPolicy: 'all',
+            },
+          },
+        })
+
+        render(
+          <AllTheProviders>
+            <ApolloProvider client={client}>
+              <ContractDetailsOverview
+                currency={undefined}
+                isRateCardsLocked={false}
+                isAlertsReadOnly={false}
+              />
+            </ApolloProvider>
+          </AllTheProviders>,
+        )
+        await waitFor(() => expect(onRequest).toHaveBeenCalledTimes(1))
+        await waitFor(() =>
+          expect(mockNavProps).toHaveBeenLastCalledWith(
+            expect.objectContaining({ alertsCount: 7 }),
+          ),
+        )
+
+        await act(async () => {
+          await client.refetchQueries({ include: ['getContractAlertsCountForOverviewNav'] })
+        })
+
+        expect(onRequest).toHaveBeenCalledTimes(2)
+
+        const cachedRootFields = Object.keys(cache.extract().ROOT_QUERY ?? {})
+
+        expect(cachedRootFields.filter((field) => field.startsWith('contractAlerts'))).toEqual([])
       })
     })
 
