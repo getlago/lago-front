@@ -1,4 +1,4 @@
-import { FC } from 'react'
+import { FC, StrictMode } from 'react'
 
 import { render } from '~/test-utils'
 
@@ -59,6 +59,20 @@ describe('useDocumentTitle', () => {
         await flushMicrotasks()
 
         expect(document.title).toBe('Create a subscription')
+      })
+    })
+
+    describe('WHEN rendered under StrictMode', () => {
+      it('THEN should not revert to the prior title after its dev-only double-mount', async () => {
+        render(
+          <StrictMode>
+            <TitleHost title="Create a plan" />
+          </StrictMode>,
+        )
+
+        await flushMicrotasks()
+
+        expect(document.title).toBe('Create a plan')
       })
     })
   })

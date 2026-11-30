@@ -115,6 +115,17 @@ describe('buildDocumentTitle', () => {
     })
   })
 
+  describe('GIVEN the entity name equals the organization name but a section is also present', () => {
+    it('THEN should still not repeat the organization', () => {
+      const config: MainHeaderConfig = {
+        breadcrumb: [{ label: 'Customers', path: '/customers' }],
+        entity: { viewName: 'Org' },
+      }
+
+      expect(build(config)).toBe('Org · Customers')
+    })
+  })
+
   describe('GIVEN the organization is not loaded', () => {
     it('THEN should omit it', () => {
       expect(build({ entity: { viewName: 'Plans' } }, { organizationName: undefined })).toBe(

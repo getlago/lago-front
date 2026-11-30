@@ -36,7 +36,7 @@ export type PageBannerHeaderProps = {
   title: string
   /** Rendered next to the title (e.g. an "edit" Chip). */
   badge?: ReactNode
-  /** Spread onto the title's Typography, after the defaults it's rendered with (variant/color fixed, noWrap on by default — pass `noWrap: false` to override). */
+  /** Spread onto the title's Typography, after the defaults it's rendered with (variant/color fixed, noWrap on by default, pass `noWrap: false` to override). */
   titleProps?: Omit<TypographyProps, 'variant' | 'color' | 'children'>
   /** Shows a skeleton instead of the title and close button, e.g. while an edited entity is still loading. */
   loading?: boolean
@@ -55,23 +55,27 @@ const PageBannerHeader = ({
 }: PageBannerHeaderProps) => {
   useDocumentTitle(title)
 
+  const renderContent = (): JSX.Element => {
+    if (loading) return <Skeleton className="w-50" variant="text" />
+
+    return (
+      <>
+        <div className="flex items-center gap-2">
+          <Typography variant="bodyHl" color="grey700" noWrap {...titleProps}>
+            {title}
+          </Typography>
+          {badge}
+        </div>
+        {onClose && (
+          <Button variant="quaternary" icon="close" onClick={onClose} {...closeButtonProps} />
+        )}
+      </>
+    )
+  }
+
   return (
     <header className="sticky top-0 z-navBar flex h-nav items-center justify-between gap-2 bg-white p-4 shadow-b md:px-12">
-      {loading ? (
-        <Skeleton className="w-50" variant="text" />
-      ) : (
-        <>
-          <div className="flex items-center gap-2">
-            <Typography variant="bodyHl" color="grey700" noWrap {...titleProps}>
-              {title}
-            </Typography>
-            {badge}
-          </div>
-          {onClose && (
-            <Button variant="quaternary" icon="close" onClick={onClose} {...closeButtonProps} />
-          )}
-        </>
-      )}
+      {renderContent()}
     </header>
   )
 }

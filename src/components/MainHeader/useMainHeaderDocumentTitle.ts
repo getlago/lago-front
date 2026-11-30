@@ -1,14 +1,14 @@
 import { envGlobalVar } from '~/core/apolloClient/reactiveVars/envGlobalVar'
 import { isProductionAppEnv } from '~/core/utils/appEnv'
-import { useDocumentTitle } from '~/hooks/core/useDocumentTitle'
+import {
+  DOCUMENT_TITLE_SEPARATOR,
+  getBaseDocumentTitle,
+  useDocumentTitle,
+} from '~/hooks/core/useDocumentTitle'
 
 import { MainHeaderConfig } from './types'
 
-const DOCUMENT_TITLE_SEPARATOR = ' · '
-
-// A hot reload re-evaluates this module after a page title was set: keep only the build title.
-export const getBaseDocumentTitle = (currentTitle: string): string =>
-  currentTitle.split(DOCUMENT_TITLE_SEPARATOR).at(-1) ?? ''
+export { getBaseDocumentTitle }
 
 const BASE_DOCUMENT_TITLE = getBaseDocumentTitle(document.title)
 
@@ -49,7 +49,7 @@ export const buildDocumentTitle = ({
 
   const organizationPart = organizationName?.trim()
   const withOrganization =
-    organizationPart && organizationPart !== parts.at(-1) ? [...parts, organizationPart] : parts
+    organizationPart && !parts.includes(organizationPart) ? [...parts, organizationPart] : parts
   const suffix = isProduction ? [] : [baseTitle]
 
   return [...withOrganization, ...suffix].join(DOCUMENT_TITLE_SEPARATOR)
