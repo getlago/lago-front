@@ -175,43 +175,29 @@ export const useAddMoneyhashDialog = () => {
 
       const { apiKey, flowId, name, code } = value
 
-      if (isEdition) {
-        const { errors } = await updateApiKey({
-          variables: {
-            input: {
-              id: provider.id,
-              name,
-              code,
-              flowId,
+      const { errors } = isEdition
+        ? await updateApiKey({
+            variables: {
+              input: {
+                id: provider.id,
+                name,
+                code,
+                flowId,
+              },
             },
-          },
-        })
-
-        applySandboxCredentialsError(
-          formApi,
-          errors,
-          'apiKey',
-          SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
-        )
-      } else {
-        const { errors } = await addApiKey({
-          variables: {
-            input: {
-              name,
-              code,
-              apiKey,
-              flowId,
+          })
+        : await addApiKey({
+            variables: {
+              input: {
+                name,
+                code,
+                apiKey,
+                flowId,
+              },
             },
-          },
-        })
+          })
 
-        applySandboxCredentialsError(
-          formApi,
-          errors,
-          'apiKey',
-          SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
-        )
-      }
+      applySandboxCredentialsError(formApi, errors, 'apiKey', SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE)
     },
   })
 

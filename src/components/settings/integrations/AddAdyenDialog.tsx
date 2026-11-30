@@ -195,36 +195,27 @@ export const useAddAdyenDialog = () => {
 
       const { apiKey, merchantAccount, hmacKey, livePrefix, ...rest } = value
 
-      if (isEdition) {
-        const { errors } = await updateApiKey({
-          variables: {
-            input: {
-              ...rest,
-              id: adyenProvider?.id || '',
+      const { errors } = isEdition
+        ? await updateApiKey({
+            variables: {
+              input: {
+                ...rest,
+                id: adyenProvider?.id || '',
+              },
             },
-          },
-        })
+          })
+        : await addApiKey({
+            variables: {
+              input: { ...rest, apiKey, merchantAccount, hmacKey, livePrefix },
+            },
+          })
 
-        applySandboxCredentialsError(
-          formApi,
-          errors,
-          'livePrefix',
-          SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE,
-        )
-      } else {
-        const { errors } = await addApiKey({
-          variables: {
-            input: { ...rest, apiKey, merchantAccount, hmacKey, livePrefix },
-          },
-        })
-
-        applySandboxCredentialsError(
-          formApi,
-          errors,
-          'livePrefix',
-          SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE,
-        )
-      }
+      applySandboxCredentialsError(
+        formApi,
+        errors,
+        'livePrefix',
+        SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE,
+      )
     },
   })
 

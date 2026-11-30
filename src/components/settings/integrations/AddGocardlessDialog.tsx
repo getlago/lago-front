@@ -8,7 +8,11 @@ import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeni
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
-import { addToast, envGlobalVar } from '~/core/apolloClient'
+import {
+  SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+  SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE,
+} from '~/components/settings/integrations/sandboxCredentialsError'
+import { addToast, envGlobalVar, hasDefinedGQLError } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { buildGocardlessAuthUrl } from '~/core/constants/externalUrls'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
@@ -100,6 +104,7 @@ export const useAddGocardlessDialog = () => {
   const successRef = useRef(false)
 
   const [updateApiKey] = useUpdateGocardlessApiKeyMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted({ updateGocardlessPaymentProvider }) {
       if (updateGocardlessPaymentProvider?.id) {
         successRef.current = true
@@ -154,11 +159,15 @@ export const useAddGocardlessDialog = () => {
       }
 
       if (isEdition) {
-        await updateApiKey({
+        const { errors } = await updateApiKey({
           variables: {
             input: { ...value, id: gocardlessProvider?.id || '' },
           },
         })
+
+        if (hasDefinedGQLError('SandboxRequiresTestCredentials', errors, 'accessCode')) {
+          addToast({ severity: 'danger', translateKey: SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE })
+        }
       } else {
         const myWindow = window.open('', '_blank')
 

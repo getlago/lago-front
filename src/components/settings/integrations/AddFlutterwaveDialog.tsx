@@ -186,43 +186,34 @@ export const useAddFlutterwaveDialog = () => {
         return
       }
 
-      if (isEdition) {
-        const { errors } = await updateFlutterwaveProvider({
-          variables: {
-            input: {
-              id: flutterwaveProvider?.id || '',
-              name,
-              code,
-              successRedirectUrl: successRedirectUrl || undefined,
+      const { errors } = isEdition
+        ? await updateFlutterwaveProvider({
+            variables: {
+              input: {
+                id: flutterwaveProvider?.id || '',
+                name,
+                code,
+                successRedirectUrl: successRedirectUrl || undefined,
+              },
             },
-          },
-        })
-
-        applySandboxCredentialsError(
-          formApi,
-          errors,
-          'secretKey',
-          SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
-        )
-      } else {
-        const { errors } = await addFlutterwaveProvider({
-          variables: {
-            input: {
-              name,
-              code,
-              secretKey,
-              successRedirectUrl: successRedirectUrl || undefined,
+          })
+        : await addFlutterwaveProvider({
+            variables: {
+              input: {
+                name,
+                code,
+                secretKey,
+                successRedirectUrl: successRedirectUrl || undefined,
+              },
             },
-          },
-        })
+          })
 
-        applySandboxCredentialsError(
-          formApi,
-          errors,
-          'secretKey',
-          SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
-        )
-      }
+      applySandboxCredentialsError(
+        formApi,
+        errors,
+        'secretKey',
+        SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+      )
     },
   })
 

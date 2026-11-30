@@ -190,26 +190,22 @@ export const useAddStripeDialog = () => {
       const { secretKey, sellerProfile, ...values } = value
       const rest = isStorefrontEnabled ? { ...values, sellerProfile } : values
 
-      if (isEdition) {
-        const { errors } = await updateApiKey({
-          variables: {
-            input: {
-              ...rest,
-              id: stripeProvider?.id || '',
+      const { errors } = isEdition
+        ? await updateApiKey({
+            variables: {
+              input: {
+                ...rest,
+                id: stripeProvider?.id || '',
+              },
             },
-          },
-        })
+          })
+        : await addApiKey({
+            variables: {
+              input: { ...rest, secretKey },
+            },
+          })
 
-        applySandboxCredentialsError(formApi, errors, 'secretKey', SANDBOX_STRIPE_TEST_KEYS_MESSAGE)
-      } else {
-        const { errors } = await addApiKey({
-          variables: {
-            input: { ...rest, secretKey },
-          },
-        })
-
-        applySandboxCredentialsError(formApi, errors, 'secretKey', SANDBOX_STRIPE_TEST_KEYS_MESSAGE)
-      }
+      applySandboxCredentialsError(formApi, errors, 'secretKey', SANDBOX_STRIPE_TEST_KEYS_MESSAGE)
     },
   })
 

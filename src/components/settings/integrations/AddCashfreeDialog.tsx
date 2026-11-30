@@ -199,44 +199,35 @@ export const useAddCashfreeDialog = () => {
 
       const { clientId, clientSecret, successRedirectUrl, name, code } = value
 
-      if (isEdition) {
-        const { errors } = await updateApiKey({
-          variables: {
-            input: {
-              id: cashfreeProvider?.id || '',
-              name,
-              code,
-              successRedirectUrl: successRedirectUrl || undefined,
+      const { errors } = isEdition
+        ? await updateApiKey({
+            variables: {
+              input: {
+                id: cashfreeProvider?.id || '',
+                name,
+                code,
+                successRedirectUrl: successRedirectUrl || undefined,
+              },
             },
-          },
-        })
-
-        applySandboxCredentialsError(
-          formApi,
-          errors,
-          'clientSecret',
-          SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
-        )
-      } else {
-        const { errors } = await addApiKey({
-          variables: {
-            input: {
-              name,
-              code,
-              clientId,
-              clientSecret,
-              successRedirectUrl: successRedirectUrl || undefined,
+          })
+        : await addApiKey({
+            variables: {
+              input: {
+                name,
+                code,
+                clientId,
+                clientSecret,
+                successRedirectUrl: successRedirectUrl || undefined,
+              },
             },
-          },
-        })
+          })
 
-        applySandboxCredentialsError(
-          formApi,
-          errors,
-          'clientSecret',
-          SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
-        )
-      }
+      applySandboxCredentialsError(
+        formApi,
+        errors,
+        'clientSecret',
+        SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+      )
     },
   })
 
