@@ -118,6 +118,12 @@ export enum ActivityTypeEnum {
   ContractCanceled = 'contract_canceled',
   /** contract.created */
   ContractCreated = 'contract_created',
+  /** contract_entitlement.created */
+  ContractEntitlementCreated = 'contract_entitlement_created',
+  /** contract_entitlement.deleted */
+  ContractEntitlementDeleted = 'contract_entitlement_deleted',
+  /** contract_entitlement.updated */
+  ContractEntitlementUpdated = 'contract_entitlement_updated',
   /** contract.published */
   ContractPublished = 'contract_published',
   /** contract_rate_card.created */
@@ -426,6 +432,7 @@ export type AddStripePaymentProviderInput = {
   name: Scalars['String']['input'];
   requireTermsOfServiceConsent?: InputMaybe<Scalars['Boolean']['input']>;
   secretKey?: InputMaybe<Scalars['String']['input']>;
+  sellerProfile?: InputMaybe<Scalars['String']['input']>;
   successRedirectUrl?: InputMaybe<Scalars['String']['input']>;
   supports3ds?: InputMaybe<Scalars['Boolean']['input']>;
 };
@@ -579,6 +586,49 @@ export type AdyenProvider = {
   merchantAccount?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   successRedirectUrl?: Maybe<Scalars['String']['output']>;
+};
+
+/** The names shown on the public claim page of an agent storefront */
+export type AgentClaimPage = {
+  __typename?: 'AgentClaimPage';
+  organizationName: Scalars['String']['output'];
+  storefrontName: Scalars['String']['output'];
+};
+
+export type AgentStorefrontIntegration = {
+  __typename?: 'AgentStorefrontIntegration';
+  agentUrl: Scalars['String']['output'];
+  authDocumentUrl: Scalars['String']['output'];
+  billingDocumentUrl: Scalars['String']['output'];
+  claimUrl: Scalars['String']['output'];
+  code: Scalars['String']['output'];
+  hasAgentsWithStripeCustomer: Scalars['Boolean']['output'];
+  hasEnrolledAgents: Scalars['Boolean']['output'];
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  paymentProvider?: Maybe<StripeProvider>;
+  paymentProviderCode: Scalars['String']['output'];
+  plans: Array<AgentStorefrontPlan>;
+  resourceEndpoint?: Maybe<Scalars['String']['output']>;
+  resourceInstructions?: Maybe<Scalars['String']['output']>;
+  scope: Scalars['String']['output'];
+};
+
+/** A plan sold to agents by an Agent Storefront */
+export type AgentStorefrontPlan = {
+  __typename?: 'AgentStorefrontPlan';
+  freeCreditsCents?: Maybe<Scalars['BigInt']['output']>;
+  maximumTopupCents?: Maybe<Scalars['BigInt']['output']>;
+  minimumTopupCents?: Maybe<Scalars['BigInt']['output']>;
+  plan?: Maybe<Plan>;
+  planCode: Scalars['String']['output'];
+};
+
+export type AgentStorefrontPlanInput = {
+  freeCreditsCents?: InputMaybe<Scalars['BigInt']['input']>;
+  maximumTopupCents?: InputMaybe<Scalars['BigInt']['input']>;
+  minimumTopupCents?: InputMaybe<Scalars['BigInt']['input']>;
+  planCode: Scalars['String']['input'];
 };
 
 export enum AggregationTypeEnum {
@@ -1515,7 +1565,6 @@ export type Contract = {
   billingAnchorDate?: Maybe<Scalars['ISO8601Date']['output']>;
   billingEntity?: Maybe<BillingEntity>;
   billingEntityId?: Maybe<Scalars['ID']['output']>;
-  billingTime: ContractBillingTimeEnum;
   canceledAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
   code?: Maybe<Scalars['String']['output']>;
   consolidateInvoice: Scalars['Boolean']['output'];
@@ -1622,11 +1671,6 @@ export type ContractAppliedRateCardCollection = {
   metadata: CollectionMetadata;
 };
 
-export enum ContractBillingTimeEnum {
-  Anniversary = 'anniversary',
-  Calendar = 'calendar'
-}
-
 /** ContractCollection type */
 export type ContractCollection = {
   __typename?: 'ContractCollection';
@@ -1665,6 +1709,40 @@ export type ContractCurrentUsageTotal = {
   toDatetime?: Maybe<Scalars['ISO8601DateTime']['output']>;
   totalAmountCents: Scalars['BigInt']['output'];
 };
+
+export type ContractEntitlement = {
+  __typename?: 'ContractEntitlement';
+  code: Scalars['String']['output'];
+  description?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  privileges: Array<ContractEntitlementPrivilege>;
+  source: ContractEntitlementSourceEnum;
+};
+
+/** ContractEntitlementCollection type */
+export type ContractEntitlementCollection = {
+  __typename?: 'ContractEntitlementCollection';
+  /** A collection of paginated ContractEntitlementCollection */
+  collection: Array<ContractEntitlement>;
+  /** Pagination Metadata for navigating the Pagination */
+  metadata: CollectionMetadata;
+};
+
+export type ContractEntitlementPrivilege = {
+  __typename?: 'ContractEntitlementPrivilege';
+  code: Scalars['String']['output'];
+  config: PrivilegeConfigObject;
+  name?: Maybe<Scalars['String']['output']>;
+  planValue?: Maybe<Scalars['String']['output']>;
+  source: ContractEntitlementSourceEnum;
+  value?: Maybe<Scalars['String']['output']>;
+  valueType: PrivilegeValueTypeEnum;
+};
+
+export enum ContractEntitlementSourceEnum {
+  Contract = 'contract',
+  Plan = 'plan'
+}
 
 export enum ContractStatusEnum {
   Active = 'active',
@@ -2295,6 +2373,18 @@ export type CreateAdjustedFeeInput = {
   units?: InputMaybe<Scalars['Float']['input']>;
 };
 
+/** Autogenerated input type of CreateAgentStorefrontIntegration */
+export type CreateAgentStorefrontIntegrationInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code: Scalars['String']['input'];
+  name: Scalars['String']['input'];
+  paymentProviderCode: Scalars['String']['input'];
+  plans?: InputMaybe<Array<AgentStorefrontPlanInput>>;
+  resourceEndpoint?: InputMaybe<Scalars['String']['input']>;
+  resourceInstructions?: InputMaybe<Scalars['String']['input']>;
+};
+
 /** Autogenerated input type of CreateAiConversation */
 export type CreateAiConversationInput = {
   /** A unique identifier for the client performing the mutation. */
@@ -2433,7 +2523,6 @@ export type CreateContractAppliedRateCardInput = {
 export type CreateContractInput = {
   billingAnchorDate?: InputMaybe<Scalars['ISO8601Date']['input']>;
   billingEntityId?: InputMaybe<Scalars['ID']['input']>;
-  billingTime?: InputMaybe<ContractBillingTimeEnum>;
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   code: Scalars['String']['input'];
@@ -2447,6 +2536,7 @@ export type CreateContractInput = {
   planCode?: InputMaybe<Scalars['String']['input']>;
   purchaseOrderNumber?: InputMaybe<Scalars['String']['input']>;
   startedAt?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
+  status?: InputMaybe<CreateContractStatusEnum>;
 };
 
 /** Insert a phase into a contract rate card's sequence */
@@ -2460,6 +2550,10 @@ export type CreateContractRatePhaseInput = {
   position?: InputMaybe<Scalars['Int']['input']>;
   rateOverride?: InputMaybe<RateOverrideInput>;
 };
+
+export enum CreateContractStatusEnum {
+  Draft = 'draft'
+}
 
 /** Autogenerated input type of CreateCoupon */
 export type CreateCouponInput = {
@@ -3582,6 +3676,10 @@ export type CurrencyMappingItemInput = {
 export type CurrentOrganization = {
   __typename?: 'CurrentOrganization';
   accessibleByCurrentSession: Scalars['Boolean']['output'];
+  /**
+   * Always active when reachable: an organization waiting for a payment method is
+   * refused with organization_inactive. Clients read the waiting status from currentUser.
+   */
   activationStatus: OrganizationActivationStatusEnum;
   addressLine1?: Maybe<Scalars['String']['output']>;
   addressLine2?: Maybe<Scalars['String']['output']>;
@@ -3630,6 +3728,8 @@ export type CurrentOrganization = {
   taxes?: Maybe<Array<Tax>>;
   timezone?: Maybe<TimezoneEnum>;
   updatedAt: Scalars['ISO8601DateTime']['output'];
+  /** True when the deployment refreshes wallet balances in real time, a requirement of the Agent Storefront */
+  walletRefreshEnabled: Scalars['Boolean']['output'];
   webhookUrl?: Maybe<Scalars['String']['output']>;
   zipcode?: Maybe<Scalars['String']['output']>;
 };
@@ -5036,6 +5136,9 @@ export enum EventTypeEnum {
   BillableMetricUpdated = 'billable_metric_updated',
   ContractCanceled = 'contract_canceled',
   ContractCreated = 'contract_created',
+  ContractEntitlementCreated = 'contract_entitlement_created',
+  ContractEntitlementDeleted = 'contract_entitlement_deleted',
+  ContractEntitlementUpdated = 'contract_entitlement_updated',
   ContractPublished = 'contract_published',
   ContractRateCardCreated = 'contract_rate_card_created',
   ContractRateCardDeleted = 'contract_rate_card_deleted',
@@ -5099,6 +5202,9 @@ export enum EventTypeEnum {
   PaymentSucceeded = 'payment_succeeded',
   PlanCreated = 'plan_created',
   PlanDeleted = 'plan_deleted',
+  PlanEntitlementCreated = 'plan_entitlement_created',
+  PlanEntitlementDeleted = 'plan_entitlement_deleted',
+  PlanEntitlementUpdated = 'plan_entitlement_updated',
   PlanRateCardCreated = 'plan_rate_card_created',
   PlanRateCardDeleted = 'plan_rate_card_deleted',
   PlanRateCardUpdated = 'plan_rate_card_updated',
@@ -5170,9 +5276,11 @@ export type ExportFinanceAssistantResultInput = {
 /** Organization Feature Flag Values */
 export enum FeatureFlagEnum {
   AccountTree = 'account_tree',
+  AgentStorefront = 'agent_storefront',
   CatalogWallets = 'catalog_wallets',
   ChargeFiltersSingleScan = 'charge_filters_single_scan',
   ContractAlerts = 'contract_alerts',
+  EntitlementEvents = 'entitlement_events',
   FixedChargeUsageDeltaMigration = 'fixed_charge_usage_delta_migration',
   IncrementalChargeCache = 'incremental_charge_cache',
   InvoiceUsageOnWalletExpiration = 'invoice_usage_on_wallet_expiration',
@@ -5182,6 +5290,7 @@ export enum FeatureFlagEnum {
   PostgresEnrichedEvents = 'postgres_enriched_events',
   ProductCatalog = 'product_catalog',
   RealtimeUsage = 'realtime_usage',
+  RealtimeUsageAlerts = 'realtime_usage_alerts',
   RealtimeUsageRecurringSum = 'realtime_usage_recurring_sum',
   RecurringAggregationSnapshots = 'recurring_aggregation_snapshots',
   SkipCreditInvoiceAutoPaymentDelay = 'skip_credit_invoice_auto_payment_delay',
@@ -5239,11 +5348,13 @@ export type Fee = InvoiceItem & {
   id: Scalars['ID']['output'];
   invoiceDisplayName?: Maybe<Scalars['String']['output']>;
   invoiceId?: Maybe<Scalars['ID']['output']>;
+  invoiceIsRegeneration: Scalars['Boolean']['output'];
   invoiceName?: Maybe<Scalars['String']['output']>;
   itemCode: Scalars['String']['output'];
   itemName: Scalars['String']['output'];
   itemType: Scalars['String']['output'];
   offsettableAmountCents: Scalars['BigInt']['output'];
+  originalFeeId?: Maybe<Scalars['ID']['output']>;
   payInAdvance: Scalars['Boolean']['output'];
   preciseAmountCents: Scalars['Float']['output'];
   preciseCouponsAmountCents: Scalars['Float']['output'];
@@ -5768,7 +5879,7 @@ export enum HubspotTargetedObjectsEnum {
   Contacts = 'contacts'
 }
 
-export type Integration = AnrokIntegration | AvalaraIntegration | EntraIdIntegration | HubspotIntegration | NetsuiteIntegration | OktaIntegration | QuickbooksIntegration | SalesforceIntegration | XeroIntegration;
+export type Integration = AgentStorefrontIntegration | AnrokIntegration | AvalaraIntegration | EntraIdIntegration | HubspotIntegration | NetsuiteIntegration | OktaIntegration | QuickbooksIntegration | SalesforceIntegration | XeroIntegration;
 
 /** IntegrationCollection type */
 export type IntegrationCollection = {
@@ -5827,6 +5938,7 @@ export enum IntegrationItemTypeEnum {
 }
 
 export enum IntegrationTypeEnum {
+  AgentStorefront = 'agent_storefront',
   AnalyticsDashboards = 'analytics_dashboards',
   Anrok = 'anrok',
   ApiPermissions = 'api_permissions',
@@ -6203,6 +6315,7 @@ export enum LagoApiError {
   MissingAddress = 'MissingAddress',
   NotEnoughAddressesInfo = 'NotEnoughAddressesInfo',
   TaxCodeAssociatedWithItemCodeNotFound = 'TaxCodeAssociatedWithItemCodeNotFound',
+  AgentStorefrontHasEnrolledAgents = 'agent_storefront_has_enrolled_agents',
   AlertAlreadyExists = 'alert_already_exists',
   CannotLinkOrganizationToItself = 'cannot_link_organization_to_itself',
   CaptchaFailed = 'captcha_failed',
@@ -6221,6 +6334,7 @@ export enum LagoApiError {
   EmailAlreadyVerified = 'email_already_verified',
   EntraIdLoginMethodNotAuthorized = 'entra_id_login_method_not_authorized',
   EntraIdUserinfoError = 'entra_id_userinfo_error',
+  EventsTargetingWalletsDisabled = 'events_targeting_wallets_disabled',
   ExpiredJwtToken = 'expired_jwt_token',
   FeatureUnavailable = 'feature_unavailable',
   Forbidden = 'forbidden',
@@ -6255,8 +6369,13 @@ export enum LagoApiError {
   OrganizationInactive = 'organization_inactive',
   PasswordRequired = 'password_required',
   PaymentProcessorIsCurrentlyHandlingPayment = 'payment_processor_is_currently_handling_payment',
+  PaymentProviderNotFound = 'payment_provider_not_found',
+  PaymentProviderUsedByAgentStorefront = 'payment_provider_used_by_agent_storefront',
   PlanNotFound = 'plan_not_found',
+  PlanNotUsageOnly = 'plan_not_usage_only',
   PlanOverlapping = 'plan_overlapping',
+  PlanSoldByAgentStorefront = 'plan_sold_by_agent_storefront',
+  PremiumIntegrationMissing = 'premium_integration_missing',
   ProductExternalIdUnknown = 'productExternalIdUnknown',
   ProductAlreadyPriced = 'product_already_priced',
   ProductFilterAlreadyPriced = 'product_filter_already_priced',
@@ -6301,7 +6420,8 @@ export enum LagoApiError {
   ValueIsDuplicated = 'value_is_duplicated',
   ValueIsInvalid = 'value_is_invalid',
   ValueIsOutOfRange = 'value_is_out_of_range',
-  ValueIsTooLong = 'value_is_too_long'
+  ValueIsTooLong = 'value_is_too_long',
+  WalletRefreshUnavailable = 'wallet_refresh_unavailable'
 }
 
 export type LimitationInput = {
@@ -6565,10 +6685,14 @@ export type Mutation = {
   cloneQuoteVersion?: Maybe<QuoteVersion>;
   /** Confirms a self-serve signup link, creates the user and opens a session */
   confirmSignupEmail?: Maybe<LoginUser>;
+  /** Copies a sandbox item, with the items it references, to the sandbox's production organization */
+  copyToProduction?: Maybe<CopyToProductionItem>;
   /** Creates a new add-on */
   createAddOn?: Maybe<AddOn>;
   /** Creates Adjusted Fee */
   createAdjustedFee?: Maybe<Fee>;
+  /** Create Agent Storefront integration */
+  createAgentStorefrontIntegration?: Maybe<AgentStorefrontIntegration>;
   /** Creates an AI conversation and appends a message to it */
   createAiConversation?: Maybe<AiConversation>;
   /** Create Anrok integration */
@@ -6837,14 +6961,14 @@ export type Mutation = {
   loseInvoiceDispute?: Maybe<Invoice>;
   /** Mark an order form as signed */
   markOrderFormAsSigned?: Maybe<OrderForm>;
-  /** Copies a sandbox item, with the items it references, to the sandbox's production organization */
-  copyToProduction?: Maybe<CopyToProductionItem>;
   /** Accepts a membership invite with Okta Oauth */
   oktaAcceptInvite?: Maybe<LoginUser>;
   oktaAuthorize?: Maybe<Authorize>;
   oktaLogin?: Maybe<LoginUser>;
   /** Preview Adjusted Fee */
   previewAdjustedFee?: Maybe<Fee>;
+  /** Publishes a draft contract so billing can start */
+  publishContract?: Maybe<Contract>;
   /** Refresh a draft invoice */
   refreshInvoice?: Maybe<Invoice>;
   /** Regenerate an invoice from a voided invoice */
@@ -6891,6 +7015,8 @@ export type Mutation = {
   setPaymentProviderCustomerAsDefault?: Maybe<ProviderCustomer>;
   /** Starts a self-serve signup: emails a verification link and returns the secret that proves this browser started it */
   signUp?: Maybe<SignUpPayload>;
+  /** Mails a verification code to the owner who typed an agent's claim code */
+  startAgentClaim?: Maybe<StartAgentClaimPayload>;
   /** Sync hubspot integration invoice */
   syncHubspotIntegrationInvoice?: Maybe<SyncHubspotInvoicePayload>;
   /** Sync integration credit note */
@@ -6913,6 +7039,8 @@ export type Mutation = {
   updateAddOn?: Maybe<AddOn>;
   /** Update Adyen payment provider */
   updateAdyenPaymentProvider?: Maybe<AdyenProvider>;
+  /** Update Agent Storefront integration */
+  updateAgentStorefrontIntegration?: Maybe<AgentStorefrontIntegration>;
   /** Update Anrok integration */
   updateAnrokIntegration?: Maybe<AnrokIntegration>;
   updateApiKey?: Maybe<ApiKey>;
@@ -7041,6 +7169,10 @@ export type Mutation = {
   updateX402Connection?: Maybe<X402ConnectionObject>;
   /** Update Xero integration */
   updateXeroIntegration?: Maybe<XeroIntegration>;
+  /** Verifies the code mailed to the owner and claims the agent */
+  verifyAgentClaim?: Maybe<VerifyAgentClaimPayload>;
+  /** Checks that the QuickBooks connection still points at the company of the integration */
+  verifyQuickbooksIntegrationConnection?: Maybe<QuickbooksIntegration>;
   /** Voids a Credit Note */
   voidCreditNote?: Maybe<CreditNote>;
   /** Void an invoice */
@@ -7159,6 +7291,11 @@ export type MutationCreateAddOnArgs = {
 
 export type MutationCreateAdjustedFeeArgs = {
   input: CreateAdjustedFeeInput;
+};
+
+
+export type MutationCreateAgentStorefrontIntegrationArgs = {
+  input: CreateAgentStorefrontIntegrationInput;
 };
 
 
@@ -7857,6 +7994,11 @@ export type MutationPreviewAdjustedFeeArgs = {
 };
 
 
+export type MutationPublishContractArgs = {
+  input: PublishContractInput;
+};
+
+
 export type MutationRefreshInvoiceArgs = {
   input: RefreshInvoiceInput;
 };
@@ -7972,6 +8114,11 @@ export type MutationSignUpArgs = {
 };
 
 
+export type MutationStartAgentClaimArgs = {
+  input: StartAgentClaimInput;
+};
+
+
 export type MutationSyncHubspotIntegrationInvoiceArgs = {
   input: SyncHubspotIntegrationInvoiceInput;
 };
@@ -8024,6 +8171,11 @@ export type MutationUpdateAddOnArgs = {
 
 export type MutationUpdateAdyenPaymentProviderArgs = {
   input: UpdateAdyenPaymentProviderInput;
+};
+
+
+export type MutationUpdateAgentStorefrontIntegrationArgs = {
+  input: UpdateAgentStorefrontIntegrationInput;
 };
 
 
@@ -8349,6 +8501,16 @@ export type MutationUpdateX402ConnectionArgs = {
 
 export type MutationUpdateXeroIntegrationArgs = {
   input: UpdateXeroIntegrationInput;
+};
+
+
+export type MutationVerifyAgentClaimArgs = {
+  input: VerifyAgentClaimInput;
+};
+
+
+export type MutationVerifyQuickbooksIntegrationConnectionArgs = {
+  input: VerifyQuickbooksIntegrationConnectionInput;
 };
 
 
@@ -8989,6 +9151,7 @@ export type Permissions = {
   contractsTerminate: Scalars['Boolean']['output'];
   contractsUpdate: Scalars['Boolean']['output'];
   contractsView: Scalars['Boolean']['output'];
+  copyToProductionCreate: Scalars['Boolean']['output'];
   couponsAttach: Scalars['Boolean']['output'];
   couponsCreate: Scalars['Boolean']['output'];
   couponsDelete: Scalars['Boolean']['output'];
@@ -9027,7 +9190,6 @@ export type Permissions = {
   invoicesUpdate: Scalars['Boolean']['output'];
   invoicesView: Scalars['Boolean']['output'];
   invoicesVoid: Scalars['Boolean']['output'];
-  copyToProductionCreate: Scalars['Boolean']['output'];
   orderFormsSign: Scalars['Boolean']['output'];
   orderFormsView: Scalars['Boolean']['output'];
   orderFormsVoid: Scalars['Boolean']['output'];
@@ -9209,6 +9371,15 @@ export type PlanEntitlement = {
   privileges: Array<PlanEntitlementPrivilegeObject>;
 };
 
+/** PlanEntitlementCollection type */
+export type PlanEntitlementCollection = {
+  __typename?: 'PlanEntitlementCollection';
+  /** A collection of paginated PlanEntitlementCollection */
+  collection: Array<PlanEntitlement>;
+  /** Pagination Metadata for navigating the Pagination */
+  metadata: CollectionMetadata;
+};
+
 export type PlanEntitlementPrivilegeObject = {
   __typename?: 'PlanEntitlementPrivilegeObject';
   code: Scalars['String']['output'];
@@ -9240,6 +9411,7 @@ export type PlanOverridesInput = {
 };
 
 export enum PremiumIntegrationTypeEnum {
+  AgentStorefront = 'agent_storefront',
   AnalyticsDashboards = 'analytics_dashboards',
   ApiPermissions = 'api_permissions',
   AutoDunning = 'auto_dunning',
@@ -9616,6 +9788,13 @@ export enum ProviderTypeEnum {
   Stripe = 'stripe'
 }
 
+/** Publish contract input arguments */
+export type PublishContractInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+};
+
 export type Query = {
   __typename?: 'Query';
   /** Query a single activity log of an organization */
@@ -9634,6 +9813,8 @@ export type Query = {
   adminOrganization?: Maybe<AdminOrganization>;
   /** Search organizations (admin only) */
   adminOrganizations: AdminOrganizationCollection;
+  /** Query the names shown on the public claim page of an agent storefront */
+  agentClaimPage?: Maybe<AgentClaimPage>;
   /** Query a single ai conversation of an organization */
   aiConversation?: Maybe<AiConversationWithMessages>;
   /** Query the latest AI conversations of current organization */
@@ -9666,6 +9847,8 @@ export type Query = {
   billingEntityTaxes: TaxCollection;
   /** Query a single catalog plan of an organization */
   catalogPlan?: Maybe<CatalogPlan>;
+  /** Query entitlements of a catalog plan */
+  catalogPlanEntitlements: PlanEntitlementCollection;
   /** Query catalog plans of an organization */
   catalogPlans: CatalogPlanCollection;
   /** Query a single contract of an organization */
@@ -9680,6 +9863,10 @@ export type Query = {
   contractAppliedRateCards: ContractAppliedRateCardCollection;
   /** Query a contract's total computed usage for the current billing period, unfiltered */
   contractCurrentUsageTotal: ContractCurrentUsageTotal;
+  /** Retrieve the effective entitlement of a feature on a contract */
+  contractEntitlement: ContractEntitlement;
+  /** Query the effective entitlements of a contract */
+  contractEntitlements: ContractEntitlementCollection;
   /** Query a contract's computed usage for the current billing period, paginated */
   contractUsages: RateCardUsageCollection;
   /** Query contracts of an organization */
@@ -9762,6 +9949,8 @@ export type Query = {
   feature: FeatureObject;
   /** Query features of an organization */
   features: FeatureObjectCollection;
+  /** Query a single fee of an organization */
+  fee?: Maybe<Fee>;
   /** Get Google auth url. */
   googleAuthUrl: AuthUrl;
   /** Query gross revenue of an organization */
@@ -10008,6 +10197,11 @@ export type QueryAdminOrganizationsArgs = {
 };
 
 
+export type QueryAgentClaimPageArgs = {
+  storefrontId: Scalars['ID']['input'];
+};
+
+
 export type QueryAiConversationArgs = {
   id: Scalars['ID']['input'];
 };
@@ -10116,6 +10310,11 @@ export type QueryCatalogPlanArgs = {
 };
 
 
+export type QueryCatalogPlanEntitlementsArgs = {
+  catalogPlanId: Scalars['ID']['input'];
+};
+
+
 export type QueryCatalogPlansArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   page?: InputMaybe<Scalars['Int']['input']>;
@@ -10165,6 +10364,17 @@ export type QueryContractAppliedRateCardsArgs = {
 
 
 export type QueryContractCurrentUsageTotalArgs = {
+  contractId: Scalars['ID']['input'];
+};
+
+
+export type QueryContractEntitlementArgs = {
+  contractId: Scalars['ID']['input'];
+  featureCode: Scalars['String']['input'];
+};
+
+
+export type QueryContractEntitlementsArgs = {
   contractId: Scalars['ID']['input'];
 };
 
@@ -10504,6 +10714,11 @@ export type QueryFeaturesArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   page?: InputMaybe<Scalars['Int']['input']>;
   searchTerm?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryFeeArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -12153,6 +12368,24 @@ export enum SignupVerificationStatusEnum {
   Valid = 'valid'
 }
 
+/** Autogenerated input type of StartAgentClaim */
+export type StartAgentClaimInput = {
+  claimCode: Scalars['String']['input'];
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  email: Scalars['String']['input'];
+  storefrontId: Scalars['ID']['input'];
+};
+
+/** Autogenerated return type of StartAgentClaim. */
+export type StartAgentClaimPayload = {
+  __typename?: 'StartAgentClaimPayload';
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  expiresIn: Scalars['Int']['output'];
+  status: Scalars['String']['output'];
+};
+
 export enum StatusEnum {
   Approved = 'approved',
   Draft = 'draft',
@@ -12174,6 +12407,7 @@ export type StripeProvider = {
   name: Scalars['String']['output'];
   requireTermsOfServiceConsent?: Maybe<Scalars['Boolean']['output']>;
   secretKey?: Maybe<Scalars['ObfuscatedString']['output']>;
+  sellerProfile?: Maybe<Scalars['String']['output']>;
   successRedirectUrl?: Maybe<Scalars['String']['output']>;
   supports3ds?: Maybe<Scalars['Boolean']['output']>;
 };
@@ -12821,8 +13055,22 @@ export type UpdateAdyenPaymentProviderInput = {
   id: Scalars['ID']['input'];
   name?: InputMaybe<Scalars['String']['input']>;
   requireTermsOfServiceConsent?: InputMaybe<Scalars['Boolean']['input']>;
+  sellerProfile?: InputMaybe<Scalars['String']['input']>;
   successRedirectUrl?: InputMaybe<Scalars['String']['input']>;
   supports3ds?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Autogenerated input type of UpdateAgentStorefrontIntegration */
+export type UpdateAgentStorefrontIntegrationInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+  paymentProviderCode?: InputMaybe<Scalars['String']['input']>;
+  plans?: InputMaybe<Array<AgentStorefrontPlanInput>>;
+  resourceEndpoint?: InputMaybe<Scalars['String']['input']>;
+  resourceInstructions?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** Autogenerated input type of UpdateAnrokIntegration */
@@ -12911,12 +13159,12 @@ export type UpdateBillingEntityInput = {
 export type UpdateCashfreePaymentProviderInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
-  billingTime?: InputMaybe<ContractBillingTimeEnum>;
   code?: InputMaybe<Scalars['String']['input']>;
   flowId?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
   name?: InputMaybe<Scalars['String']['input']>;
   requireTermsOfServiceConsent?: InputMaybe<Scalars['Boolean']['input']>;
+  sellerProfile?: InputMaybe<Scalars['String']['input']>;
   successRedirectUrl?: InputMaybe<Scalars['String']['input']>;
   supports3ds?: InputMaybe<Scalars['Boolean']['input']>;
 };
@@ -13172,6 +13420,7 @@ export type UpdateFlutterwavePaymentProviderInput = {
   id: Scalars['ID']['input'];
   name?: InputMaybe<Scalars['String']['input']>;
   requireTermsOfServiceConsent?: InputMaybe<Scalars['Boolean']['input']>;
+  sellerProfile?: InputMaybe<Scalars['String']['input']>;
   successRedirectUrl?: InputMaybe<Scalars['String']['input']>;
   supports3ds?: InputMaybe<Scalars['Boolean']['input']>;
 };
@@ -13185,6 +13434,7 @@ export type UpdateGocardlessPaymentProviderInput = {
   id: Scalars['ID']['input'];
   name?: InputMaybe<Scalars['String']['input']>;
   requireTermsOfServiceConsent?: InputMaybe<Scalars['Boolean']['input']>;
+  sellerProfile?: InputMaybe<Scalars['String']['input']>;
   successRedirectUrl?: InputMaybe<Scalars['String']['input']>;
   supports3ds?: InputMaybe<Scalars['Boolean']['input']>;
 };
@@ -13289,6 +13539,7 @@ export type UpdateMoneyhashPaymentProviderInput = {
   id: Scalars['ID']['input'];
   name?: InputMaybe<Scalars['String']['input']>;
   requireTermsOfServiceConsent?: InputMaybe<Scalars['Boolean']['input']>;
+  sellerProfile?: InputMaybe<Scalars['String']['input']>;
   successRedirectUrl?: InputMaybe<Scalars['String']['input']>;
   supports3ds?: InputMaybe<Scalars['Boolean']['input']>;
 };
@@ -13589,6 +13840,7 @@ export type UpdateStripePaymentProviderInput = {
   id: Scalars['ID']['input'];
   name?: InputMaybe<Scalars['String']['input']>;
   requireTermsOfServiceConsent?: InputMaybe<Scalars['Boolean']['input']>;
+  sellerProfile?: InputMaybe<Scalars['String']['input']>;
   successRedirectUrl?: InputMaybe<Scalars['String']['input']>;
   supports3ds?: InputMaybe<Scalars['Boolean']['input']>;
 };
@@ -13761,6 +14013,31 @@ export type User = {
   organizations: Array<Organization>;
   premium: Scalars['Boolean']['output'];
   updatedAt: Scalars['ISO8601DateTime']['output'];
+};
+
+/** Autogenerated input type of VerifyAgentClaim */
+export type VerifyAgentClaimInput = {
+  claimCode: Scalars['String']['input'];
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  storefrontId: Scalars['ID']['input'];
+  verificationCode: Scalars['String']['input'];
+};
+
+/** Autogenerated return type of VerifyAgentClaim. */
+export type VerifyAgentClaimPayload = {
+  __typename?: 'VerifyAgentClaimPayload';
+  claimedAt: Scalars['ISO8601DateTime']['output'];
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  status: Scalars['String']['output'];
+};
+
+/** Autogenerated input type of VerifyQuickbooksIntegrationConnection */
+export type VerifyQuickbooksIntegrationConnectionInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
 };
 
 /** Autogenerated input type of VoidCreditNote */
@@ -14875,6 +15152,7 @@ export type GetIntegrationsListForCreditNoteDetailsExternalSyncQueryVariables = 
 
 
 export type GetIntegrationsListForCreditNoteDetailsExternalSyncQuery = { __typename?: 'Query', integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename: 'AnrokIntegration', id: string }
       | { __typename: 'AvalaraIntegration', id: string, accountId?: string | null, companyId?: string | null }
       | { __typename?: 'EntraIdIntegration' }
@@ -14923,6 +15201,7 @@ export type GetAccountingIntegrationsForExternalAppsAccordionQueryVariables = Ex
 
 
 export type GetAccountingIntegrationsForExternalAppsAccordionQuery = { __typename?: 'Query', integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -14948,6 +15227,7 @@ export type GetCrmIntegrationsForExternalAppsAccordionQueryVariables = Exact<{
 
 
 export type GetCrmIntegrationsForExternalAppsAccordionQuery = { __typename?: 'Query', integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -15030,6 +15310,7 @@ export type GetTaxIntegrationsForExternalAppsAccordionQueryVariables = Exact<{
 
 
 export type GetTaxIntegrationsForExternalAppsAccordionQuery = { __typename?: 'Query', integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename: 'AnrokIntegration', id: string, code: string, name: string }
       | { __typename: 'AvalaraIntegration', id: string, code: string, name: string }
       | { __typename?: 'EntraIdIntegration' }
@@ -15867,22 +16148,6 @@ export type GetInvoicedUsagesQueryVariables = Exact<{
 
 export type GetInvoicedUsagesQuery = { __typename?: 'Query', invoicedUsages: { __typename?: 'InvoicedUsageCollection', collection: Array<{ __typename?: 'InvoicedUsage', amountCents: any, month: any, currency: CurrencyEnum, code?: string | null }> } };
 
-export type InvoiceMetadatasForMetadataDrawerFragment = { __typename?: 'Invoice', id: string, metadata?: Array<{ __typename?: 'InvoiceMetadata', id: string, key: string, value: string }> | null };
-
-export type UpdateInvoiceMetadataMutationVariables = Exact<{
-  input: UpdateInvoiceInput;
-}>;
-
-
-export type UpdateInvoiceMetadataMutation = { __typename?: 'Mutation', updateInvoice?: { __typename?: 'Invoice', id: string, metadata?: Array<{ __typename?: 'InvoiceMetadata', id: string, key: string, value: string }> | null } | null };
-
-export type GetInvoiceMetadataForEditionQueryVariables = Exact<{
-  id: Scalars['ID']['input'];
-}>;
-
-
-export type GetInvoiceMetadataForEditionQuery = { __typename?: 'Query', invoice?: { __typename?: 'Invoice', id: string, metadata?: Array<{ __typename?: 'InvoiceMetadata', id: string, key: string, value: string }> | null } | null };
-
 export type InvoiceForDeleteInvoiceFragment = { __typename?: 'Invoice', id: string };
 
 export type DeleteInvoiceMutationVariables = Exact<{
@@ -15974,6 +16239,22 @@ export type PaymentForPaymentsListFragment = { __typename?: 'Payment', amountCen
    | null, customer: { __typename?: 'Customer', id: string, name?: string | null, displayName: string, email?: string | null, applicableTimezone: TimezoneEnum, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, email?: string | null, einvoicing: boolean, emailSettings?: Array<BillingEntityEmailSettingsEnum> | null } }, paymentReceipt?: { __typename?: 'PaymentReceipt', id: string, number: string } | null };
 
 export type InvoiceForResendInvoiceForCollectionDialogFragment = { __typename?: 'Invoice', id: string, number: string, customer: { __typename?: 'Customer', id: string, externalId: string } };
+
+export type InvoiceMetadatasForMetadataDrawerFragment = { __typename?: 'Invoice', id: string, metadata?: Array<{ __typename?: 'InvoiceMetadata', id: string, key: string, value: string }> | null };
+
+export type UpdateInvoiceMetadataMutationVariables = Exact<{
+  input: UpdateInvoiceInput;
+}>;
+
+
+export type UpdateInvoiceMetadataMutation = { __typename?: 'Mutation', updateInvoice?: { __typename?: 'Invoice', id: string, metadata?: Array<{ __typename?: 'InvoiceMetadata', id: string, key: string, value: string }> | null } | null };
+
+export type GetInvoiceMetadataForEditionQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type GetInvoiceMetadataForEditionQuery = { __typename?: 'Query', invoice?: { __typename?: 'Invoice', id: string, metadata?: Array<{ __typename?: 'InvoiceMetadata', id: string, key: string, value: string }> | null } | null };
 
 export type FeeForDeleteAdjustmentFeeDialogFragment = { __typename?: 'Fee', id: string, invoiceId?: string | null };
 
@@ -16500,7 +16781,7 @@ export type UpdateSalesforceIntegrationMutationVariables = Exact<{
 
 export type UpdateSalesforceIntegrationMutation = { __typename?: 'Mutation', updateSalesforceIntegration?: { __typename?: 'SalesforceIntegration', id: string, name: string, code: string, instanceId: string } | null };
 
-export type AddStripeProviderDialogFragment = { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null };
+export type AddStripeProviderDialogFragment = { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, sellerProfile?: string | null };
 
 export type GetProviderByCodeForStripeQueryVariables = Exact<{
   code?: InputMaybe<Scalars['String']['input']>;
@@ -16521,14 +16802,14 @@ export type AddStripeApiKeyMutationVariables = Exact<{
 }>;
 
 
-export type AddStripeApiKeyMutation = { __typename?: 'Mutation', addStripePaymentProvider?: { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, successRedirectUrl?: string | null } | null };
+export type AddStripeApiKeyMutation = { __typename?: 'Mutation', addStripePaymentProvider?: { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, sellerProfile?: string | null, successRedirectUrl?: string | null } | null };
 
 export type UpdateStripeApiKeyMutationVariables = Exact<{
   input: UpdateStripePaymentProviderInput;
 }>;
 
 
-export type UpdateStripeApiKeyMutation = { __typename?: 'Mutation', updateStripePaymentProvider?: { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, successRedirectUrl?: string | null } | null };
+export type UpdateStripeApiKeyMutation = { __typename?: 'Mutation', updateStripePaymentProvider?: { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, sellerProfile?: string | null, successRedirectUrl?: string | null } | null };
 
 export type AddX402ConnectionDialogFragment = { __typename?: 'X402ConnectionObject', id: string, name: string, code: string, networks: Array<string>, allowedOrigins: Array<string>, autoCreateCustomers: boolean, payoutAddresses: { __typename?: 'X402PayoutAddresses', evm?: string | null, svm?: string | null } };
 
@@ -16618,6 +16899,7 @@ export type GetAnrokIntegrationsSettingsQueryVariables = Exact<{
 
 
 export type GetAnrokIntegrationsSettingsQuery = { __typename?: 'Query', integration?:
+    | { __typename?: 'AgentStorefrontIntegration' }
     | { __typename?: 'AnrokIntegration', id: string, name: string, code: string, apiKey: any, hasMappingsConfigured?: boolean | null, failedInvoicesCount?: number | null }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
@@ -16628,6 +16910,7 @@ export type GetAnrokIntegrationsSettingsQuery = { __typename?: 'Query', integrat
     | { __typename?: 'SalesforceIntegration' }
     | { __typename?: 'XeroIntegration' }
    | null, integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration', id: string }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -16702,6 +16985,7 @@ export type GetAvalaraIntegrationSettingsQueryVariables = Exact<{
 
 
 export type GetAvalaraIntegrationSettingsQuery = { __typename?: 'Query', integration?:
+    | { __typename?: 'AgentStorefrontIntegration' }
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration', id: string, accountId?: string | null, code: string, companyCode: string, failedInvoicesCount?: number | null, hasMappingsConfigured?: boolean | null, licenseKey: any, name: string }
     | { __typename?: 'EntraIdIntegration' }
@@ -16712,6 +16996,7 @@ export type GetAvalaraIntegrationSettingsQuery = { __typename?: 'Query', integra
     | { __typename?: 'SalesforceIntegration' }
     | { __typename?: 'XeroIntegration' }
    | null, integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration', id: string }
       | { __typename?: 'EntraIdIntegration' }
@@ -16792,7 +17077,7 @@ export type DeleteQuickbooksIntegrationDialogFragment = { __typename?: 'Quickboo
 
 export type DeleteSalesforceIntegrationDialogFragment = { __typename?: 'SalesforceIntegration', id: string, name: string };
 
-export type DeleteStripeIntegrationDialogFragment = { __typename?: 'StripeProvider', id: string, name: string };
+export type DeleteStripeIntegrationDialogFragment = { __typename?: 'StripeProvider', id: string, name: string, code: string };
 
 export type DeleteStripeMutationVariables = Exact<{
   input: DestroyPaymentProviderInput;
@@ -16800,6 +17085,25 @@ export type DeleteStripeMutationVariables = Exact<{
 
 
 export type DeleteStripeMutation = { __typename?: 'Mutation', destroyPaymentProvider?: { __typename?: 'DestroyPaymentProviderPayload', id?: string | null } | null };
+
+export type GetAgentStorefrontsForStripeDeletionQueryVariables = Exact<{
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  types?: InputMaybe<Array<IntegrationTypeEnum> | IntegrationTypeEnum>;
+}>;
+
+
+export type GetAgentStorefrontsForStripeDeletionQuery = { __typename?: 'Query', integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration', id: string, name: string, paymentProviderCode: string }
+      | { __typename?: 'AnrokIntegration' }
+      | { __typename?: 'AvalaraIntegration' }
+      | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'HubspotIntegration' }
+      | { __typename?: 'NetsuiteIntegration' }
+      | { __typename?: 'OktaIntegration' }
+      | { __typename?: 'QuickbooksIntegration' }
+      | { __typename?: 'SalesforceIntegration' }
+      | { __typename?: 'XeroIntegration' }
+    > } | null };
 
 export type DeleteX402IntegrationDialogFragment = { __typename?: 'X402ConnectionObject', id: string, name: string };
 
@@ -16857,6 +17161,7 @@ export type GetNetsuiteIntegrationsSettingsQueryVariables = Exact<{
 
 
 export type GetNetsuiteIntegrationsSettingsQuery = { __typename?: 'Query', integration?:
+    | { __typename?: 'AgentStorefrontIntegration' }
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
@@ -16867,6 +17172,7 @@ export type GetNetsuiteIntegrationsSettingsQuery = { __typename?: 'Query', integ
     | { __typename?: 'SalesforceIntegration' }
     | { __typename?: 'XeroIntegration' }
    | null, integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -16923,6 +17229,7 @@ export type GetQuickbooksIntegrationsSettingsQueryVariables = Exact<{
 
 
 export type GetQuickbooksIntegrationsSettingsQuery = { __typename?: 'Query', integration?:
+    | { __typename?: 'AgentStorefrontIntegration' }
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
@@ -16933,6 +17240,7 @@ export type GetQuickbooksIntegrationsSettingsQuery = { __typename?: 'Query', int
     | { __typename?: 'SalesforceIntegration' }
     | { __typename?: 'XeroIntegration' }
    | null, integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -17043,6 +17351,7 @@ export type GetXeroIntegrationsSettingsQueryVariables = Exact<{
 
 
 export type GetXeroIntegrationsSettingsQuery = { __typename?: 'Query', integration?:
+    | { __typename?: 'AgentStorefrontIntegration' }
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
@@ -17053,6 +17362,7 @@ export type GetXeroIntegrationsSettingsQuery = { __typename?: 'Query', integrati
     | { __typename?: 'SalesforceIntegration' }
     | { __typename?: 'XeroIntegration', id: string, code: string, connectionId: string, hasMappingsConfigured?: boolean | null, name: string, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null }
    | null, integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -17063,6 +17373,69 @@ export type GetXeroIntegrationsSettingsQuery = { __typename?: 'Query', integrati
       | { __typename?: 'SalesforceIntegration' }
       | { __typename?: 'XeroIntegration', id: string }
     > } | null };
+
+export type GetStripeProvidersForAgentStorefrontQueryVariables = Exact<{
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  type?: InputMaybe<ProviderTypeEnum>;
+}>;
+
+
+export type GetStripeProvidersForAgentStorefrontQuery = { __typename?: 'Query', paymentProviders?: { __typename?: 'PaymentProviderCollection', collection: Array<
+      | { __typename?: 'AdyenProvider' }
+      | { __typename?: 'CashfreeProvider' }
+      | { __typename?: 'FlutterwaveProvider' }
+      | { __typename?: 'GocardlessProvider' }
+      | { __typename?: 'MoneyhashProvider' }
+      | { __typename?: 'StripeProvider', id: string, name: string, code: string }
+    > } | null };
+
+export type GetWalletRefreshForAgentStorefrontQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetWalletRefreshForAgentStorefrontQuery = { __typename?: 'Query', organization?: { __typename?: 'CurrentOrganization', id: string, walletRefreshEnabled: boolean } | null };
+
+export type CreateAgentStorefrontIntegrationMutationVariables = Exact<{
+  input: CreateAgentStorefrontIntegrationInput;
+}>;
+
+
+export type CreateAgentStorefrontIntegrationMutation = { __typename?: 'Mutation', createAgentStorefrontIntegration?: { __typename?: 'AgentStorefrontIntegration', id: string } | null };
+
+export type EditAgentStorefrontIntegrationFragment = { __typename?: 'AgentStorefrontIntegration', id: string, name: string, code: string, paymentProviderCode: string, resourceEndpoint?: string | null, resourceInstructions?: string | null, hasAgentsWithStripeCustomer: boolean, hasEnrolledAgents: boolean };
+
+export type UpdateAgentStorefrontIntegrationMutationVariables = Exact<{
+  input: UpdateAgentStorefrontIntegrationInput;
+}>;
+
+
+export type UpdateAgentStorefrontIntegrationMutation = { __typename?: 'Mutation', updateAgentStorefrontIntegration?: { __typename?: 'AgentStorefrontIntegration', id: string, name: string, code: string, paymentProviderCode: string, resourceEndpoint?: string | null, resourceInstructions?: string | null, hasAgentsWithStripeCustomer: boolean, hasEnrolledAgents: boolean, paymentProvider?: { __typename?: 'StripeProvider', id: string, name: string } | null } | null };
+
+export type DeleteAgentStorefrontIntegrationDialogFragment = { __typename?: 'AgentStorefrontIntegration', id: string, name: string, hasEnrolledAgents: boolean };
+
+export type DestroyAgentStorefrontIntegrationMutationVariables = Exact<{
+  input: DestroyIntegrationInput;
+}>;
+
+
+export type DestroyAgentStorefrontIntegrationMutation = { __typename?: 'Mutation', destroyIntegration?: { __typename?: 'DestroyIntegrationPayload', id?: string | null } | null };
+
+export type GetPlansForAgentStorefrontQueryVariables = Exact<{
+  page?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type GetPlansForAgentStorefrontQuery = { __typename?: 'Query', plans: { __typename?: 'PlanCollection', collection: Array<{ __typename?: 'Plan', id: string, name: string, code: string, amountCurrency: CurrencyEnum }> } };
+
+export type AgentStorefrontSoldPlansFragment = { __typename?: 'AgentStorefrontIntegration', id: string, plans: Array<{ __typename?: 'AgentStorefrontPlan', planCode: string, minimumTopupCents?: any | null, maximumTopupCents?: any | null, freeCreditsCents?: any | null, plan?: { __typename?: 'Plan', id: string, name: string, code: string, invoiceDisplayName?: string | null, amountCurrency: CurrencyEnum } | null }> };
+
+export type UpdateAgentStorefrontSoldPlansMutationVariables = Exact<{
+  input: UpdateAgentStorefrontIntegrationInput;
+}>;
+
+
+export type UpdateAgentStorefrontSoldPlansMutation = { __typename?: 'Mutation', updateAgentStorefrontIntegration?: { __typename?: 'AgentStorefrontIntegration', id: string, plans: Array<{ __typename?: 'AgentStorefrontPlan', planCode: string, minimumTopupCents?: any | null, maximumTopupCents?: any | null, freeCreditsCents?: any | null, plan?: { __typename?: 'Plan', id: string, name: string, code: string, invoiceDisplayName?: string | null, amountCurrency: CurrencyEnum } | null }> } | null };
 
 export type DeleteCustomSectionFragment = { __typename?: 'InvoiceCustomSection', id: string };
 
@@ -17937,6 +18310,7 @@ export type GetTaxProviderPresenceQueryVariables = Exact<{
 
 
 export type GetTaxProviderPresenceQuery = { __typename?: 'Query', integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration', id: string }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -18302,6 +18676,7 @@ export type IntegrationsListForCustomerInvoiceDetailsQueryVariables = Exact<{
 
 
 export type IntegrationsListForCustomerInvoiceDetailsQuery = { __typename?: 'Query', integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename: 'AvalaraIntegration', id: string, accountId?: string | null, companyId?: string | null }
       | { __typename?: 'EntraIdIntegration' }
@@ -18370,14 +18745,15 @@ export type PreviewAdjustedFeeMutationVariables = Exact<{
 
 export type PreviewAdjustedFeeMutation = { __typename?: 'Mutation', previewAdjustedFee?: { __typename?: 'Fee', id: string, amountCents: any, description?: string | null, feeType: FeeTypesEnum, succeededAt?: any | null, invoiceDisplayName?: string | null, invoiceName?: string | null, itemName: string, units: number, preciseUnitAmount: number, eventsCount?: any | null, adjustedFee: boolean, adjustedFeeType?: AdjustedFeeTypeEnum | null, groupedBy: any, currency: CurrencyEnum, invoiceId?: string | null, amountCurrency: CurrencyEnum, preciseAmountCents: number, preciseCouponsAmountCents: number, subTotalExcludingTaxesAmountCents: any, subTotalExcludingTaxesPreciseAmountCents: number, taxesRate?: number | null, taxesAmountCents: any, taxesPreciseAmountCents: number, totalAmountCents: any, preciseTotalAmountCents: number, payInAdvance: boolean, itemCode: string, itemType: string, subscription?: { __typename?: 'Subscription', id: string, plan: { __typename?: 'Plan', id: string, name: string, interval?: PlanInterval | null } } | null, charge?: { __typename?: 'Charge', id: string, payInAdvance: boolean, chargeModel: ChargeModelEnum, minAmountCents: any, prorated: boolean, invoiceable: boolean, billableMetric: { __typename?: 'BillableMetric', id: string, name: string, aggregationType: AggregationTypeEnum, recurring: boolean } } | null, chargeFilter?: { __typename?: 'ChargeFilter', id: string, values: any } | null, walletTransaction?: { __typename?: 'WalletTransaction', id: string, name?: string | null, wallet?: { __typename?: 'Wallet', id: string, name?: string | null } | null } | null, appliedTaxes?: Array<{ __typename?: 'FeeAppliedTax', id: string, taxCode: string, taxRate: number, tax?: { __typename?: 'Tax', id: string, name: string, code: string, rate: number } | null }> | null, properties?: { __typename?: 'FeeProperties', fromDatetime?: any | null, toDatetime?: any | null } | null, pricingUnitUsage?: { __typename?: 'PricingUnitUsage', amountCents: any, conversionRate: number, shortName: string, preciseUnitAmount: number } | null, trueUpParentFee?: { __typename?: 'Fee', id: string } | null, amountDetails?: { __typename?: 'FeeAmountDetails', freeUnits?: string | null, fixedFeeUnitAmount?: string | null, flatUnitAmount?: string | null, perUnitAmount?: string | null, perUnitTotalAmount?: string | null, paidUnits?: string | null, perPackageSize?: number | null, perPackageUnitAmount?: string | null, fixedFeeTotalAmount?: string | null, freeEvents?: number | null, minMaxAdjustmentTotalAmount?: string | null, paidEvents?: number | null, rate?: string | null, units?: string | null, graduatedRanges?: Array<{ __typename?: 'FeeAmountDetailsGraduatedRange', toValue?: number | null, flatUnitAmount?: string | null, fromValue?: number | null, perUnitAmount?: string | null, perUnitTotalAmount?: string | null, totalWithFlatAmount?: string | null, units?: string | null }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'FeeAmountDetailsGraduatedPercentageRange', toValue?: any | null, flatUnitAmount?: string | null, fromValue?: any | null, perUnitTotalAmount?: string | null, rate?: string | null, totalWithFlatAmount?: string | null, units?: string | null }> | null } | null, fixedCharge?: { __typename?: 'FixedCharge', id: string, chargeModel: FixedChargeChargeModelEnum, prorated: boolean, addOn: { __typename?: 'AddOn', id: string } } | null, addOn?: { __typename?: 'AddOn', id: string } | null, presentationBreakdowns?: Array<{ __typename?: 'PresentationBreakdownUsage', presentationBy: any, units: string }> | null, product?: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string } | null } | null, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, contractRateCard?: { __typename?: 'ContractAppliedRateCard', id: string, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, displayOnInvoice: boolean } } | null, rateOverride?: { __typename?: 'RateOverride', id: string } | null } | null };
 
-export type OriginalFeeForResetFragment = { __typename?: 'Fee', id: string, amountCents: any, invoiceDisplayName?: string | null, preciseUnitAmount: number, units: number, invoiceIsRegeneration: boolean, amountCurrency: CurrencyEnum, preciseAmountCents: number, preciseCouponsAmountCents: number, subTotalExcludingTaxesAmountCents: any, subTotalExcludingTaxesPreciseAmountCents: number, taxesRate?: number | null, taxesAmountCents: any, taxesPreciseAmountCents: number, totalAmountCents: any, preciseTotalAmountCents: number, eventsCount?: any | null, payInAdvance: boolean, feeType: FeeTypesEnum, itemCode: string, itemName: string, itemType: string, pricingUnitUsage?: { __typename?: 'PricingUnitUsage', amountCents: any, conversionRate: number, preciseUnitAmount: number, shortName: string } | null, appliedTaxes?: Array<{ __typename?: 'FeeAppliedTax', id: string, taxRate: number }> | null, amountDetails?: { __typename?: 'FeeAmountDetails', flatUnitAmount?: string | null, perUnitAmount?: string | null, perUnitTotalAmount?: string | null, freeUnits?: string | null, paidUnits?: string | null, perPackageSize?: number | null, perPackageUnitAmount?: string | null, fixedFeeTotalAmount?: string | null, fixedFeeUnitAmount?: string | null, freeEvents?: number | null, minMaxAdjustmentTotalAmount?: string | null, paidEvents?: number | null, rate?: string | null, units?: string | null, graduatedRanges?: Array<{ __typename?: 'FeeAmountDetailsGraduatedRange', flatUnitAmount?: string | null, fromValue?: number | null, perUnitAmount?: string | null, perUnitTotalAmount?: string | null, toValue?: number | null, totalWithFlatAmount?: string | null, units?: string | null }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'FeeAmountDetailsGraduatedPercentageRange', flatUnitAmount?: string | null, fromValue?: any | null, perUnitTotalAmount?: string | null, rate?: string | null, toValue?: any | null, totalWithFlatAmount?: string | null, units?: string | null }> | null } | null, properties?: { __typename?: 'FeeProperties', fromDatetime?: any | null, toDatetime?: any | null } | null, trueUpParentFee?: { __typename?: 'Fee', id: string } | null, subscription?: { __typename?: 'Subscription', id: string, plan: { __typename?: 'Plan', id: string, name: string, interval?: PlanInterval | null } } | null, charge?: { __typename?: 'Charge', id: string, invoiceable: boolean, billableMetric: { __typename?: 'BillableMetric', id: string } } | null, fixedCharge?: { __typename?: 'FixedCharge', id: string, addOn: { __typename?: 'AddOn', id: string } } | null, addOn?: { __typename?: 'AddOn', id: string } | null, presentationBreakdowns?: Array<{ __typename?: 'PresentationBreakdownUsage', presentationBy: any, units: string }> | null };
+export type OriginalFeeForResetFragment = { __typename?: 'Fee', id: string, amountCents: any, invoiceDisplayName?: string | null, preciseUnitAmount: number, units: number, invoiceIsRegeneration: boolean, amountCurrency: CurrencyEnum, preciseAmountCents: number, preciseCouponsAmountCents: number, subTotalExcludingTaxesAmountCents: any, subTotalExcludingTaxesPreciseAmountCents: number, taxesRate?: number | null, taxesAmountCents: any, taxesPreciseAmountCents: number, totalAmountCents: any, preciseTotalAmountCents: number, eventsCount?: any | null, payInAdvance: boolean, feeType: FeeTypesEnum, itemCode: string, itemName: string, itemType: string, pricingUnitUsage?: { __typename?: 'PricingUnitUsage', amountCents: any, conversionRate: number, shortName: string, preciseUnitAmount: number } | null, appliedTaxes?: Array<{ __typename?: 'FeeAppliedTax', id: string, taxRate: number }> | null, amountDetails?: { __typename?: 'FeeAmountDetails', freeUnits?: string | null, fixedFeeUnitAmount?: string | null, flatUnitAmount?: string | null, perUnitAmount?: string | null, perUnitTotalAmount?: string | null, paidUnits?: string | null, perPackageSize?: number | null, perPackageUnitAmount?: string | null, fixedFeeTotalAmount?: string | null, freeEvents?: number | null, minMaxAdjustmentTotalAmount?: string | null, paidEvents?: number | null, rate?: string | null, units?: string | null, graduatedRanges?: Array<{ __typename?: 'FeeAmountDetailsGraduatedRange', toValue?: number | null, flatUnitAmount?: string | null, fromValue?: number | null, perUnitAmount?: string | null, perUnitTotalAmount?: string | null, totalWithFlatAmount?: string | null, units?: string | null }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'FeeAmountDetailsGraduatedPercentageRange', toValue?: any | null, flatUnitAmount?: string | null, fromValue?: any | null, perUnitTotalAmount?: string | null, rate?: string | null, totalWithFlatAmount?: string | null, units?: string | null }> | null } | null, properties?: { __typename?: 'FeeProperties', fromDatetime?: any | null, toDatetime?: any | null } | null, trueUpParentFee?: { __typename?: 'Fee', id: string } | null, subscription?: { __typename?: 'Subscription', id: string, plan: { __typename?: 'Plan', id: string, name: string, interval?: PlanInterval | null } } | null, charge?: { __typename?: 'Charge', id: string, invoiceable: boolean, billableMetric: { __typename?: 'BillableMetric', id: string } } | null, fixedCharge?: { __typename?: 'FixedCharge', id: string, addOn: { __typename?: 'AddOn', id: string } } | null, addOn?: { __typename?: 'AddOn', id: string } | null, presentationBreakdowns?: Array<{ __typename?: 'PresentationBreakdownUsage', presentationBy: any, units: string }> | null, product?: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string } | null } | null, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, contractRateCard?: { __typename?: 'ContractAppliedRateCard', id: string, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, displayOnInvoice: boolean } } | null, rateOverride?: { __typename?: 'RateOverride', id: string } | null };
 
 export type GetOriginalFeeQueryVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
 
 
-export type GetOriginalFeeQuery = { __typename?: 'Query', fee?: { __typename?: 'Fee', id: string, amountCents: any, invoiceDisplayName?: string | null, preciseUnitAmount: number, units: number, invoiceIsRegeneration: boolean, amountCurrency: CurrencyEnum, preciseAmountCents: number, preciseCouponsAmountCents: number, subTotalExcludingTaxesAmountCents: any, subTotalExcludingTaxesPreciseAmountCents: number, taxesRate?: number | null, taxesAmountCents: any, taxesPreciseAmountCents: number, totalAmountCents: any, preciseTotalAmountCents: number, eventsCount?: any | null, payInAdvance: boolean, feeType: FeeTypesEnum, itemCode: string, itemName: string, itemType: string, pricingUnitUsage?: { __typename?: 'PricingUnitUsage', amountCents: any, conversionRate: number, preciseUnitAmount: number, shortName: string } | null, appliedTaxes?: Array<{ __typename?: 'FeeAppliedTax', id: string, taxRate: number }> | null, amountDetails?: { __typename?: 'FeeAmountDetails', flatUnitAmount?: string | null, perUnitAmount?: string | null, perUnitTotalAmount?: string | null, freeUnits?: string | null, paidUnits?: string | null, perPackageSize?: number | null, perPackageUnitAmount?: string | null, fixedFeeTotalAmount?: string | null, fixedFeeUnitAmount?: string | null, freeEvents?: number | null, minMaxAdjustmentTotalAmount?: string | null, paidEvents?: number | null, rate?: string | null, units?: string | null, graduatedRanges?: Array<{ __typename?: 'FeeAmountDetailsGraduatedRange', flatUnitAmount?: string | null, fromValue?: number | null, perUnitAmount?: string | null, perUnitTotalAmount?: string | null, toValue?: number | null, totalWithFlatAmount?: string | null, units?: string | null }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'FeeAmountDetailsGraduatedPercentageRange', flatUnitAmount?: string | null, fromValue?: any | null, perUnitTotalAmount?: string | null, rate?: string | null, toValue?: any | null, totalWithFlatAmount?: string | null, units?: string | null }> | null } | null, properties?: { __typename?: 'FeeProperties', fromDatetime?: any | null, toDatetime?: any | null } | null, trueUpParentFee?: { __typename?: 'Fee', id: string } | null, subscription?: { __typename?: 'Subscription', id: string, plan: { __typename?: 'Plan', id: string, name: string, interval?: PlanInterval | null } } | null, charge?: { __typename?: 'Charge', id: string, invoiceable: boolean, billableMetric: { __typename?: 'BillableMetric', id: string } } | null, fixedCharge?: { __typename?: 'FixedCharge', id: string, addOn: { __typename?: 'AddOn', id: string } } | null, addOn?: { __typename?: 'AddOn', id: string } | null, presentationBreakdowns?: Array<{ __typename?: 'PresentationBreakdownUsage', presentationBy: any, units: string }> | null } | null };
+export type GetOriginalFeeQuery = { __typename?: 'Query', fee?: { __typename?: 'Fee', id: string, amountCents: any, invoiceDisplayName?: string | null, preciseUnitAmount: number, units: number, invoiceIsRegeneration: boolean, amountCurrency: CurrencyEnum, preciseAmountCents: number, preciseCouponsAmountCents: number, subTotalExcludingTaxesAmountCents: any, subTotalExcludingTaxesPreciseAmountCents: number, taxesRate?: number | null, taxesAmountCents: any, taxesPreciseAmountCents: number, totalAmountCents: any, preciseTotalAmountCents: number, eventsCount?: any | null, payInAdvance: boolean, feeType: FeeTypesEnum, itemCode: string, itemName: string, itemType: string, pricingUnitUsage?: { __typename?: 'PricingUnitUsage', amountCents: any, conversionRate: number, shortName: string, preciseUnitAmount: number } | null, appliedTaxes?: Array<{ __typename?: 'FeeAppliedTax', id: string, taxRate: number }> | null, amountDetails?: { __typename?: 'FeeAmountDetails', freeUnits?: string | null, fixedFeeUnitAmount?: string | null, flatUnitAmount?: string | null, perUnitAmount?: string | null, perUnitTotalAmount?: string | null, paidUnits?: string | null, perPackageSize?: number | null, perPackageUnitAmount?: string | null, fixedFeeTotalAmount?: string | null, freeEvents?: number | null, minMaxAdjustmentTotalAmount?: string | null, paidEvents?: number | null, rate?: string | null, units?: string | null, graduatedRanges?: Array<{ __typename?: 'FeeAmountDetailsGraduatedRange', toValue?: number | null, flatUnitAmount?: string | null, fromValue?: number | null, perUnitAmount?: string | null, perUnitTotalAmount?: string | null, totalWithFlatAmount?: string | null, units?: string | null }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'FeeAmountDetailsGraduatedPercentageRange', toValue?: any | null, flatUnitAmount?: string | null, fromValue?: any | null, perUnitTotalAmount?: string | null, rate?: string | null, totalWithFlatAmount?: string | null, units?: string | null }> | null } | null, properties?: { __typename?: 'FeeProperties', fromDatetime?: any | null, toDatetime?: any | null } | null, trueUpParentFee?: { __typename?: 'Fee', id: string } | null, subscription?: { __typename?: 'Subscription', id: string, plan: { __typename?: 'Plan', id: string, name: string, interval?: PlanInterval | null } } | null, charge?: { __typename?: 'Charge', id: string, invoiceable: boolean, billableMetric: { __typename?: 'BillableMetric', id: string } } | null, fixedCharge?: { __typename?: 'FixedCharge', id: string, addOn: { __typename?: 'AddOn', id: string } } | null, addOn?: { __typename?: 'AddOn', id: string } | null, presentationBreakdowns?: Array<{ __typename?: 'PresentationBreakdownUsage', presentationBy: any, units: string }> | null, product?: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string } | null } | null, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, contractRateCard?: { __typename?: 'ContractAppliedRateCard', id: string, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, displayOnInvoice: boolean } } | null, rateOverride?: { __typename?: 'RateOverride', id: string } | null } | null };
+
 export type InvoiceForVoidInvoiceDialogFragment = { __typename?: 'Invoice', id: string, number: string };
 
 export type VoidInvoiceMutationVariables = Exact<{
@@ -18708,6 +19084,27 @@ export type AdminLinkSandboxOrganizationMutationVariables = Exact<{
 
 
 export type AdminLinkSandboxOrganizationMutation = { __typename?: 'Mutation', adminLinkSandboxOrganization?: { __typename?: 'AdminLinkSandboxOrganizationPayload', organization: { __typename?: 'AdminOrganization', id: string, environment: OrganizationEnvironmentEnum, sandboxOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null }, sandboxOrganization: { __typename?: 'AdminOrganization', id: string, environment: OrganizationEnvironmentEnum, productionOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null } } | null };
+
+export type GetAgentClaimPageQueryVariables = Exact<{
+  storefrontId: Scalars['ID']['input'];
+}>;
+
+
+export type GetAgentClaimPageQuery = { __typename?: 'Query', agentClaimPage?: { __typename?: 'AgentClaimPage', storefrontName: string, organizationName: string } | null };
+
+export type StartAgentClaimMutationVariables = Exact<{
+  input: StartAgentClaimInput;
+}>;
+
+
+export type StartAgentClaimMutation = { __typename?: 'Mutation', startAgentClaim?: { __typename?: 'StartAgentClaimPayload', expiresIn: number } | null };
+
+export type VerifyAgentClaimMutationVariables = Exact<{
+  input: VerifyAgentClaimInput;
+}>;
+
+
+export type VerifyAgentClaimMutation = { __typename?: 'Mutation', verifyAgentClaim?: { __typename?: 'VerifyAgentClaimPayload', status: string } | null };
 
 export type GetInvoiceCollectionsForAnalyticsQueryVariables = Exact<{
   currency: CurrencyEnum;
@@ -19703,7 +20100,7 @@ export type GetInvoiceBuildRegenerationPreviewQueryVariables = Exact<{
 }>;
 
 
-export type GetInvoiceBuildRegenerationPreviewQuery = { __typename?: 'Query', invoiceBuildRegenerationPreview?: { __typename?: 'Invoice', id: string, allChargesHaveFees: boolean, allFixedChargesHaveFees: boolean, associatedActiveWalletPresent: boolean, creditableAmountCents: any, currency?: CurrencyEnum | null, expectedFinalizationDate: any, externalHubspotIntegrationId?: string | null, externalIntegrationId?: string | null, externalSalesforceIntegrationId?: string | null, integrationHubspotSyncable: boolean, integrationSalesforceSyncable: boolean, integrationSyncable: boolean, invoiceType: InvoiceTypeEnum, issuingDate: any, number: string, offsettableAmountCents: any, paymentDisputeLostAt?: any | null, paymentDueDate: any, paymentOverdue: boolean, paymentStatus: InvoicePaymentStatusTypeEnum, purchaseOrderNumber?: string | null, refundableAmountCents: any, regeneratedInvoiceId?: string | null, status: InvoiceStatusTypeEnum, taxProviderId?: string | null, taxProviderVoidable: boolean, taxStatus?: InvoiceTaxStatusTypeEnum | null, totalAmountCents: any, totalDueAmountCents: any, totalPaidAmountCents: any, versionNumber: number, voidable: boolean, voidedAt?: any | null, voidedInvoiceId?: string | null, xmlUrl?: string | null, couponsAmountCents: any, creditNotesAmountCents: any, subTotalExcludingTaxesAmountCents: any, subTotalIncludingTaxesAmountCents: any, totalSettledAmountCents: any, prepaidCreditAmountCents: any, prepaidGrantedCreditAmountCents?: any | null, prepaidPurchasedCreditAmountCents?: any | null, progressiveBillingCreditAmountCents: any, fees?: Array<{ __typename?: 'Fee', id: string, amountCents: any, currency: CurrencyEnum, preciseUnitAmount: number, adjustedFee: boolean, feeType: FeeTypesEnum, groupedBy: any, itemName: string, invoiceDisplayName?: string | null, invoiceName?: string | null, units: number, description?: string | null, succeededAt?: any | null, originalFeeId?: string | null, invoiceId?: string | null, amountCurrency: CurrencyEnum, preciseAmountCents: number, preciseCouponsAmountCents: number, subTotalExcludingTaxesAmountCents: any, subTotalExcludingTaxesPreciseAmountCents: number, taxesRate?: number | null, taxesAmountCents: any, taxesPreciseAmountCents: number, totalAmountCents: any, preciseTotalAmountCents: number, eventsCount?: any | null, payInAdvance: boolean, itemCode: string, itemType: string, adjustedFeeType?: AdjustedFeeTypeEnum | null, subscription?: { __typename?: 'Subscription', id: string, plan: { __typename?: 'Plan', id: string, name: string, interval?: PlanInterval | null } } | null, charge?: { __typename?: 'Charge', id: string, payInAdvance: boolean, chargeModel: ChargeModelEnum, minAmountCents: any, prorated: boolean, invoiceable: boolean, billableMetric: { __typename?: 'BillableMetric', id: string, name: string, aggregationType: AggregationTypeEnum, recurring: boolean } } | null, chargeFilter?: { __typename?: 'ChargeFilter', invoiceDisplayName?: string | null, values: any, id: string } | null, properties?: { __typename?: 'FeeProperties', fromDatetime?: any | null, toDatetime?: any | null } | null, pricingUnitUsage?: { __typename?: 'PricingUnitUsage', amountCents: any, conversionRate: number, shortName: string, preciseUnitAmount: number } | null, trueUpParentFee?: { __typename?: 'Fee', id: string } | null, fixedCharge?: { __typename?: 'FixedCharge', id: string, chargeModel: FixedChargeChargeModelEnum, prorated: boolean, addOn: { __typename?: 'AddOn', id: string } } | null, walletTransaction?: { __typename?: 'WalletTransaction', id: string, name?: string | null, wallet?: { __typename?: 'Wallet', id: string, name?: string | null } | null } | null, addOn?: { __typename?: 'AddOn', id: string } | null, presentationBreakdowns?: Array<{ __typename?: 'PresentationBreakdownUsage', presentationBy: any, units: string }> | null, product?: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string } | null } | null, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, contractRateCard?: { __typename?: 'ContractAppliedRateCard', id: string, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, displayOnInvoice: boolean } } | null, rateOverride?: { __typename?: 'RateOverride', id: string } | null, appliedTaxes?: Array<{ __typename?: 'FeeAppliedTax', id: string, taxCode: string, taxRate: number, tax?: { __typename?: 'Tax', id: string, name: string, code: string, rate: number } | null }> | null, amountDetails?: { __typename?: 'FeeAmountDetails', freeUnits?: string | null, fixedFeeUnitAmount?: string | null, flatUnitAmount?: string | null, perUnitAmount?: string | null, perUnitTotalAmount?: string | null, paidUnits?: string | null, perPackageSize?: number | null, perPackageUnitAmount?: string | null, fixedFeeTotalAmount?: string | null, freeEvents?: number | null, minMaxAdjustmentTotalAmount?: string | null, paidEvents?: number | null, rate?: string | null, units?: string | null, graduatedRanges?: Array<{ __typename?: 'FeeAmountDetailsGraduatedRange', toValue?: number | null, flatUnitAmount?: string | null, fromValue?: number | null, perUnitAmount?: string | null, perUnitTotalAmount?: string | null, totalWithFlatAmount?: string | null, units?: string | null }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'FeeAmountDetailsGraduatedPercentageRange', toValue?: any | null, flatUnitAmount?: string | null, fromValue?: any | null, perUnitTotalAmount?: string | null, rate?: string | null, totalWithFlatAmount?: string | null, units?: string | null }> | null } | null }> | null, paymentTerm: { __typename?: 'PaymentTerm', termType: PaymentTermTypeEnum, days?: number | null, dayOfMonth?: number | null, monthOffset?: number | null }, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, einvoicing: boolean, email?: string | null, logoUrl?: string | null, name: string }, customer: { __typename?: 'Customer', id: string, accountType: CustomerAccountTypeEnum, addressLine1?: string | null, addressLine2?: string | null, applicableTimezone: TimezoneEnum, city?: string | null, country?: CountryCode | null, deletedAt?: any | null, displayName: string, email?: string | null, legalName?: string | null, legalNumber?: string | null, name?: string | null, state?: string | null, taxIdentificationNumber?: string | null, zipcode?: string | null }, errorDetails?: Array<{ __typename?: 'ErrorDetail', errorCode: ErrorCodesEnum, errorDetails?: string | null }> | null, subscriptions?: Array<{ __typename?: 'Subscription', id: string, name?: string | null, currentBillingPeriodStartedAt?: any | null, currentBillingPeriodEndingAt?: any | null, plan: { __typename?: 'Plan', id: string, amountCents?: any | null, amountCurrency: CurrencyEnum, interval?: PlanInterval | null, invoiceDisplayName?: string | null, name: string } }> | null, appliedTaxes?: Array<{ __typename?: 'InvoiceAppliedTax', id: string, amountCents: any, feesAmountCents: any, taxableAmountCents: any, taxRate: number, taxName: string, taxCode: string, enumedTaxCode?: InvoiceAppliedTaxOnWholeInvoiceCodeEnum | null }> | null, invoiceSubscriptions?: Array<{ __typename?: 'InvoiceSubscription', acceptNewChargeFees: boolean, subscription: { __typename?: 'Subscription', id: string }, invoice: { __typename?: 'Invoice', id: string } }> | null } | null };
+export type GetInvoiceBuildRegenerationPreviewQuery = { __typename?: 'Query', invoiceBuildRegenerationPreview?: { __typename?: 'Invoice', id: string, allChargesHaveFees: boolean, allFixedChargesHaveFees: boolean, associatedActiveWalletPresent: boolean, creditableAmountCents: any, currency?: CurrencyEnum | null, expectedFinalizationDate: any, externalHubspotIntegrationId?: string | null, externalIntegrationId?: string | null, externalSalesforceIntegrationId?: string | null, integrationHubspotSyncable: boolean, integrationSalesforceSyncable: boolean, integrationSyncable: boolean, invoiceType: InvoiceTypeEnum, issuingDate: any, number: string, offsettableAmountCents: any, paymentDisputeLostAt?: any | null, paymentDueDate: any, paymentOverdue: boolean, paymentStatus: InvoicePaymentStatusTypeEnum, purchaseOrderNumber?: string | null, refundableAmountCents: any, regeneratedInvoiceId?: string | null, status: InvoiceStatusTypeEnum, taxProviderId?: string | null, taxProviderVoidable: boolean, taxStatus?: InvoiceTaxStatusTypeEnum | null, totalAmountCents: any, totalDueAmountCents: any, totalPaidAmountCents: any, versionNumber: number, voidable: boolean, voidedAt?: any | null, voidedInvoiceId?: string | null, xmlUrl?: string | null, couponsAmountCents: any, creditNotesAmountCents: any, subTotalExcludingTaxesAmountCents: any, subTotalIncludingTaxesAmountCents: any, totalSettledAmountCents: any, prepaidCreditAmountCents: any, prepaidGrantedCreditAmountCents?: any | null, prepaidPurchasedCreditAmountCents?: any | null, progressiveBillingCreditAmountCents: any, fees?: Array<{ __typename?: 'Fee', id: string, amountCents: any, currency: CurrencyEnum, preciseUnitAmount: number, adjustedFee: boolean, feeType: FeeTypesEnum, groupedBy: any, itemName: string, invoiceDisplayName?: string | null, invoiceName?: string | null, units: number, description?: string | null, succeededAt?: any | null, originalFeeId?: string | null, invoiceId?: string | null, amountCurrency: CurrencyEnum, preciseAmountCents: number, preciseCouponsAmountCents: number, subTotalExcludingTaxesAmountCents: any, subTotalExcludingTaxesPreciseAmountCents: number, taxesRate?: number | null, taxesAmountCents: any, taxesPreciseAmountCents: number, totalAmountCents: any, preciseTotalAmountCents: number, eventsCount?: any | null, payInAdvance: boolean, itemCode: string, itemType: string, adjustedFeeType?: AdjustedFeeTypeEnum | null, charge?: { __typename?: 'Charge', id: string, payInAdvance: boolean, chargeModel: ChargeModelEnum, minAmountCents: any, prorated: boolean, invoiceable: boolean, billableMetric: { __typename?: 'BillableMetric', id: string, name: string, aggregationType: AggregationTypeEnum, recurring: boolean } } | null, chargeFilter?: { __typename?: 'ChargeFilter', invoiceDisplayName?: string | null, values: any, id: string } | null, properties?: { __typename?: 'FeeProperties', fromDatetime?: any | null, toDatetime?: any | null } | null, pricingUnitUsage?: { __typename?: 'PricingUnitUsage', amountCents: any, conversionRate: number, shortName: string, preciseUnitAmount: number } | null, subscription?: { __typename?: 'Subscription', id: string, plan: { __typename?: 'Plan', id: string, name: string, interval?: PlanInterval | null } } | null, trueUpParentFee?: { __typename?: 'Fee', id: string } | null, fixedCharge?: { __typename?: 'FixedCharge', id: string, chargeModel: FixedChargeChargeModelEnum, prorated: boolean, addOn: { __typename?: 'AddOn', id: string } } | null, addOn?: { __typename?: 'AddOn', id: string } | null, appliedTaxes?: Array<{ __typename?: 'FeeAppliedTax', id: string, taxCode: string, taxRate: number, tax?: { __typename?: 'Tax', id: string, name: string, code: string, rate: number } | null }> | null, walletTransaction?: { __typename?: 'WalletTransaction', id: string, name?: string | null, wallet?: { __typename?: 'Wallet', id: string, name?: string | null } | null } | null, presentationBreakdowns?: Array<{ __typename?: 'PresentationBreakdownUsage', presentationBy: any, units: string }> | null, product?: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string } | null } | null, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, contractRateCard?: { __typename?: 'ContractAppliedRateCard', id: string, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, displayOnInvoice: boolean } } | null, rateOverride?: { __typename?: 'RateOverride', id: string } | null, amountDetails?: { __typename?: 'FeeAmountDetails', freeUnits?: string | null, fixedFeeUnitAmount?: string | null, flatUnitAmount?: string | null, perUnitAmount?: string | null, perUnitTotalAmount?: string | null, paidUnits?: string | null, perPackageSize?: number | null, perPackageUnitAmount?: string | null, fixedFeeTotalAmount?: string | null, freeEvents?: number | null, minMaxAdjustmentTotalAmount?: string | null, paidEvents?: number | null, rate?: string | null, units?: string | null, graduatedRanges?: Array<{ __typename?: 'FeeAmountDetailsGraduatedRange', toValue?: number | null, flatUnitAmount?: string | null, fromValue?: number | null, perUnitAmount?: string | null, perUnitTotalAmount?: string | null, totalWithFlatAmount?: string | null, units?: string | null }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'FeeAmountDetailsGraduatedPercentageRange', toValue?: any | null, flatUnitAmount?: string | null, fromValue?: any | null, perUnitTotalAmount?: string | null, rate?: string | null, totalWithFlatAmount?: string | null, units?: string | null }> | null } | null }> | null, paymentTerm: { __typename?: 'PaymentTerm', termType: PaymentTermTypeEnum, days?: number | null, dayOfMonth?: number | null, monthOffset?: number | null }, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, einvoicing: boolean, email?: string | null, logoUrl?: string | null, name: string }, customer: { __typename?: 'Customer', id: string, accountType: CustomerAccountTypeEnum, addressLine1?: string | null, addressLine2?: string | null, applicableTimezone: TimezoneEnum, city?: string | null, country?: CountryCode | null, deletedAt?: any | null, displayName: string, email?: string | null, legalName?: string | null, legalNumber?: string | null, name?: string | null, state?: string | null, taxIdentificationNumber?: string | null, zipcode?: string | null }, errorDetails?: Array<{ __typename?: 'ErrorDetail', errorCode: ErrorCodesEnum, errorDetails?: string | null }> | null, subscriptions?: Array<{ __typename?: 'Subscription', id: string, name?: string | null, currentBillingPeriodStartedAt?: any | null, currentBillingPeriodEndingAt?: any | null, plan: { __typename?: 'Plan', id: string, amountCents?: any | null, amountCurrency: CurrencyEnum, interval?: PlanInterval | null, invoiceDisplayName?: string | null, name: string } }> | null, appliedTaxes?: Array<{ __typename?: 'InvoiceAppliedTax', id: string, amountCents: any, feesAmountCents: any, taxableAmountCents: any, taxRate: number, taxName: string, taxCode: string, enumedTaxCode?: InvoiceAppliedTaxOnWholeInvoiceCodeEnum | null }> | null, invoiceSubscriptions?: Array<{ __typename?: 'InvoiceSubscription', acceptNewChargeFees: boolean, subscription: { __typename?: 'Subscription', id: string }, invoice: { __typename?: 'Invoice', id: string } }> | null } | null };
 
 export type GetCustomersForCreateQuoteQueryVariables = Exact<{
   page?: InputMaybe<Scalars['Int']['input']>;
@@ -20026,6 +20423,45 @@ export type GetAdyenIntegrationsListQuery = { __typename?: 'Query', paymentProvi
       | { __typename?: 'StripeProvider' }
     > } | null };
 
+export type AgentStorefrontIntegrationDetailsFragment = { __typename?: 'AgentStorefrontIntegration', id: string, name: string, code: string, paymentProviderCode: string, resourceEndpoint?: string | null, resourceInstructions?: string | null, agentUrl: string, authDocumentUrl: string, billingDocumentUrl: string, claimUrl: string, hasAgentsWithStripeCustomer: boolean, hasEnrolledAgents: boolean, paymentProvider?: { __typename?: 'StripeProvider', id: string, name: string } | null, plans: Array<{ __typename?: 'AgentStorefrontPlan', planCode: string, minimumTopupCents?: any | null, maximumTopupCents?: any | null, freeCreditsCents?: any | null, plan?: { __typename?: 'Plan', id: string, name: string, code: string, invoiceDisplayName?: string | null, amountCurrency: CurrencyEnum } | null }> };
+
+export type GetAgentStorefrontIntegrationDetailsQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type GetAgentStorefrontIntegrationDetailsQuery = { __typename?: 'Query', integration?:
+    | { __typename?: 'AgentStorefrontIntegration', id: string, name: string, code: string, paymentProviderCode: string, resourceEndpoint?: string | null, resourceInstructions?: string | null, agentUrl: string, authDocumentUrl: string, billingDocumentUrl: string, claimUrl: string, hasAgentsWithStripeCustomer: boolean, hasEnrolledAgents: boolean, paymentProvider?: { __typename?: 'StripeProvider', id: string, name: string } | null, plans: Array<{ __typename?: 'AgentStorefrontPlan', planCode: string, minimumTopupCents?: any | null, maximumTopupCents?: any | null, freeCreditsCents?: any | null, plan?: { __typename?: 'Plan', id: string, name: string, code: string, invoiceDisplayName?: string | null, amountCurrency: CurrencyEnum } | null }> }
+    | { __typename?: 'AnrokIntegration' }
+    | { __typename?: 'AvalaraIntegration' }
+    | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'HubspotIntegration' }
+    | { __typename?: 'NetsuiteIntegration' }
+    | { __typename?: 'OktaIntegration' }
+    | { __typename?: 'QuickbooksIntegration' }
+    | { __typename?: 'SalesforceIntegration' }
+    | { __typename?: 'XeroIntegration' }
+   | null };
+
+export type GetAgentStorefrontIntegrationsListQueryVariables = Exact<{
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  types?: InputMaybe<Array<IntegrationTypeEnum> | IntegrationTypeEnum>;
+}>;
+
+
+export type GetAgentStorefrontIntegrationsListQuery = { __typename?: 'Query', integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration', id: string, name: string, code: string, paymentProviderCode: string, resourceEndpoint?: string | null, resourceInstructions?: string | null, hasAgentsWithStripeCustomer: boolean, hasEnrolledAgents: boolean }
+      | { __typename?: 'AnrokIntegration' }
+      | { __typename?: 'AvalaraIntegration' }
+      | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'HubspotIntegration' }
+      | { __typename?: 'NetsuiteIntegration' }
+      | { __typename?: 'OktaIntegration' }
+      | { __typename?: 'QuickbooksIntegration' }
+      | { __typename?: 'SalesforceIntegration' }
+      | { __typename?: 'XeroIntegration' }
+    > } | null };
+
 export type AnrokIntegrationDetailsFragment = { __typename?: 'AnrokIntegration', id: string, name: string, code: string, apiKey: any };
 
 export type GetAnrokIntegrationsDetailsQueryVariables = Exact<{
@@ -20036,6 +20472,7 @@ export type GetAnrokIntegrationsDetailsQueryVariables = Exact<{
 
 
 export type GetAnrokIntegrationsDetailsQuery = { __typename?: 'Query', integration?:
+    | { __typename?: 'AgentStorefrontIntegration' }
     | { __typename?: 'AnrokIntegration', id: string, name: string, code: string, apiKey: any }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
@@ -20046,6 +20483,7 @@ export type GetAnrokIntegrationsDetailsQuery = { __typename?: 'Query', integrati
     | { __typename?: 'SalesforceIntegration' }
     | { __typename?: 'XeroIntegration' }
    | null, integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration', id: string }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -20066,6 +20504,7 @@ export type GetAnrokIntegrationsListQueryVariables = Exact<{
 
 
 export type GetAnrokIntegrationsListQuery = { __typename?: 'Query', integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration', id: string, name: string, code: string, apiKey: any }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -20087,6 +20526,7 @@ export type GetAvalaraIntegrationsDetailsQueryVariables = Exact<{
 
 
 export type GetAvalaraIntegrationsDetailsQuery = { __typename?: 'Query', integration?:
+    | { __typename?: 'AgentStorefrontIntegration' }
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration', id: string, name: string, accountId?: string | null, code: string, companyCode: string, licenseKey: any }
     | { __typename?: 'EntraIdIntegration' }
@@ -20097,6 +20537,7 @@ export type GetAvalaraIntegrationsDetailsQuery = { __typename?: 'Query', integra
     | { __typename?: 'SalesforceIntegration' }
     | { __typename?: 'XeroIntegration' }
    | null, integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration', id: string }
       | { __typename?: 'EntraIdIntegration' }
@@ -20117,6 +20558,7 @@ export type GetAvalaraIntegrationsListQueryVariables = Exact<{
 
 
 export type GetAvalaraIntegrationsListQuery = { __typename?: 'Query', integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration', id: string, name: string, code: string, accountId?: string | null, companyCode: string, licenseKey: any }
       | { __typename?: 'EntraIdIntegration' }
@@ -20374,6 +20816,7 @@ export type GetHubspotIntegrationsDetailsQueryVariables = Exact<{
 
 
 export type GetHubspotIntegrationsDetailsQuery = { __typename?: 'Query', integration?:
+    | { __typename?: 'AgentStorefrontIntegration' }
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
@@ -20384,6 +20827,7 @@ export type GetHubspotIntegrationsDetailsQuery = { __typename?: 'Query', integra
     | { __typename?: 'SalesforceIntegration' }
     | { __typename?: 'XeroIntegration' }
    | null, integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -20404,6 +20848,7 @@ export type GetHubspotIntegrationsListQueryVariables = Exact<{
 
 
 export type GetHubspotIntegrationsListQuery = { __typename?: 'Query', integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -20429,6 +20874,7 @@ export type IntegrationsSettingQuery = { __typename?: 'Query', x402Connections?:
       | { __typename?: 'MoneyhashProvider', id: string }
       | { __typename?: 'StripeProvider', id: string }
     > } | null, integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration', id: string }
       | { __typename?: 'AnrokIntegration', id: string }
       | { __typename?: 'AvalaraIntegration', id: string }
       | { __typename?: 'EntraIdIntegration' }
@@ -20536,6 +20982,7 @@ export type GetNetsuiteIntegrationsDetailsQueryVariables = Exact<{
 
 
 export type GetNetsuiteIntegrationsDetailsQuery = { __typename?: 'Query', integration?:
+    | { __typename?: 'AgentStorefrontIntegration' }
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
@@ -20546,6 +20993,7 @@ export type GetNetsuiteIntegrationsDetailsQuery = { __typename?: 'Query', integr
     | { __typename?: 'SalesforceIntegration' }
     | { __typename?: 'XeroIntegration' }
    | null, integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -20566,6 +21014,7 @@ export type GetNetsuiteIntegrationsListQueryVariables = Exact<{
 
 
 export type GetNetsuiteIntegrationsListQuery = { __typename?: 'Query', integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -20606,6 +21055,7 @@ export type GetQuickbooksIntegrationsDetailsQueryVariables = Exact<{
 
 
 export type GetQuickbooksIntegrationsDetailsQuery = { __typename?: 'Query', integration?:
+    | { __typename?: 'AgentStorefrontIntegration' }
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
@@ -20616,6 +21066,7 @@ export type GetQuickbooksIntegrationsDetailsQuery = { __typename?: 'Query', inte
     | { __typename?: 'SalesforceIntegration' }
     | { __typename?: 'XeroIntegration' }
    | null, integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -20636,6 +21087,7 @@ export type GetQuickbooksIntegrationsListQueryVariables = Exact<{
 
 
 export type GetQuickbooksIntegrationsListQuery = { __typename?: 'Query', integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -20657,6 +21109,7 @@ export type GetSalesforceIntegrationsDetailsQueryVariables = Exact<{
 
 
 export type GetSalesforceIntegrationsDetailsQuery = { __typename?: 'Query', integration?:
+    | { __typename?: 'AgentStorefrontIntegration' }
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
@@ -20667,6 +21120,7 @@ export type GetSalesforceIntegrationsDetailsQuery = { __typename?: 'Query', inte
     | { __typename?: 'SalesforceIntegration', id: string, name: string, code: string, instanceId: string }
     | { __typename?: 'XeroIntegration' }
    | null, integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -20687,6 +21141,7 @@ export type GetSalesforceIntegrationsListQueryVariables = Exact<{
 
 
 export type GetSalesforceIntegrationsListQuery = { __typename?: 'Query', integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -20713,7 +21168,7 @@ export type GetStripeIntegrationsDetailsQuery = { __typename?: 'Query', paymentP
     | { __typename?: 'FlutterwaveProvider' }
     | { __typename?: 'GocardlessProvider' }
     | { __typename?: 'MoneyhashProvider' }
-    | { __typename?: 'StripeProvider', id: string, code: string, name: string, secretKey?: any | null, successRedirectUrl?: string | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null }
+    | { __typename?: 'StripeProvider', id: string, code: string, name: string, secretKey?: any | null, successRedirectUrl?: string | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, sellerProfile?: string | null }
    | null, paymentProviders?: { __typename?: 'PaymentProviderCollection', collection: Array<
       | { __typename?: 'AdyenProvider' }
       | { __typename?: 'CashfreeProvider' }
@@ -20737,7 +21192,7 @@ export type GetStripeIntegrationsListQuery = { __typename?: 'Query', paymentProv
       | { __typename?: 'FlutterwaveProvider' }
       | { __typename?: 'GocardlessProvider' }
       | { __typename?: 'MoneyhashProvider' }
-      | { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null }
+      | { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, sellerProfile?: string | null }
     > } | null };
 
 export type TaxItemForTaxSettingsFragment = { __typename?: 'Tax', id: string, code: string, name: string, rate: number, autoGenerated: boolean, customersCount: number };
@@ -20777,6 +21232,7 @@ export type GetXeroIntegrationsDetailsQueryVariables = Exact<{
 
 
 export type GetXeroIntegrationsDetailsQuery = { __typename?: 'Query', integration?:
+    | { __typename?: 'AgentStorefrontIntegration' }
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
@@ -20787,6 +21243,7 @@ export type GetXeroIntegrationsDetailsQuery = { __typename?: 'Query', integratio
     | { __typename?: 'SalesforceIntegration' }
     | { __typename?: 'XeroIntegration', id: string, name: string, connectionId: string, code: string, hasMappingsConfigured?: boolean | null, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null }
    | null, integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -20807,6 +21264,7 @@ export type GetXeroIntegrationsListQueryVariables = Exact<{
 
 
 export type GetXeroIntegrationsListQuery = { __typename?: 'Query', integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
@@ -21046,10 +21504,6 @@ export type ReadEvictedFragment = { __typename?: 'Mapping', id: string };
 
 export type QuickbooksIntegrationMapItemDrawerFragment = { __typename?: 'IntegrationItem', id: string, externalId: string, externalName?: string | null, externalAccountCode?: string | null, itemType: IntegrationItemTypeEnum };
 
-export type QuickbooksIntegrationMapItemDrawerCollectionMappingItemFragment = { __typename?: 'CollectionMapping', id: string, externalId?: string | null, externalName?: string | null, externalAccountCode?: string | null };
-
-export type QuickbooksIntegrationMapItemDrawerCollectionItemFragment = { __typename?: 'Mapping', id: string, externalId: string, externalName?: string | null, externalAccountCode?: string | null };
-
 export type GetQuickbooksIntegrationItemsQueryVariables = Exact<{
   integrationId: Scalars['ID']['input'];
   itemType?: InputMaybe<IntegrationItemTypeEnum>;
@@ -21074,6 +21528,10 @@ export type TriggerQuickbooksIntegrationItemsRefetchMutationVariables = Exact<{
 
 
 export type TriggerQuickbooksIntegrationItemsRefetchMutation = { __typename?: 'Mutation', fetchIntegrationItems: { __typename?: 'IntegrationItemCollection', collection: Array<{ __typename?: 'IntegrationItem', id: string, externalId: string, externalName?: string | null, externalAccountCode?: string | null, itemType: IntegrationItemTypeEnum }> } };
+
+export type QuickbooksIntegrationMapItemDrawerCollectionMappingItemFragment = { __typename?: 'CollectionMapping', id: string, externalId?: string | null, externalName?: string | null, externalAccountCode?: string | null };
+
+export type QuickbooksIntegrationMapItemDrawerCollectionItemFragment = { __typename?: 'Mapping', id: string, externalId: string, externalName?: string | null, externalAccountCode?: string | null };
 
 export type CreateQuickbooksIntegrationCollectionMappingMutationVariables = Exact<{
   input: CreateIntegrationCollectionMappingInput;
@@ -21204,6 +21662,7 @@ export type GetAuthIntegrationsQueryVariables = Exact<{
 
 
 export type GetAuthIntegrationsQuery = { __typename?: 'Query', integrations?: { __typename?: 'IntegrationCollection', collection: Array<
+      | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration', id: string, domain: string, additionalDomains: Array<string>, clientId?: string | null, clientSecret?: any | null, tenantId: string, host?: string | null, name: string }
@@ -21223,6 +21682,7 @@ export type GetEntraIdIntegrationQueryVariables = Exact<{
 
 
 export type GetEntraIdIntegrationQuery = { __typename?: 'Query', integration?:
+    | { __typename?: 'AgentStorefrontIntegration' }
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration', id: string, clientId?: string | null, clientSecret?: any | null, code: string, tenantId: string, domain: string, additionalDomains: Array<string>, name: string, host?: string | null }
@@ -21242,6 +21702,7 @@ export type GetOktaIntegrationQueryVariables = Exact<{
 
 
 export type GetOktaIntegrationQuery = { __typename?: 'Query', integration?:
+    | { __typename?: 'AgentStorefrontIntegration' }
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
@@ -23041,16 +23502,6 @@ export const FeatureDetailsFragmentDoc = gql`
   }
 }
     `;
-export const InvoiceMetadatasForMetadataDrawerFragmentDoc = gql`
-    fragment InvoiceMetadatasForMetadataDrawer on Invoice {
-  id
-  metadata {
-    id
-    key
-    value
-  }
-}
-    `;
 export const TaxForInvoiceEditTaxDialogFragmentDoc = gql`
     fragment TaxForInvoiceEditTaxDialog on Tax {
   id
@@ -23152,6 +23603,16 @@ export const PaymentForPaymentsListFragmentDoc = gql`
   paymentReceipt {
     id
     number
+  }
+}
+    `;
+export const InvoiceMetadatasForMetadataDrawerFragmentDoc = gql`
+    fragment InvoiceMetadatasForMetadataDrawer on Invoice {
+  id
+  metadata {
+    id
+    key
+    value
   }
 }
     `;
@@ -24402,6 +24863,7 @@ export const AddStripeProviderDialogFragmentDoc = gql`
   secretKey
   supports3ds
   requireTermsOfServiceConsent
+  sellerProfile
 }
     `;
 export const AddX402ConnectionDialogFragmentDoc = gql`
@@ -24583,6 +25045,7 @@ export const DeleteStripeIntegrationDialogFragmentDoc = gql`
     fragment DeleteStripeIntegrationDialog on StripeProvider {
   id
   name
+  code
 }
     `;
 export const DeleteX402IntegrationDialogFragmentDoc = gql`
@@ -28125,6 +28588,64 @@ export const AdyenIntegrationsFragmentDoc = gql`
   code
 }
     `;
+export const AgentStorefrontSoldPlansFragmentDoc = gql`
+    fragment AgentStorefrontSoldPlans on AgentStorefrontIntegration {
+  id
+  plans {
+    planCode
+    minimumTopupCents
+    maximumTopupCents
+    freeCreditsCents
+    plan {
+      id
+      name
+      code
+      invoiceDisplayName
+      amountCurrency
+    }
+  }
+}
+    `;
+export const DeleteAgentStorefrontIntegrationDialogFragmentDoc = gql`
+    fragment DeleteAgentStorefrontIntegrationDialog on AgentStorefrontIntegration {
+  id
+  name
+  hasEnrolledAgents
+}
+    `;
+export const EditAgentStorefrontIntegrationFragmentDoc = gql`
+    fragment EditAgentStorefrontIntegration on AgentStorefrontIntegration {
+  id
+  name
+  code
+  paymentProviderCode
+  resourceEndpoint
+  resourceInstructions
+  hasAgentsWithStripeCustomer
+  ...DeleteAgentStorefrontIntegrationDialog
+}
+    ${DeleteAgentStorefrontIntegrationDialogFragmentDoc}`;
+export const AgentStorefrontIntegrationDetailsFragmentDoc = gql`
+    fragment AgentStorefrontIntegrationDetails on AgentStorefrontIntegration {
+  id
+  name
+  code
+  paymentProviderCode
+  paymentProvider {
+    id
+    name
+  }
+  resourceEndpoint
+  resourceInstructions
+  agentUrl
+  authDocumentUrl
+  billingDocumentUrl
+  claimUrl
+  ...AgentStorefrontSoldPlans
+  ...EditAgentStorefrontIntegration
+}
+    ${AgentStorefrontSoldPlansFragmentDoc}
+${EditAgentStorefrontIntegrationFragmentDoc}`;
 export const DeleteAnrokIntegrationDialogFragmentDoc = gql`
     fragment DeleteAnrokIntegrationDialog on AnrokIntegration {
   id
@@ -37030,84 +37551,6 @@ export type GetInvoicedUsagesQueryHookResult = ReturnType<typeof useGetInvoicedU
 export type GetInvoicedUsagesLazyQueryHookResult = ReturnType<typeof useGetInvoicedUsagesLazyQuery>;
 export type GetInvoicedUsagesSuspenseQueryHookResult = ReturnType<typeof useGetInvoicedUsagesSuspenseQuery>;
 export type GetInvoicedUsagesQueryResult = Apollo.QueryResult<GetInvoicedUsagesQuery, GetInvoicedUsagesQueryVariables>;
-export const UpdateInvoiceMetadataDocument = gql`
-    mutation updateInvoiceMetadata($input: UpdateInvoiceInput!) {
-  updateInvoice(input: $input) {
-    id
-    ...InvoiceMetadatasForMetadataDrawer
-  }
-}
-    ${InvoiceMetadatasForMetadataDrawerFragmentDoc}`;
-export type UpdateInvoiceMetadataMutationFn = Apollo.MutationFunction<UpdateInvoiceMetadataMutation, UpdateInvoiceMetadataMutationVariables>;
-
-/**
- * __useUpdateInvoiceMetadataMutation__
- *
- * To run a mutation, you first call `useUpdateInvoiceMetadataMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useUpdateInvoiceMetadataMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [updateInvoiceMetadataMutation, { data, loading, error }] = useUpdateInvoiceMetadataMutation({
- *   variables: {
- *      input: // value for 'input'
- *   },
- * });
- */
-export function useUpdateInvoiceMetadataMutation(baseOptions?: Apollo.MutationHookOptions<UpdateInvoiceMetadataMutation, UpdateInvoiceMetadataMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UpdateInvoiceMetadataMutation, UpdateInvoiceMetadataMutationVariables>(UpdateInvoiceMetadataDocument, options);
-      }
-export type UpdateInvoiceMetadataMutationHookResult = ReturnType<typeof useUpdateInvoiceMetadataMutation>;
-export type UpdateInvoiceMetadataMutationResult = Apollo.MutationResult<UpdateInvoiceMetadataMutation>;
-export type UpdateInvoiceMetadataMutationOptions = Apollo.BaseMutationOptions<UpdateInvoiceMetadataMutation, UpdateInvoiceMetadataMutationVariables>;
-export const GetInvoiceMetadataForEditionDocument = gql`
-    query getInvoiceMetadataForEdition($id: ID!) {
-  invoice(id: $id) {
-    id
-    ...InvoiceMetadatasForMetadataDrawer
-  }
-}
-    ${InvoiceMetadatasForMetadataDrawerFragmentDoc}`;
-
-/**
- * __useGetInvoiceMetadataForEditionQuery__
- *
- * To run a query within a React component, call `useGetInvoiceMetadataForEditionQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetInvoiceMetadataForEditionQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useGetInvoiceMetadataForEditionQuery({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useGetInvoiceMetadataForEditionQuery(baseOptions: Apollo.QueryHookOptions<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables> & ({ variables: GetInvoiceMetadataForEditionQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>(GetInvoiceMetadataForEditionDocument, options);
-      }
-export function useGetInvoiceMetadataForEditionLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>(GetInvoiceMetadataForEditionDocument, options);
-        }
-// @ts-ignore
-export function useGetInvoiceMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>): Apollo.UseSuspenseQueryResult<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>;
-export function useGetInvoiceMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>): Apollo.UseSuspenseQueryResult<GetInvoiceMetadataForEditionQuery | undefined, GetInvoiceMetadataForEditionQueryVariables>;
-export function useGetInvoiceMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>) {
-          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>(GetInvoiceMetadataForEditionDocument, options);
-        }
-export type GetInvoiceMetadataForEditionQueryHookResult = ReturnType<typeof useGetInvoiceMetadataForEditionQuery>;
-export type GetInvoiceMetadataForEditionLazyQueryHookResult = ReturnType<typeof useGetInvoiceMetadataForEditionLazyQuery>;
-export type GetInvoiceMetadataForEditionSuspenseQueryHookResult = ReturnType<typeof useGetInvoiceMetadataForEditionSuspenseQuery>;
-export type GetInvoiceMetadataForEditionQueryResult = Apollo.QueryResult<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>;
 export const DeleteInvoiceDocument = gql`
     mutation deleteInvoice($input: DeleteInvoiceInput!) {
   deleteInvoice(input: $input) {
@@ -37469,6 +37912,84 @@ export type GetInvoiceMetadatasQueryHookResult = ReturnType<typeof useGetInvoice
 export type GetInvoiceMetadatasLazyQueryHookResult = ReturnType<typeof useGetInvoiceMetadatasLazyQuery>;
 export type GetInvoiceMetadatasSuspenseQueryHookResult = ReturnType<typeof useGetInvoiceMetadatasSuspenseQuery>;
 export type GetInvoiceMetadatasQueryResult = Apollo.QueryResult<GetInvoiceMetadatasQuery, GetInvoiceMetadatasQueryVariables>;
+export const UpdateInvoiceMetadataDocument = gql`
+    mutation updateInvoiceMetadata($input: UpdateInvoiceInput!) {
+  updateInvoice(input: $input) {
+    id
+    ...InvoiceMetadatasForMetadataDrawer
+  }
+}
+    ${InvoiceMetadatasForMetadataDrawerFragmentDoc}`;
+export type UpdateInvoiceMetadataMutationFn = Apollo.MutationFunction<UpdateInvoiceMetadataMutation, UpdateInvoiceMetadataMutationVariables>;
+
+/**
+ * __useUpdateInvoiceMetadataMutation__
+ *
+ * To run a mutation, you first call `useUpdateInvoiceMetadataMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateInvoiceMetadataMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateInvoiceMetadataMutation, { data, loading, error }] = useUpdateInvoiceMetadataMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateInvoiceMetadataMutation(baseOptions?: Apollo.MutationHookOptions<UpdateInvoiceMetadataMutation, UpdateInvoiceMetadataMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateInvoiceMetadataMutation, UpdateInvoiceMetadataMutationVariables>(UpdateInvoiceMetadataDocument, options);
+      }
+export type UpdateInvoiceMetadataMutationHookResult = ReturnType<typeof useUpdateInvoiceMetadataMutation>;
+export type UpdateInvoiceMetadataMutationResult = Apollo.MutationResult<UpdateInvoiceMetadataMutation>;
+export type UpdateInvoiceMetadataMutationOptions = Apollo.BaseMutationOptions<UpdateInvoiceMetadataMutation, UpdateInvoiceMetadataMutationVariables>;
+export const GetInvoiceMetadataForEditionDocument = gql`
+    query getInvoiceMetadataForEdition($id: ID!) {
+  invoice(id: $id) {
+    id
+    ...InvoiceMetadatasForMetadataDrawer
+  }
+}
+    ${InvoiceMetadatasForMetadataDrawerFragmentDoc}`;
+
+/**
+ * __useGetInvoiceMetadataForEditionQuery__
+ *
+ * To run a query within a React component, call `useGetInvoiceMetadataForEditionQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetInvoiceMetadataForEditionQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetInvoiceMetadataForEditionQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useGetInvoiceMetadataForEditionQuery(baseOptions: Apollo.QueryHookOptions<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables> & ({ variables: GetInvoiceMetadataForEditionQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>(GetInvoiceMetadataForEditionDocument, options);
+      }
+export function useGetInvoiceMetadataForEditionLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>(GetInvoiceMetadataForEditionDocument, options);
+        }
+// @ts-ignore
+export function useGetInvoiceMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>): Apollo.UseSuspenseQueryResult<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>;
+export function useGetInvoiceMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>): Apollo.UseSuspenseQueryResult<GetInvoiceMetadataForEditionQuery | undefined, GetInvoiceMetadataForEditionQueryVariables>;
+export function useGetInvoiceMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>(GetInvoiceMetadataForEditionDocument, options);
+        }
+export type GetInvoiceMetadataForEditionQueryHookResult = ReturnType<typeof useGetInvoiceMetadataForEditionQuery>;
+export type GetInvoiceMetadataForEditionLazyQueryHookResult = ReturnType<typeof useGetInvoiceMetadataForEditionLazyQuery>;
+export type GetInvoiceMetadataForEditionSuspenseQueryHookResult = ReturnType<typeof useGetInvoiceMetadataForEditionSuspenseQuery>;
+export type GetInvoiceMetadataForEditionQueryResult = Apollo.QueryResult<GetInvoiceMetadataForEditionQuery, GetInvoiceMetadataForEditionQueryVariables>;
 export const DestroyAdjustedFeeDocument = gql`
     mutation destroyAdjustedFee($input: DestroyAdjustedFeeInput!) {
   destroyAdjustedFee(input: $input) {
@@ -40485,6 +41006,56 @@ export function useDeleteStripeMutation(baseOptions?: Apollo.MutationHookOptions
 export type DeleteStripeMutationHookResult = ReturnType<typeof useDeleteStripeMutation>;
 export type DeleteStripeMutationResult = Apollo.MutationResult<DeleteStripeMutation>;
 export type DeleteStripeMutationOptions = Apollo.BaseMutationOptions<DeleteStripeMutation, DeleteStripeMutationVariables>;
+export const GetAgentStorefrontsForStripeDeletionDocument = gql`
+    query getAgentStorefrontsForStripeDeletion($limit: Int, $types: [IntegrationTypeEnum!]) {
+  integrations(limit: $limit, types: $types) {
+    collection {
+      ... on AgentStorefrontIntegration {
+        id
+        name
+        paymentProviderCode
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetAgentStorefrontsForStripeDeletionQuery__
+ *
+ * To run a query within a React component, call `useGetAgentStorefrontsForStripeDeletionQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetAgentStorefrontsForStripeDeletionQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetAgentStorefrontsForStripeDeletionQuery({
+ *   variables: {
+ *      limit: // value for 'limit'
+ *      types: // value for 'types'
+ *   },
+ * });
+ */
+export function useGetAgentStorefrontsForStripeDeletionQuery(baseOptions?: Apollo.QueryHookOptions<GetAgentStorefrontsForStripeDeletionQuery, GetAgentStorefrontsForStripeDeletionQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetAgentStorefrontsForStripeDeletionQuery, GetAgentStorefrontsForStripeDeletionQueryVariables>(GetAgentStorefrontsForStripeDeletionDocument, options);
+      }
+export function useGetAgentStorefrontsForStripeDeletionLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetAgentStorefrontsForStripeDeletionQuery, GetAgentStorefrontsForStripeDeletionQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetAgentStorefrontsForStripeDeletionQuery, GetAgentStorefrontsForStripeDeletionQueryVariables>(GetAgentStorefrontsForStripeDeletionDocument, options);
+        }
+// @ts-ignore
+export function useGetAgentStorefrontsForStripeDeletionSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetAgentStorefrontsForStripeDeletionQuery, GetAgentStorefrontsForStripeDeletionQueryVariables>): Apollo.UseSuspenseQueryResult<GetAgentStorefrontsForStripeDeletionQuery, GetAgentStorefrontsForStripeDeletionQueryVariables>;
+export function useGetAgentStorefrontsForStripeDeletionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetAgentStorefrontsForStripeDeletionQuery, GetAgentStorefrontsForStripeDeletionQueryVariables>): Apollo.UseSuspenseQueryResult<GetAgentStorefrontsForStripeDeletionQuery | undefined, GetAgentStorefrontsForStripeDeletionQueryVariables>;
+export function useGetAgentStorefrontsForStripeDeletionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetAgentStorefrontsForStripeDeletionQuery, GetAgentStorefrontsForStripeDeletionQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetAgentStorefrontsForStripeDeletionQuery, GetAgentStorefrontsForStripeDeletionQueryVariables>(GetAgentStorefrontsForStripeDeletionDocument, options);
+        }
+export type GetAgentStorefrontsForStripeDeletionQueryHookResult = ReturnType<typeof useGetAgentStorefrontsForStripeDeletionQuery>;
+export type GetAgentStorefrontsForStripeDeletionLazyQueryHookResult = ReturnType<typeof useGetAgentStorefrontsForStripeDeletionLazyQuery>;
+export type GetAgentStorefrontsForStripeDeletionSuspenseQueryHookResult = ReturnType<typeof useGetAgentStorefrontsForStripeDeletionSuspenseQuery>;
+export type GetAgentStorefrontsForStripeDeletionQueryResult = Apollo.QueryResult<GetAgentStorefrontsForStripeDeletionQuery, GetAgentStorefrontsForStripeDeletionQueryVariables>;
 export const DeleteX402ConnectionDocument = gql`
     mutation deleteX402Connection($input: DestroyX402ConnectionInput!) {
   destroyX402Connection(input: $input) {
@@ -41361,6 +41932,287 @@ export type GetXeroIntegrationsSettingsQueryHookResult = ReturnType<typeof useGe
 export type GetXeroIntegrationsSettingsLazyQueryHookResult = ReturnType<typeof useGetXeroIntegrationsSettingsLazyQuery>;
 export type GetXeroIntegrationsSettingsSuspenseQueryHookResult = ReturnType<typeof useGetXeroIntegrationsSettingsSuspenseQuery>;
 export type GetXeroIntegrationsSettingsQueryResult = Apollo.QueryResult<GetXeroIntegrationsSettingsQuery, GetXeroIntegrationsSettingsQueryVariables>;
+export const GetStripeProvidersForAgentStorefrontDocument = gql`
+    query getStripeProvidersForAgentStorefront($limit: Int, $type: ProviderTypeEnum) {
+  paymentProviders(limit: $limit, type: $type) {
+    collection {
+      ... on StripeProvider {
+        id
+        name
+        code
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetStripeProvidersForAgentStorefrontQuery__
+ *
+ * To run a query within a React component, call `useGetStripeProvidersForAgentStorefrontQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetStripeProvidersForAgentStorefrontQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetStripeProvidersForAgentStorefrontQuery({
+ *   variables: {
+ *      limit: // value for 'limit'
+ *      type: // value for 'type'
+ *   },
+ * });
+ */
+export function useGetStripeProvidersForAgentStorefrontQuery(baseOptions?: Apollo.QueryHookOptions<GetStripeProvidersForAgentStorefrontQuery, GetStripeProvidersForAgentStorefrontQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetStripeProvidersForAgentStorefrontQuery, GetStripeProvidersForAgentStorefrontQueryVariables>(GetStripeProvidersForAgentStorefrontDocument, options);
+      }
+export function useGetStripeProvidersForAgentStorefrontLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetStripeProvidersForAgentStorefrontQuery, GetStripeProvidersForAgentStorefrontQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetStripeProvidersForAgentStorefrontQuery, GetStripeProvidersForAgentStorefrontQueryVariables>(GetStripeProvidersForAgentStorefrontDocument, options);
+        }
+// @ts-ignore
+export function useGetStripeProvidersForAgentStorefrontSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetStripeProvidersForAgentStorefrontQuery, GetStripeProvidersForAgentStorefrontQueryVariables>): Apollo.UseSuspenseQueryResult<GetStripeProvidersForAgentStorefrontQuery, GetStripeProvidersForAgentStorefrontQueryVariables>;
+export function useGetStripeProvidersForAgentStorefrontSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetStripeProvidersForAgentStorefrontQuery, GetStripeProvidersForAgentStorefrontQueryVariables>): Apollo.UseSuspenseQueryResult<GetStripeProvidersForAgentStorefrontQuery | undefined, GetStripeProvidersForAgentStorefrontQueryVariables>;
+export function useGetStripeProvidersForAgentStorefrontSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetStripeProvidersForAgentStorefrontQuery, GetStripeProvidersForAgentStorefrontQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetStripeProvidersForAgentStorefrontQuery, GetStripeProvidersForAgentStorefrontQueryVariables>(GetStripeProvidersForAgentStorefrontDocument, options);
+        }
+export type GetStripeProvidersForAgentStorefrontQueryHookResult = ReturnType<typeof useGetStripeProvidersForAgentStorefrontQuery>;
+export type GetStripeProvidersForAgentStorefrontLazyQueryHookResult = ReturnType<typeof useGetStripeProvidersForAgentStorefrontLazyQuery>;
+export type GetStripeProvidersForAgentStorefrontSuspenseQueryHookResult = ReturnType<typeof useGetStripeProvidersForAgentStorefrontSuspenseQuery>;
+export type GetStripeProvidersForAgentStorefrontQueryResult = Apollo.QueryResult<GetStripeProvidersForAgentStorefrontQuery, GetStripeProvidersForAgentStorefrontQueryVariables>;
+export const GetWalletRefreshForAgentStorefrontDocument = gql`
+    query getWalletRefreshForAgentStorefront {
+  organization {
+    id
+    walletRefreshEnabled
+  }
+}
+    `;
+
+/**
+ * __useGetWalletRefreshForAgentStorefrontQuery__
+ *
+ * To run a query within a React component, call `useGetWalletRefreshForAgentStorefrontQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetWalletRefreshForAgentStorefrontQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetWalletRefreshForAgentStorefrontQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useGetWalletRefreshForAgentStorefrontQuery(baseOptions?: Apollo.QueryHookOptions<GetWalletRefreshForAgentStorefrontQuery, GetWalletRefreshForAgentStorefrontQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetWalletRefreshForAgentStorefrontQuery, GetWalletRefreshForAgentStorefrontQueryVariables>(GetWalletRefreshForAgentStorefrontDocument, options);
+      }
+export function useGetWalletRefreshForAgentStorefrontLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetWalletRefreshForAgentStorefrontQuery, GetWalletRefreshForAgentStorefrontQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetWalletRefreshForAgentStorefrontQuery, GetWalletRefreshForAgentStorefrontQueryVariables>(GetWalletRefreshForAgentStorefrontDocument, options);
+        }
+// @ts-ignore
+export function useGetWalletRefreshForAgentStorefrontSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetWalletRefreshForAgentStorefrontQuery, GetWalletRefreshForAgentStorefrontQueryVariables>): Apollo.UseSuspenseQueryResult<GetWalletRefreshForAgentStorefrontQuery, GetWalletRefreshForAgentStorefrontQueryVariables>;
+export function useGetWalletRefreshForAgentStorefrontSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetWalletRefreshForAgentStorefrontQuery, GetWalletRefreshForAgentStorefrontQueryVariables>): Apollo.UseSuspenseQueryResult<GetWalletRefreshForAgentStorefrontQuery | undefined, GetWalletRefreshForAgentStorefrontQueryVariables>;
+export function useGetWalletRefreshForAgentStorefrontSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetWalletRefreshForAgentStorefrontQuery, GetWalletRefreshForAgentStorefrontQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetWalletRefreshForAgentStorefrontQuery, GetWalletRefreshForAgentStorefrontQueryVariables>(GetWalletRefreshForAgentStorefrontDocument, options);
+        }
+export type GetWalletRefreshForAgentStorefrontQueryHookResult = ReturnType<typeof useGetWalletRefreshForAgentStorefrontQuery>;
+export type GetWalletRefreshForAgentStorefrontLazyQueryHookResult = ReturnType<typeof useGetWalletRefreshForAgentStorefrontLazyQuery>;
+export type GetWalletRefreshForAgentStorefrontSuspenseQueryHookResult = ReturnType<typeof useGetWalletRefreshForAgentStorefrontSuspenseQuery>;
+export type GetWalletRefreshForAgentStorefrontQueryResult = Apollo.QueryResult<GetWalletRefreshForAgentStorefrontQuery, GetWalletRefreshForAgentStorefrontQueryVariables>;
+export const CreateAgentStorefrontIntegrationDocument = gql`
+    mutation createAgentStorefrontIntegration($input: CreateAgentStorefrontIntegrationInput!) {
+  createAgentStorefrontIntegration(input: $input) {
+    id
+  }
+}
+    `;
+export type CreateAgentStorefrontIntegrationMutationFn = Apollo.MutationFunction<CreateAgentStorefrontIntegrationMutation, CreateAgentStorefrontIntegrationMutationVariables>;
+
+/**
+ * __useCreateAgentStorefrontIntegrationMutation__
+ *
+ * To run a mutation, you first call `useCreateAgentStorefrontIntegrationMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateAgentStorefrontIntegrationMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createAgentStorefrontIntegrationMutation, { data, loading, error }] = useCreateAgentStorefrontIntegrationMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateAgentStorefrontIntegrationMutation(baseOptions?: Apollo.MutationHookOptions<CreateAgentStorefrontIntegrationMutation, CreateAgentStorefrontIntegrationMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateAgentStorefrontIntegrationMutation, CreateAgentStorefrontIntegrationMutationVariables>(CreateAgentStorefrontIntegrationDocument, options);
+      }
+export type CreateAgentStorefrontIntegrationMutationHookResult = ReturnType<typeof useCreateAgentStorefrontIntegrationMutation>;
+export type CreateAgentStorefrontIntegrationMutationResult = Apollo.MutationResult<CreateAgentStorefrontIntegrationMutation>;
+export type CreateAgentStorefrontIntegrationMutationOptions = Apollo.BaseMutationOptions<CreateAgentStorefrontIntegrationMutation, CreateAgentStorefrontIntegrationMutationVariables>;
+export const UpdateAgentStorefrontIntegrationDocument = gql`
+    mutation updateAgentStorefrontIntegration($input: UpdateAgentStorefrontIntegrationInput!) {
+  updateAgentStorefrontIntegration(input: $input) {
+    id
+    ...EditAgentStorefrontIntegration
+    paymentProvider {
+      id
+      name
+    }
+  }
+}
+    ${EditAgentStorefrontIntegrationFragmentDoc}`;
+export type UpdateAgentStorefrontIntegrationMutationFn = Apollo.MutationFunction<UpdateAgentStorefrontIntegrationMutation, UpdateAgentStorefrontIntegrationMutationVariables>;
+
+/**
+ * __useUpdateAgentStorefrontIntegrationMutation__
+ *
+ * To run a mutation, you first call `useUpdateAgentStorefrontIntegrationMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateAgentStorefrontIntegrationMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateAgentStorefrontIntegrationMutation, { data, loading, error }] = useUpdateAgentStorefrontIntegrationMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateAgentStorefrontIntegrationMutation(baseOptions?: Apollo.MutationHookOptions<UpdateAgentStorefrontIntegrationMutation, UpdateAgentStorefrontIntegrationMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateAgentStorefrontIntegrationMutation, UpdateAgentStorefrontIntegrationMutationVariables>(UpdateAgentStorefrontIntegrationDocument, options);
+      }
+export type UpdateAgentStorefrontIntegrationMutationHookResult = ReturnType<typeof useUpdateAgentStorefrontIntegrationMutation>;
+export type UpdateAgentStorefrontIntegrationMutationResult = Apollo.MutationResult<UpdateAgentStorefrontIntegrationMutation>;
+export type UpdateAgentStorefrontIntegrationMutationOptions = Apollo.BaseMutationOptions<UpdateAgentStorefrontIntegrationMutation, UpdateAgentStorefrontIntegrationMutationVariables>;
+export const DestroyAgentStorefrontIntegrationDocument = gql`
+    mutation destroyAgentStorefrontIntegration($input: DestroyIntegrationInput!) {
+  destroyIntegration(input: $input) {
+    id
+  }
+}
+    `;
+export type DestroyAgentStorefrontIntegrationMutationFn = Apollo.MutationFunction<DestroyAgentStorefrontIntegrationMutation, DestroyAgentStorefrontIntegrationMutationVariables>;
+
+/**
+ * __useDestroyAgentStorefrontIntegrationMutation__
+ *
+ * To run a mutation, you first call `useDestroyAgentStorefrontIntegrationMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDestroyAgentStorefrontIntegrationMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [destroyAgentStorefrontIntegrationMutation, { data, loading, error }] = useDestroyAgentStorefrontIntegrationMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useDestroyAgentStorefrontIntegrationMutation(baseOptions?: Apollo.MutationHookOptions<DestroyAgentStorefrontIntegrationMutation, DestroyAgentStorefrontIntegrationMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DestroyAgentStorefrontIntegrationMutation, DestroyAgentStorefrontIntegrationMutationVariables>(DestroyAgentStorefrontIntegrationDocument, options);
+      }
+export type DestroyAgentStorefrontIntegrationMutationHookResult = ReturnType<typeof useDestroyAgentStorefrontIntegrationMutation>;
+export type DestroyAgentStorefrontIntegrationMutationResult = Apollo.MutationResult<DestroyAgentStorefrontIntegrationMutation>;
+export type DestroyAgentStorefrontIntegrationMutationOptions = Apollo.BaseMutationOptions<DestroyAgentStorefrontIntegrationMutation, DestroyAgentStorefrontIntegrationMutationVariables>;
+export const GetPlansForAgentStorefrontDocument = gql`
+    query getPlansForAgentStorefront($page: Int, $limit: Int, $searchTerm: String) {
+  plans(page: $page, limit: $limit, searchTerm: $searchTerm) {
+    collection {
+      id
+      name
+      code
+      amountCurrency
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetPlansForAgentStorefrontQuery__
+ *
+ * To run a query within a React component, call `useGetPlansForAgentStorefrontQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPlansForAgentStorefrontQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetPlansForAgentStorefrontQuery({
+ *   variables: {
+ *      page: // value for 'page'
+ *      limit: // value for 'limit'
+ *      searchTerm: // value for 'searchTerm'
+ *   },
+ * });
+ */
+export function useGetPlansForAgentStorefrontQuery(baseOptions?: Apollo.QueryHookOptions<GetPlansForAgentStorefrontQuery, GetPlansForAgentStorefrontQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetPlansForAgentStorefrontQuery, GetPlansForAgentStorefrontQueryVariables>(GetPlansForAgentStorefrontDocument, options);
+      }
+export function useGetPlansForAgentStorefrontLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetPlansForAgentStorefrontQuery, GetPlansForAgentStorefrontQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetPlansForAgentStorefrontQuery, GetPlansForAgentStorefrontQueryVariables>(GetPlansForAgentStorefrontDocument, options);
+        }
+// @ts-ignore
+export function useGetPlansForAgentStorefrontSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetPlansForAgentStorefrontQuery, GetPlansForAgentStorefrontQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlansForAgentStorefrontQuery, GetPlansForAgentStorefrontQueryVariables>;
+export function useGetPlansForAgentStorefrontSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlansForAgentStorefrontQuery, GetPlansForAgentStorefrontQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlansForAgentStorefrontQuery | undefined, GetPlansForAgentStorefrontQueryVariables>;
+export function useGetPlansForAgentStorefrontSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlansForAgentStorefrontQuery, GetPlansForAgentStorefrontQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetPlansForAgentStorefrontQuery, GetPlansForAgentStorefrontQueryVariables>(GetPlansForAgentStorefrontDocument, options);
+        }
+export type GetPlansForAgentStorefrontQueryHookResult = ReturnType<typeof useGetPlansForAgentStorefrontQuery>;
+export type GetPlansForAgentStorefrontLazyQueryHookResult = ReturnType<typeof useGetPlansForAgentStorefrontLazyQuery>;
+export type GetPlansForAgentStorefrontSuspenseQueryHookResult = ReturnType<typeof useGetPlansForAgentStorefrontSuspenseQuery>;
+export type GetPlansForAgentStorefrontQueryResult = Apollo.QueryResult<GetPlansForAgentStorefrontQuery, GetPlansForAgentStorefrontQueryVariables>;
+export const UpdateAgentStorefrontSoldPlansDocument = gql`
+    mutation updateAgentStorefrontSoldPlans($input: UpdateAgentStorefrontIntegrationInput!) {
+  updateAgentStorefrontIntegration(input: $input) {
+    id
+    ...AgentStorefrontSoldPlans
+  }
+}
+    ${AgentStorefrontSoldPlansFragmentDoc}`;
+export type UpdateAgentStorefrontSoldPlansMutationFn = Apollo.MutationFunction<UpdateAgentStorefrontSoldPlansMutation, UpdateAgentStorefrontSoldPlansMutationVariables>;
+
+/**
+ * __useUpdateAgentStorefrontSoldPlansMutation__
+ *
+ * To run a mutation, you first call `useUpdateAgentStorefrontSoldPlansMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateAgentStorefrontSoldPlansMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateAgentStorefrontSoldPlansMutation, { data, loading, error }] = useUpdateAgentStorefrontSoldPlansMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateAgentStorefrontSoldPlansMutation(baseOptions?: Apollo.MutationHookOptions<UpdateAgentStorefrontSoldPlansMutation, UpdateAgentStorefrontSoldPlansMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateAgentStorefrontSoldPlansMutation, UpdateAgentStorefrontSoldPlansMutationVariables>(UpdateAgentStorefrontSoldPlansDocument, options);
+      }
+export type UpdateAgentStorefrontSoldPlansMutationHookResult = ReturnType<typeof useUpdateAgentStorefrontSoldPlansMutation>;
+export type UpdateAgentStorefrontSoldPlansMutationResult = Apollo.MutationResult<UpdateAgentStorefrontSoldPlansMutation>;
+export type UpdateAgentStorefrontSoldPlansMutationOptions = Apollo.BaseMutationOptions<UpdateAgentStorefrontSoldPlansMutation, UpdateAgentStorefrontSoldPlansMutationVariables>;
 export const DeleteCustomSectionDocument = gql`
     mutation deleteCustomSection($input: DestroyInvoiceCustomSectionInput!) {
   destroyInvoiceCustomSection(input: $input) {
@@ -49244,6 +50096,116 @@ export function useAdminLinkSandboxOrganizationMutation(baseOptions?: Apollo.Mut
 export type AdminLinkSandboxOrganizationMutationHookResult = ReturnType<typeof useAdminLinkSandboxOrganizationMutation>;
 export type AdminLinkSandboxOrganizationMutationResult = Apollo.MutationResult<AdminLinkSandboxOrganizationMutation>;
 export type AdminLinkSandboxOrganizationMutationOptions = Apollo.BaseMutationOptions<AdminLinkSandboxOrganizationMutation, AdminLinkSandboxOrganizationMutationVariables>;
+export const GetAgentClaimPageDocument = gql`
+    query getAgentClaimPage($storefrontId: ID!) {
+  agentClaimPage(storefrontId: $storefrontId) {
+    storefrontName
+    organizationName
+  }
+}
+    `;
+
+/**
+ * __useGetAgentClaimPageQuery__
+ *
+ * To run a query within a React component, call `useGetAgentClaimPageQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetAgentClaimPageQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetAgentClaimPageQuery({
+ *   variables: {
+ *      storefrontId: // value for 'storefrontId'
+ *   },
+ * });
+ */
+export function useGetAgentClaimPageQuery(baseOptions: Apollo.QueryHookOptions<GetAgentClaimPageQuery, GetAgentClaimPageQueryVariables> & ({ variables: GetAgentClaimPageQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetAgentClaimPageQuery, GetAgentClaimPageQueryVariables>(GetAgentClaimPageDocument, options);
+      }
+export function useGetAgentClaimPageLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetAgentClaimPageQuery, GetAgentClaimPageQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetAgentClaimPageQuery, GetAgentClaimPageQueryVariables>(GetAgentClaimPageDocument, options);
+        }
+// @ts-ignore
+export function useGetAgentClaimPageSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetAgentClaimPageQuery, GetAgentClaimPageQueryVariables>): Apollo.UseSuspenseQueryResult<GetAgentClaimPageQuery, GetAgentClaimPageQueryVariables>;
+export function useGetAgentClaimPageSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetAgentClaimPageQuery, GetAgentClaimPageQueryVariables>): Apollo.UseSuspenseQueryResult<GetAgentClaimPageQuery | undefined, GetAgentClaimPageQueryVariables>;
+export function useGetAgentClaimPageSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetAgentClaimPageQuery, GetAgentClaimPageQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetAgentClaimPageQuery, GetAgentClaimPageQueryVariables>(GetAgentClaimPageDocument, options);
+        }
+export type GetAgentClaimPageQueryHookResult = ReturnType<typeof useGetAgentClaimPageQuery>;
+export type GetAgentClaimPageLazyQueryHookResult = ReturnType<typeof useGetAgentClaimPageLazyQuery>;
+export type GetAgentClaimPageSuspenseQueryHookResult = ReturnType<typeof useGetAgentClaimPageSuspenseQuery>;
+export type GetAgentClaimPageQueryResult = Apollo.QueryResult<GetAgentClaimPageQuery, GetAgentClaimPageQueryVariables>;
+export const StartAgentClaimDocument = gql`
+    mutation startAgentClaim($input: StartAgentClaimInput!) {
+  startAgentClaim(input: $input) {
+    expiresIn
+  }
+}
+    `;
+export type StartAgentClaimMutationFn = Apollo.MutationFunction<StartAgentClaimMutation, StartAgentClaimMutationVariables>;
+
+/**
+ * __useStartAgentClaimMutation__
+ *
+ * To run a mutation, you first call `useStartAgentClaimMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useStartAgentClaimMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [startAgentClaimMutation, { data, loading, error }] = useStartAgentClaimMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useStartAgentClaimMutation(baseOptions?: Apollo.MutationHookOptions<StartAgentClaimMutation, StartAgentClaimMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<StartAgentClaimMutation, StartAgentClaimMutationVariables>(StartAgentClaimDocument, options);
+      }
+export type StartAgentClaimMutationHookResult = ReturnType<typeof useStartAgentClaimMutation>;
+export type StartAgentClaimMutationResult = Apollo.MutationResult<StartAgentClaimMutation>;
+export type StartAgentClaimMutationOptions = Apollo.BaseMutationOptions<StartAgentClaimMutation, StartAgentClaimMutationVariables>;
+export const VerifyAgentClaimDocument = gql`
+    mutation verifyAgentClaim($input: VerifyAgentClaimInput!) {
+  verifyAgentClaim(input: $input) {
+    status
+  }
+}
+    `;
+export type VerifyAgentClaimMutationFn = Apollo.MutationFunction<VerifyAgentClaimMutation, VerifyAgentClaimMutationVariables>;
+
+/**
+ * __useVerifyAgentClaimMutation__
+ *
+ * To run a mutation, you first call `useVerifyAgentClaimMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useVerifyAgentClaimMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [verifyAgentClaimMutation, { data, loading, error }] = useVerifyAgentClaimMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useVerifyAgentClaimMutation(baseOptions?: Apollo.MutationHookOptions<VerifyAgentClaimMutation, VerifyAgentClaimMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<VerifyAgentClaimMutation, VerifyAgentClaimMutationVariables>(VerifyAgentClaimDocument, options);
+      }
+export type VerifyAgentClaimMutationHookResult = ReturnType<typeof useVerifyAgentClaimMutation>;
+export type VerifyAgentClaimMutationResult = Apollo.MutationResult<VerifyAgentClaimMutation>;
+export type VerifyAgentClaimMutationOptions = Apollo.BaseMutationOptions<VerifyAgentClaimMutation, VerifyAgentClaimMutationVariables>;
 export const GetInvoiceCollectionsForAnalyticsDocument = gql`
     query getInvoiceCollectionsForAnalytics($currency: CurrencyEnum!, $billingEntityCode: String, $isCustomerTinEmpty: Boolean) {
   invoiceCollections(
@@ -55689,6 +56651,103 @@ export type GetAdyenIntegrationsListQueryHookResult = ReturnType<typeof useGetAd
 export type GetAdyenIntegrationsListLazyQueryHookResult = ReturnType<typeof useGetAdyenIntegrationsListLazyQuery>;
 export type GetAdyenIntegrationsListSuspenseQueryHookResult = ReturnType<typeof useGetAdyenIntegrationsListSuspenseQuery>;
 export type GetAdyenIntegrationsListQueryResult = Apollo.QueryResult<GetAdyenIntegrationsListQuery, GetAdyenIntegrationsListQueryVariables>;
+export const GetAgentStorefrontIntegrationDetailsDocument = gql`
+    query getAgentStorefrontIntegrationDetails($id: ID!) {
+  integration(id: $id) {
+    ... on AgentStorefrontIntegration {
+      id
+      ...AgentStorefrontIntegrationDetails
+    }
+  }
+}
+    ${AgentStorefrontIntegrationDetailsFragmentDoc}`;
+
+/**
+ * __useGetAgentStorefrontIntegrationDetailsQuery__
+ *
+ * To run a query within a React component, call `useGetAgentStorefrontIntegrationDetailsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetAgentStorefrontIntegrationDetailsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetAgentStorefrontIntegrationDetailsQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useGetAgentStorefrontIntegrationDetailsQuery(baseOptions: Apollo.QueryHookOptions<GetAgentStorefrontIntegrationDetailsQuery, GetAgentStorefrontIntegrationDetailsQueryVariables> & ({ variables: GetAgentStorefrontIntegrationDetailsQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetAgentStorefrontIntegrationDetailsQuery, GetAgentStorefrontIntegrationDetailsQueryVariables>(GetAgentStorefrontIntegrationDetailsDocument, options);
+      }
+export function useGetAgentStorefrontIntegrationDetailsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetAgentStorefrontIntegrationDetailsQuery, GetAgentStorefrontIntegrationDetailsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetAgentStorefrontIntegrationDetailsQuery, GetAgentStorefrontIntegrationDetailsQueryVariables>(GetAgentStorefrontIntegrationDetailsDocument, options);
+        }
+// @ts-ignore
+export function useGetAgentStorefrontIntegrationDetailsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetAgentStorefrontIntegrationDetailsQuery, GetAgentStorefrontIntegrationDetailsQueryVariables>): Apollo.UseSuspenseQueryResult<GetAgentStorefrontIntegrationDetailsQuery, GetAgentStorefrontIntegrationDetailsQueryVariables>;
+export function useGetAgentStorefrontIntegrationDetailsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetAgentStorefrontIntegrationDetailsQuery, GetAgentStorefrontIntegrationDetailsQueryVariables>): Apollo.UseSuspenseQueryResult<GetAgentStorefrontIntegrationDetailsQuery | undefined, GetAgentStorefrontIntegrationDetailsQueryVariables>;
+export function useGetAgentStorefrontIntegrationDetailsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetAgentStorefrontIntegrationDetailsQuery, GetAgentStorefrontIntegrationDetailsQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetAgentStorefrontIntegrationDetailsQuery, GetAgentStorefrontIntegrationDetailsQueryVariables>(GetAgentStorefrontIntegrationDetailsDocument, options);
+        }
+export type GetAgentStorefrontIntegrationDetailsQueryHookResult = ReturnType<typeof useGetAgentStorefrontIntegrationDetailsQuery>;
+export type GetAgentStorefrontIntegrationDetailsLazyQueryHookResult = ReturnType<typeof useGetAgentStorefrontIntegrationDetailsLazyQuery>;
+export type GetAgentStorefrontIntegrationDetailsSuspenseQueryHookResult = ReturnType<typeof useGetAgentStorefrontIntegrationDetailsSuspenseQuery>;
+export type GetAgentStorefrontIntegrationDetailsQueryResult = Apollo.QueryResult<GetAgentStorefrontIntegrationDetailsQuery, GetAgentStorefrontIntegrationDetailsQueryVariables>;
+export const GetAgentStorefrontIntegrationsListDocument = gql`
+    query getAgentStorefrontIntegrationsList($limit: Int, $types: [IntegrationTypeEnum!]) {
+  integrations(limit: $limit, types: $types) {
+    collection {
+      ... on AgentStorefrontIntegration {
+        id
+        name
+        code
+        ...EditAgentStorefrontIntegration
+      }
+    }
+  }
+}
+    ${EditAgentStorefrontIntegrationFragmentDoc}`;
+
+/**
+ * __useGetAgentStorefrontIntegrationsListQuery__
+ *
+ * To run a query within a React component, call `useGetAgentStorefrontIntegrationsListQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetAgentStorefrontIntegrationsListQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetAgentStorefrontIntegrationsListQuery({
+ *   variables: {
+ *      limit: // value for 'limit'
+ *      types: // value for 'types'
+ *   },
+ * });
+ */
+export function useGetAgentStorefrontIntegrationsListQuery(baseOptions?: Apollo.QueryHookOptions<GetAgentStorefrontIntegrationsListQuery, GetAgentStorefrontIntegrationsListQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetAgentStorefrontIntegrationsListQuery, GetAgentStorefrontIntegrationsListQueryVariables>(GetAgentStorefrontIntegrationsListDocument, options);
+      }
+export function useGetAgentStorefrontIntegrationsListLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetAgentStorefrontIntegrationsListQuery, GetAgentStorefrontIntegrationsListQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetAgentStorefrontIntegrationsListQuery, GetAgentStorefrontIntegrationsListQueryVariables>(GetAgentStorefrontIntegrationsListDocument, options);
+        }
+// @ts-ignore
+export function useGetAgentStorefrontIntegrationsListSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetAgentStorefrontIntegrationsListQuery, GetAgentStorefrontIntegrationsListQueryVariables>): Apollo.UseSuspenseQueryResult<GetAgentStorefrontIntegrationsListQuery, GetAgentStorefrontIntegrationsListQueryVariables>;
+export function useGetAgentStorefrontIntegrationsListSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetAgentStorefrontIntegrationsListQuery, GetAgentStorefrontIntegrationsListQueryVariables>): Apollo.UseSuspenseQueryResult<GetAgentStorefrontIntegrationsListQuery | undefined, GetAgentStorefrontIntegrationsListQueryVariables>;
+export function useGetAgentStorefrontIntegrationsListSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetAgentStorefrontIntegrationsListQuery, GetAgentStorefrontIntegrationsListQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetAgentStorefrontIntegrationsListQuery, GetAgentStorefrontIntegrationsListQueryVariables>(GetAgentStorefrontIntegrationsListDocument, options);
+        }
+export type GetAgentStorefrontIntegrationsListQueryHookResult = ReturnType<typeof useGetAgentStorefrontIntegrationsListQuery>;
+export type GetAgentStorefrontIntegrationsListLazyQueryHookResult = ReturnType<typeof useGetAgentStorefrontIntegrationsListLazyQuery>;
+export type GetAgentStorefrontIntegrationsListSuspenseQueryHookResult = ReturnType<typeof useGetAgentStorefrontIntegrationsListSuspenseQuery>;
+export type GetAgentStorefrontIntegrationsListQueryResult = Apollo.QueryResult<GetAgentStorefrontIntegrationsListQuery, GetAgentStorefrontIntegrationsListQueryVariables>;
 export const GetAnrokIntegrationsDetailsDocument = gql`
     query getAnrokIntegrationsDetails($id: ID!, $limit: Int, $integrationsType: [IntegrationTypeEnum!]) {
   integration(id: $id) {
@@ -56964,6 +58023,9 @@ export const IntegrationsSettingDocument = gql`
         id
       }
       ... on SalesforceIntegration {
+        id
+      }
+      ... on AgentStorefrontIntegration {
         id
       }
     }
