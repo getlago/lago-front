@@ -248,6 +248,26 @@ describe('Popper', () => {
       })
     })
 
+    it('focuses the popper content when opened via ref', async () => {
+      const ref = createRef<{ openPopper: () => void; closePopper: () => void }>()
+
+      await act(() =>
+        render(
+          <Popper ref={ref} opener={<button data-test="opener-button">Click me</button>}>
+            <div data-test="popper-content">Popper content</div>
+          </Popper>,
+        ),
+      )
+
+      act(() => {
+        ref.current?.openPopper()
+      })
+
+      await waitFor(() => {
+        expect(screen.getByTestId('popper-content').parentElement).toBe(document.activeElement)
+      })
+    })
+
     it('allows closing popper via ref', async () => {
       const ref = createRef<{ openPopper: () => void; closePopper: () => void }>()
 
