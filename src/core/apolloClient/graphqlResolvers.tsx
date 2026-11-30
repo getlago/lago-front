@@ -25,6 +25,7 @@ export const typeDefs = gql`
     cannot_link_organization_to_itself
     not_found
     unprocessable_entity
+    realm_id_changed
     premium_integration_missing
     agent_storefront_has_enrolled_agents
     payment_provider_used_by_agent_storefront
