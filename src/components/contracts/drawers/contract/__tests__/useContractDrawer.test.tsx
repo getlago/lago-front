@@ -259,6 +259,18 @@ describe('useContractDrawer', () => {
     )
   })
 
+  it('disables the dropdown trigger once a failed submit leaves the form invalid', async () => {
+    const { result } = renderDrawerHook()
+
+    act(() => result.current.openDrawer())
+    renderDrawer()
+    await publish()
+
+    await waitFor(() => {
+      expect(screen.getByTestId(CONTRACT_DRAWER_SUBMIT_TEST_ID)).toBeDisabled()
+    })
+  })
+
   it('shows duplicate codes on the field and lets the user correct and resubmit', async () => {
     const { result } = renderDrawerHook([
       {
