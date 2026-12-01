@@ -150,6 +150,54 @@ describe('AddEntraIdDialog', () => {
     })
   })
 
+  // Without it, surrounding whitespace reaches the API, which 422s (tenant_id_invalid).
+  it('trims the tenant ID before saving', async () => {
+    const mocks: TestMocksType = [
+      {
+        request: {
+          query: CreateEntraIdIntegrationDocument,
+          variables: {
+            input: {
+              domain: 'example.com',
+              additionalDomains: [],
+              host: 'login.microsoftonline.com',
+              clientId: 'client-id',
+              clientSecret: 'client-secret',
+              tenantId: 'tenant-id',
+            },
+          },
+        },
+        result: {
+          data: {
+            createEntraIdIntegration: {
+              id: 'integration-id',
+            },
+          },
+        },
+      },
+    ]
+
+    await prepare({ mocks })
+
+    await userEvent.type(screen.getByLabelText(/Your domain name/i), 'example.com')
+    await userEvent.type(screen.getByLabelText(/Host \(optional\)/i), 'login.microsoftonline.com')
+    await userEvent.type(screen.getByLabelText(/Entra ID client ID/i), 'client-id')
+    await userEvent.type(screen.getByLabelText(/Entra ID client secret/i), 'client-secret')
+    await userEvent.type(screen.getByLabelText(/Entra ID tenant ID/i), '  tenant-id  ')
+
+    await waitFor(() => {
+      const submitButton = screen.getByTestId(ENTRA_ID_INTEGRATION_SUBMIT_BTN)
+
+      expect(submitButton).not.toBeDisabled()
+    })
+
+    await userEvent.click(screen.getByTestId(ENTRA_ID_INTEGRATION_SUBMIT_BTN))
+
+    await waitFor(() => {
+      expect(mockOnSubmit).toHaveBeenCalledWith('integration-id')
+    })
+  })
+
   it('should reject host with http:// or https:// protocol', async () => {
     await prepare()
 

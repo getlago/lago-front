@@ -176,10 +176,22 @@ export const useAddSSOIntegrationDialog = <
         ),
     },
     onSubmit: async ({ value }) => {
+      // The only fields the API 422s on surrounding whitespace (EntraIdIntegration
+      // #validate_tenant_id_and_host_format, OktaIntegration#validate_organization_name_format).
+      const tenantId = value['tenantId']
+      const organizationName = value['organizationName']
+      const trimmedValue = {
+        ...value,
+        ...(typeof tenantId === 'string' ? { tenantId: tenantId.trim() } : {}),
+        ...(typeof organizationName === 'string'
+          ? { organizationName: organizationName.trim() }
+          : {}),
+      }
+
       const integration = dataRef.current?.integration
 
       if (integration) {
-        const { clientSecret, ...rest } = value
+        const { clientSecret, ...rest } = trimmedValue
 
         // The update input is a distinct generated type from the form values
         // (partial fields + id), so the variables shape can't be inferred from
@@ -194,7 +206,7 @@ export const useAddSSOIntegrationDialog = <
           } as unknown as TUpdateVars,
         })
       } else {
-        await createIntegration({ variables: { input: value } })
+        await createIntegration({ variables: { input: trimmedValue } })
       }
     },
   })

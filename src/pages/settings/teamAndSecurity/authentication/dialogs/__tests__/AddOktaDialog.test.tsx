@@ -136,6 +136,53 @@ describe('AddOktaDialog', () => {
     })
   })
 
+  // Without it, surrounding whitespace reaches the API, which 422s (organization_name_invalid).
+  it('trims the organization name before saving', async () => {
+    const mocks: TestMocksType = [
+      {
+        request: {
+          query: CreateOktaIntegrationDocument,
+          variables: {
+            input: {
+              domain: 'example.com',
+              host: 'example.com',
+              clientId: 'client-id',
+              clientSecret: 'client-secret',
+              organizationName: 'org-name',
+            },
+          },
+        },
+        result: {
+          data: {
+            createOktaIntegration: {
+              id: 'integration-id',
+            },
+          },
+        },
+      },
+    ]
+
+    await prepare({ mocks })
+
+    await userEvent.type(screen.getByLabelText(/Your domain name/i), 'example.com')
+    await userEvent.type(screen.getByLabelText(/Host \(optional\)/i), 'example.com')
+    await userEvent.type(screen.getByLabelText(/Okta client ID/i), 'client-id')
+    await userEvent.type(screen.getByLabelText(/Okta client secret/i), 'client-secret')
+    await userEvent.type(screen.getByLabelText(/Okta organization name/i), '  org-name  ')
+
+    await waitFor(() => {
+      const submitButton = screen.getByTestId(OKTA_INTEGRATION_SUBMIT_BTN)
+
+      expect(submitButton).not.toBeDisabled()
+    })
+
+    await userEvent.click(screen.getByTestId(OKTA_INTEGRATION_SUBMIT_BTN))
+
+    await waitFor(() => {
+      expect(mockOnSubmit).toHaveBeenCalledWith('integration-id')
+    })
+  })
+
   it('should reject host with http:// or https:// protocol', async () => {
     await prepare()
 
