@@ -462,6 +462,44 @@ describe('AddEntraIdDialog', () => {
       })
     })
 
+    it('trims the tenant ID when updating the integration', async () => {
+      const mocks: TestMocksType = [
+        {
+          request: {
+            query: UpdateEntraIdIntegrationDocument,
+            variables: {
+              input: {
+                domain: 'example.com',
+                additionalDomains: ['de.example.com'],
+                host: 'login.microsoftonline.com',
+                clientId: 'client-id',
+                tenantId: 'edited-tenant',
+                id: 'integration-id',
+              },
+            },
+          },
+          result: {
+            data: {
+              updateEntraIdIntegration: updatedIntegrationResult,
+            },
+          },
+        },
+      ]
+
+      await prepareEdit({ mocks })
+
+      const tenantIdInput = screen.getByLabelText(/Entra ID tenant ID/i)
+
+      await userEvent.clear(tenantIdInput)
+      await userEvent.type(tenantIdInput, '  edited-tenant  ')
+
+      await userEvent.click(screen.getByTestId(ENTRA_ID_INTEGRATION_SUBMIT_BTN))
+
+      await waitFor(() => {
+        expect(mockOnSubmit).toHaveBeenCalledWith('integration-id')
+      })
+    })
+
     it('sends a new client secret when updating the integration', async () => {
       const mocks: TestMocksType = [
         {

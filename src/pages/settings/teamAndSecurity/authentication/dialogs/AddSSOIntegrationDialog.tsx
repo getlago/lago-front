@@ -34,6 +34,7 @@ export type SSOIntegrationField<TFormValues> = {
   password?: boolean
   /** Renders a free-text list (one chip per value) bound to a string[] form value. */
   type?: 'text' | 'list'
+  trim?: boolean
 }
 
 export type AddSSOIntegrationDialogData<TIntegration> = {
@@ -176,22 +177,10 @@ export const useAddSSOIntegrationDialog = <
         ),
     },
     onSubmit: async ({ value }) => {
-      // The only fields the API 422s on surrounding whitespace (EntraIdIntegration
-      // #validate_tenant_id_and_host_format, OktaIntegration#validate_organization_name_format).
-      const tenantId = value['tenantId']
-      const organizationName = value['organizationName']
-      const trimmedValue = {
-        ...value,
-        ...(typeof tenantId === 'string' ? { tenantId: tenantId.trim() } : {}),
-        ...(typeof organizationName === 'string'
-          ? { organizationName: organizationName.trim() }
-          : {}),
-      }
-
       const integration = dataRef.current?.integration
 
       if (integration) {
-        const { clientSecret, ...rest } = trimmedValue
+        const { clientSecret, ...rest } = value
 
         // The update input is a distinct generated type from the form values
         // (partial fields + id), so the variables shape can't be inferred from
@@ -206,7 +195,7 @@ export const useAddSSOIntegrationDialog = <
           } as unknown as TUpdateVars,
         })
       } else {
-        await createIntegration({ variables: { input: trimmedValue } })
+        await createIntegration({ variables: { input: value } })
       }
     },
   })
@@ -296,6 +285,8 @@ export const useAddSSOIntegrationDialog = <
                       // eslint-disable-next-line jsx-a11y/no-autofocus
                       autoFocus={fieldConfig.autoFocus}
                       password={fieldConfig.password}
+                      // Live: only set on fields whose own format never allows a space.
+                      beforeChangeFormatter={fieldConfig.trim ? 'trim' : undefined}
                       label={translate(fieldConfig.labelKey)}
                       placeholder={translate(fieldConfig.placeholderKey)}
                       helperText={helperKey ? translate(helperKey) : undefined}

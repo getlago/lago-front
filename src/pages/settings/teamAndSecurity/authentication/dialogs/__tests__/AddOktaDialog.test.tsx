@@ -372,6 +372,44 @@ describe('AddOktaDialog', () => {
       })
     })
 
+    it('trims the organization name when updating the integration', async () => {
+      const mocks: TestMocksType = [
+        {
+          request: {
+            query: UpdateOktaIntegrationDocument,
+            variables: {
+              input: {
+                domain: 'example.com',
+                host: 'okta.example.com',
+                clientId: 'client-id',
+                organizationName: 'edited-org',
+                id: 'integration-id',
+              },
+            },
+          },
+          result: {
+            data: {
+              updateOktaIntegration: {
+                id: 'integration-id',
+              },
+            },
+          },
+        },
+      ]
+
+      await prepareEdit({ mocks })
+
+      const organizationNameInput = screen.getByLabelText(/Okta organization name/i)
+
+      await userEvent.clear(organizationNameInput)
+      await userEvent.type(organizationNameInput, '  edited-org  ')
+      await userEvent.click(screen.getByTestId(OKTA_INTEGRATION_SUBMIT_BTN))
+
+      await waitFor(() => {
+        expect(mockOnSubmit).toHaveBeenCalledWith('integration-id')
+      })
+    })
+
     it('sends a new client secret when updating the integration', async () => {
       const mocks: TestMocksType = [
         {
