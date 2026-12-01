@@ -31,12 +31,12 @@ jest.mock('~/generated/graphql', () => ({
 
 describe('SubscriptionEntitlementsTabContent', () => {
   describe('GIVEN an entitlement without a name', () => {
-    it('THEN shows the feature code as the title', () => {
+    it('THEN shows a dash as the title', () => {
       render(<SubscriptionEntitlementsTabContent />, {
         useParams: { subscriptionId: 'sub-1' },
       })
 
-      expect(screen.getAllByText('seats')).toHaveLength(2)
+      expect(screen.getByText('-')).toBeInTheDocument()
     })
 
     describe('WHEN the user deletes it', () => {
@@ -47,7 +47,7 @@ describe('SubscriptionEntitlementsTabContent', () => {
           useParams: { subscriptionId: 'sub-1' },
         })
 
-        const accordion = screen.getAllByText('seats')[0].closest('section') as HTMLElement
+        const accordion = screen.getByText('seats').closest('section') as HTMLElement
 
         await user.click(within(accordion).getAllByRole('button').at(-1) as HTMLElement)
         await user.click(await screen.findByText('Delete entitlement'))

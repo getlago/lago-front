@@ -118,7 +118,7 @@ export const SubscriptionEntitlementsTabContent = () => {
               <div className="flex w-full items-center justify-between gap-3 overflow-hidden">
                 <div className="flex flex-col">
                   <Typography variant="bodyHl" color="grey700">
-                    {entitlement.name || entitlement.code}
+                    {entitlement.name || '-'}
                   </Typography>
                   <Typography variant="caption" color="grey600">
                     {entitlement.code}
