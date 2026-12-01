@@ -4,10 +4,15 @@ export const DOCUMENT_TITLE_SEPARATOR = ' · '
 
 const EMPTY_VALUE_PLACEHOLDER = '-'
 
-const SENSITIVE_TITLE_PATTERNS = [/:\/\//, /[^\s@]+@[^\s@.]+\.[^\s@]+/, /[\w-]{32,}/]
+const SENSITIVE_TITLE_PATTERNS = [/:\/\//, /[\w-]{32,}/]
+
+// A regex shaped like an email (two quantified segments either side of the `@`) reliably
+// trips static backtracking-complexity checks, so this one check stays a plain substring test.
+const looksLikeEmail = (part: string): boolean => part.includes('@') && part.includes('.')
 
 const isSafeTitlePart = (part: string): boolean =>
   part !== EMPTY_VALUE_PLACEHOLDER &&
+  !looksLikeEmail(part) &&
   !SENSITIVE_TITLE_PATTERNS.some((pattern) => pattern.test(part))
 
 // A hot reload re-evaluates the caller's module after a page title was already set: keep
