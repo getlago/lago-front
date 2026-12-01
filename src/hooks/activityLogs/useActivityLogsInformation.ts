@@ -131,7 +131,7 @@ const activityTypeTranslations: Record<ActivityTypeEnum, string> = {
 
 type ActivityLogDocumentTypename = 'ContractAppliedRateCard' | 'PlanAppliedRateCard'
 
-export const resourceTypeTranslations: Record<
+const resourceTypeTranslations: Record<
   keyof typeof ResourceTypeEnum | ActivityLogDocumentTypename,
   string
 > = {
@@ -146,7 +146,7 @@ export const resourceTypeTranslations: Record<
   RateCardRate: 'text_17919219748033tsf7k2uaro',
   BillableMetric: 'text_64352657267c3d916f962757',
   BillingEntity: 'text_1743077296189ms0shds6g53',
-  CatalogPlan: 'text_63d3a658c6d84a5843032145',
+  CatalogPlan: 'text_17961258421175ipp4v33wnj',
   Coupon: 'text_628b8c693e464200e00e4677',
   CreditNote: 'text_1748341883774iypsrgem3hr',
   Customer: 'text_65201c5a175a4b0238abf29a',
@@ -165,16 +165,27 @@ export const resourceTypeTranslations: Record<
   PaymentReceipt: 'text_1769180515750z7jxssqkdvu',
 }
 
+const isTranslatedResourceTypename = (
+  typename: string,
+): typename is keyof typeof resourceTypeTranslations =>
+  Object.hasOwn(resourceTypeTranslations, typename)
+
+const getResourceTypenameTranslationKey = (typename: string): string | undefined =>
+  isTranslatedResourceTypename(typename) ? resourceTypeTranslations[typename] : undefined
+
+export const getResourceTypeValueTranslationKey = (value: string): string | undefined => {
+  const typename = Object.entries(ResourceTypeEnum).find(
+    ([, resourceType]) => resourceType === value,
+  )?.[0]
+
+  return typename ? getResourceTypenameTranslationKey(typename) : undefined
+}
+
 export const useActivityLogsInformation = () => {
   const { translate } = useInternationalization()
 
-  const getResourceType = (resourceType: string): string => {
-    const description =
-      resourceTypeTranslations[resourceType as keyof typeof resourceTypeTranslations] ||
-      resourceType
-
-    return translate(description)
-  }
+  const getResourceType = (resourceType: string): string =>
+    translate(getResourceTypenameTranslationKey(resourceType) || resourceType)
 
   const getActivityDescription = (
     activityType: ActivityTypeEnum | undefined,

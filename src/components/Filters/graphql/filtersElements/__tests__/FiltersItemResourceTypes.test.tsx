@@ -25,7 +25,7 @@ jest.mock('~/components/Filters/graphql/useFilters', () => ({
 const RESOURCE_TYPE_LABELS: Record<ResourceTypeEnum, string> = {
   [ResourceTypeEnum.BillableMetric]: 'Billable metric',
   [ResourceTypeEnum.BillingEntity]: 'Billing entity',
-  [ResourceTypeEnum.CatalogPlan]: 'Plan',
+  [ResourceTypeEnum.CatalogPlan]: 'Catalog plan',
   [ResourceTypeEnum.Contract]: 'Contract',
   [ResourceTypeEnum.ContractRateCard]: 'Contract rate card',
   [ResourceTypeEnum.ContractWallet]: 'Contract wallet',

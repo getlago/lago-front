@@ -113,9 +113,8 @@ import {
   type ProductFiltersQueryVariables,
   type ProductsQueryVariables,
   type ProductTypeEnum,
-  ResourceTypeEnum,
 } from '~/generated/graphql'
-import { resourceTypeTranslations } from '~/hooks/activityLogs/useActivityLogsInformation'
+import { getResourceTypeValueTranslationKey } from '~/hooks/activityLogs/useActivityLogsInformation'
 import { TranslateFunc } from '~/hooks/core/useInternationalization'
 
 export const keyWithPrefix = (key: string, prefix?: string) => (prefix ? `${prefix}_${key}` : key)
@@ -1257,13 +1256,9 @@ export const formatActiveFilterValueDisplay = (
       return value
         .split(',')
         .map((resourceType) => {
-          const resourceTypeName = Object.entries(ResourceTypeEnum).find(
-            ([, enumValue]) => enumValue === resourceType,
-          )?.[0] as keyof typeof ResourceTypeEnum | undefined
+          const translationKey = getResourceTypeValueTranslationKey(resourceType)
 
-          return resourceTypeName
-            ? translate?.(resourceTypeTranslations[resourceTypeName]) || resourceType
-            : resourceType
+          return (translationKey && translate?.(translationKey)) || resourceType
         })
         .join(', ')
     case AvailableFiltersEnum.customerExternalId:

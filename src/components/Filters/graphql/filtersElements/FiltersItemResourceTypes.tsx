@@ -2,7 +2,7 @@ import { useFilters } from '~/components/Filters/graphql/useFilters'
 import { FiltersFormValues } from '~/components/Filters/presentation/types'
 import { MultipleComboBox } from '~/components/form'
 import { ResourceTypeEnum } from '~/generated/graphql'
-import { useActivityLogsInformation } from '~/hooks/activityLogs/useActivityLogsInformation'
+import { getResourceTypeValueTranslationKey } from '~/hooks/activityLogs/useActivityLogsInformation'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
 type FiltersItemResourceTypesProps = {
@@ -16,13 +16,10 @@ export const FiltersItemResourceTypes = ({
 }: FiltersItemResourceTypesProps) => {
   const { translate } = useInternationalization()
   const { displayInDialog } = useFilters()
-  const { getResourceType } = useActivityLogsInformation()
-  const resourceTypes = Object.entries(ResourceTypeEnum).map(
-    ([resourceTypeName, resourceType]) => ({
-      label: getResourceType(resourceTypeName),
-      value: resourceType,
-    }),
-  )
+  const resourceTypes = Object.values(ResourceTypeEnum).map((resourceType) => ({
+    label: translate(getResourceTypeValueTranslationKey(resourceType) || resourceType),
+    value: resourceType,
+  }))
 
   return (
     <MultipleComboBox
