@@ -117,12 +117,12 @@ describe('CatalogPlanMetadataSection', () => {
       expect(screen.queryByTestId(GENERIC_PLACEHOLDER_TEST_ID)).not.toBeInTheDocument()
     })
 
-    it('WHEN the query failed THEN shows no action and no endless skeleton', () => {
+    it('WHEN the query failed THEN shows the error state, no action and no endless skeleton', () => {
       const { container } = renderSection({ metadata: undefined, hasError: true })
 
       expect(container.querySelectorAll('.animate-pulse')).toHaveLength(0)
       expect(screen.queryByTestId(CATALOG_PLAN_METADATA_ACTION_TEST_ID)).not.toBeInTheDocument()
-      expect(screen.queryByTestId(GENERIC_PLACEHOLDER_TEST_ID)).not.toBeInTheDocument()
+      expect(screen.getByTestId(GENERIC_PLACEHOLDER_TEST_ID)).toBeInTheDocument()
     })
   })
 

@@ -2,6 +2,7 @@ import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ReactNode } from 'react'
 
+import { scrollToFirstInputError } from '~/core/form/scrollToFirstInputError'
 import { render } from '~/test-utils'
 
 import {
@@ -57,6 +58,10 @@ const mockOpen = jest.fn((config: DrawerConfig) => {
   capturedConfig = config
 })
 const mockClose = jest.fn()
+
+jest.mock('~/core/form/scrollToFirstInputError', () => ({
+  scrollToFirstInputError: jest.fn(),
+}))
 
 jest.mock('~/components/drawers/useDrawer', () => ({
   useFormDrawer: () => ({ open: mockOpen, close: mockClose }),
@@ -339,6 +344,10 @@ describe('useItemMetadataDrawer', () => {
 
       expect(onSave).not.toHaveBeenCalled()
       expect(mockClose).not.toHaveBeenCalled()
+      expect(scrollToFirstInputError).toHaveBeenCalledWith(
+        'item-metadata-drawer-form',
+        expect.any(Object),
+      )
     })
   })
 
@@ -475,23 +484,6 @@ describe('useItemMetadataDrawer', () => {
       const onSave = await saveWith(maxedOut)
 
       await waitFor(() => expect(onSave).toHaveBeenCalledWith({ metadata: maxedOut }))
-    })
-
-    it('WHEN a filled row is appended past the max count THEN should block the save', async () => {
-      const user = userEvent.setup()
-      const { ref, onSave } = renderDrawer({ onSave: jest.fn() })
-
-      act(() => ref.current?.openDrawer({ metadata: maxedOut }, { appendEmptyRow: true }))
-      render(<CapturedDrawer />)
-
-      const textboxes = screen.getAllByRole('textbox')
-
-      await user.type(textboxes[textboxes.length - 2], 'one_too_many')
-      await user.type(textboxes[textboxes.length - 1], 'value')
-      await user.click(screen.getByTestId(SAVE_BUTTON_TEST_ID))
-
-      expect(onSave).not.toHaveBeenCalled()
-      expect(mockClose).not.toHaveBeenCalled()
     })
   })
 

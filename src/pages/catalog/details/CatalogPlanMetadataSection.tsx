@@ -81,6 +81,7 @@ export const CatalogPlanMetadataSection = ({
     context: { silentError: true },
   })
   const [updateCatalogPlanMetadata] = useUpdateCatalogPlanMetadataMutation({
+    errorPolicy: 'all',
     context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },
   })
 
