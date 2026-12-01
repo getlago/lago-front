@@ -330,17 +330,11 @@ const CreateWalletTopUp = () => {
         className="flex size-full min-h-full flex-col overflow-auto"
         onSubmit={handleSubmit}
       >
-        <CenteredPage.Header>
-          <Typography variant="bodyHl" color="textSecondary" noWrap>
-            {translate('text_62e161ceb87c201025388ada')}
-          </Typography>
-          <Button
-            variant="quaternary"
-            icon="close"
-            onClick={onAbort}
-            data-test={CLOSE_CREATE_TOPUP_BUTTON_DATA_TEST}
-          />
-        </CenteredPage.Header>
+        <CenteredPage.Header
+          title={translate('text_62e161ceb87c201025388ada')}
+          onClose={onAbort}
+          closeButtonProps={{ 'data-test': CLOSE_CREATE_TOPUP_BUTTON_DATA_TEST }}
+        />
 
         {((loading && !wallet) || voidedInvoiceLoading) && (
           <CenteredPage.Container>

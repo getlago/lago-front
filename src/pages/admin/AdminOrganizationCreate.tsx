@@ -207,16 +207,10 @@ const AdminOrganizationCreate = () => {
   return (
     <CenteredPage.Wrapper>
       <form className="flex min-h-full flex-col" onSubmit={handleSubmit}>
-        <CenteredPage.Header>
-          <Typography variant="bodyHl" color="textSecondary">
-            Create Organization
-          </Typography>
-          <Button
-            variant="quaternary"
-            icon="close"
-            onClick={() => navigate(ADMIN_ORGANIZATIONS_ROUTE, { skipSlugPrepend: true })}
-          />
-        </CenteredPage.Header>
+        <CenteredPage.Header
+          title={translate('text_1796066150196dgudvhr7e2z')}
+          onClose={() => navigate(ADMIN_ORGANIZATIONS_ROUTE, { skipSlugPrepend: true })}
+        />
 
         <CenteredPage.Container>
           <div className="flex flex-col gap-6">
