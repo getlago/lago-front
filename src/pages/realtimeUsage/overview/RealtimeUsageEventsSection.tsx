@@ -37,7 +37,8 @@ gql`
   }
 `
 
-export const REALTIME_USAGE_EVENTS_SECTION_TEST_ID = 'realtime-usage-events-section'
+const REALTIME_USAGE_EVENTS_SECTION_TEST_ID = 'realtime-usage-events-section'
+
 export const REALTIME_USAGE_EVENTS_TOTAL_TEST_ID = 'realtime-usage-events-total'
 
 const CHART_HEIGHT = 200

@@ -96,7 +96,7 @@ const getAttributionGenerationWindow = (
 }
 
 // `errorLink` in `init.ts` already toasts GraphQL errors, only the rest is ours to report.
-export const notifyAttributionError = (error: unknown): void => {
+const notifyAttributionError = (error: unknown): void => {
   if (error instanceof ApolloError && error.graphQLErrors.length) return
 
   addToast({ severity: 'danger', translateKey: 'text_622f7a3dc32ce100c46a5154' })

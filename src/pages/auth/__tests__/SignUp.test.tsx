@@ -20,10 +20,6 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
   }),
 }))
 
-jest.mock('~/hooks/ui/useShortcuts', () => ({
-  useShortcuts: jest.fn(),
-}))
-
 jest.mock('~/components/auth/GoogleAuthButton', () => ({
   __esModule: true,
   default: ({ label }: { label: string }) => (

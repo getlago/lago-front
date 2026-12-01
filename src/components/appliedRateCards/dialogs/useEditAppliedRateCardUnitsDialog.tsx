@@ -31,7 +31,8 @@ gql`
   }
 `
 
-export const EDIT_APPLIED_RATE_CARD_UNITS_FORM_ID = 'edit-applied-rate-card-units-form'
+const EDIT_APPLIED_RATE_CARD_UNITS_FORM_ID = 'edit-applied-rate-card-units-form'
+
 export const EDIT_APPLIED_RATE_CARD_UNITS_INPUT_TEST_ID = 'edit-applied-rate-card-units-input'
 export const EDIT_APPLIED_RATE_CARD_UNITS_SAVE_TEST_ID = 'edit-applied-rate-card-units-save'
 

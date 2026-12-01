@@ -206,7 +206,7 @@ export const formatMetadataFilter = (metadata: { key: string; value: string }[])
 // Dimension keys are JSON, whose commas would split the comma-separated filter value.
 export const encodeRealtimeDimensionKey = (key: string): string => encodeURIComponent(key)
 
-export const decodeRealtimeDimensionKey = (value: string): string =>
+const decodeRealtimeDimensionKey = (value: string): string =>
   decodeURIComponent(value.split(filterDataInlineSeparator)[0])
 
 /**
