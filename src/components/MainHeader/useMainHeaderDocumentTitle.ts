@@ -49,7 +49,9 @@ export const buildDocumentTitle = ({
 
   const organizationPart = organizationName?.trim()
   const withOrganization =
-    organizationPart && !parts.includes(organizationPart) ? [...parts, organizationPart] : parts
+    organizationPart && isSafeTitlePart(organizationPart) && !parts.includes(organizationPart)
+      ? [...parts, organizationPart]
+      : parts
   const suffix = isProduction ? [] : [baseTitle]
 
   return [...withOrganization, ...suffix].join(DOCUMENT_TITLE_SEPARATOR)

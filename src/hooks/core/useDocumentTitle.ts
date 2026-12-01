@@ -1,10 +1,4 @@
-import { useEffect, useRef } from 'react'
-
-let latestTitle = document.title
-let mountGeneration = 0
-
-/** The title the last `useDocumentTitle` call set, even mid-print when `document.title` itself holds a temporary filename. */
-export const getCurrentDocumentTitle = (): string => latestTitle
+import { useEffect } from 'react'
 
 export const DOCUMENT_TITLE_SEPARATOR = ' · '
 
@@ -13,27 +7,22 @@ export const DOCUMENT_TITLE_SEPARATOR = ' · '
 export const getBaseDocumentTitle = (currentTitle: string): string =>
   currentTitle.split(DOCUMENT_TITLE_SEPARATOR).at(-1) ?? ''
 
+const BASE_DOCUMENT_TITLE = getBaseDocumentTitle(document.title)
+
+let latestTitle = document.title
+
+/** The title the last `useDocumentTitle` call set, even mid-print when `document.title` itself holds a temporary filename. */
+export const getCurrentDocumentTitle = (): string => latestTitle
+
+const setDocumentTitle = (title: string): void => {
+  document.title = title
+  latestTitle = title
+}
+
 export const useDocumentTitle = (title: string): void => {
-  const baseTitleRef = useRef(latestTitle)
-
   useEffect(() => {
-    document.title = title
-    latestTitle = title
+    setDocumentTitle(title)
+
+    return () => setDocumentTitle(BASE_DOCUMENT_TITLE)
   }, [title])
-
-  useEffect(() => {
-    const generation = ++mountGeneration
-    const baseTitle = baseTitleRef.current
-
-    return () => {
-      // Deferred and generation-checked: a sibling mounting in the same commit, or
-      // StrictMode's dev-only remount, must not trigger this restore.
-      queueMicrotask(() => {
-        if (mountGeneration === generation) {
-          document.title = baseTitle
-          latestTitle = baseTitle
-        }
-      })
-    }
-  }, [])
 }

@@ -180,6 +180,21 @@ describe('buildDocumentTitle', () => {
     })
   })
 
+  describe('GIVEN an organization name shaped like a secret', () => {
+    it.each([
+      ['a URL', 'https://hooks.example.com/endpoint?token=abc'],
+      ['an email', 'billing@example.com'],
+      ['an opaque token', 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6'],
+    ])('THEN should drop %s and keep the other parts', (_, organizationName) => {
+      const config: MainHeaderConfig = {
+        breadcrumb: [{ label: 'Customers', path: '/customers' }],
+        entity: { viewName: 'Acme Corp' },
+      }
+
+      expect(build(config, { organizationName })).toBe('Acme Corp · Customers')
+    })
+  })
+
   describe('GIVEN markup in the entity name', () => {
     it('THEN should keep it as plain text', () => {
       expect(build({ entity: { viewName: '<script>x</script>' } })).toBe('<script>x</script> · Org')
