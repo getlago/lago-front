@@ -39,6 +39,13 @@ duplicates and changes requiring unrelated redesign. Pre-existing debt is a foll
 A new caller can introduce a bug through unchanged shared code: anchor the finding to
 that caller, rather than discarding it because the failure occurs outside the diff.
 
+## Check coverage across the app
+
+For a customer-visible change, walk `.agents/docs/app-surfaces.md` and record each
+surface as covered, out of scope with a reason, or missed. A missed surface is a
+finding. So is one concern (a format, a sanitizer, a fallback) implemented in more than
+one module, and a flow tested per surface but never across a move between surfaces.
+
 ## Validate the claim, not the test count
 
 Select focused tests from the traced risks. Check that mocks preserve the contract under
