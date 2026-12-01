@@ -1,5 +1,7 @@
 import {
+  getEnabledX402Environment,
   getX402Environment,
+  getX402EnvironmentNotEnabledTranslation,
   getX402Families,
   getX402Family,
   isValidAllowedOrigin,
@@ -9,6 +11,39 @@ import {
 } from '../x402Connection'
 
 describe('x402Connection', () => {
+  describe('getEnabledX402Environment', () => {
+    it.each([
+      [false, false, X402EnvironmentEnum.Testnet],
+      [true, false, X402EnvironmentEnum.Mainnet],
+      [false, true, X402EnvironmentEnum.Testnet],
+      [true, true, X402EnvironmentEnum.Testnet],
+    ])(
+      'GIVEN the mainnet flag is %s AND the organization is a sandbox: %s THEN returns %s',
+      (isMainnetEnabled, isSandbox, expected) => {
+        expect(getEnabledX402Environment({ isMainnetEnabled, isSandbox })).toBe(expected)
+      },
+    )
+  })
+
+  describe('getX402EnvironmentNotEnabledTranslation', () => {
+    it('GIVEN a sandbox AND mainnet THEN explains a sandbox runs on testnet only', () => {
+      expect(getX402EnvironmentNotEnabledTranslation(X402EnvironmentEnum.Mainnet, true)).toBe(
+        'text_17961382103185ykhpl079gc',
+      )
+    })
+
+    it.each([
+      [X402EnvironmentEnum.Mainnet, false, 'text_1795597424592poag3pnfzfm'],
+      [X402EnvironmentEnum.Testnet, false, 'text_1795597424592pjv44j8d3fz'],
+      [X402EnvironmentEnum.Testnet, true, 'text_1795597424592pjv44j8d3fz'],
+    ])(
+      'GIVEN %s AND the organization is a sandbox: %s THEN says the environment is not enabled',
+      (environment, isSandbox, expected) => {
+        expect(getX402EnvironmentNotEnabledTranslation(environment, isSandbox)).toBe(expected)
+      },
+    )
+  })
+
   describe('isValidAllowedOrigin', () => {
     it.each([
       'https://example.com',

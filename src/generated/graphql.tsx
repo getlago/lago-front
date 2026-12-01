@@ -6272,6 +6272,7 @@ export enum LagoApiError {
   SandboxHasExtraFeatureFlags = 'sandbox_has_extra_feature_flags',
   SandboxHasExtraPremiumIntegrations = 'sandbox_has_extra_premium_integrations',
   SandboxHasLivePaymentProvider = 'sandbox_has_live_payment_provider',
+  SandboxHasMainnetX402Connection = 'sandbox_has_mainnet_x402_connection',
   SandboxHasOtherMemberRoles = 'sandbox_has_other_member_roles',
   SandboxHasOtherMembers = 'sandbox_has_other_members',
   SandboxHasOtherRoles = 'sandbox_has_other_roles',

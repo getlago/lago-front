@@ -89,6 +89,7 @@ type LinkRefusalCode =
   | LagoApiError.SandboxHasSsoIntegration
   | LagoApiError.SandboxHasExtraPremiumIntegrations
   | LagoApiError.SandboxHasExtraFeatureFlags
+  | LagoApiError.SandboxHasMainnetX402Connection
   | LagoApiError.SandboxHasStricterAuthentication
   | LagoApiError.SandboxHasPendingInvites
   | LagoApiError.SandboxHasOtherMembers
@@ -114,6 +115,8 @@ const LINK_REFUSAL_MESSAGES: Record<LinkRefusalCode, string> = {
     'This organization has premium integrations the production organization lacks. Linking would remove them: align them first.',
   [LagoApiError.SandboxHasExtraFeatureFlags]:
     'This organization has feature flags the production organization lacks. Linking would remove them: align them first.',
+  [LagoApiError.SandboxHasMainnetX402Connection]:
+    'This organization has an x402 connection on mainnet, and a sandbox runs x402 on testnet only. Delete that connection first.',
   [LagoApiError.SandboxHasStricterAuthentication]:
     'The production organization allows login methods this organization refuses. Align its login methods first.',
   [LagoApiError.SandboxHasPendingInvites]:
