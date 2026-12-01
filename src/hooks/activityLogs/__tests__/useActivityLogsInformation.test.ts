@@ -25,6 +25,8 @@ describe('useActivityLogsInformation', () => {
   describe('getResourceType', () => {
     it.each([
       ['Contract', 'text_1791921974803dy39wywfdfl'],
+      ['ContractAppliedRateCard', 'text_1791921974803pyof8qcdfk5'],
+      ['PlanAppliedRateCard', 'text_1791921974803v4u3b2dekrv'],
       ['ContractRateCard', 'text_1791921974803pyof8qcdfk5'],
       ['PlanRateCard', 'text_1791921974803v4u3b2dekrv'],
       ['RateCardRate', 'text_17919219748033tsf7k2uaro'],
