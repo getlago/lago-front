@@ -132,7 +132,12 @@ const activityTypeTranslations: Record<ActivityTypeEnum, string> = {
 const resourceTypeTranslations: Record<string, string> = {
   Contract: 'text_1791921974803dy39wywfdfl',
   ContractAppliedRateCard: 'text_1791921974803pyof8qcdfk5',
+  ContractRateCard: 'text_1791921974803pyof8qcdfk5',
+  ContractWallet: 'text_1796116810319xoxy435q3jd',
+  Feature: 'text_1796116810320pt8h8cfh6bq',
   PlanAppliedRateCard: 'text_1791921974803v4u3b2dekrv',
+  PlanRateCard: 'text_1791921974803v4u3b2dekrv',
+  PlanWallet: 'text_1796116810319m0z7gmi5gsb',
   RateCardRate: 'text_17919219748033tsf7k2uaro',
   BillableMetric: 'text_64352657267c3d916f962757',
   BillingEntity: 'text_1743077296189ms0shds6g53',
