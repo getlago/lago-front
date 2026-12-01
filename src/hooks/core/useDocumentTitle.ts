@@ -4,7 +4,7 @@ export const DOCUMENT_TITLE_SEPARATOR = ' · '
 
 const EMPTY_VALUE_PLACEHOLDER = '-'
 
-const SENSITIVE_TITLE_PATTERNS = [/:\/\//, /[^\s@]+@[^\s@]+\.[^\s@]+/, /[\w-]{32,}/]
+const SENSITIVE_TITLE_PATTERNS = [/:\/\//, /[^\s@]+@[^\s@.]+\.[^\s@]+/, /[\w-]{32,}/]
 
 const isSafeTitlePart = (part: string): boolean =>
   part !== EMPTY_VALUE_PLACEHOLDER &&
