@@ -285,7 +285,6 @@ export const useAddSSOIntegrationDialog = <
                       // eslint-disable-next-line jsx-a11y/no-autofocus
                       autoFocus={fieldConfig.autoFocus}
                       password={fieldConfig.password}
-                      // Live: only set on fields whose own format never allows a space.
                       beforeChangeFormatter={fieldConfig.trim ? 'trim' : undefined}
                       label={translate(fieldConfig.labelKey)}
                       placeholder={translate(fieldConfig.placeholderKey)}
