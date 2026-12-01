@@ -115,11 +115,14 @@ const Forbidden = () => {
     }
   }
 
+  const isResolvingUser = loading && !currentUser
   const placeholderProps = getPlaceholderProps()
 
-  useAppDocumentTitle([placeholderProps.title])
+  // `reason` defaults to `missingPermission` while `currentUser` is still undefined, so the
+  // title would misreport the reason for one render: withhold it until the real reason is known.
+  useAppDocumentTitle([isResolvingUser ? undefined : placeholderProps.title])
 
-  if (loading && !currentUser) return <Spinner />
+  if (isResolvingUser) return <Spinner />
 
   return (
     <div className="flex h-screen w-screen">

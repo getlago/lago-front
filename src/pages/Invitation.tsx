@@ -193,7 +193,9 @@ const Invitation = () => {
     return translate('text_664c90c9b2b6c2012aa50bcd', { orgnisationName: invite.organization.name })
   }
 
-  useAppDocumentTitle([getPageTitle()])
+  // The title already names the invited organization, which may differ from the one the
+  // current session belongs to — appending the latter would show two conflicting names.
+  useAppDocumentTitle([getPageTitle()], { includeOrganization: false })
 
   // Land on the organization of the invitation. Without it the home page would resolve the last
   // used organization, which is not the one that was just joined.

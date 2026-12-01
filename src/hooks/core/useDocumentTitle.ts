@@ -52,7 +52,7 @@ export const buildDocumentTitleFromParts = ({
   return [...withOrganization, ...suffix].join(DOCUMENT_TITLE_SEPARATOR)
 }
 
-const BASE_DOCUMENT_TITLE = getBaseDocumentTitle(document.title)
+export const BASE_DOCUMENT_TITLE = getBaseDocumentTitle(document.title)
 
 let latestTitle = document.title
 

@@ -1,5 +1,6 @@
 import { FC } from 'react'
 
+import { MainHeader } from '~/components/MainHeader/MainHeader'
 import { render } from '~/test-utils'
 
 import { useAppDocumentTitle } from '../useAppDocumentTitle'
@@ -15,8 +16,11 @@ jest.mock('~/core/utils/appEnv', () => ({
   isProductionAppEnv: () => true,
 }))
 
-const TitleHost: FC<{ parts: Array<string | undefined> }> = ({ parts }) => {
-  useAppDocumentTitle(parts)
+const TitleHost: FC<{ parts: Array<string | undefined>; includeOrganization?: boolean }> = ({
+  parts,
+  includeOrganization,
+}) => {
+  useAppDocumentTitle(parts, { includeOrganization })
 
   return null
 }
@@ -64,6 +68,33 @@ describe('useAppDocumentTitle', () => {
       render(<TitleHost parts={['Webhooks', secretPart]} />)
 
       expect(document.title).toBe('Webhooks · Org')
+    })
+  })
+
+  describe('GIVEN includeOrganization is false', () => {
+    it('THEN should omit the organization even when resolved', () => {
+      render(<TitleHost parts={['Invite to Acme Corp']} includeOrganization={false} />)
+
+      expect(document.title).toBe('Invite to Acme Corp')
+    })
+  })
+
+  describe('GIVEN a page nested under MainNavLayout that never configures MainHeader', () => {
+    it('THEN its own title wins over MainHeader’s unconfigured fallback', () => {
+      const FullscreenPage: FC = () => {
+        useAppDocumentTitle(['Revenue Recognition'])
+
+        return null
+      }
+
+      render(
+        <>
+          <MainHeader />
+          <FullscreenPage />
+        </>,
+      )
+
+      expect(document.title).toBe('Revenue Recognition · Org')
     })
   })
 
