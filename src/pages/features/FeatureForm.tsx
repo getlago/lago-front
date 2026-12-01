@@ -270,20 +270,13 @@ const FeatureForm = () => {
   return (
     <CenteredPage.Wrapper>
       <form id={FEATURE_FORM_ID} className="flex min-h-full flex-col" onSubmit={handleSubmit}>
-        <CenteredPage.Header>
-          <Typography variant="bodyHl" color="textSecondary" noWrap>
-            {translate(
-              isEdition ? 'text_1752692673070znttbx4w0r1' : 'text_17526926730703ysbxa2g5fj',
-            )}
-          </Typography>
-
-          <Button
-            variant="quaternary"
-            icon="close"
-            data-test={FEATURE_FORM_CLOSE_BUTTON_TEST_ID}
-            onClick={() => (isDirty ? openDirtyAttributesWarning() : onLeave())}
-          />
-        </CenteredPage.Header>
+        <CenteredPage.Header
+          title={translate(
+            isEdition ? 'text_1752692673070znttbx4w0r1' : 'text_17526926730703ysbxa2g5fj',
+          )}
+          onClose={() => (isDirty ? openDirtyAttributesWarning() : onLeave())}
+          closeButtonProps={{ 'data-test': FEATURE_FORM_CLOSE_BUTTON_TEST_ID }}
+        />
 
         <CenteredPage.Container>
           {featureLoading && <FormLoadingSkeleton id="feature-form" />}

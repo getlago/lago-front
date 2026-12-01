@@ -439,24 +439,14 @@ const ApiKeysForm = () => {
   return (
     <form id={API_KEYS_FORM_ID} onSubmit={handleSubmit} className="h-full">
       <CenteredPage.Wrapper>
-        <CenteredPage.Header>
-          <Typography
-            variant="bodyHl"
-            color="grey700"
-            noWrap
-            data-test={API_KEYS_FORM_HEADER_TITLE_TEST_ID}
-          >
-            {translate(
-              isEdition ? 'text_1732286530467umtldbwri1j' : 'text_17322865304672acg4wvc0s0',
-            )}
-          </Typography>
-          <Button
-            variant="quaternary"
-            icon="close"
-            onClick={() => onClose()}
-            data-test={API_KEYS_FORM_CLOSE_BUTTON_TEST_ID}
-          />
-        </CenteredPage.Header>
+        <CenteredPage.Header
+          title={translate(
+            isEdition ? 'text_1732286530467umtldbwri1j' : 'text_17322865304672acg4wvc0s0',
+          )}
+          titleProps={{ 'data-test': API_KEYS_FORM_HEADER_TITLE_TEST_ID }}
+          onClose={() => onClose()}
+          closeButtonProps={{ 'data-test': API_KEYS_FORM_CLOSE_BUTTON_TEST_ID }}
+        />
 
         {isLoading && (
           <CenteredPage.Container>

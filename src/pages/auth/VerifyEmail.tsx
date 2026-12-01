@@ -2,6 +2,7 @@ import { revalidateLogic } from '@tanstack/react-form'
 
 import { Spinner } from '~/components/designSystem/Spinner'
 import { Typography } from '~/components/designSystem/Typography'
+import { useDocumentTitle } from '~/hooks/core/useDocumentTitle'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { Card, Page, StyledLogo, Title } from '~/styles/auth'
@@ -22,6 +23,7 @@ const VerifyEmail = (): JSX.Element => {
   const { translate } = useInternationalization()
   const verifyEmail = useVerifyEmail()
 
+  useDocumentTitle(translate('text_1793909885493mi63u2s2ync'))
   useRecaptchaCleanup()
 
   const form = useAppForm({

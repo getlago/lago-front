@@ -15,6 +15,7 @@ import { scrollToFirstInputError } from '~/core/form/scrollToFirstInputError'
 import { LOGIN_ROUTE } from '~/core/router'
 import { PASSWORD_VALIDATION_ERRORS } from '~/formValidation/zodCustoms'
 import { LagoApiError, useGoogleRegisterMutation, useSignupMutation } from '~/generated/graphql'
+import { useDocumentTitle } from '~/hooks/core/useDocumentTitle'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { usePasswordValidation } from '~/hooks/forms/usePasswordValidation'
@@ -47,6 +48,10 @@ const SignUp = () => {
   const googleCode = searchParams.get('code') || ''
   const { translate } = useInternationalization()
   const [isGoogleRegister, setIsGoogleRegister] = useState<boolean>(!!googleCode)
+
+  useDocumentTitle(
+    translate(isGoogleRegister ? 'text_660bf95c75dd928ced0ecb04' : 'text_620bc4d4269a55014d493f12'),
+  )
 
   const [signUp, { error: signUpError }] = useSignupMutation({
     context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },

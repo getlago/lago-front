@@ -5308,7 +5308,6 @@
   "text_1793137178565mv32l7ebs04": "Settled amount",
   "text_1793137178565bz1u82lwd96": "Settlement status",
   "text_17931371785653ej4cmqhvso": "Credit granted",
-  "text_1787610177631jhuc7lxfw1v": "Time range",
   "text_179266863200554b244nyt8i": "Attribution",
   "text_1792668632005n1819nx39mn": "Group rows by",
   "text_1792668632006fudpouvembh": "List by",
@@ -5740,6 +5739,7 @@
   "text_1795619686245iakqtpjfy7d": "In production, a feature of the {{itemType}} {{code}} lacks a privilege it uses. Add the privilege in production first.",
   "text_1795632678714bebtdd5na4n": "In production, a feature of the {{itemType}} {{code}} has a privilege of another value type. Align the privilege in production first.",
   "text_1795532229868ts0tccvyxrb": "This login is for another QuickBooks company. Re-authenticate with the company first connected to this integration.",
+  "text_1796066150196dgudvhr7e2z": "Create Organization",
   "text_1796116810319m0z7gmi5gsb": "Plan wallet",
   "text_1796116810319xoxy435q3jd": "Contract wallet",
   "text_1796116810320pt8h8cfh6bq": "Feature"
