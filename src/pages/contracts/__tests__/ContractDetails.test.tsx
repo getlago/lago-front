@@ -276,9 +276,47 @@ describe('ContractDetails', () => {
       CONTRACT_DETAILS_CANCEL_TEST_ID,
     ])
 
+    expect(
+      screen.getByTestId(CONTRACT_DETAILS_COPY_ID_TEST_ID).querySelector('svg'),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByTestId(CONTRACT_DETAILS_CANCEL_TEST_ID).querySelector('svg'),
+    ).not.toBeInTheDocument()
+
     await userEvent.click(screen.getByTestId(CONTRACT_DETAILS_PUBLISH_TEST_ID))
 
     expect(mockPublishContract).toHaveBeenCalledWith('contract-1')
+  })
+
+  it('keeps the dropdown open while publish is pending, closes it once it settles', async () => {
+    const draftContract = { ...contractFixture, status: ContractStatusEnum.Draft }
+    const draftMock = {
+      request: detailsQueryMock.request,
+      result: { data: { contract: draftContract } },
+    }
+    let resolvePublish: () => void = () => {}
+
+    mockPublishContract.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          resolvePublish = resolve
+        }),
+    )
+
+    await act(() => renderPage(ContractDetailsTabsOptionsEnum.overview, undefined, [draftMock]))
+
+    await userEvent.click(await screen.findByTestId(CONTRACT_DETAILS_ACTIONS_TEST_ID))
+    await userEvent.click(screen.getByTestId(CONTRACT_DETAILS_PUBLISH_TEST_ID))
+
+    expect(screen.getByTestId(CONTRACT_DETAILS_PUBLISH_TEST_ID)).toBeInTheDocument()
+
+    await act(async () => {
+      resolvePublish()
+    })
+
+    await waitFor(() => {
+      expect(screen.queryByTestId(CONTRACT_DETAILS_PUBLISH_TEST_ID)).not.toBeInTheDocument()
+    })
   })
 
   it('hides the publish action for a non-draft contract', async () => {

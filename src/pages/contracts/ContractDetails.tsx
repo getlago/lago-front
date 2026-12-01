@@ -109,7 +109,6 @@ const ContractDetails = (): JSX.Element => {
         ? [
             {
               label: copyContractExternalIdLabel,
-              startIcon: 'duplicate',
               dataTest: CONTRACT_DETAILS_COPY_ID_TEST_ID,
               onClick: (closePopper) => {
                 copyContractExternalId(contract.externalId)
@@ -121,9 +120,9 @@ const ContractDetails = (): JSX.Element => {
                   {
                     label: translate(PUBLISH_CONTRACT_ACTION_LABEL_KEY),
                     dataTest: CONTRACT_DETAILS_PUBLISH_TEST_ID,
-                    onClick: (closePopper: () => void) => {
+                    onClick: async (closePopper: () => void) => {
+                      await publishContract(contract.id)
                       closePopper()
-                      void publishContract(contract.id)
                     },
                   },
                 ]
@@ -132,7 +131,6 @@ const ContractDetails = (): JSX.Element => {
               ? [
                   {
                     label: translate(terminationCopy.actionText),
-                    startIcon: 'stop' as const,
                     dataTest: [ContractStatusEnum.Pending, ContractStatusEnum.Draft].includes(
                       contract.status,
                     )
