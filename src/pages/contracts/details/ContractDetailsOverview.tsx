@@ -2,6 +2,7 @@ import { gql } from '@apollo/client'
 import { ReactNode } from 'react'
 import { useParams } from 'react-router'
 
+import { Spinner } from '~/components/designSystem/Spinner'
 import { ContractOverviewSectionsEnum } from '~/core/constants/tabsOptions'
 import {
   CurrencyEnum,
@@ -45,7 +46,7 @@ export const ContractDetailsOverview = ({
   isAlertsReadOnly,
 }: ContractDetailsOverviewProps): JSX.Element => {
   const { id = '', section } = useParams()
-  const { hasFeatureFlag } = useOrganizationInfos()
+  const { hasFeatureFlag, organization } = useOrganizationInfos()
   const { isPremium } = useCurrentUser()
   const isAlertsEnabled = hasFeatureFlag(FeatureFlagEnum.ContractAlerts)
 
@@ -67,6 +68,10 @@ export const ContractDetailsOverview = ({
       fetchPolicy: 'no-cache',
       nextFetchPolicy: 'no-cache',
     })
+
+  // `hasFeatureFlag` answers false until the organization resolves: deciding the section
+  // before then renders the contract overview on a direct alerts URL.
+  if (!organization) return <Spinner />
 
   const renderSection = (): ReactNode => {
     if (activeSection === ContractOverviewSectionsEnum.rateCards) {

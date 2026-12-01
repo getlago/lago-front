@@ -15,6 +15,7 @@ const mockNavProps = jest.fn()
 const mockAlertsSectionProps = jest.fn()
 let mockIsPremium = true
 let mockSection = 'alerts'
+let mockOrganization: { id: string } | undefined = { id: 'organization-1' }
 
 jest.mock('react-router', () => ({
   ...jest.requireActual('react-router'),
@@ -22,7 +23,10 @@ jest.mock('react-router', () => ({
 }))
 
 jest.mock('~/hooks/useOrganizationInfos', () => ({
-  useOrganizationInfos: () => ({ hasFeatureFlag: mockHasFeatureFlag }),
+  useOrganizationInfos: () => ({
+    hasFeatureFlag: mockHasFeatureFlag,
+    organization: mockOrganization,
+  }),
 }))
 
 jest.mock('~/hooks/useCurrentUser', () => ({
@@ -90,6 +94,28 @@ describe('ContractDetailsOverview', () => {
     jest.clearAllMocks()
     mockIsPremium = true
     mockSection = 'alerts'
+    mockOrganization = { id: 'organization-1' }
+  })
+
+  describe('GIVEN the organization has not resolved yet', () => {
+    describe('WHEN the alerts section is requested by URL', () => {
+      it('THEN should render neither section nor query the count', async () => {
+        // `hasFeatureFlag` answers false while the organization loads: without the guard
+        // the contract overview rendered and fetched before the alerts section took over.
+        mockOrganization = undefined
+        mockHasFeatureFlag.mockReturnValue(false)
+        const onRequest = jest.fn()
+
+        renderOverview([buildCountMock(onRequest)])
+
+        expect(screen.queryByTestId(OVERVIEW_SECTION_TEST_ID)).not.toBeInTheDocument()
+        expect(screen.queryByTestId(ALERTS_SECTION_TEST_ID)).not.toBeInTheDocument()
+        expect(mockNavProps).not.toHaveBeenCalled()
+
+        await flushRequests()
+        expect(onRequest).not.toHaveBeenCalled()
+      })
+    })
   })
 
   describe('GIVEN the contract_alerts flag is off', () => {
