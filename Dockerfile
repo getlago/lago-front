@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28
+# syntax=docker/dockerfile:1.29
 
 # Hardened Wolfi/apko image. Replaces the node:24-alpine -> nginx:1.31-alpine
 # chain, which ran as root with a writable root filesystem. FROMs the bases
