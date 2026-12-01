@@ -70,6 +70,15 @@ export const useQuickbooksIntegrationTitleAndDescriptionMapping = () => {
             integrationType: translate('text_179543424168937zditnx1d9'),
           }),
         }
+      case MappingTypeEnum.Tax:
+        return {
+          title: translate('text_1796058854764fqlexy8sx3t', {
+            integrationType: translate('text_179543424168937zditnx1d9'),
+          }),
+          description: translate('text_1796058854764wrx0yrqz8to', {
+            integrationType: translate('text_179543424168937zditnx1d9'),
+          }),
+        }
       case MappingTypeEnum.Account:
         return {
           title: translate('text_6672ebb8b1b50be550ecca50', {

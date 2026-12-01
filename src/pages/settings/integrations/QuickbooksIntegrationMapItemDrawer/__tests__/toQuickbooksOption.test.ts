@@ -1,3 +1,4 @@
+import { IntegrationItemTypeEnum } from '~/generated/graphql'
 import { extractOptionValue } from '~/pages/settings/integrations/common/extractOptionValue'
 import { stringifyOptionValue } from '~/pages/settings/integrations/common/stringifyOptionValue'
 
@@ -43,6 +44,32 @@ describe('toQuickbooksOption', () => {
         expect(toQuickbooksOption({ externalId: externalId ?? '', externalName }).value).toBe(
           stored,
         )
+      })
+    })
+  })
+
+  describe('GIVEN a QuickBooks tax code', () => {
+    const translate = (key: string, data?: Record<string, unknown>) =>
+      data ? `${key} ${JSON.stringify(data)}` : key
+
+    describe('WHEN it is turned into an option', () => {
+      // Lago sends its own tax on the code: only a 0% code keeps QuickBooks from adding one.
+      it.each([
+        [0, false, 'text_1796058854764y2c8zoz5qjy {"taxRate":0}'],
+        [8.5, true, 'text_1796058854764y2c8zoz5qjy {"taxRate":8.5}'],
+        [null, true, 'text_17960588547648gb89bd34xt'],
+      ])('THEN a %s rate should give disabled %s', (taxRate, disabled, description) => {
+        expect(
+          toQuickbooksOption(
+            { ...ITEM, itemType: IntegrationItemTypeEnum.Tax, taxRate },
+            translate,
+          ),
+        ).toEqual({
+          label: 'Sales',
+          description,
+          disabled,
+          value: stringifyOptionValue({ ...ITEM, externalAccountCode: '' }),
+        })
       })
     })
   })

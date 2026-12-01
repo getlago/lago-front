@@ -5739,5 +5739,15 @@
   "text_17956196862456c39s3e4ks1": "In production, the plan of the {{itemType}} {{code}} already prices the same product or product filter with another rate card.",
   "text_1795619686245iakqtpjfy7d": "In production, a feature of the {{itemType}} {{code}} lacks a privilege it uses. Add the privilege in production first.",
   "text_1795632678714bebtdd5na4n": "In production, a feature of the {{itemType}} {{code}} has a privilege of another value type. Align the privilege in production first.",
-  "text_1795532229868ts0tccvyxrb": "This login is for another QuickBooks company. Re-authenticate with the company first connected to this integration."
+  "text_1795532229868ts0tccvyxrb": "This login is for another QuickBooks company. Re-authenticate with the company first connected to this integration.",
+  "text_1796058854764fqlexy8sx3t": "Map Lago taxes to a {{integrationType}} tax code",
+  "text_1796058854764wrx0yrqz8to": "Lago computes the tax of each invoice and sends it to {{integrationType}} on this tax code. Pick a 0% code so {{integrationType}} does not add its own tax.",
+  "text_1796058854764kela2yv7n4m": "QuickBooks tax code",
+  "text_1796058854764u9n6b4uxquh": "Create one 0% tax code in QuickBooks, for example \"Lago Tax\", and use it only for Lago invoices. Codes with a rate can’t be picked.",
+  "text_1796058854764y2c8zoz5qjy": "{{taxRate}}% rate",
+  "text_17960588547648gb89bd34xt": "No rate",
+  "text_1796058854764quneh5btjjg": "This tax code has a rate. Pick a 0% tax code.",
+  "text_1796058854764rhopz4dn1fo": "This tax code is no longer in QuickBooks. Refresh the list and pick another one.",
+  "text_1796058854764rfvxk0w5n55": "{{taxCodeName}}: rate is not 0%",
+  "text_1796058854764sum57ccqhri": "{{taxCodeName}}: not found in QuickBooks"
 }

@@ -35,7 +35,7 @@ const mockItemsArgs = jest.fn()
 const SEEDED_ITEM = { externalId: 'ext-1', externalName: 'Sales' }
 const OTHER_ITEM = { externalId: 'ext-2', externalName: 'Services' }
 
-const mockComboboxData = [SEEDED_ITEM, OTHER_ITEM].map(toQuickbooksOption)
+const mockComboboxData = [SEEDED_ITEM, OTHER_ITEM].map((item) => toQuickbooksOption(item))
 
 jest.mock('../useQuickbooksIntegrationMappingCRUD', () => ({
   useQuickbooksIntegrationMappingCRUD: (...args: unknown[]) => {

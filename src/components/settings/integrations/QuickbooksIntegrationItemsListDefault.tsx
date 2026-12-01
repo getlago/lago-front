@@ -22,6 +22,7 @@ gql`
     externalAccountCode
     externalName
     billingEntityId
+    taxCodeError
   }
 `
 
@@ -95,6 +96,14 @@ const QuickbooksIntegrationItemsListDefault = ({
       label: translate('text_6630e3210c13c500cd398ea5'),
       description: translate('text_6630e3210c13c500cd398ea3'),
       mappingType: MappingTypeEnum.MinimumCommitment,
+      integrationMappings: defaultItems,
+    },
+    {
+      id: 'tax',
+      icon: 'box',
+      label: translate('text_645bb193927b375079d28a8f'),
+      description: translate('text_6630e3210c13c500cd398eab'),
+      mappingType: MappingTypeEnum.Tax,
       integrationMappings: defaultItems,
     },
     {

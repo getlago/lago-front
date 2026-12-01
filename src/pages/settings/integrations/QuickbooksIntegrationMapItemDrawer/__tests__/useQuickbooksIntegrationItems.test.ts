@@ -9,6 +9,7 @@ import {
   MappingTypeEnum,
   TriggerQuickbooksIntegrationAccountsRefetchDocument,
   TriggerQuickbooksIntegrationItemsRefetchDocument,
+  TriggerQuickbooksIntegrationTaxCodesRefetchDocument,
 } from '~/generated/graphql'
 import { stringifyOptionValue } from '~/pages/settings/integrations/common/stringifyOptionValue'
 import { AllTheProviders, TestMocksType } from '~/test-utils'
@@ -44,6 +45,13 @@ const buildItem = (id: string, name: string) => ({
   externalName: name,
   externalAccountCode: null,
   itemType: 'standard',
+  taxRate: null,
+})
+
+const buildTaxCode = (id: string, name: string, taxRate: number | null) => ({
+  ...buildItem(id, name),
+  itemType: 'tax',
+  taxRate,
 })
 
 const buildGetItemsMock = (
@@ -82,6 +90,16 @@ const buildItemsRefetchMock = () => ({
   },
   result: {
     data: { fetchIntegrationItems: { __typename: 'IntegrationItems', collection: [] } },
+  },
+})
+
+const buildTaxCodesRefetchMock = () => ({
+  request: {
+    query: TriggerQuickbooksIntegrationTaxCodesRefetchDocument,
+    variables: { input: { integrationId: INTEGRATION_ID } },
+  },
+  result: {
+    data: { fetchIntegrationTaxCodes: { __typename: 'IntegrationItems', collection: [] } },
   },
 })
 
@@ -437,6 +455,62 @@ describe('useQuickbooksIntegrationItems', () => {
 
         await waitFor(() => expect(result.current.isLoading).toBe(true))
         await waitFor(() => expect(result.current.isLoading).toBe(false))
+      })
+    })
+  })
+
+  describe('GIVEN a tax mapping', () => {
+    describe('WHEN the hook mounts', () => {
+      // A code can get a rate in QuickBooks after the last sync: the drawer syncs on open.
+      it('THEN should sync the tax codes once and list them with their rate', async () => {
+        const syncResult = jest.fn(() => buildTaxCodesRefetchMock().result)
+        const taxCodes = [
+          buildTaxCode('1', 'Lago Tax', 0),
+          buildTaxCode('2', 'VAT', 8.5),
+          buildTaxCode('3', 'Exempt', null),
+        ]
+
+        const { result } = renderHook(
+          () => useQuickbooksIntegrationItems(MappingTypeEnum.Tax, INTEGRATION_ID),
+          {
+            wrapper: createWrapper([
+              buildGetItemsMock({ itemType: 'tax' }, taxCodes),
+              { ...buildTaxCodesRefetchMock(), newData: syncResult, maxUsageCount: 2 },
+              buildGetItemsMock({ itemType: 'tax' }, taxCodes),
+            ]),
+          },
+        )
+
+        await waitFor(() => expect(result.current.items).toHaveLength(3))
+        await waitFor(() => expect(result.current.isLoading).toBe(false))
+
+        expect(syncResult).toHaveBeenCalledTimes(1)
+        expect(
+          result.current.items.map(({ label, description, disabled }) => ({
+            label,
+            description,
+            disabled,
+          })),
+        ).toEqual([
+          { label: 'Lago Tax', description: '0% rate', disabled: false },
+          { label: 'VAT', description: '8.5% rate', disabled: true },
+          { label: 'Exempt', description: 'No rate', disabled: true },
+        ])
+      })
+    })
+  })
+
+  describe('GIVEN an item mapping', () => {
+    describe('WHEN the hook mounts', () => {
+      // The mock list holds no tax code sync: one would fail the test.
+      it('THEN should not sync the tax codes', async () => {
+        const { result } = renderHook(
+          () => useQuickbooksIntegrationItems(MappingTypeEnum.FallbackItem, INTEGRATION_ID),
+          { wrapper: createWrapper([buildGetItemsMock()]) },
+        )
+
+        await waitFor(() => expect(result.current.items).toHaveLength(1))
+        expect(result.current.isLoading).toBe(false)
       })
     })
   })
