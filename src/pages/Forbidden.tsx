@@ -7,15 +7,20 @@ import {
   GenericPlaceholderContentProps,
 } from '~/components/designSystem/GenericPlaceholder'
 import { Spinner } from '~/components/designSystem/Spinner'
-import { logOut } from '~/core/apolloClient'
+import { envGlobalVar, logOut } from '~/core/apolloClient'
 import { HOME_ROUTE, LOGIN_ROUTE, useLocation, useNavigate } from '~/core/router'
 import { findRefusedOrganization, getAccessibleMemberships } from '~/core/router/utils/orgSlug'
+import { isProductionAppEnv } from '~/core/utils/appEnv'
 import { setItemFromLS } from '~/core/utils/localStorage'
 import { REDIRECT_AFTER_LOGIN_LS_KEY } from '~/core/utils/localStorageKeys'
 import { CurrentUserInfosFragment } from '~/generated/graphql'
+import {
+  BASE_DOCUMENT_TITLE,
+  buildDocumentTitleFromParts,
+  useDocumentTitle,
+} from '~/hooks/core/useDocumentTitle'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useLocationHistory } from '~/hooks/core/useLocationHistory'
-import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import ErrorImage from '~/public/images/maneki/error.svg'
 
@@ -118,9 +123,15 @@ const Forbidden = () => {
   const isResolvingUser = loading && !currentUser
   const placeholderProps = getPlaceholderProps()
 
-  // `reason` defaults to `missingPermission` while `currentUser` is still undefined, so the
-  // title would misreport the reason for one render: withhold it until the real reason is known.
-  useAppDocumentTitle([isResolvingUser ? undefined : placeholderProps.title])
+  // Not useAppDocumentTitle: reached precisely when the org is refused/stale, so sourcing
+  // one via useOrganizationInfos only adds a doomed refetch; withhold title until resolved.
+  useDocumentTitle(
+    buildDocumentTitleFromParts({
+      parts: [isResolvingUser ? undefined : placeholderProps.title],
+      baseTitle: BASE_DOCUMENT_TITLE,
+      isProduction: isProductionAppEnv(envGlobalVar().appEnv),
+    }),
+  )
 
   if (isResolvingUser) return <Spinner />
 
