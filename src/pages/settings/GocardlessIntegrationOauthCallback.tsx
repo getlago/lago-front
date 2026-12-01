@@ -6,10 +6,11 @@ import { GenericPlaceholder } from '~/components/designSystem/GenericPlaceholder
 import { Spinner } from '~/components/designSystem/Spinner'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
 import {
+  isProviderUnavailableInSandbox,
   SANDBOX_CREDENTIALS_ERROR_CONTEXT,
   SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
 } from '~/components/settings/integrations/sandboxCredentialsError'
-import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
+import { addToast } from '~/core/apolloClient'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
 import {
   GOCARDLESS_INTEGRATION_DETAILS_ROUTE,
@@ -53,11 +54,7 @@ const GocardlessIntegrationOauthCallback = () => {
   const [addGocardlessApiKey, { loading, error }] = useAddGocardlessApiKeyMutation({
     context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
   })
-  const isSandboxRefusal = !!hasDefinedGQLError(
-    'SandboxRequiresTestCredentials',
-    error,
-    'accessCode',
-  )
+  const isSandboxRefusal = isProviderUnavailableInSandbox(error)
 
   useEffect(() => {
     const createIntegration = async () => {

@@ -6253,6 +6253,7 @@ export enum LagoApiError {
   PasswordRequired = 'password_required',
   PaymentProcessorIsCurrentlyHandlingPayment = 'payment_processor_is_currently_handling_payment',
   PaymentProviderNotFound = 'payment_provider_not_found',
+  PaymentProviderUnavailableInSandbox = 'payment_provider_unavailable_in_sandbox',
   PaymentProviderUsedByAgentStorefront = 'payment_provider_used_by_agent_storefront',
   PlanNotFound = 'plan_not_found',
   PlanNotUsageOnly = 'plan_not_usage_only',

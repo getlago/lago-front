@@ -1,3 +1,4 @@
+import { ApolloError } from '@apollo/client'
 import { AnyFormApi } from '@tanstack/react-form'
 import { GraphQLFormattedError } from 'graphql'
 
@@ -10,6 +11,7 @@ export const SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE = 'text_1796044871206q3kd8zm
 export const SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE = 'text_1796796054697nsq6hfbn9zx'
 
 export const SANDBOX_CREDENTIALS_ERROR_CONTEXT = {
+  silentErrorCodes: [LagoApiError.PaymentProviderUnavailableInSandbox],
   silentErrorDetails: [LagoApiError.SandboxRequiresTestCredentials],
 }
 
@@ -17,24 +19,14 @@ type MutationResultWithErrors = {
   errors?: readonly GraphQLFormattedError[] | null
 }
 
-const awaitSandboxCredentialsRefusal = async <TResult extends MutationResultWithErrors>({
-  field,
-  mutate,
-}: {
-  field?: string
-  mutate: () => Promise<TResult>
-}): Promise<{ result: TResult; isSandboxRefusal: boolean }> => {
-  const result = await mutate()
+export const isProviderUnavailableInSandbox = (
+  errors: ApolloError | readonly GraphQLFormattedError[] | null | undefined,
+): boolean => !!hasDefinedGQLError('PaymentProviderUnavailableInSandbox', errors ?? undefined)
 
-  return {
-    result,
-    isSandboxRefusal: !!hasDefinedGQLError(
-      'SandboxRequiresTestCredentials',
-      result.errors ?? undefined,
-      field,
-    ),
-  }
-}
+const isCredentialsRefusal = (
+  errors: readonly GraphQLFormattedError[] | null | undefined,
+  field?: string,
+): boolean => !!hasDefinedGQLError('SandboxRequiresTestCredentials', errors ?? undefined, field)
 
 export const applySandboxCredentialsError = async <TResult extends MutationResultWithErrors>({
   formApi,
@@ -47,9 +39,9 @@ export const applySandboxCredentialsError = async <TResult extends MutationResul
   message: string
   mutate: () => Promise<TResult>
 }): Promise<TResult> => {
-  const { result, isSandboxRefusal } = await awaitSandboxCredentialsRefusal({ field, mutate })
+  const result = await mutate()
 
-  if (isSandboxRefusal) {
+  if (isCredentialsRefusal(result.errors, field)) {
     formApi.setErrorMap({ onDynamic: { fields: { [field]: { message, path: [field] } } } })
   }
 
@@ -65,7 +57,9 @@ export const notifySandboxCredentialsError = async <TResult extends MutationResu
   message: string | undefined
   mutate: () => Promise<TResult>
 }): Promise<TResult> => {
-  const { result, isSandboxRefusal } = await awaitSandboxCredentialsRefusal({ field, mutate })
+  const result = await mutate()
+  const isSandboxRefusal =
+    isCredentialsRefusal(result.errors, field) || isProviderUnavailableInSandbox(result.errors)
 
   if (message && isSandboxRefusal) {
     addToast({ severity: 'danger', translateKey: message })

@@ -2,10 +2,12 @@ import { AnyFormApi } from '@tanstack/react-form'
 import { GraphQLFormattedError } from 'graphql'
 
 import { addToast } from '~/core/apolloClient'
+import { isSilencedGQLError } from '~/core/apolloClient/errorUtils'
 
 import {
   applySandboxCredentialsError,
   notifySandboxCredentialsError,
+  SANDBOX_CREDENTIALS_ERROR_CONTEXT,
   SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
 } from '../sandboxCredentialsError'
 
@@ -21,6 +23,13 @@ const buildErrors = (details: Record<string, string[]>): GraphQLFormattedError[]
 const SANDBOX_REFUSAL_ON_SECRET_KEY = buildErrors({
   secretKey: ['sandbox_requires_test_credentials'],
 })
+
+const PROVIDER_UNAVAILABLE_IN_SANDBOX: GraphQLFormattedError[] = [
+  {
+    message: 'Forbidden',
+    extensions: { code: 'payment_provider_unavailable_in_sandbox', status: 403 },
+  },
+]
 
 describe('sandboxCredentialsError', () => {
   describe('GIVEN applySandboxCredentialsError', () => {
@@ -119,6 +128,20 @@ describe('sandboxCredentialsError', () => {
       })
     })
 
+    describe('WHEN the provider is unavailable in a sandbox', () => {
+      it('THEN should toast the message', async () => {
+        await notifySandboxCredentialsError({
+          message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+          mutate: () => Promise.resolve({ errors: PROVIDER_UNAVAILABLE_IN_SANDBOX }),
+        })
+
+        expect(addToast).toHaveBeenCalledWith({
+          severity: 'danger',
+          translateKey: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+        })
+      })
+    })
+
     describe('WHEN no message is provided for the refusal', () => {
       it('THEN should not toast', async () => {
         await notifySandboxCredentialsError({
@@ -139,6 +162,20 @@ describe('sandboxCredentialsError', () => {
         })
 
         expect(addToast).not.toHaveBeenCalled()
+      })
+    })
+  })
+
+  describe('GIVEN SANDBOX_CREDENTIALS_ERROR_CONTEXT', () => {
+    describe('WHEN the provider is unavailable in a sandbox, a 403 without details', () => {
+      it('THEN should silence the global error toast', () => {
+        expect(
+          isSilencedGQLError({
+            extensions: PROVIDER_UNAVAILABLE_IN_SANDBOX[0].extensions,
+            silentErrorCodes: [...SANDBOX_CREDENTIALS_ERROR_CONTEXT.silentErrorCodes],
+            silentErrorDetails: [...SANDBOX_CREDENTIALS_ERROR_CONTEXT.silentErrorDetails],
+          }),
+        ).toBe(true)
       })
     })
   })

@@ -9,7 +9,7 @@ import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
 import {
-  applySandboxCredentialsError,
+  notifySandboxCredentialsError,
   SANDBOX_CREDENTIALS_ERROR_CONTEXT,
   SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
 } from '~/components/settings/integrations/sandboxCredentialsError'
@@ -175,9 +175,7 @@ export const useAddMoneyhashDialog = () => {
 
       const { apiKey, flowId, name, code } = value
 
-      await applySandboxCredentialsError({
-        formApi,
-        field: 'apiKey',
+      await notifySandboxCredentialsError({
         message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
         mutate: () =>
           isEdition

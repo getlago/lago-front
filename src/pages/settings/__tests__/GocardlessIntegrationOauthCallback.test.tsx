@@ -32,11 +32,8 @@ jest.mock('~/generated/graphql', () => ({
 const SANDBOX_REFUSAL = new ApolloError({
   graphQLErrors: [
     {
-      message: 'Unprocessable Entity',
-      extensions: {
-        code: 'unprocessable_entity',
-        details: { accessCode: ['sandbox_requires_test_credentials'] },
-      },
+      message: 'Forbidden',
+      extensions: { code: 'payment_provider_unavailable_in_sandbox', status: 403 },
     },
   ],
 })

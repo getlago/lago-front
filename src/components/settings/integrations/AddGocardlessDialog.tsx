@@ -161,7 +161,6 @@ export const useAddGocardlessDialog = () => {
 
       if (isEdition) {
         await notifySandboxCredentialsError({
-          field: 'accessCode',
           message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
           mutate: () =>
             updateApiKey({

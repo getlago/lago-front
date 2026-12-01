@@ -413,7 +413,7 @@ const SANDBOX_REFUSALS = [
   {
     type: 'GoCardless' as const,
     mock: mockUpdateGocardlessProvider,
-    field: 'accessCode',
+    field: null,
     message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
   },
   {
@@ -425,21 +425,26 @@ const SANDBOX_REFUSALS = [
   {
     type: 'Moneyhash' as const,
     mock: mockUpdateMoneyhashProvider,
-    field: 'apiKey',
+    field: null,
     message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
   },
 ]
 
-const buildSandboxRefusal = (field: string) => ({
+const buildSandboxRefusal = (field: string | null) => ({
   data: null,
   errors: [
-    {
-      message: 'Unprocessable Entity',
-      extensions: {
-        code: 'unprocessable_entity',
-        details: { [field]: ['sandbox_requires_test_credentials'] },
-      },
-    },
+    field
+      ? {
+          message: 'Unprocessable Entity',
+          extensions: {
+            code: 'unprocessable_entity',
+            details: { [field]: ['sandbox_requires_test_credentials'] },
+          },
+        }
+      : {
+          message: 'Forbidden',
+          extensions: { code: 'payment_provider_unavailable_in_sandbox', status: 403 },
+        },
   ],
 })
 
