@@ -5472,6 +5472,7 @@ export enum FeeTypesEnum {
   Charge = 'charge',
   Commitment = 'commitment',
   Credit = 'credit',
+  CreditPurchase = 'credit_purchase',
   FixedCharge = 'fixed_charge',
   Product = 'product',
   Subscription = 'subscription'
@@ -6269,6 +6270,7 @@ export enum InvoiceTypeEnum {
   AdvanceCharges = 'advance_charges',
   Contract = 'contract',
   Credit = 'credit',
+  CreditPurchase = 'credit_purchase',
   OneOff = 'one_off',
   ProgressiveBilling = 'progressive_billing',
   Subscription = 'subscription'
