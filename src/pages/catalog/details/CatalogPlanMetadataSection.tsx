@@ -120,7 +120,7 @@ export const CatalogPlanMetadataSection = ({
       return false
     }
 
-    addToast({ severity: 'success', message: translate('text_1789030049529tdyr0nk1liw') })
+    addToast({ severity: 'success', message: translate('text_1796119877146txfsxuxa6gi3y') })
 
     return true
   }

@@ -5747,5 +5747,6 @@
   "text_17960475056777fkv8gir7z8": "Metadata defined on this plan will appear here.",
   "text_17960475056772usk6ygbzsn": "Delete metadata",
   "text_1796053200138uj11ayu2c83": "You can store up to {{max}} metadata pairs.",
-  "text_1796053277411hruiqhvcu1c": "Metadata key/value"
+  "text_1796053277411hruiqhvcu1c": "Metadata key/value",
+  "text_1796119877146txfsxuxa6gi3y": "Plan metadata successfully edited"
 }

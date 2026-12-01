@@ -454,7 +454,7 @@ describe('CatalogPlanMetadataSection', () => {
       expect(await save({ metadata: pairs })).toBe(true)
       expect(addToast).toHaveBeenCalledWith({
         severity: 'success',
-        message: 'Plan successfully edited',
+        message: 'Plan metadata successfully edited',
       })
     })
 
