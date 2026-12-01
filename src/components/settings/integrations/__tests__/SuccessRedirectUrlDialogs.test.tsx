@@ -4,7 +4,6 @@ import { ReactNode } from 'react'
 import {
   SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE,
   SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
-  SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE,
   SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
   SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
 } from '~/components/settings/integrations/sandboxCredentialsError'
@@ -415,7 +414,7 @@ const SANDBOX_REFUSALS = [
     type: 'GoCardless' as const,
     mock: mockUpdateGocardlessProvider,
     field: 'accessCode',
-    message: SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE,
+    message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
   },
   {
     type: 'Flutterwave' as const,

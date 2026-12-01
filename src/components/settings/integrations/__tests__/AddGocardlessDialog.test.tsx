@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook, screen } from '@testing-library/react'
 import { ReactNode } from 'react'
 
-import { SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE } from '~/components/settings/integrations/sandboxCredentialsError'
+import { SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE } from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast } from '~/core/apolloClient'
 import { EXISTING_CODE_ERROR_MESSAGE } from '~/core/form/existingCodeError'
 import { AddGocardlessProviderDialogFragment } from '~/generated/graphql'
@@ -99,9 +99,9 @@ describe('useAddGocardlessDialog', () => {
     })
   })
 
-  describe('GIVEN a sandbox connection that holds a live GoCardless token', () => {
+  describe('GIVEN a sandbox, which refuses GoCardless', () => {
     describe('WHEN saving it', () => {
-      it('THEN explains that sandboxes only accept GoCardless sandbox tokens', async () => {
+      it('THEN explains that GoCardless is not available in sandboxes', async () => {
         mockGetProviderByCode.mockResolvedValue({ data: { paymentProvider: { id: provider.id } } })
         mockUpdate.mockResolvedValue({
           data: null,
@@ -132,7 +132,7 @@ describe('useAddGocardlessDialog', () => {
 
         expect(addToast).toHaveBeenCalledWith({
           severity: 'danger',
-          translateKey: SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE,
+          translateKey: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
         })
       })
     })

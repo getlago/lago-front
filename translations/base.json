@@ -5746,7 +5746,6 @@
   "text_17961258421175ipp4v33wnj": "Catalog plan",
   "text_1796145010281pv27ldpo8nh": "Leading and trailing spaces will be removed",
   "text_17960424387034w219aw89ig": "Sandboxes only accept Stripe test keys (sk_test_… or rk_test_…). Use your live key in your production account.",
-  "text_17960424387045z5ker72tam": "Sandboxes only accept GoCardless sandbox tokens (sandbox_…). Use your live token in your production account.",
   "text_1796042438705taphnbz2au9": "This payment provider isn't available in sandboxes yet. Connect it in your production account.",
   "text_1796044871206q3kd8zmw1xa": "Sandboxes only accept the Adyen test environment. Delete this connection and connect it again without a live prefix.",
   "text_1796796054697nsq6hfbn9zx": "Sandboxes only accept Flutterwave test keys (FLWSECK_TEST…). Use your live key in your production account."

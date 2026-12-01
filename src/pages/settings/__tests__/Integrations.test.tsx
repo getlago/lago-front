@@ -25,6 +25,7 @@ import { AllTheProviders, testMockNavigateFn, TestMocksType } from '~/test-utils
 
 import Integrations, {
   INTEGRATIONS_AGENT_STOREFRONT_TEST_ID,
+  INTEGRATIONS_GOCARDLESS_TEST_ID,
   INTEGRATIONS_HUBSPOT_TEST_ID,
   INTEGRATIONS_MONEYHASH_TEST_ID,
   INTEGRATIONS_NETSUITE_TEST_ID,
@@ -922,8 +923,21 @@ describe('Integrations', () => {
     })
   })
 
-  describe('GIVEN Moneyhash, which a sandbox refuses', () => {
-    const prepareCommunityTab = async (
+  describe.each([
+    {
+      name: 'GoCardless',
+      testId: INTEGRATIONS_GOCARDLESS_TEST_ID,
+      path: '/settings/integrations/lago',
+      typename: 'GocardlessProvider' as const,
+    },
+    {
+      name: 'Moneyhash',
+      testId: INTEGRATIONS_MONEYHASH_TEST_ID,
+      path: '/settings/integrations/community',
+      typename: 'MoneyhashProvider' as const,
+    },
+  ])('GIVEN $name, which a sandbox refuses', ({ testId, path, typename }) => {
+    const prepareTab = async (
       paymentProviders: NonNullable<
         IntegrationsSettingQuery['paymentProviders']
       >['collection'] = [],
@@ -939,14 +953,14 @@ describe('Integrations', () => {
         },
       }
 
-      await prepare({ path: '/settings/integrations/community' })
+      await prepare({ path })
     }
 
     describe('WHEN the organization is a production one', () => {
       it('THEN should list it', async () => {
-        await prepareCommunityTab()
+        await prepareTab()
 
-        expect(screen.getByTestId(INTEGRATIONS_MONEYHASH_TEST_ID)).toBeInTheDocument()
+        expect(screen.getByTestId(testId)).toBeInTheDocument()
       })
     })
 
@@ -954,17 +968,17 @@ describe('Integrations', () => {
       it('THEN should hide it', async () => {
         mockIsSandbox = true
 
-        await prepareCommunityTab()
+        await prepareTab()
 
-        expect(screen.queryByTestId(INTEGRATIONS_MONEYHASH_TEST_ID)).not.toBeInTheDocument()
+        expect(screen.queryByTestId(testId)).not.toBeInTheDocument()
       })
 
       it('THEN should keep it once already connected', async () => {
         mockIsSandbox = true
 
-        await prepareCommunityTab([{ __typename: 'MoneyhashProvider', id: 'moneyhash-123' }])
+        await prepareTab([{ __typename: typename, id: 'provider-123' }])
 
-        expect(screen.getByTestId(INTEGRATIONS_MONEYHASH_TEST_ID)).toBeInTheDocument()
+        expect(screen.getByTestId(testId)).toBeInTheDocument()
       })
     })
   })

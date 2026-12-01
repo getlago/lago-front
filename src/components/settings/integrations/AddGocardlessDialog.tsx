@@ -11,7 +11,7 @@ import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGrou
 import {
   notifySandboxCredentialsError,
   SANDBOX_CREDENTIALS_ERROR_CONTEXT,
-  SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE,
+  SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
 } from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast, envGlobalVar } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
@@ -162,7 +162,7 @@ export const useAddGocardlessDialog = () => {
       if (isEdition) {
         await notifySandboxCredentialsError({
           field: 'accessCode',
-          message: SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE,
+          message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
           mutate: () =>
             updateApiKey({
               variables: {

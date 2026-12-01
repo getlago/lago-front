@@ -7,7 +7,7 @@ import { Spinner } from '~/components/designSystem/Spinner'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
 import {
   SANDBOX_CREDENTIALS_ERROR_CONTEXT,
-  SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE,
+  SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
 } from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
@@ -129,7 +129,7 @@ const GocardlessIntegrationOauthCallback = () => {
           )}
           subtitle={translate(
             isSandboxRefusal
-              ? SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE
+              ? SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE
               : 'text_62bac37900192b773560e82f',
           )}
           buttonTitle={translate('text_62bac37900192b773560e831')}

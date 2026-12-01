@@ -98,6 +98,7 @@ export const INTEGRATIONS_SALESFORCE_TEST_ID = 'integrations-salesforce'
 export const INTEGRATIONS_SEGMENT_TEST_ID = 'integrations-segment'
 export const INTEGRATIONS_AGENT_STOREFRONT_TEST_ID = 'integrations-agent-storefront'
 export const INTEGRATIONS_QUICKBOOKS_TEST_ID = 'integrations-quickbooks'
+export const INTEGRATIONS_GOCARDLESS_TEST_ID = 'integrations-gocardless'
 export const INTEGRATIONS_MONEYHASH_TEST_ID = 'integrations-moneyhash'
 
 gql`
@@ -234,6 +235,7 @@ const Integrations = () => {
   const hasFlutterwaveIntegration = data?.paymentProviders?.collection?.some(
     (provider) => provider?.__typename === 'FlutterwaveProvider',
   )
+  const showGocardless = !isSandbox || !!hasGocardlessIntegration
   const showMoneyhash = !isSandbox || !!hasMoneyhashIntegration
   const hasTaxManagement = !!hasBillingEntitiesWithTaxManagement
   const hasAccessToAvalaraPremiumIntegration = !!premiumIntegrations?.includes(
@@ -516,36 +518,39 @@ const Integrations = () => {
                           fullWidth
                         />
                       )}
-                      <Selector
-                        title={translate('text_634ea0ecc6147de10ddb6625')}
-                        subtitle={translate('text_634ea0ecc6147de10ddb6631')}
-                        icon={
-                          <Avatar size="big" variant="connector-full">
-                            <GoCardless />
-                          </Avatar>
-                        }
-                        endContent={getEndContent({
-                          showConnectedBadge: hasGocardlessIntegration,
-                        })}
-                        hoverActions={getHoverActions(
-                          hasGocardlessIntegration,
-                          generatePath(GOCARDLESS_INTEGRATION_ROUTE, {
-                            integrationGroup: IntegrationsTabsOptionsEnum.Lago,
-                          }),
-                        )}
-                        onClick={() => {
-                          if (hasGocardlessIntegration) {
-                            navigate(
-                              generatePath(GOCARDLESS_INTEGRATION_ROUTE, {
-                                integrationGroup: IntegrationsTabsOptionsEnum.Lago,
-                              }),
-                            )
-                          } else {
-                            openAddGocardlessDialog()
+                      {showGocardless && (
+                        <Selector
+                          data-test={INTEGRATIONS_GOCARDLESS_TEST_ID}
+                          title={translate('text_634ea0ecc6147de10ddb6625')}
+                          subtitle={translate('text_634ea0ecc6147de10ddb6631')}
+                          icon={
+                            <Avatar size="big" variant="connector-full">
+                              <GoCardless />
+                            </Avatar>
                           }
-                        }}
-                        fullWidth
-                      />
+                          endContent={getEndContent({
+                            showConnectedBadge: hasGocardlessIntegration,
+                          })}
+                          hoverActions={getHoverActions(
+                            hasGocardlessIntegration,
+                            generatePath(GOCARDLESS_INTEGRATION_ROUTE, {
+                              integrationGroup: IntegrationsTabsOptionsEnum.Lago,
+                            }),
+                          )}
+                          onClick={() => {
+                            if (hasGocardlessIntegration) {
+                              navigate(
+                                generatePath(GOCARDLESS_INTEGRATION_ROUTE, {
+                                  integrationGroup: IntegrationsTabsOptionsEnum.Lago,
+                                }),
+                              )
+                            } else {
+                              openAddGocardlessDialog()
+                            }
+                          }}
+                          fullWidth
+                        />
+                      )}
                       {!isProductCatalogEnabled && (
                         <Selector
                           title={translate('text_641b41f3cec373009a265e9e')}

@@ -3,7 +3,7 @@ import { act, screen } from '@testing-library/react'
 
 import {
   SANDBOX_CREDENTIALS_ERROR_CONTEXT,
-  SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE,
+  SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
 } from '~/components/settings/integrations/sandboxCredentialsError'
 import { render, testMockNavigateFn } from '~/test-utils'
 
@@ -58,7 +58,7 @@ describe('GocardlessIntegrationOauthCallback', () => {
   })
 
   describe('GIVEN the OAuth callback carries a code', () => {
-    describe('WHEN the sandbox refuses the live GoCardless token', () => {
+    describe('WHEN the sandbox refuses GoCardless', () => {
       beforeEach(() => {
         mockAddGocardlessApiKey.mockResolvedValue({
           data: null,
@@ -67,10 +67,10 @@ describe('GocardlessIntegrationOauthCallback', () => {
         mockMutationState = { loading: false, error: SANDBOX_REFUSAL }
       })
 
-      it('THEN should explain that sandboxes only accept GoCardless sandbox tokens', async () => {
+      it('THEN should explain that GoCardless is not available in sandboxes', async () => {
         await prepare()
 
-        expect(screen.getByText(SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE)).toBeInTheDocument()
+        expect(screen.getByText(SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE)).toBeInTheDocument()
       })
 
       it('THEN should not navigate to the integration details', async () => {
@@ -93,9 +93,7 @@ describe('GocardlessIntegrationOauthCallback', () => {
 
         await prepare()
 
-        expect(
-          screen.queryByText(SANDBOX_GOCARDLESS_SANDBOX_TOKENS_MESSAGE),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByText(SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE)).not.toBeInTheDocument()
       })
     })
 
