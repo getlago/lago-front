@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { MAX_ITEM_METADATA_COUNT } from '~/components/metadata/constants'
+import type { UseItemMetadataDrawerProps } from '~/components/metadata/useItemMetadataDrawer'
 import type { PlanFormType } from '~/hooks/plans/usePlanForm'
 import { render } from '~/test-utils'
 
@@ -29,16 +30,11 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
   }),
 }))
 
-// Capture the hook props + the opener so we can assert wiring.
 const mockOpenDrawer = jest.fn()
-let capturedDrawerProps: {
-  copy?: unknown
-  onSave: (values: { metadata: MetadataPair[] }) => void
-  onDelete?: () => void
-} = { onSave: jest.fn() }
+let capturedDrawerProps: UseItemMetadataDrawerProps = { description: '', onSave: jest.fn() }
 
 jest.mock('~/components/metadata/useItemMetadataDrawer', () => ({
-  useItemMetadataDrawer: (props: typeof capturedDrawerProps) => {
+  useItemMetadataDrawer: (props: UseItemMetadataDrawerProps) => {
     capturedDrawerProps = props
 
     return { openDrawer: mockOpenDrawer }

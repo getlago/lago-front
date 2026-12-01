@@ -1,5 +1,6 @@
 import { gql } from '@apollo/client'
-import { useEffect, useRef } from 'react'
+import { GraphQLFormattedError } from 'graphql'
+import { useRef } from 'react'
 
 import { PaginatedContent } from '~/components/designSystem/Pagination/PaginatedContent'
 import { usePageSearchParam } from '~/components/designSystem/Pagination/usePageSearchParam'
@@ -13,6 +14,7 @@ import {
 import { addToast } from '~/core/apolloClient'
 import { DEFAULT_PAGE_SIZE } from '~/core/constants/pagination'
 import {
+  CatalogPlanMetadataForSectionFragment,
   LagoApiError,
   useGetCatalogPlanMetadataForEditionLazyQuery,
   useUpdateCatalogPlanMetadataMutation,
@@ -24,6 +26,15 @@ export const CATALOG_PLAN_METADATA_ACTION_TEST_ID = 'catalog-plan-metadata-actio
 
 const SOMETHING_WENT_WRONG_KEY = 'text_1789030049529qvqnymyyk6j'
 const READ_FAILED_KEY = 'text_62b31e1f6a5b8b1b745ece48'
+
+// The error link silences `forbidden` on every operation, and the save adds `unprocessable_entity`.
+const ERROR_LINK_SILENCED_CODES: unknown[] = [
+  LagoApiError.UnprocessableEntity,
+  LagoApiError.Forbidden,
+]
+
+const isSilencedByErrorLink = (errors: readonly GraphQLFormattedError[]): boolean =>
+  errors.every(({ extensions }) => ERROR_LINK_SILENCED_CODES.includes(extensions?.code))
 
 gql`
   fragment CatalogPlanMetadataForSection on CatalogPlan {
@@ -49,12 +60,9 @@ gql`
   }
 `
 
-type CatalogPlanMetadataPair = { key: string; value?: string | null }
-
 type CatalogPlanMetadataSectionProps = {
   catalogPlanId: string
-  metadata: CatalogPlanMetadataPair[] | undefined
-  loading?: boolean
+  metadata: NonNullable<CatalogPlanMetadataForSectionFragment['metadata']> | undefined
   hasError?: boolean
 }
 
@@ -63,7 +71,6 @@ type MetadataRow = { id: string; key: string; value?: string | null }
 export const CatalogPlanMetadataSection = ({
   catalogPlanId,
   metadata,
-  loading = false,
   hasError = false,
 }: CatalogPlanMetadataSectionProps): JSX.Element => {
   const { translate } = useInternationalization()
@@ -71,25 +78,20 @@ export const CatalogPlanMetadataSection = ({
   const { page, goToPage } = usePageSearchParam()
   const [readMetadata, { loading: isReading }] = useGetCatalogPlanMetadataForEditionLazyQuery({
     fetchPolicy: 'network-only',
-    context: { silentErrorCodes: [LagoApiError.NotFound] },
+    context: { silentError: true },
   })
   const [updateCatalogPlanMetadata] = useUpdateCatalogPlanMetadataMutation({
-    errorPolicy: 'all',
     context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },
   })
 
   const isOpeningRef = useRef(false)
 
-  const isLoading = loading || (metadata === undefined && !hasError)
-  const isReady = !isLoading && !hasError && metadata !== undefined
+  const isLoading = metadata === undefined && !hasError
+  const isReady = metadata !== undefined && !hasError
   const pairs = metadata ?? []
   const hasMetadata = pairs.length > 0
   const totalPages = Math.max(1, Math.ceil(pairs.length / DEFAULT_PAGE_SIZE))
   const visiblePage = Math.min(page, totalPages)
-
-  useEffect(() => {
-    if (isReady && page > totalPages) goToPage(totalPages)
-  }, [isReady, page, totalPages, goToPage])
 
   const rows: MetadataRow[] = pairs
     .slice((visiblePage - 1) * DEFAULT_PAGE_SIZE, visiblePage * DEFAULT_PAGE_SIZE)
@@ -105,12 +107,7 @@ export const CatalogPlanMetadataSection = ({
       })
 
       if (errors?.length || !data?.updateCatalogPlan) {
-        // The global error link toasts every GraphQL error that is not silenced.
-        const isOnlySilenced = errors?.every(
-          ({ extensions }) => extensions?.code === LagoApiError.UnprocessableEntity,
-        )
-
-        if (!errors?.length || isOnlySilenced) showErrorToast()
+        if (!errors?.length || isSilencedByErrorLink(errors)) showErrorToast()
 
         return false
       }
@@ -120,7 +117,7 @@ export const CatalogPlanMetadataSection = ({
       return false
     }
 
-    addToast({ severity: 'success', message: translate('text_1796119877146txfsxuxa6gi3y') })
+    addToast({ severity: 'success', message: translate('text_17961476525889so7w6s0z75') })
 
     return true
   }
@@ -210,32 +207,29 @@ export const CatalogPlanMetadataSection = ({
         loading={isLoading}
       />
 
-      <div>
-        <PaginatedContent
-          sticky={false}
-          metadata={{ currentPage: visiblePage, totalPages, totalCount: pairs.length }}
-          loading={isLoading}
-          pageSize={DEFAULT_PAGE_SIZE}
-          onPageChange={goToPage}
-        >
-          <Table
-            name="catalog-plan-metadata"
-            data={rows}
-            columns={columns}
-            isLoading={isLoading}
-            hasError={hasError}
-            containerSize={0}
-            containerClassName="border-t border-grey-300"
-            placeholder={{
-              emptyState: {
-                title: translate('text_1796047505677b879ezzha6x'),
-                subtitle: translate('text_17960475056777fkv8gir7z8'),
-              },
-            }}
-            hideLastRowBorder
-          />
-        </PaginatedContent>
-      </div>
+      <PaginatedContent
+        sticky={false}
+        metadata={{ currentPage: page, totalPages, totalCount: pairs.length }}
+        loading={isLoading}
+        onPageChange={goToPage}
+      >
+        <Table
+          name="catalog-plan-metadata"
+          data={rows}
+          columns={columns}
+          isLoading={isLoading}
+          hasError={hasError}
+          containerSize={0}
+          containerClassName="border-t border-grey-300"
+          placeholder={{
+            emptyState: {
+              title: translate('text_1796047505677b879ezzha6x'),
+              subtitle: translate('text_17960475056777fkv8gir7z8'),
+            },
+          }}
+          hideLastRowBorder
+        />
+      </PaginatedContent>
     </section>
   )
 }

@@ -7,6 +7,7 @@ import { ReactNode } from 'react'
 import { FORM_DIALOG_NAME } from '~/components/dialogs/const'
 import FormDialog from '~/components/dialogs/FormDialog'
 import { MAX_ITEM_METADATA_COUNT } from '~/components/metadata/constants'
+import type { UseItemMetadataDrawerProps } from '~/components/metadata/useItemMetadataDrawer'
 
 import { planDetailsV2Fixture } from './fixtures'
 
@@ -18,14 +19,10 @@ configure({ testIdAttribute: 'data-test' })
 
 // ── Drawer mock ────────────────────────────────────────────────────────────────
 const mockOpenDrawer = jest.fn()
-let mockDrawerProps: {
-  copy?: unknown
-  onSave: (values: { metadata: Array<{ key: string; value: string }> }) => unknown
-  onDelete?: () => unknown
-} = { onSave: jest.fn() }
+let mockDrawerProps: UseItemMetadataDrawerProps = { description: '', onSave: jest.fn() }
 
 jest.mock('~/components/metadata/useItemMetadataDrawer', () => ({
-  useItemMetadataDrawer: (props: typeof mockDrawerProps) => {
+  useItemMetadataDrawer: (props: UseItemMetadataDrawerProps) => {
     mockDrawerProps = props
 
     return { openDrawer: mockOpenDrawer }

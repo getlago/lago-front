@@ -9,7 +9,6 @@ import {
   ITEM_METADATA_VALUE_MAX_LENGTH,
   MAX_ITEM_METADATA_COUNT,
 } from '../constants'
-import { METADATA_ROWS_MAX_COUNT_ERROR_TEST_ID } from '../MetadataRowsFieldGroup'
 import {
   ITEM_METADATA_DRAWER_DELETE_ALL_TEST_ID,
   ITEM_METADATA_DRAWER_SAVE_TEST_ID,
@@ -34,7 +33,6 @@ const LABELS: Record<string, string> = {
   text_63fcc3218d35b9377840f5e1: 'Remove metadata',
   text_63fcc3218d35b9377840f5d9: 'Key must be a string under {{max}} characters',
   text_63fcc3218d35b9377840f5e5: 'Value must be a string of {{max}} characters maximum',
-  text_1796053200138uj11ayu2c83: 'You can store up to {{max}} metadata pairs.',
 }
 
 jest.mock('~/hooks/core/useInternationalization', () => ({
@@ -258,24 +256,6 @@ describe('useItemMetadataDrawer', () => {
       expect(
         await screen.findByLabelText('Value must be a string of 255 characters maximum'),
       ).toBeInTheDocument()
-    })
-
-    it('WHEN 51 rows are submitted THEN shows the max count error', async () => {
-      await submitWith(
-        Array.from({ length: 51 }, (_, index) => ({ key: `key_${index}`, value: 'value' })),
-      )
-
-      expect(await screen.findByTestId(METADATA_ROWS_MAX_COUNT_ERROR_TEST_ID)).toHaveTextContent(
-        'You can store up to 50 metadata pairs.',
-      )
-    })
-
-    it('WHEN 50 rows are submitted THEN shows no max count error', async () => {
-      await submitWith(
-        Array.from({ length: 50 }, (_, index) => ({ key: `key_${index}`, value: 'value' })),
-      )
-
-      expect(screen.queryByTestId(METADATA_ROWS_MAX_COUNT_ERROR_TEST_ID)).not.toBeInTheDocument()
     })
   })
 

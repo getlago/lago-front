@@ -2,7 +2,11 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { GraphQLError } from 'graphql'
 
-import { ItemMetadataFormValues } from '~/components/metadata/useItemMetadataDrawer'
+import { GENERIC_PLACEHOLDER_TEST_ID } from '~/components/designSystem/GenericPlaceholder'
+import {
+  ItemMetadataFormValues,
+  UseItemMetadataDrawerProps,
+} from '~/components/metadata/useItemMetadataDrawer'
 import { addToast } from '~/core/apolloClient'
 import {
   GetCatalogPlanMetadataForEditionDocument,
@@ -19,12 +23,7 @@ type Pair = { key: string; value?: string | null }
 
 const mockHasPermissions = jest.fn()
 const mockOpenDrawer = jest.fn()
-let mockDrawerProps: {
-  description: string
-  copy?: Record<string, string>
-  onSave: (values: ItemMetadataFormValues) => Promise<boolean | void> | boolean | void
-  onDelete?: unknown
-}
+let mockDrawerProps: UseItemMetadataDrawerProps
 
 jest.mock('~/hooks/usePermissions', () => ({
   usePermissions: () => ({ hasPermissions: mockHasPermissions }),
@@ -36,7 +35,7 @@ jest.mock('~/core/apolloClient', () => ({
 }))
 
 jest.mock('~/components/metadata/useItemMetadataDrawer', () => ({
-  useItemMetadataDrawer: (props: typeof mockDrawerProps) => {
+  useItemMetadataDrawer: (props: UseItemMetadataDrawerProps) => {
     mockDrawerProps = props
 
     return { openDrawer: mockOpenDrawer }
@@ -89,20 +88,14 @@ const buildMutationMock = (
 
 type RenderProps = {
   metadata?: Pair[]
-  loading?: boolean
   hasError?: boolean
   mocks?: TestMocksType
 }
 
-const renderSection = ({ metadata, loading = false, hasError = false, mocks = [] }: RenderProps) =>
+const renderSection = ({ metadata, hasError = false, mocks = [] }: RenderProps) =>
   render(
     <AllTheProviders forceTypenames mocks={mocks}>
-      <CatalogPlanMetadataSection
-        catalogPlanId="plan-1"
-        metadata={metadata}
-        loading={loading}
-        hasError={hasError}
-      />
+      <CatalogPlanMetadataSection catalogPlanId="plan-1" metadata={metadata} hasError={hasError} />
     </AllTheProviders>,
   )
 
@@ -117,17 +110,11 @@ describe('CatalogPlanMetadataSection', () => {
   })
 
   describe('GIVEN the plan is not readable yet', () => {
-    it('WHEN loading THEN shows no Add or Edit action', () => {
-      renderSection({ metadata: undefined, loading: true })
-
-      expect(screen.queryByTestId(CATALOG_PLAN_METADATA_ACTION_TEST_ID)).not.toBeInTheDocument()
-    })
-
-    it('WHEN the plan is not loaded and not loading THEN shows no action and no empty state', () => {
+    it('WHEN the plan is not loaded yet THEN shows no action and no empty state', () => {
       renderSection({ metadata: undefined })
 
       expect(screen.queryByTestId(CATALOG_PLAN_METADATA_ACTION_TEST_ID)).not.toBeInTheDocument()
-      expect(screen.queryByText('No metadata have been added yet')).not.toBeInTheDocument()
+      expect(screen.queryByTestId(GENERIC_PLACEHOLDER_TEST_ID)).not.toBeInTheDocument()
     })
 
     it('WHEN the query failed THEN shows no action and no endless skeleton', () => {
@@ -135,26 +122,15 @@ describe('CatalogPlanMetadataSection', () => {
 
       expect(container.querySelectorAll('.animate-pulse')).toHaveLength(0)
       expect(screen.queryByTestId(CATALOG_PLAN_METADATA_ACTION_TEST_ID)).not.toBeInTheDocument()
-      expect(screen.queryByText('No metadata have been added yet')).not.toBeInTheDocument()
-    })
-
-    it('WHEN loading THEN does not render the pairs it already holds with an action', () => {
-      renderSection({ metadata: buildPairs(2), loading: true })
-
-      expect(screen.queryByTestId(CATALOG_PLAN_METADATA_ACTION_TEST_ID)).not.toBeInTheDocument()
+      expect(screen.queryByTestId(GENERIC_PLACEHOLDER_TEST_ID)).not.toBeInTheDocument()
     })
   })
 
   describe('GIVEN no metadata', () => {
-    it('THEN renders the empty state under the Key and Value headers', async () => {
+    it('THEN renders the empty state', async () => {
       renderSection({ metadata: [] })
 
-      expect(await screen.findByText('No metadata have been added yet')).toBeInTheDocument()
-      expect(
-        screen.getByText('Metadata defined on this plan will appear here.'),
-      ).toBeInTheDocument()
-      expect(screen.getByText('Key')).toBeInTheDocument()
-      expect(screen.getByText('Value')).toBeInTheDocument()
+      expect(await screen.findByTestId(GENERIC_PLACEHOLDER_TEST_ID)).toBeInTheDocument()
     })
 
     it('THEN shows the Add metadata action', async () => {
@@ -179,7 +155,7 @@ describe('CatalogPlanMetadataSection', () => {
       expect(screen.getByText('eu')).toBeInTheDocument()
       expect(screen.getByText('tier')).toBeInTheDocument()
       expect(screen.getByText('-')).toBeInTheDocument()
-      expect(screen.queryByText('No metadata have been added yet')).not.toBeInTheDocument()
+      expect(screen.queryByTestId(GENERIC_PLACEHOLDER_TEST_ID)).not.toBeInTheDocument()
     })
 
     it('THEN shows the Edit metadata action', async () => {
@@ -363,7 +339,7 @@ describe('CatalogPlanMetadataSection', () => {
 
   describe('GIVEN the plan is loading', () => {
     it('THEN renders skeletons for the title and the table rows', () => {
-      const { container } = renderSection({ metadata: undefined, loading: true })
+      const { container } = renderSection({ metadata: undefined })
 
       expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0)
       expect(screen.queryByText('Metadata')).not.toBeInTheDocument()
@@ -428,7 +404,7 @@ describe('CatalogPlanMetadataSection', () => {
 
       expect(await screen.findByText('key_21')).toBeInTheDocument()
       expect(screen.getByText('key_30')).toBeInTheDocument()
-      expect(screen.getByText('21-30 of 30 results')).toBeInTheDocument()
+      expect(screen.queryByText('key_20')).not.toBeInTheDocument()
       await waitFor(() =>
         expect(testMockNavigateFn).toHaveBeenCalledWith({ search: 'page=2' }, { replace: true }),
       )
@@ -527,6 +503,28 @@ describe('CatalogPlanMetadataSection', () => {
       expect(await save({ metadata: pairs })).toBe(false)
       expect(addToast).toHaveBeenCalledTimes(1)
       expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'danger' }))
+    })
+
+    it('WHEN the API answers forbidden THEN keeps the drawer open with the error toast', async () => {
+      const pairs = [{ key: 'a', value: 'b' }]
+
+      renderSection({
+        metadata: [],
+        mocks: [
+          buildMutationMock(pairs, {
+            data: { updateCatalogPlan: null },
+            errors: [new GraphQLError('Forbidden', { extensions: { code: 'forbidden' } })],
+          }),
+        ],
+      })
+
+      expect(await save({ metadata: pairs })).toBe(false)
+      expect(addToast).toHaveBeenCalledTimes(1)
+      expect(addToast).toHaveBeenCalledWith({
+        severity: 'danger',
+        message:
+          'Something went wrong. Please refresh the page or contact us if the error persists.',
+      })
     })
 
     it('WHEN the API answers unprocessable_entity THEN keeps the drawer open with the error toast', async () => {

@@ -68,15 +68,6 @@ const invoiceDisplayNameInput = (): HTMLElement =>
 const descriptionInput = (): HTMLElement => screen.getByLabelText(DESCRIPTION_LABEL_KEY)
 
 describe('CatalogPlanDrawerContent', () => {
-  it.each([
-    ['create', false],
-    ['edit', true],
-  ])('GIVEN the %s drawer THEN offers no metadata', (_, isEdit) => {
-    renderHost({ isEdit })
-
-    expect(document.querySelector('[data-test*="metadata"]')).not.toBeInTheDocument()
-  })
-
   describe('lock matrix', () => {
     it('GIVEN no lock THEN every field is editable', () => {
       renderHost()

@@ -13,12 +13,10 @@ import {
 
 export const ADD_ITEM_METADATA_DRAWER_ROW_TEST_ID = 'add-item-metadata-drawer-row'
 
-const MAX_COUNT_ERROR_KEY = 'text_1796053200138uj11ayu2c83'
-
 interface ItemMetadataDrawerContentExtraProps {
   // Owner-specific copy, e.g. "Store custom key-value pairs on this plan."
   description: string
-  title?: string
+  title: string
   tableLabel?: string
   keyPlaceholder?: string
   valuePlaceholder?: string
@@ -27,6 +25,7 @@ interface ItemMetadataDrawerContentExtraProps {
 
 const itemMetadataDrawerContentDefaultProps: ItemMetadataDrawerContentExtraProps = {
   description: '',
+  title: '',
 }
 
 export const ItemMetadataDrawerContent = withForm({
@@ -45,10 +44,7 @@ export const ItemMetadataDrawerContent = withForm({
 
     return (
       <CenteredPage.SectionWrapper>
-        <CenteredPage.PageTitle
-          title={title ?? translate('text_63fcc3218d35b9377840f59b')}
-          description={description}
-        />
+        <CenteredPage.PageTitle title={title} description={description} />
 
         <CenteredPage.PageSection>
           {!!tableLabel && (
@@ -71,7 +67,6 @@ export const ItemMetadataDrawerContent = withForm({
             keyPlaceholder={keyPlaceholder}
             valuePlaceholder={valuePlaceholder}
             removeRowTooltip={removeRowTooltip}
-            maxCountError={translate(MAX_COUNT_ERROR_KEY, { max: MAX_ITEM_METADATA_COUNT })}
           />
         </CenteredPage.PageSection>
       </CenteredPage.SectionWrapper>

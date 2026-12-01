@@ -7,7 +7,7 @@ import {
   CatalogPlanOverviewSectionsEnum,
 } from '~/core/constants/tabsOptions'
 import { CATALOG_PLAN_DETAILS_ROUTE, useNavigate } from '~/core/router'
-import { CurrencyEnum } from '~/generated/graphql'
+import { CatalogPlanMetadataForSectionFragment, CurrencyEnum } from '~/generated/graphql'
 import { usePermissions } from '~/hooks/usePermissions'
 
 import { CatalogPlanMetadataSection } from './CatalogPlanMetadataSection'
@@ -20,7 +20,7 @@ const isOverviewSection = (value?: string): value is CatalogPlanOverviewSections
 
 type CatalogPlanDetailsOverviewComponentProps = {
   currency: CurrencyEnum | undefined
-  metadata?: Array<{ key: string; value?: string | null }>
+  metadata?: NonNullable<CatalogPlanMetadataForSectionFragment['metadata']>
   rateCardsCount?: number
   loading?: boolean
   hasError?: boolean
@@ -68,7 +68,6 @@ export const CatalogPlanDetailsOverview = ({
         <CatalogPlanMetadataSection
           catalogPlanId={catalogPlanId}
           metadata={metadata}
-          loading={loading}
           hasError={hasError}
         />
       )

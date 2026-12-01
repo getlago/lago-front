@@ -4,7 +4,8 @@ import { z } from 'zod'
 
 import { Button } from '~/components/designSystem/Button'
 import { useFormDrawer } from '~/components/drawers/useDrawer'
-import { MetadataErrorsEnum, zodMetadataSchema } from '~/formValidation/metadataSchema'
+import { scrollToFirstInputError } from '~/core/form/scrollToFirstInputError'
+import { zodMetadataSchema } from '~/formValidation/metadataSchema'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 
@@ -13,7 +14,6 @@ import {
   ITEM_METADATA_KEY_MAX_LENGTH,
   ITEM_METADATA_VALUE_MAX_LENGTH,
   type ItemMetadataFormValues,
-  MAX_ITEM_METADATA_COUNT,
 } from './constants'
 import { ItemMetadataDrawerContent } from './ItemMetadataDrawerContent'
 import { useDeleteAllMetadataDialog } from './useDeleteAllMetadataDialog'
@@ -26,10 +26,7 @@ export const ITEM_METADATA_DRAWER_DELETE_ALL_TEST_ID = 'item-metadata-drawer-del
 const ITEM_METADATA_FORM_ID = 'item-metadata-drawer-form'
 
 const itemMetadataSchema = z.object({
-  metadata: zodMetadataSchema(ITEM_METADATA_VALUE_MAX_LENGTH, ITEM_METADATA_KEY_MAX_LENGTH).max(
-    MAX_ITEM_METADATA_COUNT,
-    MetadataErrorsEnum.maxCount,
-  ),
+  metadata: zodMetadataSchema(ITEM_METADATA_VALUE_MAX_LENGTH, ITEM_METADATA_KEY_MAX_LENGTH),
 })
 
 export type ItemMetadataDrawerCopy = {
@@ -44,7 +41,7 @@ export type ItemMetadataDrawerCopy = {
 
 export type OpenItemMetadataDrawerOptions = { appendEmptyRow?: boolean }
 
-type UseItemMetadataDrawerProps = {
+export type UseItemMetadataDrawerProps = {
   description: string
   copy?: ItemMetadataDrawerCopy
   onSave: (values: ItemMetadataFormValues) => void | boolean | Promise<void | boolean>
@@ -73,6 +70,9 @@ export const useItemMetadataDrawer = ({
     validators: {
       onDynamic: itemMetadataSchema,
     },
+    onSubmitInvalid: ({ formApi }) => {
+      scrollToFirstInputError(ITEM_METADATA_FORM_ID, formApi.state.errorMap.onDynamic || {})
+    },
     onSubmit: async ({ value }) => {
       const result = await onSave(value)
 
@@ -92,8 +92,6 @@ export const useItemMetadataDrawer = ({
       : translate('text_17295436903260tlyb1gp1i7')
     const showDelete = !isAddMode && !!onDelete
 
-    // The dialog's action button shows its loading state while the deletion
-    // runs; the drawer only closes once it settles.
     const handleDelete = (): void =>
       openDeleteAllMetadataDialog({
         onConfirm: async () => {
@@ -107,7 +105,6 @@ export const useItemMetadataDrawer = ({
 
     void drawer.open({
       title,
-      // Closing is handled in the form's onSubmit (stay open on a failed save)
       form: { id: ITEM_METADATA_FORM_ID, submit: form.handleSubmit },
       closeOnSubmitSuccess: false,
       cancelOrCloseText: 'cancel',
@@ -116,7 +113,6 @@ export const useItemMetadataDrawer = ({
       onEntered: (container) => {
         if (!focusLastKeyInputRef.current) return
 
-        // "Add" intent: focus the key input of the ready-to-type row
         const keyInputs = container.querySelectorAll<HTMLInputElement>('input[id$=".key"]')
 
         keyInputs[keyInputs.length - 1]?.focus()
@@ -157,7 +153,6 @@ export const useItemMetadataDrawer = ({
     opts?: OpenItemMetadataDrawerOptions,
   ): void => {
     isAddModeRef.current = !values?.metadata?.length
-    // Focus the empty row on "Add" intent (empty drawer or appended row)
     focusLastKeyInputRef.current = isAddModeRef.current || !!opts?.appendEmptyRow
 
     if (values?.metadata?.length) {
@@ -169,7 +164,6 @@ export const useItemMetadataDrawer = ({
 
       form.reset({ metadata: rows }, { keepDefaultValues: true })
     } else {
-      // Seed one empty row so the user can start typing right away
       form.reset({ metadata: [{ key: '', value: '' }] }, { keepDefaultValues: true })
     }
 

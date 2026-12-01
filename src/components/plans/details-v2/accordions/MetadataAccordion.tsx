@@ -56,7 +56,6 @@ export const MetadataAccordion = ({
     metadata: metadata.map(({ key, value }) => ({ key, value: value || '' })),
   })
 
-  // "Add" opens with a ready-to-type empty row appended; "Edit" opens as-is.
   const openAddDrawer = (): void => openDrawer(currentDrawerValues(), { appendEmptyRow: true })
 
   const openEditDrawer = (): void => openDrawer(currentDrawerValues())

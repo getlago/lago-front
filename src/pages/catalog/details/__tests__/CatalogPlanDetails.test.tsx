@@ -1,6 +1,7 @@
 import { ApolloClient, useApolloClient } from '@apollo/client'
 import { act, render as rtlRender, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ComponentProps } from 'react'
 
 import { MainHeader } from '~/components/MainHeader/MainHeader'
 import { useMainHeaderReader } from '~/components/MainHeader/MainHeaderContext'
@@ -18,7 +19,10 @@ import {
 import { TMembershipPermissions } from '~/hooks/usePermissions'
 import { AllTheProviders, testMockNavigateFn, TestMocksType } from '~/test-utils'
 
+import CatalogPlanActivityLogs from '../CatalogPlanActivityLogs'
+import type { CatalogPlanContracts } from '../CatalogPlanContracts'
 import CatalogPlanDetails from '../CatalogPlanDetails'
+import type { CatalogPlanDetailsOverview } from '../CatalogPlanDetailsOverview'
 
 const EDIT_PLAN_KEY = 'text_1789030049528hmelti5lsxj'
 const DELETE_PLAN_KEY = 'text_1789030049528pjeaakmg1nc'
@@ -57,10 +61,7 @@ jest.mock('../CatalogPlanDetailsOverview', () => ({
   CatalogPlanDetailsOverview: ({
     metadata,
     hasError,
-  }: {
-    metadata?: unknown[]
-    hasError?: boolean
-  }) => (
+  }: ComponentProps<typeof CatalogPlanDetailsOverview>) => (
     <div
       data-test="overview-tab"
       data-metadata-count={metadata?.length}
@@ -72,7 +73,7 @@ jest.mock('../CatalogPlanDetailsOverview', () => ({
 const mockContractsProps = jest.fn()
 
 jest.mock('../CatalogPlanContracts', () => ({
-  CatalogPlanContracts: (props: Record<string, unknown>) => {
+  CatalogPlanContracts: (props: ComponentProps<typeof CatalogPlanContracts>) => {
     mockContractsProps(props)
     return <div data-test="contracts-tab" />
   },
@@ -82,7 +83,7 @@ const mockActivityLogsProps = jest.fn()
 
 jest.mock('../CatalogPlanActivityLogs', () => ({
   __esModule: true,
-  default: (props: Record<string, unknown>) => {
+  default: (props: ComponentProps<typeof CatalogPlanActivityLogs>) => {
     mockActivityLogsProps(props)
     return <div data-test="activity-logs-tab" />
   },

@@ -1,11 +1,15 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ComponentProps } from 'react'
 
 import { CatalogPlanOverviewSectionsEnum } from '~/core/constants/tabsOptions'
 import { CurrencyEnum } from '~/generated/graphql'
 import { AllTheProviders } from '~/test-utils'
 
 import { CatalogPlanDetailsOverview } from '../CatalogPlanDetailsOverview'
+import type { CatalogPlanMetadataSection } from '../CatalogPlanMetadataSection'
+import type { CatalogPlanOverviewNav } from '../CatalogPlanOverviewNav'
+import type { CatalogPlanOverviewSection } from '../CatalogPlanOverviewSection'
 
 const mockParams = { catalogPlanId: 'plan-1', section: undefined as string | undefined }
 const mockNavigate = jest.fn()
@@ -37,7 +41,9 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
 // Captures the prop passed down instead of rendering the real section, so the
 // test can trigger it directly rather than reaching through its own markup.
 jest.mock('../CatalogPlanOverviewSection', () => ({
-  CatalogPlanOverviewSection: ({ onAssignRateCard }: { onAssignRateCard?: () => void }) => (
+  CatalogPlanOverviewSection: ({
+    onAssignRateCard,
+  }: ComponentProps<typeof CatalogPlanOverviewSection>) => (
     <div data-test="plan-overview-section">
       {onAssignRateCard && (
         <button data-test="assign-rate-card" onClick={onAssignRateCard}>
@@ -59,20 +65,13 @@ jest.mock('../CatalogPlanMetadataSection', () => ({
   CatalogPlanMetadataSection: ({
     catalogPlanId,
     metadata,
-    loading,
     hasError,
-  }: {
-    catalogPlanId: string
-    metadata?: unknown[]
-    loading?: boolean
-    hasError?: boolean
-  }) => (
+  }: ComponentProps<typeof CatalogPlanMetadataSection>) => (
     <div
       data-test="metadata-section"
       data-plan-id={catalogPlanId}
       data-count={metadata?.length}
       data-loaded={String(metadata !== undefined)}
-      data-loading={String(loading)}
       data-has-error={String(hasError)}
     />
   ),
@@ -84,12 +83,7 @@ jest.mock('../CatalogPlanOverviewNav', () => ({
     metadataCount,
     rateCardsCount,
     loading,
-  }: {
-    activeSection: string
-    metadataCount?: number
-    rateCardsCount?: number
-    loading?: boolean
-  }) => (
+  }: ComponentProps<typeof CatalogPlanOverviewNav>) => (
     <div
       data-test="nav"
       data-active={activeSection}
@@ -204,7 +198,6 @@ describe('CatalogPlanDetailsOverview', () => {
     const section = screen.getByTestId('metadata-section')
 
     expect(section).toHaveAttribute('data-loaded', 'false')
-    expect(section).toHaveAttribute('data-loading', 'true')
     expect(section).toHaveAttribute('data-has-error', 'true')
     expect(screen.getByTestId('nav')).not.toHaveAttribute('data-metadata-count')
   })
