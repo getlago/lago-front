@@ -159,7 +159,8 @@ const GovernanceEntityCreatedAtCell = ({
   )
 }
 
-export const GOVERNANCE_ENTITIES_TABLE_NAME = 'governance-settings-entities'
+const GOVERNANCE_ENTITIES_TABLE_NAME = 'governance-settings-entities'
+
 export const GOVERNANCE_ENTITIES_TABLE_TEST_ID = `table-${GOVERNANCE_ENTITIES_TABLE_NAME}`
 export const GOVERNANCE_ENTITY_EDIT_ACTION_TEST_ID = 'governance-entity-edit-action'
 export const GOVERNANCE_ENTITY_DELETE_ACTION_TEST_ID = 'governance-entity-delete-action'

@@ -458,22 +458,14 @@ const AlertForm = () => {
         onSubmit={handleSubmit}
         data-test={SUBSCRIPTION_ALERT_FORM_TEST_ID}
       >
-        <CenteredPage.Header>
-          <div className="flex gap-3">
-            <Typography variant="bodyHl" color="textSecondary" noWrap>
-              {translate(
-                isEdition ? 'text_1746623860224seuc6r7gdlc' : 'text_1746623860224049f02r3xcf',
-              )}
-            </Typography>
-            <Chip size="small" label={translate('text_65d8d71a640c5400917f8a13')} />
-          </div>
-          <Button
-            variant="quaternary"
-            icon="close"
-            onClick={onAbort}
-            data-test={CLOSE_SUBSCRIPTION_ALERT_BUTTON_TEST_ID}
-          />
-        </CenteredPage.Header>
+        <CenteredPage.Header
+          title={translate(
+            isEdition ? 'text_1746623860224seuc6r7gdlc' : 'text_1746623860224049f02r3xcf',
+          )}
+          badge={<Chip size="small" label={translate('text_65d8d71a640c5400917f8a13')} />}
+          onClose={onAbort}
+          closeButtonProps={{ 'data-test': CLOSE_SUBSCRIPTION_ALERT_BUTTON_TEST_ID }}
+        />
 
         <CenteredPage.Container>
           {isLoading && <FormLoadingSkeleton id={SUBSCRIPTION_ALERT_FORM_ID} />}

@@ -227,12 +227,10 @@ const CreateQuote = (): JSX.Element => {
           className="flex size-full min-h-full flex-col overflow-auto"
           onSubmit={handleSubmit}
         >
-          <CenteredPage.Header>
-            <Typography variant="bodyHl" color="textSecondary" noWrap>
-              {translate('text_1776330750402hykqn73y0j4')}
-            </Typography>
-            <Button variant="quaternary" icon="close" onClick={handleClose} />
-          </CenteredPage.Header>
+          <CenteredPage.Header
+            title={translate('text_1776330750402hykqn73y0j4')}
+            onClose={handleClose}
+          />
 
           <CenteredPage.Container>
             <CenteredPage.SectionWrapper>

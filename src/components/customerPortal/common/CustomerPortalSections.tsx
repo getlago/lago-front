@@ -9,6 +9,8 @@ import { Typography } from '~/components/designSystem/Typography'
 import { PremiumIntegrationTypeEnum } from '~/generated/graphql'
 import Logo from '~/public/images/logo/lago-logo-grey.svg'
 
+import { usePortalDocumentTitle } from './usePortalDocumentTitle'
+
 export const CUSTOMER_PORTAL_SECTIONS_TEST_ID = 'customer-portal-sections'
 export const CUSTOMER_PORTAL_SECTIONS_POWERED_BY_TEST_ID = 'customer-portal-sections-powered-by'
 
@@ -16,6 +18,8 @@ const CustomerPortalSections = () => {
   const { translate } = useCustomerPortalTranslate()
 
   const { data: portalData } = useCustomerPortalData()
+
+  usePortalDocumentTitle()
 
   const { viewWallet, viewSubscription, viewEditInformation } = useCustomerPortalNavigation()
 

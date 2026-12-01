@@ -3,7 +3,7 @@ import camelCase from 'lodash/camelCase'
 
 import { CopyToProductionItemTypeEnum, LagoApiError } from '~/generated/graphql'
 
-export const PARENT_MISSING_CODE = 'copy_to_production_parent_missing'
+const PARENT_MISSING_CODE = 'copy_to_production_parent_missing'
 
 const ITEM_UNSUPPORTED_TRANSLATION_KEY = 'text_1795431906433m4kipo8c27k'
 const CUSTOM_AGGREGATION_TRANSLATION_KEY = 'text_1795632118353nbberbjhk7i'

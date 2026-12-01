@@ -96,6 +96,26 @@ rules from memory or from the nearest existing file.
 Before opening any PR, loop or not, run `scripts/pattern-preflight.sh` and
 `scripts/diff-hygiene.sh`, then fix each item or say in the PR why it does not apply.
 
+## Customer-visible changes: whole app, one system
+
+Applies to every agent, inside the loop pipeline or not.
+
+- A ticket's proposed solution is a hypothesis, not the scope. Before coding a
+  customer-visible change, walk `.agents/docs/app-surfaces.md` and mark each surface
+  covered or out of scope, with the reason, in the PR body. A surface with an intended
+  difference (the customer portal's own branding) is listed, not silently skipped.
+- Existing mechanism first: search the design system, shared hooks and global layers
+  (Apollo error link, toast layer, router wrappers) before writing a component, hook or
+  util; reuse or extend, never duplicate.
+- One policy, one module: format, sanitizing, fallbacks and env rules for a concern live
+  in a single place; each surface only supplies its inputs, and an intended per-surface
+  difference is a parameter of that module, not a second copy of it.
+- When forgetting is the risk, make it a type or lint error (a required prop) rather
+  than a rule someone has to remember.
+- Prefer the framework's guarantees. Global counters, `queueMicrotask` or timers used to
+  sequence React lifecycles mean the model is wrong: redesign it before patching it.
+- Test the transitions between surfaces (A to B to A), not each surface alone.
+
 ## Cypress e2e tests
 
 - Authenticated navigation goes through `cy.visitApp(path)`, not `cy.visit(path)`.
@@ -134,6 +154,7 @@ automatically into every session (bare `@` reference, not backtick-wrapped):
 Read these on demand when working on the relevant area (backtick-wrapped so they
 are referenced, not auto-loaded):
 
+- **App surfaces (customer-visible changes)**: `@.agents/docs/app-surfaces.md`
 - **Folder architecture**: `@.agents/docs/folder-architecture.md`
 - **Coding styleguide (Notion mirror)**: `@.agents/docs/frontend-coding-styleguide.md`
 - **Library documentation**: `@.agents/docs/documentation.md`

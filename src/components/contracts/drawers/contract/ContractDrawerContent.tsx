@@ -62,7 +62,7 @@ gql`
   }
 `
 
-export const CONTRACT_DRAWER_EXTERNAL_ID_INPUT_TEST_ID = 'contract-drawer-external-id-input'
+const CONTRACT_DRAWER_EXTERNAL_ID_INPUT_TEST_ID = 'contract-drawer-external-id-input'
 
 type ContractDrawerSectionsExtraProps = {
   seededCustomer?: ContractDrawerCustomer

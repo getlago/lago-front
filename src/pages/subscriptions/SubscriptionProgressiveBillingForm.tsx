@@ -283,18 +283,11 @@ const SubscriptionProgressiveBillingForm = () => {
             await handleSubmit(e)
           }}
         >
-          <CenteredPage.Header>
-            <Typography variant="bodyHl" color="textSecondary" noWrap>
-              {translate('text_1738071730498edit4pb8hzw')}
-            </Typography>
-
-            <Button
-              data-test={PROGRESSIVE_BILLING_CLOSE_BUTTON_TEST_ID}
-              icon="close"
-              variant="quaternary"
-              onClick={handleAbort}
-            />
-          </CenteredPage.Header>
+          <CenteredPage.Header
+            title={translate('text_1738071730498edit4pb8hzw')}
+            onClose={handleAbort}
+            closeButtonProps={{ 'data-test': PROGRESSIVE_BILLING_CLOSE_BUTTON_TEST_ID }}
+          />
 
           <CenteredPage.Container>
             {subscriptionLoading && <FormLoadingSkeleton id="progressive-billing-form-skeleton" />}

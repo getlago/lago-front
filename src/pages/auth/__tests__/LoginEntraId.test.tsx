@@ -30,10 +30,6 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
   }),
 }))
 
-jest.mock('~/hooks/ui/useShortcuts', () => ({
-  useShortcuts: jest.fn(),
-}))
-
 jest.mock('~/core/apolloClient', () => ({
   ...jest.requireActual('~/core/apolloClient'),
   hasDefinedGQLError: jest.fn(),
