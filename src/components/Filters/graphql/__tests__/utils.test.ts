@@ -43,6 +43,7 @@ import {
   filterWithoutProductValue,
   InvoiceFiltersHiddenForProductCatalog,
 } from '~/components/Filters/presentation/types'
+import { ResourceTypeEnum } from '~/generated/graphql'
 import { TranslateFunc } from '~/hooks/core/useInternationalization'
 
 describe('Filters utils', () => {
@@ -390,6 +391,21 @@ describe('Filters utils', () => {
       const result = formatActiveFilterValueDisplay(AvailableFiltersEnum.currency, 'USD')
 
       expect(result).toBe('USD')
+    })
+    it('should format active filter resource type values with translated labels', () => {
+      const translations: Record<string, string> = {
+        text_1791921974803v4u3b2dekrv: 'Plan rate card',
+        text_1796116810319xoxy435q3jd: 'Contract wallet',
+      }
+      const translate = ((key: string) => translations[key] || key) as TranslateFunc
+
+      const result = formatActiveFilterValueDisplay(
+        AvailableFiltersEnum.resourceTypes,
+        `${ResourceTypeEnum.ContractWallet},${ResourceTypeEnum.PlanRateCard}`,
+        translate,
+      )
+
+      expect(result).toBe('Contract wallet, Plan rate card')
     })
     it('should format active filter customerExternalId value display', () => {
       const result = formatActiveFilterValueDisplay(
