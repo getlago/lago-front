@@ -53,8 +53,8 @@ export const mapFromFormToApi = (values: BillableMetricFormValues): CreateBillab
   fieldName: values.fieldName,
   recurring: values.recurring,
   filters: values.filters.map((filter) => ({
-    key: filter.key,
-    values: filter.values.map(({ value }) => value),
+    key: filter.key.trim(),
+    values: filter.values.map(({ value }) => value.trim()),
   })),
   roundingFunction: values.roundingFunction,
   // Without a function the precision input is hidden, so sending it would store a
