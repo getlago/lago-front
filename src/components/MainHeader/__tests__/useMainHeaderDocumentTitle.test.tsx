@@ -11,6 +11,12 @@ jest.mock('~/core/utils/appEnv', () => ({
   isProductionAppEnv: () => true,
 }))
 
+jest.mock('~/hooks/useOrganizationInfos', () => ({
+  useOrganizationInfos: () => ({
+    organization: { name: 'Org' },
+  }),
+}))
+
 const BASE_TITLE = 'Lago'
 
 const build = (
@@ -206,7 +212,7 @@ type TitleHostProps = { viewName: string; viewNameLoading?: boolean }
 
 const TitleHost: FC<TitleHostProps> = ({ viewName, viewNameLoading }) => (
   <>
-    <MainHeader organizationName="Org" />
+    <MainHeader />
     <MainHeader.Configure
       breadcrumb={[{ label: 'Customers', path: '/customers' }]}
       entity={{ viewName, viewNameLoading }}

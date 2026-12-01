@@ -27,8 +27,8 @@ import {
   useOktaAcceptInviteMutation,
 } from '~/generated/graphql'
 import { useIsAuthenticated } from '~/hooks/auth/useIsAuthenticated'
-import { useDocumentTitle } from '~/hooks/core/useDocumentTitle'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { Card, Page, StyledLogo, Subtitle, Title } from '~/styles/auth'
 
@@ -193,7 +193,7 @@ const Invitation = () => {
     return translate('text_664c90c9b2b6c2012aa50bcd', { orgnisationName: invite.organization.name })
   }
 
-  useDocumentTitle(getPageTitle())
+  useAppDocumentTitle([getPageTitle()])
 
   // Land on the organization of the invitation. Without it the home page would resolve the last
   // used organization, which is not the one that was just joined.

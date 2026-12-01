@@ -7,8 +7,8 @@ import { Spinner } from '~/components/designSystem/Spinner'
 import { Typography } from '~/components/designSystem/Typography'
 import { logOut } from '~/core/apolloClient'
 import { HOME_ROUTE, useNavigate } from '~/core/router'
-import { useDocumentTitle } from '~/hooks/core/useDocumentTitle'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { useNeedsOrganization } from '~/hooks/useNeedsOrganization'
 import { Card, Page, StyledLogo, Title } from '~/styles/auth'
@@ -22,7 +22,7 @@ import {
 const CreateOrganization = (): JSX.Element => {
   const { translate } = useInternationalization()
 
-  useDocumentTitle(translate('text_660bf95c75dd928ced0ecb04'))
+  useAppDocumentTitle([translate('text_660bf95c75dd928ced0ecb04')])
 
   const client = useApolloClient()
   const navigate = useNavigate()

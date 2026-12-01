@@ -15,6 +15,7 @@ import { REDIRECT_AFTER_LOGIN_LS_KEY } from '~/core/utils/localStorageKeys'
 import { CurrentUserInfosFragment } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useLocationHistory } from '~/hooks/core/useLocationHistory'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import ErrorImage from '~/public/images/maneki/error.svg'
 
@@ -114,14 +115,15 @@ const Forbidden = () => {
     }
   }
 
+  const placeholderProps = getPlaceholderProps()
+
+  useAppDocumentTitle([placeholderProps.title])
+
   if (loading && !currentUser) return <Spinner />
 
   return (
     <div className="flex h-screen w-screen">
-      <GenericPlaceholder
-        image={<ErrorImage width="136" height="104" />}
-        {...getPlaceholderProps()}
-      />
+      <GenericPlaceholder image={<ErrorImage width="136" height="104" />} {...placeholderProps} />
     </div>
   )
 }
