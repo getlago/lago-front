@@ -1,6 +1,11 @@
 import { gql } from '@apollo/client'
 
-import { useExportFinanceAssistantResultMutation } from '~/generated/graphql'
+import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
+import {
+  ExportFinanceAssistantResultMutation,
+  LagoApiError,
+  useExportFinanceAssistantResultMutation,
+} from '~/generated/graphql'
 
 gql`
   mutation exportFinanceAssistantResult($input: ExportFinanceAssistantResultInput!) {
@@ -11,13 +16,33 @@ gql`
   }
 `
 
-export const useExportFinanceAssistant = () => {
-  const [exportFinanceAssistantResult, { loading }] = useExportFinanceAssistantResultMutation()
+type ExportResult = ExportFinanceAssistantResultMutation['exportFinanceAssistantResult']
 
-  const exportResult = async (messageId: string) => {
-    const { data } = await exportFinanceAssistantResult({
+type UseExportFinanceAssistantReturn = {
+  exportResult: (messageId: string) => Promise<ExportResult | undefined>
+  loading: boolean
+}
+
+export const useExportFinanceAssistant = (): UseExportFinanceAssistantReturn => {
+  const [exportFinanceAssistantResult, { loading }] = useExportFinanceAssistantResultMutation({
+    context: {
+      silentErrorCodes: [LagoApiError.ExportUnavailable, LagoApiError.ExportExpired],
+    },
+  })
+
+  const exportResult = async (messageId: string): Promise<ExportResult | undefined> => {
+    const { data, errors } = await exportFinanceAssistantResult({
       variables: { input: { messageId } },
     })
+
+    if (
+      hasDefinedGQLError('ExportUnavailable', errors) ||
+      hasDefinedGQLError('ExportExpired', errors)
+    ) {
+      addToast({ severity: 'danger', translateKey: 'text_1782899568265bph7iv6nops' })
+
+      return undefined
+    }
 
     const result = data?.exportFinanceAssistantResult
 
