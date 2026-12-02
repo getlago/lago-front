@@ -26,9 +26,17 @@ jobs:
           ref: ${{ github.event.inputs.api_branch }}
           path: api
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.0.0
+
       - name: Build API local image
-        run: |
-          docker build -t getlago/api:ci ./api
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: ./api
+          tags: getlago/api:ci
+          load: true
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
 
       - name: Generate API RSA Key
         run: |

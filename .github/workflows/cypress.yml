@@ -3,10 +3,18 @@ name: TestE2E
 on:
   pull_request:
     types: [opened, reopened, review_requested, ready_for_review, synchronize]
+  workflow_dispatch:
+    inputs:
+      api_branch:
+        description: Api Branch
+        required: true
+        default: "main"
 
 jobs:
   cypress-run:
-    if: github.event.pull_request.draft == false
+    # Renovate PRs are already treated as auto-merge-safe; the manual
+    # workflow_dispatch trigger stays available to force a run on one.
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.draft == false && github.actor != 'renovate[bot]')
     name: Run Test E2E
     runs-on: ubuntu-latest
     steps:
@@ -20,13 +28,26 @@ jobs:
           ref: ${{ github.event.inputs.api_branch }}
           path: api
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.0.0
+
       - name: Build Front local image
-        run: |
-          docker build -t getlago/front:ci ./
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: ./
+          tags: getlago/front:ci
+          load: true
+          cache-from: type=gha,scope=front
+          cache-to: type=gha,mode=max,scope=front
 
       - name: Build API local image
-        run: |
-          docker build -t getlago/api:ci ./api
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: ./api
+          tags: getlago/api:ci
+          load: true
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
 
       - name: Generate API RSA Key
         run: |
