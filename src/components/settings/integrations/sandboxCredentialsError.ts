@@ -12,7 +12,7 @@ export const SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE = 'text_1796796054697nsq6hfbn
 
 export const SANDBOX_CREDENTIALS_ERROR_CONTEXT = {
   silentErrorCodes: [LagoApiError.PaymentProviderUnavailableInSandbox],
-  silentErrorDetails: [LagoApiError.SandboxRequiresTestCredentials],
+  silentErrorDetailsAllMatch: [LagoApiError.SandboxRequiresTestCredentials],
 }
 
 type MutationResultWithErrors = {

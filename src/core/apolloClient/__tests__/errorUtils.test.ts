@@ -225,17 +225,55 @@ describe('Test apollo utils', () => {
       expect(result).toBe(false)
     })
 
-    it('should not be silent when only some fields carry a listed detail', () => {
+    it('should be silent when any field carries a listed detail, even mixed with others', () => {
       const result = isSilencedGQLError({
         extensions: extensionsOf({
-          secretKey: ['sandbox_requires_test_credentials'],
+          code: ['value_already_exist'],
           name: ['value_is_invalid'],
         }),
         silentErrorCodes: [],
-        silentErrorDetails: ['sandbox_requires_test_credentials'],
+        silentErrorDetails: ['value_already_exist'],
       })
 
-      expect(result).toBe(false)
+      expect(result).toBe(true)
+    })
+
+    describe('GIVEN silentErrorDetailsAllMatch', () => {
+      it('should be silent when every detail code is listed', () => {
+        const result = isSilencedGQLError({
+          extensions: extensionsOf({ secretKey: ['sandbox_requires_test_credentials'] }),
+          silentErrorCodes: [],
+          silentErrorDetails: [],
+          silentErrorDetailsAllMatch: ['sandbox_requires_test_credentials'],
+        })
+
+        expect(result).toBe(true)
+      })
+
+      it('should not be silent when only some fields carry a listed detail', () => {
+        const result = isSilencedGQLError({
+          extensions: extensionsOf({
+            secretKey: ['sandbox_requires_test_credentials'],
+            name: ['value_is_invalid'],
+          }),
+          silentErrorCodes: [],
+          silentErrorDetails: [],
+          silentErrorDetailsAllMatch: ['sandbox_requires_test_credentials'],
+        })
+
+        expect(result).toBe(false)
+      })
+
+      it('should not be silent when the error has no details', () => {
+        const result = isSilencedGQLError({
+          extensions: extensionsOf(undefined, 'internal_error'),
+          silentErrorCodes: [],
+          silentErrorDetails: [],
+          silentErrorDetailsAllMatch: ['sandbox_requires_test_credentials'],
+        })
+
+        expect(result).toBe(false)
+      })
     })
 
     it('should not be silent when the error has no details', () => {

@@ -173,7 +173,10 @@ describe('sandboxCredentialsError', () => {
           isSilencedGQLError({
             extensions: PROVIDER_UNAVAILABLE_IN_SANDBOX[0].extensions,
             silentErrorCodes: [...SANDBOX_CREDENTIALS_ERROR_CONTEXT.silentErrorCodes],
-            silentErrorDetails: [...SANDBOX_CREDENTIALS_ERROR_CONTEXT.silentErrorDetails],
+            silentErrorDetails: [],
+            silentErrorDetailsAllMatch: [
+              ...SANDBOX_CREDENTIALS_ERROR_CONTEXT.silentErrorDetailsAllMatch,
+            ],
           }),
         ).toBe(true)
       })
