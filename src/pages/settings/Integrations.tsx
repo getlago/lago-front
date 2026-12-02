@@ -172,7 +172,6 @@ const Integrations = () => {
   const { organization, hasFeatureFlag } = useOrganizationInfos()
   const premiumIntegrations = organization?.premiumIntegrations
   const isProductCatalogEnabled = hasFeatureFlag(FeatureFlagEnum.ProductCatalog)
-  const isAgentStorefrontEnabled = hasFeatureFlag(FeatureFlagEnum.AgentStorefront)
   const isX402Enabled = isPremium && hasFeatureFlag(FeatureFlagEnum.X402Payments)
   // `withX402` reads the license and the flag: query once both are known, not once per answer.
   const isWaitingForX402Access = !organization || (isCurrentUserLoading && !currentUser)
@@ -285,7 +284,6 @@ const Integrations = () => {
     isProductCatalogEnabled,
     isX402Enabled,
     hasX402Integration,
-    isAgentStorefrontEnabled,
     hasTaxManagement,
     premiumIntegrations,
     data?.paymentProviders?.collection.map((provider) => provider.__typename),
@@ -599,48 +597,46 @@ const Integrations = () => {
                           fullWidth
                         />
                       )}
-                      {isAgentStorefrontEnabled && (
-                        <Selector
-                          data-test={INTEGRATIONS_AGENT_STOREFRONT_TEST_ID}
-                          fullWidth
-                          title={translate('text_1795083825203aqsrrdi5tii')}
-                          subtitle={translate('text_1795083825204u0cvlpt2mav')}
-                          endContent={getEndContent({
-                            showSparkles: !hasAccessToAgentStorefrontPremiumIntegration,
-                            showConnectedBadge: hasAgentStorefrontIntegration,
-                          })}
-                          hoverActions={getHoverActions(
-                            hasAccessToAgentStorefrontPremiumIntegration &&
-                              hasAgentStorefrontIntegration,
-                            generatePath(AGENT_STOREFRONT_INTEGRATION_ROUTE, {
-                              integrationGroup: IntegrationsTabsOptionsEnum.Lago,
-                            }),
-                          )}
-                          icon={
-                            <Avatar size="big" variant="connector-full">
-                              {<AgentStorefront />}
-                            </Avatar>
+                      <Selector
+                        data-test={INTEGRATIONS_AGENT_STOREFRONT_TEST_ID}
+                        fullWidth
+                        title={translate('text_1795083825203aqsrrdi5tii')}
+                        subtitle={translate('text_1795083825204u0cvlpt2mav')}
+                        endContent={getEndContent({
+                          showSparkles: !hasAccessToAgentStorefrontPremiumIntegration,
+                          showConnectedBadge: hasAgentStorefrontIntegration,
+                        })}
+                        hoverActions={getHoverActions(
+                          hasAccessToAgentStorefrontPremiumIntegration &&
+                            hasAgentStorefrontIntegration,
+                          generatePath(AGENT_STOREFRONT_INTEGRATION_ROUTE, {
+                            integrationGroup: IntegrationsTabsOptionsEnum.Lago,
+                          }),
+                        )}
+                        icon={
+                          <Avatar size="big" variant="connector-full">
+                            {<AgentStorefront />}
+                          </Avatar>
+                        }
+                        onClick={() => {
+                          if (!hasAccessToAgentStorefrontPremiumIntegration) {
+                            void openPremiumWarningDialog({
+                              title: translate('text_661ff6e56ef7e1b7c542b1ea'),
+                              description: translate('text_661ff6e56ef7e1b7c542b1f6'),
+                              mailtoSubject: translate('text_1795083825205440vn60teym'),
+                              mailtoBody: translate('text_1795083825206u05enrn2opg'),
+                            })
+                          } else if (hasAgentStorefrontIntegration || !canCreateIntegration) {
+                            navigate(
+                              generatePath(AGENT_STOREFRONT_INTEGRATION_ROUTE, {
+                                integrationGroup: IntegrationsTabsOptionsEnum.Lago,
+                              }),
+                            )
+                          } else {
+                            openAddAgentStorefrontDialog()
                           }
-                          onClick={() => {
-                            if (!hasAccessToAgentStorefrontPremiumIntegration) {
-                              void openPremiumWarningDialog({
-                                title: translate('text_661ff6e56ef7e1b7c542b1ea'),
-                                description: translate('text_661ff6e56ef7e1b7c542b1f6'),
-                                mailtoSubject: translate('text_1795083825205440vn60teym'),
-                                mailtoBody: translate('text_1795083825206u05enrn2opg'),
-                              })
-                            } else if (hasAgentStorefrontIntegration || !canCreateIntegration) {
-                              navigate(
-                                generatePath(AGENT_STOREFRONT_INTEGRATION_ROUTE, {
-                                  integrationGroup: IntegrationsTabsOptionsEnum.Lago,
-                                }),
-                              )
-                            } else {
-                              openAddAgentStorefrontDialog()
-                            }
-                          }}
-                        />
-                      )}
+                        }}
+                      />
                       {!isProductCatalogEnabled && (
                         <Selector
                           data-test={INTEGRATIONS_NETSUITE_TEST_ID}

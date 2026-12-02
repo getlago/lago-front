@@ -16,7 +16,6 @@ import { STRIPE_INTEGRATION_DETAILS_ROUTE, useNavigate } from '~/core/router'
 import {
   AddStripePaymentProviderInput,
   AddStripeProviderDialogFragment,
-  FeatureFlagEnum,
   LagoApiError,
   PremiumIntegrationTypeEnum,
   StripeIntegrationDetailsFragmentDoc,
@@ -110,12 +109,12 @@ export const useAddStripeDialog = () => {
   const formDialogOpeningDialog = useFormDialogOpeningDialog()
   const { translate } = useInternationalization()
   const navigate = useNavigate()
-  const { hasFeatureFlag, hasOrganizationPremiumAddon } = useOrganizationInfos()
+  const { hasOrganizationPremiumAddon } = useOrganizationInfos()
   const { getDeleteStripeIntegrationDialogProps } = useDeleteStripeIntegrationDialog()
 
-  const isStorefrontEnabled =
-    hasFeatureFlag(FeatureFlagEnum.AgentStorefront) &&
-    hasOrganizationPremiumAddon(PremiumIntegrationTypeEnum.AgentStorefront)
+  const isStorefrontEnabled = hasOrganizationPremiumAddon(
+    PremiumIntegrationTypeEnum.AgentStorefront,
+  )
 
   const dataRef = useRef<OpenAddStripeDialogData | null>(null)
   const successRef = useRef(false)

@@ -130,6 +130,7 @@ let mockOrganizationData:
     PremiumIntegrationTypeEnum.Hubspot,
     PremiumIntegrationTypeEnum.Salesforce,
     PremiumIntegrationTypeEnum.Avalara,
+    PremiumIntegrationTypeEnum.AgentStorefront,
   ],
 }
 
@@ -354,6 +355,7 @@ describe('Integrations', () => {
         PremiumIntegrationTypeEnum.Hubspot,
         PremiumIntegrationTypeEnum.Salesforce,
         PremiumIntegrationTypeEnum.Avalara,
+        PremiumIntegrationTypeEnum.AgentStorefront,
       ],
     }
   })
@@ -479,6 +481,7 @@ describe('Integrations', () => {
           PremiumIntegrationTypeEnum.Hubspot,
           PremiumIntegrationTypeEnum.Salesforce,
           PremiumIntegrationTypeEnum.Avalara,
+          PremiumIntegrationTypeEnum.AgentStorefront,
         ],
       }
 
@@ -718,53 +721,39 @@ describe('Integrations', () => {
   })
 
   describe('GIVEN the agent storefront card', () => {
-    const enableFlags = (...flags: FeatureFlagEnum[]): void => {
-      mockHasFeatureFlag.mockImplementation((flag) => flags.includes(flag))
-    }
-
     const clickAgentStorefrontCard = async (): Promise<void> => {
       const user = userEvent.setup()
 
       await user.click(screen.getByTestId(INTEGRATIONS_AGENT_STOREFRONT_TEST_ID))
     }
 
-    describe('WHEN the agent_storefront feature flag is off', () => {
-      it('THEN should not render the card', async () => {
+    describe('WHEN no feature flag is set on the organization', () => {
+      it('THEN should render the card', async () => {
+        await prepare()
+
+        await waitFor(() => {
+          expect(screen.getByTestId(INTEGRATIONS_AGENT_STOREFRONT_TEST_ID)).toBeInTheDocument()
+        })
+      })
+    })
+
+    describe('WHEN the organization is a product catalog organization', () => {
+      it('THEN should render the card', async () => {
+        mockHasFeatureFlag.mockImplementation((flag) => flag === FeatureFlagEnum.ProductCatalog)
+
         await prepare()
 
         await waitFor(() => {
           expect(screen.getByTestId(INTEGRATIONS_STRIPE_TEST_ID)).toBeInTheDocument()
         })
 
-        expect(screen.queryByTestId(INTEGRATIONS_AGENT_STOREFRONT_TEST_ID)).not.toBeInTheDocument()
-      })
-    })
-
-    describe('WHEN the agent_storefront feature flag is on', () => {
-      it('THEN should render the card', async () => {
-        enableFlags(FeatureFlagEnum.AgentStorefront)
-
-        await prepare()
-
-        await waitFor(() => {
-          expect(screen.getByTestId(INTEGRATIONS_AGENT_STOREFRONT_TEST_ID)).toBeInTheDocument()
-        })
-      })
-
-      it('THEN should still render the card for product catalog organizations', async () => {
-        enableFlags(FeatureFlagEnum.AgentStorefront, FeatureFlagEnum.ProductCatalog)
-
-        await prepare()
-
-        await waitFor(() => {
-          expect(screen.getByTestId(INTEGRATIONS_AGENT_STOREFRONT_TEST_ID)).toBeInTheDocument()
-        })
+        expect(screen.queryByTestId(INTEGRATIONS_NETSUITE_TEST_ID)).not.toBeInTheDocument()
+        expect(screen.getByTestId(INTEGRATIONS_AGENT_STOREFRONT_TEST_ID)).toBeInTheDocument()
       })
     })
 
     describe('WHEN the organization lacks the agent_storefront premium add-on', () => {
       it('THEN should open the premium warning dialog on click', async () => {
-        enableFlags(FeatureFlagEnum.AgentStorefront)
         mockOrganizationData = { premiumIntegrations: [] }
 
         await prepare()
@@ -781,7 +770,6 @@ describe('Integrations', () => {
 
     describe('WHEN the organization has the premium add-on and no connection', () => {
       it('THEN should open the connect dialog on click', async () => {
-        enableFlags(FeatureFlagEnum.AgentStorefront)
         mockOrganizationData = {
           premiumIntegrations: [PremiumIntegrationTypeEnum.AgentStorefront],
         }
@@ -806,7 +794,6 @@ describe('Integrations', () => {
 
       it('THEN should navigate to the storefront connections route instead of opening the connect dialog', async () => {
         mockCanCreateIntegration = false
-        enableFlags(FeatureFlagEnum.AgentStorefront)
         mockOrganizationData = {
           premiumIntegrations: [PremiumIntegrationTypeEnum.AgentStorefront],
         }
@@ -827,7 +814,6 @@ describe('Integrations', () => {
 
     describe('WHEN the organization has the premium add-on and a connection', () => {
       beforeEach(() => {
-        enableFlags(FeatureFlagEnum.AgentStorefront)
         mockOrganizationData = {
           premiumIntegrations: [PremiumIntegrationTypeEnum.AgentStorefront],
         }

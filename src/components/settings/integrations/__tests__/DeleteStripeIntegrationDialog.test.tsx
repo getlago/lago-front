@@ -9,6 +9,7 @@ import {
   GetStripeIntegrationsListDocument,
   IntegrationTypeEnum,
   LagoApiError,
+  PremiumIntegrationTypeEnum,
 } from '~/generated/graphql'
 import { AllTheProviders, render } from '~/test-utils'
 
@@ -17,7 +18,6 @@ import { useDeleteStripeIntegrationDialog } from '../DeleteStripeIntegrationDial
 const mockCentralizedDialogOpen = jest.fn()
 const mockDeleteStripe = jest.fn()
 const mockStorefrontsQuery = jest.fn()
-const mockHasFeatureFlag = jest.fn()
 const mockHasOrganizationPremiumAddon = jest.fn()
 const mockHasPermissions = jest.fn()
 const mockTranslate = jest.fn((key: string) => key)
@@ -41,7 +41,6 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
 
 jest.mock('~/hooks/useOrganizationInfos', () => ({
   useOrganizationInfos: () => ({
-    hasFeatureFlag: mockHasFeatureFlag,
     hasOrganizationPremiumAddon: mockHasOrganizationPremiumAddon,
   }),
 }))
@@ -91,8 +90,10 @@ const USED_BY_STOREFRONT_RESULT = {
 }
 
 const enableStorefront = (isEnabled: boolean): void => {
-  mockHasFeatureFlag.mockReturnValue(isEnabled)
-  mockHasOrganizationPremiumAddon.mockReturnValue(isEnabled)
+  mockHasOrganizationPremiumAddon.mockImplementation(
+    (addon: PremiumIntegrationTypeEnum) =>
+      isEnabled && addon === PremiumIntegrationTypeEnum.AgentStorefront,
+  )
 }
 
 const getProps = (
@@ -150,7 +151,7 @@ describe('useDeleteStripeIntegrationDialog', () => {
   })
 
   describe.each([
-    ['the Agentic Storefront is disabled', false, true],
+    ['the organization lacks the Agentic Storefront add-on', false, true],
     ['the user cannot view integrations', true, false],
   ])('GIVEN %s', (_, isStorefrontEnabled, canViewIntegrations) => {
     describe('WHEN the hook mounts', () => {
