@@ -16,7 +16,6 @@ import { quickbooksMappingDefaultValues } from '../validationSchema'
 const mockRenderedOptions = jest.fn()
 
 // Identity translate so the field label is asserted by its message key.
-// Stable like the real one, which the option lists are memoised on.
 const mockTranslate = (key: string) => key
 
 jest.mock('~/hooks/core/useInternationalization', () => ({

@@ -74,7 +74,7 @@ gql`
   mutation triggerQuickbooksIntegrationTaxCodesRefetch($input: FetchIntegrationTaxCodesInput!) {
     fetchIntegrationTaxCodes(input: $input) {
       collection {
-        ...QuickbooksIntegrationMapItemDrawer
+        id
       }
     }
   }
@@ -177,19 +177,6 @@ export const useQuickbooksIntegrationItems = (
         isRefreshingRef.current = false
       })
   }, [itemType, triggerAccountItemRefetch, triggerItemRefetch, triggerTaxCodeRefetch])
-
-  // A tax code can get a rate in QuickBooks after the last sync, and only a 0% code can be
-  // picked: the drawer syncs the few tax codes each time it opens instead of waiting for a click.
-  // Once per integration and mount, so a new `refresh` identity never syncs again.
-  const syncedTaxCodesIntegrationIdRef = useRef<string | undefined>(undefined)
-
-  useEffect(() => {
-    if (itemType !== IntegrationItemTypeEnum.Tax || !integrationId) return
-    if (syncedTaxCodesIntegrationIdRef.current === integrationId) return
-
-    syncedTaxCodesIntegrationIdRef.current = integrationId
-    refresh()
-  }, [integrationId, itemType, refresh])
 
   return {
     items,

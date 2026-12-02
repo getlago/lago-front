@@ -9,8 +9,6 @@ const TAX_CODE_ERROR_MESSAGES: Record<string, string> = {
 
 export type QuickbooksTaxCodeFieldErrors = Record<string, { message: string; path: string[] }>
 
-// The API refuses a `tax` mapping on a code that is missing or has a rate, on `externalId`:
-// each refusal goes on the field of the billing entity that sent it.
 export const getQuickbooksTaxCodeFieldErrors = (
   errorsPerBillingEntity: Record<string, readonly GraphQLFormattedError[]>,
 ): QuickbooksTaxCodeFieldErrors =>

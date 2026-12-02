@@ -27,8 +27,7 @@ export const toQuickbooksOption = (
 
   if (itemType !== IntegrationItemTypeEnum.Tax || !translate) return option
 
-  // Lago sends its own tax amount on this code. A code with a rate, or with none, would let
-  // QuickBooks compute a second tax: the API refuses it, so the picker does not offer it.
+  // Only a 0% code stops QuickBooks adding its own tax on top of Lago's.
   return {
     ...option,
     description:

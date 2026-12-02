@@ -460,31 +460,22 @@ describe('useQuickbooksIntegrationItems', () => {
   })
 
   describe('GIVEN a tax mapping', () => {
-    describe('WHEN the hook mounts', () => {
-      // A code can get a rate in QuickBooks after the last sync: the drawer syncs on open.
-      it('THEN should sync the tax codes once and list them with their rate', async () => {
-        const syncResult = jest.fn(() => buildTaxCodesRefetchMock().result)
-        const taxCodes = [
-          buildTaxCode('1', 'Lago Tax', 0),
-          buildTaxCode('2', 'VAT', 8.5),
-          buildTaxCode('3', 'Exempt', null),
-        ]
+    const taxCodes = [
+      buildTaxCode('1', 'Lago Tax', 0),
+      buildTaxCode('2', 'VAT', 8.5),
+      buildTaxCode('3', 'Exempt', null),
+    ]
 
+    describe('WHEN the hook mounts', () => {
+      // The mock list holds no tax code sync: one would fail the test.
+      it('THEN should list the tax codes with their rate, without syncing them', async () => {
         const { result } = renderHook(
           () => useQuickbooksIntegrationItems(MappingTypeEnum.Tax, INTEGRATION_ID),
-          {
-            wrapper: createWrapper([
-              buildGetItemsMock({ itemType: 'tax' }, taxCodes),
-              { ...buildTaxCodesRefetchMock(), newData: syncResult, maxUsageCount: 2 },
-              buildGetItemsMock({ itemType: 'tax' }, taxCodes),
-            ]),
-          },
+          { wrapper: createWrapper([buildGetItemsMock({ itemType: 'tax' }, taxCodes)]) },
         )
 
         await waitFor(() => expect(result.current.items).toHaveLength(3))
-        await waitFor(() => expect(result.current.isLoading).toBe(false))
 
-        expect(syncResult).toHaveBeenCalledTimes(1)
         expect(
           result.current.items.map(({ label, description, disabled }) => ({
             label,
@@ -498,19 +489,30 @@ describe('useQuickbooksIntegrationItems', () => {
         ])
       })
     })
-  })
 
-  describe('GIVEN an item mapping', () => {
-    describe('WHEN the hook mounts', () => {
-      // The mock list holds no tax code sync: one would fail the test.
-      it('THEN should not sync the tax codes', async () => {
+    describe('WHEN refresh is called', () => {
+      it('THEN should sync the tax codes', async () => {
+        const syncResult = jest.fn(() => buildTaxCodesRefetchMock().result)
+
         const { result } = renderHook(
-          () => useQuickbooksIntegrationItems(MappingTypeEnum.FallbackItem, INTEGRATION_ID),
-          { wrapper: createWrapper([buildGetItemsMock()]) },
+          () => useQuickbooksIntegrationItems(MappingTypeEnum.Tax, INTEGRATION_ID),
+          {
+            wrapper: createWrapper([
+              buildGetItemsMock({ itemType: 'tax' }, taxCodes),
+              { ...buildTaxCodesRefetchMock(), newData: syncResult },
+              buildGetItemsMock({ itemType: 'tax' }, taxCodes),
+            ]),
+          },
         )
 
-        await waitFor(() => expect(result.current.items).toHaveLength(1))
-        expect(result.current.isLoading).toBe(false)
+        await waitFor(() => expect(result.current.items).toHaveLength(3))
+
+        act(() => {
+          result.current.refresh()
+        })
+
+        await waitFor(() => expect(syncResult).toHaveBeenCalledTimes(1))
+        await waitFor(() => expect(result.current.isLoading).toBe(false))
       })
     })
   })

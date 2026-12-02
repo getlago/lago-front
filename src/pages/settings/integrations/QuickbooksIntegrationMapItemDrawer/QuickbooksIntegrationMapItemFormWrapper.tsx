@@ -92,7 +92,6 @@ export const QuickbooksIntegrationMapItemFormWrapper = withForm({
 
     const hasListedOption = comboboxData.some(({ hidden }) => !hidden)
     const getHelperText = (): string | undefined => {
-      // Lago tax goes out as one override on this code, so the hint stays even with codes listed.
       if (formType === MappingTypeEnum.Tax) return translate('text_1796058854764u9n6b4uxquh')
 
       return !isBusy && !hasListedOption ? translate('text_6630ec823adac97d3bf0fb4b') : undefined

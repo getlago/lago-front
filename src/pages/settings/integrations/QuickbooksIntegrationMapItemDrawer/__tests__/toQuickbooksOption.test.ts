@@ -53,7 +53,6 @@ describe('toQuickbooksOption', () => {
       data ? `${key} ${JSON.stringify(data)}` : key
 
     describe('WHEN it is turned into an option', () => {
-      // Lago sends its own tax on the code: only a 0% code keeps QuickBooks from adding one.
       it.each([
         [0, false, 'text_1796058854764y2c8zoz5qjy {"taxRate":0}'],
         [8.5, true, 'text_1796058854764y2c8zoz5qjy {"taxRate":8.5}'],

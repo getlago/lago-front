@@ -21490,7 +21490,7 @@ export type TriggerQuickbooksIntegrationTaxCodesRefetchMutationVariables = Exact
 }>;
 
 
-export type TriggerQuickbooksIntegrationTaxCodesRefetchMutation = { __typename?: 'Mutation', fetchIntegrationTaxCodes: { __typename?: 'IntegrationItemCollection', collection: Array<{ __typename?: 'IntegrationItem', id: string, externalId: string, externalName?: string | null, externalAccountCode?: string | null, itemType: IntegrationItemTypeEnum, taxRate?: number | null }> } };
+export type TriggerQuickbooksIntegrationTaxCodesRefetchMutation = { __typename?: 'Mutation', fetchIntegrationTaxCodes: { __typename?: 'IntegrationItemCollection', collection: Array<{ __typename?: 'IntegrationItem', id: string }> } };
 
 export type QuickbooksIntegrationMapItemDrawerCollectionMappingItemFragment = { __typename?: 'CollectionMapping', id: string, externalId?: string | null, externalName?: string | null, externalAccountCode?: string | null };
 
@@ -59995,11 +59995,11 @@ export const TriggerQuickbooksIntegrationTaxCodesRefetchDocument = gql`
     mutation triggerQuickbooksIntegrationTaxCodesRefetch($input: FetchIntegrationTaxCodesInput!) {
   fetchIntegrationTaxCodes(input: $input) {
     collection {
-      ...QuickbooksIntegrationMapItemDrawer
+      id
     }
   }
 }
-    ${QuickbooksIntegrationMapItemDrawerFragmentDoc}`;
+    `;
 export type TriggerQuickbooksIntegrationTaxCodesRefetchMutationFn = Apollo.MutationFunction<TriggerQuickbooksIntegrationTaxCodesRefetchMutation, TriggerQuickbooksIntegrationTaxCodesRefetchMutationVariables>;
 
 /**
