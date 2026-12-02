@@ -6,9 +6,9 @@ import { ButtonLink } from '~/components/designSystem/ButtonLink'
 import { hasDefinedGQLError } from '~/core/apolloClient'
 import { LOGIN_ROUTE } from '~/core/router'
 import { LagoApiError, useCreatePasswordResetMutation } from '~/generated/graphql'
-import { useDocumentTitle } from '~/hooks/core/useDocumentTitle'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { Card, Page, StyledLogo, Subtitle, Title } from '~/styles/auth'
 
 import {
@@ -31,9 +31,9 @@ const ForgotPassword = () => {
   const { translate } = useInternationalization()
   const [hasSubmitted, setHasSubmitted] = useState<boolean>(false)
 
-  useDocumentTitle(
+  useAppDocumentTitle([
     translate(hasSubmitted ? 'text_642707b0da1753a9bb66728e' : 'text_642707b0da1753a9bb66728c'),
-  )
+  ])
 
   const [createPasswordReset] = useCreatePasswordResetMutation({
     context: { silentErrorCodes: [LagoApiError.NotFound] },

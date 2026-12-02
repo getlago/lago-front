@@ -12,10 +12,10 @@ import {
   useGetPasswordResetQuery,
   useResetPasswordMutation,
 } from '~/generated/graphql'
-import { useDocumentTitle } from '~/hooks/core/useDocumentTitle'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { usePasswordValidation } from '~/hooks/forms/usePasswordValidation'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { Card, Page, StyledLogo, Subtitle, Title } from '~/styles/auth'
 
 import {
@@ -79,9 +79,9 @@ const ResetPassword = () => {
   })
   const email = data?.passwordReset?.user?.email || ''
 
-  useDocumentTitle(
+  useAppDocumentTitle([
     translate(error ? 'text_642707b0da1753a9bb667292' : 'text_642707b0da1753a9bb667290'),
-  )
+  ])
 
   const form = useAppForm({
     defaultValues: resetPasswordDefaultValues,
