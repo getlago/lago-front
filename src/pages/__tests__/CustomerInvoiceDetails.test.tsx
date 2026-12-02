@@ -247,9 +247,15 @@ jest.mock('~/pages/invoiceDetails/common/useInvoiceAuthorizations', () => ({
   useInvoiceAuthorizations: () => mockUseInvoiceAuthorizations(),
 }))
 
+const mockInvoiceOverview = jest.fn()
+
 jest.mock('~/pages/InvoiceOverview', () => ({
   __esModule: true,
-  default: () => <div data-test="invoice-overview-mock">InvoiceOverview</div>,
+  default: (props: unknown) => {
+    mockInvoiceOverview(props)
+
+    return <div data-test="invoice-overview-mock">InvoiceOverview</div>
+  },
 }))
 
 jest.mock('~/components/invoices/DeleteInvoiceDialog', () => ({
@@ -1004,6 +1010,49 @@ describe('CustomerInvoiceDetails', () => {
 
           expect(testMockNavigateFn).not.toHaveBeenCalledWith(expect.stringContaining('payment'))
         }
+      })
+    })
+  })
+
+  describe('GIVEN a customer linked to QuickBooks', () => {
+    beforeEach(() => {
+      mockUseGetInvoiceCustomerQuery.mockReturnValue({
+        data: {
+          customer: {
+            ...mockCustomerData.customer,
+            integrationCustomers: [
+              { __typename: 'QuickbooksCustomer', id: 'qb-cust-1', integrationId: 'qb-int-1' },
+            ],
+          },
+        },
+        loading: false,
+      })
+
+      mockUseIntegrationsListQuery.mockReturnValue({
+        data: {
+          integrations: {
+            collection: [
+              { __typename: 'QuickbooksIntegration', id: 'qb-int-2', sandbox: false },
+              { __typename: 'QuickbooksIntegration', id: 'qb-int-1', sandbox: true },
+            ],
+          },
+        },
+      })
+    })
+
+    describe('WHEN the overview renders', () => {
+      it('THEN should pass it the linked QuickBooks integration', () => {
+        render(<CustomerInvoiceDetails />)
+        render(<>{capturedConfig?.tabs?.[0]?.content}</>)
+
+        expect(mockInvoiceOverview).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            connectedQuickbooksIntegration: expect.objectContaining({
+              id: 'qb-int-1',
+              sandbox: true,
+            }),
+          }),
+        )
       })
     })
   })

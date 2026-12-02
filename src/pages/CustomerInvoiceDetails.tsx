@@ -69,6 +69,7 @@ import {
   LagoApiError,
   NetsuiteIntegration,
   NetsuiteIntegrationInfosForInvoiceOverviewFragmentDoc,
+  QuickbooksIntegrationInfosForInvoiceOverviewFragmentDoc,
   SalesforceIntegration,
   SalesforceIntegrationInfosForInvoiceOverviewFragmentDoc,
   useGetInvoiceCustomerQuery,
@@ -169,6 +170,12 @@ gql`
       id
       integrationId
     }
+    integrationCustomers {
+      ... on QuickbooksCustomer {
+        id
+        integrationId
+      }
+    }
     hubspotCustomer {
       id
       integrationId
@@ -242,6 +249,12 @@ gql`
           ...NetsuiteIntegrationInfosForInvoiceOverview
         }
 
+        ... on QuickbooksIntegration {
+          __typename
+          id
+          ...QuickbooksIntegrationInfosForInvoiceOverview
+        }
+
         ... on HubspotIntegration {
           __typename
           id
@@ -311,6 +324,7 @@ gql`
   ${InvoiceForUpdateInvoicePaymentStatusFragmentDoc}
   ${InvoiceForDeleteInvoiceFragmentDoc}
   ${NetsuiteIntegrationInfosForInvoiceOverviewFragmentDoc}
+  ${QuickbooksIntegrationInfosForInvoiceOverviewFragmentDoc}
   ${HubspotIntegrationInfosForInvoiceOverviewFragmentDoc}
   ${SalesforceIntegrationInfosForInvoiceOverviewFragmentDoc}
   ${AvalaraIntegrationInfosForInvoiceOverviewFragmentDoc}
@@ -546,10 +560,15 @@ const CustomerInvoiceDetails = () => {
   const { downloadInvoice, loadingInvoiceDownload, downloadInvoiceXml, loadingInvoiceXmlDownload } =
     useDownloadInvoice()
 
+  const quickbooksLink = customer?.integrationCustomers?.find((link) => 'integrationId' in link)
+  const quickbooksIntegrationId =
+    quickbooksLink && 'integrationId' in quickbooksLink ? quickbooksLink.integrationId : undefined
+
   const { data: integrationsData } = useIntegrationsListForCustomerInvoiceDetailsQuery({
     variables: { limit: 1000 },
     skip:
       !customer?.netsuiteCustomer?.integrationId &&
+      !quickbooksIntegrationId &&
       !customer?.xeroCustomer?.integrationId &&
       !customer?.hubspotCustomer?.integrationId &&
       !customer?.salesforceCustomer?.integrationId &&
@@ -575,6 +594,12 @@ const CustomerInvoiceDetails = () => {
   const connectedNetsuiteIntegration = allNetsuiteIntegrations?.find(
     (integration) => integration?.id === customer?.netsuiteCustomer?.integrationId,
   ) as NetsuiteIntegration
+
+  const connectedQuickbooksIntegration = integrationsData?.integrations?.collection.find(
+    (integration) =>
+      integration.__typename === 'QuickbooksIntegration' &&
+      integration.id === quickbooksIntegrationId,
+  )
 
   const connectedHubspotIntegration = allHubspotIntegrations?.find(
     (integration) => integration?.id === customer?.hubspotCustomer?.integrationId,
@@ -675,6 +700,11 @@ const CustomerInvoiceDetails = () => {
             retryInvoice={retryInvoice}
             retryTaxProviderVoiding={retryTaxProviderVoiding}
             connectedNetsuiteIntegration={connectedNetsuiteIntegration}
+            connectedQuickbooksIntegration={
+              connectedQuickbooksIntegration?.__typename === 'QuickbooksIntegration'
+                ? connectedQuickbooksIntegration
+                : undefined
+            }
             connectedHubspotIntegration={connectedHubspotIntegration}
             connectedSalesforceIntegration={connectedSalesforceIntegration}
             connectedAvalaraIntegration={connectedAvalaraIntegration}
