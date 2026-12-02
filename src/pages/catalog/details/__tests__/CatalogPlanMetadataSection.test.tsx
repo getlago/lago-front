@@ -505,27 +505,30 @@ describe('CatalogPlanMetadataSection', () => {
       expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'danger' }))
     })
 
-    it('WHEN the API answers forbidden THEN keeps the drawer open with the error toast', async () => {
-      const pairs = [{ key: 'a', value: 'b' }]
+    it.each(['forbidden', 'organization_inactive'])(
+      'WHEN the API answers %s THEN keeps the drawer open with the error toast',
+      async (code) => {
+        const pairs = [{ key: 'a', value: 'b' }]
 
-      renderSection({
-        metadata: [],
-        mocks: [
-          buildMutationMock(pairs, {
-            data: { updateCatalogPlan: null },
-            errors: [new GraphQLError('Forbidden', { extensions: { code: 'forbidden' } })],
-          }),
-        ],
-      })
+        renderSection({
+          metadata: [],
+          mocks: [
+            buildMutationMock(pairs, {
+              data: { updateCatalogPlan: null },
+              errors: [new GraphQLError('Refused', { extensions: { code } })],
+            }),
+          ],
+        })
 
-      expect(await save({ metadata: pairs })).toBe(false)
-      expect(addToast).toHaveBeenCalledTimes(1)
-      expect(addToast).toHaveBeenCalledWith({
-        severity: 'danger',
-        message:
-          'Something went wrong. Please refresh the page or contact us if the error persists.',
-      })
-    })
+        expect(await save({ metadata: pairs })).toBe(false)
+        expect(addToast).toHaveBeenCalledTimes(1)
+        expect(addToast).toHaveBeenCalledWith({
+          severity: 'danger',
+          message:
+            'Something went wrong. Please refresh the page or contact us if the error persists.',
+        })
+      },
+    )
 
     it('WHEN the API answers unprocessable_entity THEN keeps the drawer open with the error toast', async () => {
       const pairs = [{ key: 'a', value: 'b' }]

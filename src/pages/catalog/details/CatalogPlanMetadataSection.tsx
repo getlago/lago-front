@@ -27,10 +27,12 @@ export const CATALOG_PLAN_METADATA_ACTION_TEST_ID = 'catalog-plan-metadata-actio
 const SOMETHING_WENT_WRONG_KEY = 'text_1789030049529qvqnymyyk6j'
 const READ_FAILED_KEY = 'text_62b31e1f6a5b8b1b745ece48'
 
-// The error link silences `forbidden` on every operation, and the save adds `unprocessable_entity`.
+// The error link silences `forbidden` and `organization_inactive` on every operation, and the
+// save adds `unprocessable_entity`.
 const ERROR_LINK_SILENCED_CODES: unknown[] = [
   LagoApiError.UnprocessableEntity,
   LagoApiError.Forbidden,
+  LagoApiError.OrganizationInactive,
 ]
 
 const isSilencedByErrorLink = (errors: readonly GraphQLFormattedError[]): boolean =>
