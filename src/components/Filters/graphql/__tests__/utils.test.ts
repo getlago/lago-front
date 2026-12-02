@@ -43,6 +43,7 @@ import {
   filterWithoutProductValue,
   InvoiceFiltersHiddenForProductCatalog,
 } from '~/components/Filters/presentation/types'
+import { ResourceTypeEnum } from '~/generated/graphql'
 import { TranslateFunc } from '~/hooks/core/useInternationalization'
 
 describe('Filters utils', () => {
@@ -390,6 +391,34 @@ describe('Filters utils', () => {
       const result = formatActiveFilterValueDisplay(AvailableFiltersEnum.currency, 'USD')
 
       expect(result).toBe('USD')
+    })
+    it('should format active filter resource type values with translated labels', () => {
+      const translations: Record<string, string> = {
+        text_1791921974803v4u3b2dekrv: 'Plan rate card',
+        text_1796116810319xoxy435q3jd: 'Contract wallet',
+        text_17961258421175ipp4v33wnj: 'Catalog plan',
+        text_63d3a658c6d84a5843032145: 'Plan',
+      }
+      const translate = ((key: string) => translations[key] || key) as TranslateFunc
+
+      const result = formatActiveFilterValueDisplay(
+        AvailableFiltersEnum.resourceTypes,
+        `${ResourceTypeEnum.ContractWallet},${ResourceTypeEnum.PlanRateCard},${ResourceTypeEnum.CatalogPlan},${ResourceTypeEnum.Plan}`,
+        translate,
+      )
+
+      expect(result).toBe('Contract wallet, Plan rate card, Catalog plan, Plan')
+    })
+    it('should keep unknown resource type values as is', () => {
+      const translate = ((key: string) => `translated:${key}`) as TranslateFunc
+
+      const result = formatActiveFilterValueDisplay(
+        AvailableFiltersEnum.resourceTypes,
+        'unknown_type',
+        translate,
+      )
+
+      expect(result).toBe('unknown_type')
     })
     it('should format active filter customerExternalId value display', () => {
       const result = formatActiveFilterValueDisplay(

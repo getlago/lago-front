@@ -14,10 +14,14 @@ exports[`RoleCreateEdit Snapshot Tests matches snapshot after dirty form cancel 
         class="sticky top-0 z-navBar flex h-nav items-center justify-between gap-2 bg-white p-4 shadow-b md:px-12"
       >
         <div
-          class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
-          data-test="bodyHl"
+          class="flex items-center gap-2"
         >
-          text_176613814608779rumjj7r2d
+          <div
+            class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
+            data-test="bodyHl"
+          >
+            text_176613814608779rumjj7r2d
+          </div>
         </div>
         <button
           class=MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-disableElevation MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-disableElevation button-icon-only min-w-[unset] whitespace-nowrap [&>svg]:cursor-pointer justify-center css-hash-MuiButtonBase-root-MuiButton-root
@@ -288,10 +292,14 @@ exports[`RoleCreateEdit Snapshot Tests matches snapshot after filling form 1`] =
         class="sticky top-0 z-navBar flex h-nav items-center justify-between gap-2 bg-white p-4 shadow-b md:px-12"
       >
         <div
-          class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
-          data-test="bodyHl"
+          class="flex items-center gap-2"
         >
-          text_176613814608779rumjj7r2d
+          <div
+            class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
+            data-test="bodyHl"
+          >
+            text_176613814608779rumjj7r2d
+          </div>
         </div>
         <button
           class=MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-disableElevation MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-disableElevation button-icon-only min-w-[unset] whitespace-nowrap [&>svg]:cursor-pointer justify-center css-hash-MuiButtonBase-root-MuiButton-root
@@ -564,10 +572,14 @@ exports[`RoleCreateEdit Snapshot Tests matches snapshot in create mode 1`] = `
         class="sticky top-0 z-navBar flex h-nav items-center justify-between gap-2 bg-white p-4 shadow-b md:px-12"
       >
         <div
-          class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
-          data-test="bodyHl"
+          class="flex items-center gap-2"
         >
-          text_176613814608779rumjj7r2d
+          <div
+            class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
+            data-test="bodyHl"
+          >
+            text_176613814608779rumjj7r2d
+          </div>
         </div>
         <button
           class=MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-disableElevation MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-disableElevation button-icon-only min-w-[unset] whitespace-nowrap [&>svg]:cursor-pointer justify-center css-hash-MuiButtonBase-root-MuiButton-root
@@ -838,10 +850,14 @@ exports[`RoleCreateEdit Snapshot Tests matches snapshot in duplicate mode 1`] = 
         class="sticky top-0 z-navBar flex h-nav items-center justify-between gap-2 bg-white p-4 shadow-b md:px-12"
       >
         <div
-          class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
-          data-test="bodyHl"
+          class="flex items-center gap-2"
         >
-          text_176613814608779rumjj7r2d
+          <div
+            class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
+            data-test="bodyHl"
+          >
+            text_176613814608779rumjj7r2d
+          </div>
         </div>
         <button
           class=MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-disableElevation MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-disableElevation button-icon-only min-w-[unset] whitespace-nowrap [&>svg]:cursor-pointer justify-center css-hash-MuiButtonBase-root-MuiButton-root
@@ -1112,10 +1128,14 @@ exports[`RoleCreateEdit Snapshot Tests matches snapshot in edit mode 1`] = `
         class="sticky top-0 z-navBar flex h-nav items-center justify-between gap-2 bg-white p-4 shadow-b md:px-12"
       >
         <div
-          class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
-          data-test="bodyHl"
+          class="flex items-center gap-2"
         >
-          text_1766138146087vq4eqb2moza
+          <div
+            class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
+            data-test="bodyHl"
+          >
+            text_1766138146087vq4eqb2moza
+          </div>
         </div>
         <button
           class=MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-disableElevation MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-disableElevation button-icon-only min-w-[unset] whitespace-nowrap [&>svg]:cursor-pointer justify-center css-hash-MuiButtonBase-root-MuiButton-root
@@ -1389,10 +1409,14 @@ exports[`RoleCreateEdit Snapshot Tests matches snapshot in loading state 1`] = `
         class="sticky top-0 z-navBar flex h-nav items-center justify-between gap-2 bg-white p-4 shadow-b md:px-12"
       >
         <div
-          class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
-          data-test="bodyHl"
+          class="flex items-center gap-2"
         >
-          text_176613814608779rumjj7r2d
+          <div
+            class=MuiTypography-root MuiTypography-bodyHl MuiTypography-noWrap css-hash-MuiTypography-root
+            data-test="bodyHl"
+          >
+            text_176613814608779rumjj7r2d
+          </div>
         </div>
         <button
           class=MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-disableElevation MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-disableElevation button-icon-only min-w-[unset] whitespace-nowrap [&>svg]:cursor-pointer justify-center css-hash-MuiButtonBase-root-MuiButton-root

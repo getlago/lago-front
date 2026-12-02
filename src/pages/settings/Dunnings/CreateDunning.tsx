@@ -180,19 +180,13 @@ const CreateDunning = () => {
           className="flex min-h-full flex-col"
           onSubmit={handleSubmit}
         >
-          <CenteredPage.Header>
-            <Typography variant="bodyHl" color="textSecondary" noWrap>
-              {translate(
-                isEdition ? 'text_17322041874138xkertqxbqz' : 'text_17285840281865oxs4lxfs6j',
-              )}
-            </Typography>
-            <Button
-              variant="quaternary"
-              icon="close"
-              data-test={CREATE_DUNNING_CLOSE_BUTTON_TEST_ID}
-              onClick={() => (isDirty ? openDirtyAttributesWarning() : onClose())}
-            />
-          </CenteredPage.Header>
+          <CenteredPage.Header
+            title={translate(
+              isEdition ? 'text_17322041874138xkertqxbqz' : 'text_17285840281865oxs4lxfs6j',
+            )}
+            onClose={() => (isDirty ? openDirtyAttributesWarning() : onClose())}
+            closeButtonProps={{ 'data-test': CREATE_DUNNING_CLOSE_BUTTON_TEST_ID }}
+          />
 
           <CenteredPage.Container>
             {loading ? (

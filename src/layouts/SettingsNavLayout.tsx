@@ -293,7 +293,7 @@ const SettingsNavLayout = () => {
 
       <MainHeaderProvider>
         <NavLayout.ContentWrapper ref={contentRef}>
-          <MainHeader />
+          <MainHeader organizationName={organization?.name} />
           <Outlet />
         </NavLayout.ContentWrapper>
       </MainHeaderProvider>

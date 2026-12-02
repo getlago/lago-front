@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { generatePath, useParams } from 'react-router'
 
 import { Button } from '~/components/designSystem/Button'
-import { Typography } from '~/components/designSystem/Typography'
 import { useCentralizedDialog } from '~/components/dialogs/CentralizedDialog'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
 import {
@@ -361,21 +360,15 @@ const CreateWallet = () => {
         className="flex size-full min-h-full flex-col overflow-auto"
         onSubmit={handleSubmit}
       >
-        <CenteredPage.Header>
-          <Typography variant="bodyHl" color="textSecondary" noWrap>
-            {translate(
-              formType === FORM_TYPE_ENUM.edition
-                ? 'text_62d9430e8b9fe36851cddd09'
-                : 'text_6560809c38fb9de88d8a505e',
-            )}
-          </Typography>
-          <Button
-            variant="quaternary"
-            icon="close"
-            onClick={onAbort}
-            data-test={CLOSE_CREATE_WALLET_BUTTON_DATA_TEST}
-          />
-        </CenteredPage.Header>
+        <CenteredPage.Header
+          title={translate(
+            formType === FORM_TYPE_ENUM.edition
+              ? 'text_62d9430e8b9fe36851cddd09'
+              : 'text_6560809c38fb9de88d8a505e',
+          )}
+          onClose={onAbort}
+          closeButtonProps={{ 'data-test': CLOSE_CREATE_WALLET_BUTTON_DATA_TEST }}
+        />
 
         {isLoading && !wallet && (
           <CenteredPage.Container>

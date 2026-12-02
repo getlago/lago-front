@@ -6338,6 +6338,8 @@ export enum LagoApiError {
   EntraIdUserinfoError = 'entra_id_userinfo_error',
   EventsTargetingWalletsDisabled = 'events_targeting_wallets_disabled',
   ExpiredJwtToken = 'expired_jwt_token',
+  ExportExpired = 'export_expired',
+  ExportUnavailable = 'export_unavailable',
   FeatureUnavailable = 'feature_unavailable',
   Forbidden = 'forbidden',
   GoogleAuthMissingSetup = 'google_auth_missing_setup',

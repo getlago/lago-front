@@ -2,7 +2,7 @@ import { useFilters } from '~/components/Filters/graphql/useFilters'
 import { FiltersFormValues } from '~/components/Filters/presentation/types'
 import { MultipleComboBox } from '~/components/form'
 import { ResourceTypeEnum } from '~/generated/graphql'
-import { useActivityLogsInformation } from '~/hooks/activityLogs/useActivityLogsInformation'
+import { getResourceTypeValueTranslationKey } from '~/hooks/activityLogs/useActivityLogsInformation'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
 type FiltersItemResourceTypesProps = {
@@ -16,7 +16,10 @@ export const FiltersItemResourceTypes = ({
 }: FiltersItemResourceTypesProps) => {
   const { translate } = useInternationalization()
   const { displayInDialog } = useFilters()
-  const { getResourceType } = useActivityLogsInformation()
+  const resourceTypes = Object.values(ResourceTypeEnum).map((resourceType) => ({
+    label: translate(getResourceTypeValueTranslationKey(resourceType) || resourceType),
+    value: resourceType,
+  }))
 
   return (
     <MultipleComboBox
@@ -26,17 +29,17 @@ export const FiltersItemResourceTypes = ({
       disableClearable
       disableCloseOnSelect
       placeholder={translate('text_66ab42d4ece7e6b7078993b1')}
-      data={Object.values(ResourceTypeEnum).map((resourceType) => ({
-        label: getResourceType(resourceType),
-        value: resourceType,
-      }))}
+      data={resourceTypes}
       onChange={(invoiceType) => {
         setFilterValue(String(invoiceType.map((v) => v.value).join(',')))
       }}
       value={value
         ?.split(',')
         .filter((v) => !!v)
-        .map((v) => ({ value: v }))}
+        .map(
+          (v) =>
+            resourceTypes.find(({ value: resourceType }) => resourceType === v) ?? { value: v },
+        )}
     />
   )
 }

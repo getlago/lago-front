@@ -7,7 +7,7 @@ import { addEndDateAfterStartIssue, addUnsupportedDateIssue } from '~/formValida
 import { ContractFormValues, VALUE_REQUIRED_KEY } from './constants'
 
 /** "End date can't be in the past and should be greater than start date" */
-export const END_DATE_INVALID_KEY = 'text_64ef55a730b88e3d2117b3d4'
+const END_DATE_INVALID_KEY = 'text_64ef55a730b88e3d2117b3d4'
 
 export const requireField = (
   ctx: z.RefinementCtx,

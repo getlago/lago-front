@@ -4,7 +4,6 @@ import { useCallback } from 'react'
 import { generatePath, useSearchParams } from 'react-router'
 
 import { Button } from '~/components/designSystem/Button'
-import { Typography } from '~/components/designSystem/Typography'
 import { useCentralizedDialog } from '~/components/dialogs/CentralizedDialog'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
 import { CommitmentsSection } from '~/components/plans/CommitmentsSection'
@@ -248,17 +247,11 @@ const CreatePlan = () => {
         }}
       >
         <CenteredPage.Wrapper>
-          <CenteredPage.Header>
-            <Typography variant="bodyHl" color="textSecondary" noWrap>
-              {pageTitle}
-            </Typography>
-            <Button
-              variant="quaternary"
-              icon="close"
-              onClick={onLeave}
-              data-test="close-create-plan-button"
-            />
-          </CenteredPage.Header>
+          <CenteredPage.Header
+            title={pageTitle}
+            onClose={onLeave}
+            closeButtonProps={{ 'data-test': 'close-create-plan-button' }}
+          />
 
           <CenteredPage.Container className="gap-20">
             {loading && <FormLoadingSkeleton id="create-plan" />}

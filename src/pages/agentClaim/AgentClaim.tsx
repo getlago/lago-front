@@ -21,6 +21,7 @@ import {
   useStartAgentClaimMutation,
   useVerifyAgentClaimMutation,
 } from '~/generated/graphql'
+import { useDocumentTitle } from '~/hooks/core/useDocumentTitle'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import Error404 from '~/pages/Error404'
@@ -96,6 +97,15 @@ const AgentClaim = (): JSX.Element => {
   const [step, setStep] = useState<Step>('claim')
   const [submittedClaim, setSubmittedClaim] = useState(claimDefaultValues)
   const [expiresIn, setExpiresIn] = useState(0)
+
+  const getPageTitle = (): string => {
+    if (step === 'claim') return translate('text_1795167825510gf7q8faqjwn')
+    if (step === 'verify') return translate('text_1795167825511f1be0mnnlmz')
+
+    return translate('text_1795167825511l8qc32om7wd')
+  }
+
+  useDocumentTitle(getPageTitle())
 
   const { data, loading, error } = useGetAgentClaimPageQuery({
     variables: { storefrontId },

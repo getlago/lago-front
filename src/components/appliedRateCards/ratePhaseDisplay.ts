@@ -50,7 +50,7 @@ const CYCLE_COUNT_KEY = 'text_17928056076110dccmhrqkag'
 const CYCLES_KEY = 'text_1791485670326auwsxq3x83b'
 const PHASE_POSITION_KEY = 'text_1792503533806fhiu57zr6an'
 
-export const formatIntervalDuration = (
+const formatIntervalDuration = (
   count: number,
   unit: RateCardRateBillingIntervalUnitEnum,
   translate: TranslateFunc,

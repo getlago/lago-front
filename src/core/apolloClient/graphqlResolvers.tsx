@@ -30,6 +30,8 @@ export const typeDefs = gql`
     agent_storefront_has_enrolled_agents
     payment_provider_used_by_agent_storefront
     plan_sold_by_agent_storefront
+    export_expired
+    export_unavailable
 
     # Authentication & authentication errors
     token_encoding_error

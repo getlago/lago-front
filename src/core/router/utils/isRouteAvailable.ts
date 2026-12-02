@@ -3,7 +3,7 @@ import { FeatureFlagEnum, MainOrganizationInfosFragment } from '~/generated/grap
 
 import { CustomRouteObject, OrganizationCapability } from '../types'
 
-export const isRouteAvailable = (
+const isRouteAvailable = (
   route: Pick<CustomRouteObject, 'featureFlag' | 'hiddenWithFeatureFlag'>,
   hasFeatureFlag: (flag: FeatureFlagEnum) => boolean,
 ): boolean => {

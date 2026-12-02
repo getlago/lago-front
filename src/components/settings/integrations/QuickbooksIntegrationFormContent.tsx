@@ -11,7 +11,7 @@ import {
   OPTIONAL_SYNCED_OBJECTS,
 } from './quickbooksIntegrationForm'
 
-export const QuickbooksSyncLabel = ({ objectKey }: { objectKey: string }) => {
+const QuickbooksSyncLabel = ({ objectKey }: { objectKey: string }) => {
   const { translate } = useInternationalization()
 
   return (
