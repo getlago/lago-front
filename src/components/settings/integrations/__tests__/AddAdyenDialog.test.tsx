@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook, screen } from '@testing-library/react'
 import { ReactNode } from 'react'
 
+import { SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE } from '~/components/settings/integrations/sandboxCredentialsError'
 import { EXISTING_CODE_ERROR_MESSAGE } from '~/core/form/existingCodeError'
 import { AddAdyenProviderDialogFragment } from '~/generated/graphql'
 import { AllTheProviders, render } from '~/test-utils'
@@ -12,6 +13,13 @@ const mockAddApiKey = jest.fn()
 const mockUpdateApiKey = jest.fn()
 const mockGetProviderByCode = jest.fn()
 const mockDeleteAdyen = jest.fn()
+const mockIsSandbox = jest.fn()
+
+const LIVE_PREFIX_INPUT_SELECTOR = 'input[name="livePrefix"]'
+
+jest.mock('~/hooks/useSandbox', () => ({
+  useSandbox: () => ({ isSandbox: mockIsSandbox(), productionPath: null }),
+}))
 
 jest.mock('~/components/dialogs/FormDialogOpeningDialog', () => ({
   useFormDialogOpeningDialog: () => ({ open: mockDialogOpen, close: jest.fn() }),
@@ -54,6 +62,7 @@ describe('useAddAdyenDialog', () => {
 
     // Keep the dialog pending so the `.then` cleanup does not reset the form mid-test
     mockDialogOpen.mockImplementation(() => new Promise(() => {}))
+    mockIsSandbox.mockReturnValue(false)
   })
 
   describe('GIVEN the code is already taken by another provider', () => {
@@ -94,6 +103,95 @@ describe('useAddAdyenDialog', () => {
         })
 
         expect(mockUpdateApiKey).not.toHaveBeenCalled()
+      })
+    })
+  })
+
+  describe('GIVEN the dialog is opened to connect a new provider', () => {
+    const renderCreationDialog = async (): Promise<void> => {
+      const { result } = renderHook(() => useAddAdyenDialog(), { wrapper })
+
+      act(() => {
+        result.current.openAddAdyenDialog()
+      })
+
+      const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+      await act(() => render(<>{dialogProps.children}</>))
+    }
+
+    describe('WHEN the organization is a sandbox', () => {
+      it('THEN hides the live prefix so only the test environment is offered', async () => {
+        mockIsSandbox.mockReturnValue(true)
+
+        await renderCreationDialog()
+
+        expect(document.querySelector(LIVE_PREFIX_INPUT_SELECTOR)).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the organization is a production one', () => {
+      it('THEN shows the live prefix', async () => {
+        await renderCreationDialog()
+
+        expect(document.querySelector(LIVE_PREFIX_INPUT_SELECTOR)).toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN a sandbox provider that already holds a live prefix', () => {
+    describe('WHEN opening it for edition', () => {
+      it('THEN still shows the live prefix', async () => {
+        mockIsSandbox.mockReturnValue(true)
+
+        const { result } = renderHook(() => useAddAdyenDialog(), { wrapper })
+
+        act(() => {
+          result.current.openAddAdyenDialog({ provider: adyenProvider })
+        })
+
+        const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+        await act(() => render(<>{dialogProps.children}</>))
+
+        expect(document.querySelector(LIVE_PREFIX_INPUT_SELECTOR)).toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN saving it and the sandbox refuses the live prefix', () => {
+      it('THEN shows the test-environment message under the live prefix', async () => {
+        mockIsSandbox.mockReturnValue(true)
+        mockGetProviderByCode.mockResolvedValue({
+          data: { paymentProvider: { id: adyenProvider.id } },
+        })
+        mockUpdateApiKey.mockResolvedValue({
+          data: null,
+          errors: [
+            {
+              message: 'Unprocessable Entity',
+              extensions: {
+                code: 'unprocessable_entity',
+                details: { livePrefix: ['sandbox_requires_test_credentials'] },
+              },
+            },
+          ],
+        })
+
+        const { result } = renderHook(() => useAddAdyenDialog(), { wrapper })
+
+        act(() => {
+          result.current.openAddAdyenDialog({ provider: adyenProvider })
+        })
+
+        const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+        await act(() => render(<>{dialogProps.children}</>))
+
+        await act(async () => {
+          await expect(dialogProps.form.submit()).rejects.toThrow()
+        })
+
+        expect(await screen.findByText(SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE)).toBeInTheDocument()
       })
     })
   })

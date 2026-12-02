@@ -9,6 +9,14 @@ import { useCentralizedDialog } from '~/components/dialogs/CentralizedDialog'
 import { useFormDialog } from '~/components/dialogs/FormDialog'
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
+import {
+  notifySandboxCredentialsError,
+  SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE,
+  SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+  SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
+  SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+  SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
+} from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { ADYEN_SUCCESS_LINK_SPEC_URL } from '~/core/constants/externalUrls'
 import { zodRequiredUrl } from '~/formValidation/zodCustoms'
@@ -143,16 +151,25 @@ type MutationResult = {
   data?: Record<string, unknown> | null | undefined
 }
 
+const SANDBOX_REFUSAL_MESSAGES: Partial<Record<SuccessRedirectUrlProviderTypeKey, string>> = {
+  Adyen: SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE,
+  Stripe: SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
+  GoCardless: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+  Flutterwave: SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
+  Moneyhash: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+}
+
 const useSuccessRedirectUrlMutations = () => {
-  const [updateAdyenProvider] = useUpdateAdyenPaymentProviderMutation()
+  const mutationOptions = { context: SANDBOX_CREDENTIALS_ERROR_CONTEXT }
+  const [updateAdyenProvider] = useUpdateAdyenPaymentProviderMutation(mutationOptions)
   const [updateCashfreeProvider] = useUpdateCashfreePaymentProviderMutation()
   const [updateFlutterwaveProvider] =
-    useUpdateFlutterwavePaymentProviderSuccessRedirectUrlMutation()
-  const [updateGocardlessProvider] = useUpdateGocardlessPaymentProviderMutation()
-  const [updateStripeProvider] = useUpdateStripePaymentProviderMutation()
-  const [updateMoneyhashProvider] = useUpdateMoneyhashPaymentProviderMutation()
+    useUpdateFlutterwavePaymentProviderSuccessRedirectUrlMutation(mutationOptions)
+  const [updateGocardlessProvider] = useUpdateGocardlessPaymentProviderMutation(mutationOptions)
+  const [updateStripeProvider] = useUpdateStripePaymentProviderMutation(mutationOptions)
+  const [updateMoneyhashProvider] = useUpdateMoneyhashPaymentProviderMutation(mutationOptions)
 
-  const submit = ({
+  const sendUpdate = ({
     type,
     id,
     successRedirectUrl,
@@ -178,6 +195,12 @@ const useSuccessRedirectUrlMutations = () => {
         return updateMoneyhashProvider({ variables: { input } })
     }
   }
+
+  const submit = (params: Parameters<typeof sendUpdate>[0]): Promise<MutationResult> =>
+    notifySandboxCredentialsError({
+      message: SANDBOX_REFUSAL_MESSAGES[params.type],
+      mutate: () => sendUpdate(params),
+    })
 
   return { submit }
 }
