@@ -523,6 +523,22 @@ describe('useLinkSandboxDialog', () => {
         expect(addToast).toHaveBeenCalledWith({ severity: 'danger', message })
       })
 
+      it.each([LagoApiError.Forbidden, LagoApiError.OrganizationInactive])(
+        'THEN should show the generic link error when the error link silences %s',
+        async (code) => {
+          mockLinkSandbox.mockResolvedValue(buildErrorResult(code))
+
+          await submitValidPicker()
+          await confirmReason(reasonModal)
+
+          expect(addToast).toHaveBeenCalledTimes(1)
+          expect(addToast).toHaveBeenCalledWith({
+            severity: 'danger',
+            message: 'Failed to link the organizations. Please try again.',
+          })
+        },
+      )
+
       it('THEN should leave an unknown error code to the global error toast and reopen the picker', async () => {
         mockLinkSandbox.mockResolvedValue(buildErrorResult('internal_error'))
 

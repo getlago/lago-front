@@ -1,4 +1,4 @@
-import { ApolloClient, useApolloClient } from '@apollo/client'
+import { ApolloClient, DefaultOptions, useApolloClient } from '@apollo/client'
 import { act, render as rtlRender, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
@@ -154,6 +154,7 @@ const renderPage = (
   tab: CatalogPlanDetailsTabsOptionsEnum = CatalogPlanDetailsTabsOptionsEnum.overview,
   section?: string,
   mocks: TestMocksType = [detailsQueryMock],
+  defaultOptions?: DefaultOptions,
 ) => {
   const sectionSuffix = section ? `/${section}` : ''
 
@@ -164,6 +165,7 @@ const renderPage = (
       <AllTheProviders
         forceTypenames
         mocks={mocks}
+        defaultOptions={defaultOptions}
         useParams={
           section ? { catalogPlanId: 'plan-1', tab, section } : { catalogPlanId: 'plan-1', tab }
         }
@@ -348,25 +350,30 @@ describe('CatalogPlanDetails', () => {
     expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-has-error', 'false')
   })
 
-  it('keeps the cached metadata and no error on the overview when a refetch fails', async () => {
-    await act(() =>
-      renderPage(CatalogPlanDetailsTabsOptionsEnum.overview, undefined, [
-        detailsQueryMock,
-        {
-          request: { query: GetCatalogPlanForDetailsDocument, variables: { id: 'plan-1' } },
-          error: new Error('network down'),
-        },
-      ]),
-    )
+  it('keeps the cached metadata and no error on the overview when a reload over the cache fails', async () => {
+    let view: ReturnType<typeof renderPage> | undefined
 
+    await act(async () => {
+      view = renderPage(
+        CatalogPlanDetailsTabsOptionsEnum.overview,
+        undefined,
+        [
+          detailsQueryMock,
+          {
+            request: { query: GetCatalogPlanForDetailsDocument, variables: { id: 'plan-1' } },
+            error: new Error('network down'),
+          },
+        ],
+        { watchQuery: { fetchPolicy: 'cache-and-network', errorPolicy: 'all' } },
+      )
+    })
     await waitFor(() =>
       expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-metadata-count', '1'),
     )
 
     await act(async () => {
-      await getCapturedApolloClient()
-        .refetchQueries({ include: [GetCatalogPlanForDetailsDocument] })
-        .catch(() => undefined)
+      view?.rerender(<CatalogPlanDetailsWithHeader key="remount" />)
+      await new Promise((resolve) => setTimeout(resolve, 50))
     })
 
     expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-has-error', 'false')

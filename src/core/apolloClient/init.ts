@@ -25,23 +25,14 @@ import { cache } from './cache'
 import { setupCachePersistor } from './cachePersistor'
 import { omitDeep } from './cacheUtils'
 import {
+  AUTH_ERRORS,
   buildGraphQLErrorFingerprint,
+  ERROR_LINK_SILENCED_CODES,
   getGraphQLErrorCode,
   isSilencedGQLError,
   redactSensitiveVariables,
 } from './errorUtils'
 import { resolvers, typeDefs } from './graphqlResolvers'
-
-const AUTH_ERRORS = [
-  LagoApiError.ExpiredJwtToken,
-  LagoApiError.TokenEncodingError,
-  LagoApiError.Unauthorized,
-]
-
-export const ERROR_LINK_SILENCED_CODES: LagoApiError[] = [
-  LagoApiError.Forbidden,
-  LagoApiError.OrganizationInactive,
-]
 
 const TIMEOUT = 300000 // 5 minutes timeout
 const SLOW_QUERY_THRESHOLD_MS = 8000 // threshold for considering a query as "slow" and logging it in Sentry

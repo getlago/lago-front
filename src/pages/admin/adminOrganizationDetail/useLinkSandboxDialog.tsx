@@ -10,7 +10,13 @@ import { ReasonModalProps } from '~/components/admin/ReasonModal'
 import { dialogFormProps } from '~/components/dialogs/dialogFormProps'
 import { useFormDialog } from '~/components/dialogs/FormDialog'
 import { DialogResult } from '~/components/dialogs/types'
-import { addToast, getGraphQLErrorCode, hasDefinedGQLError } from '~/core/apolloClient'
+import {
+  addToast,
+  AUTH_ERRORS,
+  ERROR_LINK_SILENCED_CODES,
+  getGraphQLErrorCode,
+  hasDefinedGQLError,
+} from '~/core/apolloClient'
 import {
   LagoApiError,
   useAdminLinkSandboxOrganizationMutation,
@@ -135,6 +141,12 @@ const LINK_SILENT_ERROR_CODES: LagoApiError[] = [
   LagoApiError.UnprocessableEntity,
 ]
 
+const SILENCED_LINK_ERROR_CODES: LagoApiError[] = [
+  ...LINK_SILENT_ERROR_CODES,
+  ...AUTH_ERRORS,
+  ...ERROR_LINK_SILENCED_CODES,
+]
+
 const GENERIC_LINK_ERROR_MESSAGE = 'Failed to link the organizations. Please try again.'
 
 const getLinkErrorMessage = (errors: readonly GraphQLFormattedError[]): string | null => {
@@ -159,7 +171,7 @@ const getLinkErrorMessage = (errors: readonly GraphQLFormattedError[]): string |
   if (isLinkRefusalCode(code)) return LINK_REFUSAL_MESSAGES[code]
 
   // Unsilenced codes already get the global error toast
-  if (!LINK_SILENT_ERROR_CODES.some((silentCode) => silentCode === code)) return null
+  if (!SILENCED_LINK_ERROR_CODES.some((silentCode) => silentCode === code)) return null
 
   return GENERIC_LINK_ERROR_MESSAGE
 }

@@ -354,6 +354,65 @@ describe('CatalogPlanMetadataSection', () => {
       expect(mockOpenDrawer).not.toHaveBeenCalled()
     })
 
+    it('WHEN another plan is shown THEN Edit opens the drawer with that plan pairs', async () => {
+      const user = userEvent.setup()
+      const planTwoRead: TestMocksType[number] = {
+        request: { query: GetCatalogPlanMetadataForEditionDocument, variables: { id: 'plan-2' } },
+        result: {
+          data: {
+            catalogPlan: {
+              __typename: 'CatalogPlan',
+              id: 'plan-2',
+              metadata: [{ __typename: 'ItemMetadata', key: 'tier', value: 'gold' }],
+            },
+          },
+        },
+      }
+      const { rerender } = renderSection({
+        metadata: [{ key: 'region', value: 'eu' }],
+        mocks: [planTwoRead],
+      })
+
+      rerender(
+        <AllTheProviders forceTypenames mocks={[planTwoRead]}>
+          <CatalogPlanMetadataSection
+            catalogPlanId="plan-2"
+            metadata={[{ key: 'tier', value: 'gold' }]}
+          />
+        </AllTheProviders>,
+      )
+      await user.click(await screen.findByTestId(CATALOG_PLAN_METADATA_ACTION_TEST_ID))
+
+      await waitFor(() =>
+        expect(mockOpenDrawer).toHaveBeenCalledWith({ metadata: [{ key: 'tier', value: 'gold' }] }),
+      )
+    })
+
+    it('WHEN another plan is shown before a failing read returns THEN shows no toast', async () => {
+      const user = userEvent.setup()
+      const mocks: TestMocksType = [
+        {
+          request: { query: GetCatalogPlanMetadataForEditionDocument, variables: { id: 'plan-1' } },
+          error: new Error('network down'),
+          delay: 30,
+        },
+      ]
+      const { rerender } = renderSection({ metadata: [{ key: 'region', value: 'eu' }], mocks })
+
+      await user.click(await screen.findByTestId(CATALOG_PLAN_METADATA_ACTION_TEST_ID))
+      rerender(
+        <AllTheProviders forceTypenames mocks={mocks}>
+          <CatalogPlanMetadataSection catalogPlanId="plan-2" metadata={[]} />
+        </AllTheProviders>,
+      )
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 80))
+      })
+
+      expect(addToast).not.toHaveBeenCalled()
+      expect(mockOpenDrawer).not.toHaveBeenCalled()
+    })
+
     it('WHEN the section unmounts before the read returns THEN does not open the drawer', async () => {
       const user = userEvent.setup()
       const { unmount } = renderSection({
@@ -564,6 +623,26 @@ describe('CatalogPlanMetadataSection', () => {
       },
     )
 
+    it('WHEN one of several errors is not silenced THEN leaves the toast to the error link', async () => {
+      const pairs = [{ key: 'a', value: 'b' }]
+
+      renderSection({
+        metadata: [],
+        mocks: [
+          buildMutationMock(pairs, {
+            data: { updateCatalogPlan: null },
+            errors: [
+              new GraphQLError('Refused', { extensions: { code: 'forbidden' } }),
+              new GraphQLError('Missing', { extensions: { code: 'not_found' } }),
+            ],
+          }),
+        ],
+      })
+
+      expect(await save({ metadata: pairs })).toBe(false)
+      expect(addToast).not.toHaveBeenCalled()
+    })
+
     it('WHEN the API answers unauthorized THEN keeps the drawer open and leaves it to the logout', async () => {
       const pairs = [{ key: 'a', value: 'b' }]
 
@@ -599,12 +678,12 @@ describe('CatalogPlanMetadataSection', () => {
       })
 
       expect(await save({ metadata: pairs })).toBe(false)
+      expect(addToast).toHaveBeenCalledTimes(1)
       expect(addToast).toHaveBeenCalledWith({
         severity: 'danger',
         message:
           'Something went wrong. Please refresh the page or contact us if the error persists.',
       })
-      expect(addToast).not.toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
     })
   })
 })

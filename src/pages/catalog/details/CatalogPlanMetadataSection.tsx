@@ -1,6 +1,6 @@
 import { gql } from '@apollo/client'
 import { GraphQLFormattedError } from 'graphql'
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 
 import { PaginatedContent } from '~/components/designSystem/Pagination/PaginatedContent'
 import { usePageSearchParam } from '~/components/designSystem/Pagination/usePageSearchParam'
@@ -91,7 +91,7 @@ export const CatalogPlanMetadataSection = ({
   const isOpeningRef = useRef(false)
   const shownPlanIdRef = useRef<string | null>(catalogPlanId)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     shownPlanIdRef.current = catalogPlanId
 
     return () => {
