@@ -13,7 +13,7 @@ export const rolesDescriptionMapping = {
   Finance: 'text_1767027068946errhztv7v4w',
 }
 
-export const systemRoles = Object.keys(rolesNameMapping)
+const systemRoles = Object.keys(rolesNameMapping)
 
 export type SystemRoleKey = keyof typeof rolesNameMapping
 

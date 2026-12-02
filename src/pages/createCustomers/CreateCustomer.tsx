@@ -218,14 +218,14 @@ const CreateCustomer = () => {
         className="flex size-full min-h-full flex-col overflow-auto"
         onSubmit={handleSubmit}
       >
-        <CenteredPage.Header>
-          <Typography variant="bodyHl" color="textSecondary" noWrap>
-            {isEdition
+        <CenteredPage.Header
+          title={
+            isEdition
               ? translate('text_1735651472114fzhjvrrcumw')
-              : translate('text_1734452833961s338w0x3b4s')}
-          </Typography>
-          <Button variant="quaternary" icon="close" onClick={handleAbort} />
-        </CenteredPage.Header>
+              : translate('text_1734452833961s338w0x3b4s')
+          }
+          onClose={handleAbort}
+        />
 
         {!isFormReady && (
           <CenteredPage.Container>

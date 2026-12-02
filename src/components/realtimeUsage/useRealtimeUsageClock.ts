@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { ReportFetching } from './RealtimeUsageFetchingContext'
 
 // Failed reads in a row after which auto-refresh gives up and leaves the error on screen.
-export const MAX_AUTO_REFRESH_FAILURES = 3
+const MAX_AUTO_REFRESH_FAILURES = 3
 
 type UseRealtimeUsageClockParams = {
   autoRefreshSeconds: number

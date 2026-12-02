@@ -279,6 +279,7 @@ const CustomerInvoiceRegenerate = () => {
       ...feeData,
       // Preserve properties from input if mutation doesn't return them (needed for boundary grouping)
       properties: feeData?.properties ?? input?.properties,
+      succeededAt: feeData?.succeededAt ?? isUpdate?.succeededAt,
       id: isUpdate ? input?.feeId : `${TEMPORARY_ID_PREFIX}-${Math.random().toString()}`,
       adjustedFee: true,
       wasOnlyUnitsUpdate: typeof input?.unitPreciseAmount === 'undefined',
@@ -442,15 +443,12 @@ const CustomerInvoiceRegenerate = () => {
 
   return (
     <CenteredPage.Wrapper>
-      <CenteredPage.Header>
-        <Typography className="font-medium text-grey-700">
-          {translate(
-            !!invoice?.voidedAt ? 'text_1750678506388s7bfu2qjzhn' : 'text_17519912068281q4wys5q1g2',
-          )}
-        </Typography>
-
-        <Button variant="quaternary" icon="close" onClick={() => onClose()} />
-      </CenteredPage.Header>
+      <CenteredPage.Header
+        title={translate(
+          !!invoice?.voidedAt ? 'text_1750678506388s7bfu2qjzhn' : 'text_17519912068281q4wys5q1g2',
+        )}
+        onClose={() => onClose()}
+      />
 
       {loading && (
         <CenteredPage.Container>

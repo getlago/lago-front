@@ -18,6 +18,7 @@ import { LagoApiError, useGoogleRegisterMutation, useSignupMutation } from '~/ge
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { usePasswordValidation } from '~/hooks/forms/usePasswordValidation'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { Card, Page, StyledLogo, Subtitle, Title } from '~/styles/auth'
 
 import {
@@ -47,6 +48,10 @@ const SignUp = () => {
   const googleCode = searchParams.get('code') || ''
   const { translate } = useInternationalization()
   const [isGoogleRegister, setIsGoogleRegister] = useState<boolean>(!!googleCode)
+
+  useAppDocumentTitle([
+    translate(isGoogleRegister ? 'text_660bf95c75dd928ced0ecb04' : 'text_620bc4d4269a55014d493f12'),
+  ])
 
   const [signUp, { error: signUpError }] = useSignupMutation({
     context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },

@@ -21,6 +21,9 @@ export const typeDefs = gql`
     sandbox_has_other_roles
     sandbox_has_other_member_roles
     sandbox_managed_by_production
+    sandbox_has_live_payment_provider
+    sandbox_requires_test_credentials
+    payment_provider_unavailable_in_sandbox
     lock_acquisition_failed
     cannot_link_organization_to_itself
     not_found
@@ -30,6 +33,8 @@ export const typeDefs = gql`
     agent_storefront_has_enrolled_agents
     payment_provider_used_by_agent_storefront
     plan_sold_by_agent_storefront
+    export_expired
+    export_unavailable
 
     # Authentication & authentication errors
     token_encoding_error

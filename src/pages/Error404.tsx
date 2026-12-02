@@ -1,10 +1,13 @@
 import { GenericPlaceholder } from '~/components/designSystem/GenericPlaceholder'
 import { HOME_ROUTE } from '~/core/router'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import ErrorImage from '~/public/images/maneki/error.svg'
 
 const Error404 = () => {
   const { translate } = useInternationalization()
+
+  useAppDocumentTitle([translate('text_62bac37900192b773560e82d')])
 
   /**
    * Hard-navigate via `window.location.href` instead of `navigate(HOME_ROUTE)`.

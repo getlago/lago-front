@@ -22,6 +22,7 @@ import CustomerInvoiceRegenerate, {
 const mockRegenerateInvoice = jest.fn()
 const mockVoidInvoice = jest.fn()
 const mockGetOriginalFee = jest.fn()
+const mockPreviewAdjustedFee = jest.fn()
 const mockAddToast = jest.fn()
 let mockRegenerateOptions: RegenerateInvoiceMutationOptions | undefined
 
@@ -55,7 +56,7 @@ jest.mock('~/generated/graphql', () => {
     }),
     useFetchDraftInvoiceTaxesMutation: jest.fn(() => [jest.fn(), {}]),
     useVoidInvoiceMutation: jest.fn(() => [mockVoidInvoice, {}]),
-    usePreviewAdjustedFeeMutation: jest.fn(() => [jest.fn(), {}]),
+    usePreviewAdjustedFeeMutation: jest.fn(() => [mockPreviewAdjustedFee, {}]),
     useGetOriginalFeeLazyQuery: jest.fn(() => [mockGetOriginalFee, {}]),
   }
 })
@@ -997,6 +998,48 @@ describe('CustomerInvoiceRegenerate - hook integration', () => {
         })
 
         expect(screen.getAllByRole('button').length).toBeGreaterThanOrEqual(2)
+      })
+    })
+
+    describe('WHEN an advance charges fee is edited and the preview omits succeededAt', () => {
+      it('THEN the edited fee keeps the payment date of the fee it replaces', async () => {
+        mockPreviewAdjustedFee.mockResolvedValue({
+          data: { previewAdjustedFee: { units: 7, preciseUnitAmount: 10, amountCents: 7000 } },
+        })
+
+        const fee = {
+          id: 'fee-1',
+          units: 2,
+          preciseUnitAmount: 10,
+          amountCents: 2000,
+          succeededAt: '2026-11-30T10:00:00Z',
+          subscription: { id: 'subscription-123' },
+        }
+
+        mockUseInvoiceBuildRegenerationPreview.mockReturnValue({
+          invoiceBuildRegenerationPreview: { ...mockInvoice, fees: [fee] },
+          loading: false,
+        })
+
+        render(<CustomerInvoiceRegenerate />, {
+          useParams: { invoiceId: 'invoice-123', customerId: 'customer-123' },
+        })
+
+        const { onAdd } = MockInvoiceDetailsTable.mock.calls.at(-1)[0]
+
+        await act(() =>
+          onAdd({ feeId: 'fee-1', units: 7, invoiceSubscriptionId: 'subscription-123' }),
+        )
+
+        const editedFee = MockInvoiceDetailsTable.mock.calls
+          .at(-1)[0]
+          .fees.find((f: { id: string }) => f.id === 'fee-1')
+
+        expect(editedFee).toMatchObject({
+          units: 7,
+          adjustedFee: true,
+          succeededAt: '2026-11-30T10:00:00Z',
+        })
       })
     })
 

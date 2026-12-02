@@ -61,8 +61,8 @@ gql`
   ${RealtimeUsageBarChartReportFragmentDoc}
 `
 
-export const REALTIME_USAGE_BILLABLE_METRICS_SECTION_TEST_ID =
-  'realtime-usage-billable-metrics-section'
+const REALTIME_USAGE_BILLABLE_METRICS_SECTION_TEST_ID = 'realtime-usage-billable-metrics-section'
+
 export const REALTIME_USAGE_BILLABLE_METRICS_EMPTY_TEST_ID = 'realtime-usage-billable-metrics-empty'
 export const REALTIME_USAGE_BILLABLE_METRIC_LINK_TEST_ID = 'realtime-usage-billable-metric-link'
 

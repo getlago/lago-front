@@ -193,21 +193,17 @@ const CreatePricingUnit = () => {
         className="flex min-h-full flex-col"
         onSubmit={handleSubmit}
       >
-        <CenteredPage.Header>
-          <Typography variant="bodyHl" color="textSecondary" noWrap>
-            {isEdition
+        <CenteredPage.Header
+          title={
+            isEdition
               ? translate('text_17502574817266iopiux8fb8')
-              : translate('text_1750257481726l1npjihgs20')}
-          </Typography>
-          <Button
-            variant="quaternary"
-            icon="close"
-            data-test={CREATE_PRICING_UNIT_CLOSE_BUTTON_TEST_ID}
-            onClick={() =>
-              isDirty ? openDirtyAttributesWarning() : navigate(INVOICE_SETTINGS_ROUTE)
-            }
-          />
-        </CenteredPage.Header>
+              : translate('text_1750257481726l1npjihgs20')
+          }
+          onClose={() =>
+            isDirty ? openDirtyAttributesWarning() : navigate(INVOICE_SETTINGS_ROUTE)
+          }
+          closeButtonProps={{ 'data-test': CREATE_PRICING_UNIT_CLOSE_BUTTON_TEST_ID }}
+        />
 
         <CenteredPage.Container>
           {pricingUnitLoading && <FormLoadingSkeleton id="create-pricing-unit" />}

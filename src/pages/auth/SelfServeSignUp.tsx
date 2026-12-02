@@ -26,6 +26,7 @@ import {
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { Card, Page, StyledLogo, Title } from '~/styles/auth'
 
 import { RecaptchaNotice } from './common/RecaptchaNotice'
@@ -116,6 +117,9 @@ const toOrigin = (url: string): string | undefined => {
 
 const SelfServeSignUp = (): JSX.Element => {
   const { translate } = useInternationalization()
+
+  useAppDocumentTitle([translate('text_17938957879289meoplynt8w')])
+
   const { usFrontUrl, euFrontUrl } = envGlobalVar()
   const [sentToEmail, setSentToEmail] = useState<string>()
   const location = useLocation()

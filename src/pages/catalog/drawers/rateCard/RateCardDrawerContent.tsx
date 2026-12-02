@@ -103,8 +103,8 @@ export const RATE_CARD_DRAWER_AVAILABLE_MODEL_CHIP_TEST_ID = 'rate-card-drawer-a
 export const RATE_CARD_DRAWER_SHOW_PRICING_UNIT_TEST_ID = 'rate-card-drawer-show-pricing-unit'
 export const RATE_CARD_DRAWER_REMOVE_PRICING_UNIT_TEST_ID = 'rate-card-drawer-remove-pricing-unit'
 
-export const RATE_CARD_TAXES_TITLE_KEY = 'text_1788366458013ubk4410jvj7'
-export const RATE_CARD_TAXES_DESCRIPTION_KEY = 'text_17883664580131qxuvyxjzvs'
+const RATE_CARD_TAXES_TITLE_KEY = 'text_1788366458013ubk4410jvj7'
+const RATE_CARD_TAXES_DESCRIPTION_KEY = 'text_17883664580131qxuvyxjzvs'
 
 export type RateCardComboboxSeed = { value: string; label: string } | null
 

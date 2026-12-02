@@ -46,7 +46,7 @@ export const buildAuthHeaders = (pathname: string): Record<string, string> => {
   }
 }
 
-export const CABLE_TOKEN_SUBPROTOCOL_PREFIX = 'lago-token.'
+const CABLE_TOKEN_SUBPROTOCOL_PREFIX = 'lago-token.'
 
 // Browsers cannot set websocket headers, and the URL and channel params are logged.
 export const buildCableSubprotocols = (pathname: string): string[] => {

@@ -247,17 +247,11 @@ const CreatePayment = () => {
         className="flex min-h-full flex-col"
         onSubmit={handleSubmit}
       >
-        <CenteredPage.Header>
-          <Typography variant="bodyHl" color="textSecondary" noWrap>
-            {translate('text_1737473550277wkq2gsbaiab')}
-          </Typography>
-          <Button
-            variant="quaternary"
-            icon="close"
-            data-test={CREATE_PAYMENT_CLOSE_BUTTON_TEST_ID}
-            onClick={onAbort}
-          />
-        </CenteredPage.Header>
+        <CenteredPage.Header
+          title={translate('text_1737473550277wkq2gsbaiab')}
+          onClose={onAbort}
+          closeButtonProps={{ 'data-test': CREATE_PAYMENT_CLOSE_BUTTON_TEST_ID }}
+        />
 
         <CenteredPage.Container>
           {invoiceLoading && <FormLoadingSkeleton id="create-payment-request" />}

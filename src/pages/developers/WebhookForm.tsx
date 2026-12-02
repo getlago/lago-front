@@ -4,7 +4,6 @@ import { useEffect, useMemo } from 'react'
 import { generatePath, useParams } from 'react-router'
 
 import { Button } from '~/components/designSystem/Button'
-import { Skeleton } from '~/components/designSystem/Skeleton'
 import { Typography } from '~/components/designSystem/Typography'
 import { WEBHOOK_ROUTE } from '~/components/developers/devtoolsRoutes'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
@@ -210,25 +209,14 @@ const WebhookForm = () => {
 
   return (
     <CenteredPage.Wrapper>
-      <CenteredPage.Header>
-        {webhookLoading ? (
-          <Skeleton className="w-50" variant="text" />
-        ) : (
-          <>
-            <Typography variant="bodyHl" color="grey700" noWrap>
-              {translate(
-                isEdition ? 'text_64d23a81a7d807f8aa570509' : 'text_6271200984178801ba8bdec0',
-              )}
-            </Typography>
-            <Button
-              variant="quaternary"
-              icon="close"
-              onClick={onClose}
-              data-test={WEBHOOK_FORM_CLOSE_BUTTON_TEST_ID}
-            />
-          </>
+      <CenteredPage.Header
+        title={translate(
+          isEdition ? 'text_64d23a81a7d807f8aa570509' : 'text_6271200984178801ba8bdec0',
         )}
-      </CenteredPage.Header>
+        loading={webhookLoading}
+        onClose={onClose}
+        closeButtonProps={{ 'data-test': WEBHOOK_FORM_CLOSE_BUTTON_TEST_ID }}
+      />
 
       <CenteredPage.Container>
         {webhookLoading || eventTypesLoading || !organization ? (

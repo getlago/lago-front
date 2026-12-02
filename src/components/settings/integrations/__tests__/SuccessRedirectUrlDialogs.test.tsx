@@ -1,6 +1,12 @@
 import { act, renderHook } from '@testing-library/react'
 import { ReactNode } from 'react'
 
+import {
+  SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE,
+  SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
+  SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+  SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
+} from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast } from '~/core/apolloClient'
 import { AllTheProviders } from '~/test-utils'
 
@@ -389,4 +395,113 @@ describe('useDeleteSuccessRedirectUrlDialog', () => {
       })
     })
   })
+})
+
+const SANDBOX_REFUSALS = [
+  {
+    type: 'Adyen' as const,
+    mock: mockUpdateAdyenProvider,
+    field: 'livePrefix',
+    message: SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE,
+  },
+  {
+    type: 'Stripe' as const,
+    mock: mockUpdateStripeProvider,
+    field: 'secretKey',
+    message: SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
+  },
+  {
+    type: 'GoCardless' as const,
+    mock: mockUpdateGocardlessProvider,
+    field: null,
+    message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+  },
+  {
+    type: 'Flutterwave' as const,
+    mock: mockUpdateFlutterwaveProvider,
+    field: 'secretKey',
+    message: SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
+  },
+  {
+    type: 'Moneyhash' as const,
+    mock: mockUpdateMoneyhashProvider,
+    field: null,
+    message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+  },
+]
+
+const buildSandboxRefusal = (field: string | null) => ({
+  data: null,
+  errors: [
+    field
+      ? {
+          message: 'Unprocessable Entity',
+          extensions: {
+            code: 'unprocessable_entity',
+            details: { [field]: ['sandbox_requires_test_credentials'] },
+          },
+        }
+      : {
+          message: 'Forbidden',
+          extensions: { code: 'payment_provider_unavailable_in_sandbox', status: 403 },
+        },
+  ],
+})
+
+describe('GIVEN a sandbox refuses the stored credentials of a connection', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  describe.each(SANDBOX_REFUSALS)(
+    'WHEN saving the $type success redirect URL',
+    ({ type, mock, field, message }) => {
+      it('THEN should explain the refusal in a toast', async () => {
+        mock.mockResolvedValue(buildSandboxRefusal(field))
+        mockFormDialogOpen.mockImplementation(async (config) => {
+          await config.form.submit().catch(() => undefined)
+          return { reason: 'close' }
+        })
+
+        const { result } = renderHook(() => useAddEditSuccessRedirectUrlDialog(), { wrapper })
+
+        await act(async () => {
+          result.current.openAddEditSuccessRedirectUrlDialog({
+            mode: 'Edit',
+            type,
+            provider: { id: 'provider-1', successRedirectUrl: 'https://old.example.com' },
+          })
+        })
+
+        expect(addToast).toHaveBeenCalledWith({ severity: 'danger', translateKey: message })
+      })
+    },
+  )
+
+  describe.each(SANDBOX_REFUSALS)(
+    'WHEN deleting the $type success redirect URL',
+    ({ type, mock, field, message }) => {
+      it('THEN should explain the refusal in a toast, not a success', async () => {
+        mock.mockResolvedValue(buildSandboxRefusal(field))
+
+        const { result } = renderHook(() => useDeleteSuccessRedirectUrlDialog(), { wrapper })
+
+        act(() => {
+          result.current.openDeleteSuccessRedirectUrlDialog({
+            type,
+            provider: { id: 'provider-1' },
+          })
+        })
+
+        const onAction = mockCentralizedDialogOpen.mock.calls[0][0].onAction
+
+        await act(async () => {
+          await onAction()
+        })
+
+        expect(addToast).toHaveBeenCalledTimes(1)
+        expect(addToast).toHaveBeenCalledWith({ severity: 'danger', translateKey: message })
+      })
+    },
+  )
 })

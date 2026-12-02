@@ -203,19 +203,15 @@ const BillingEntityCreateEdit = () => {
         className="flex min-h-full flex-col"
         onSubmit={handleSubmit}
       >
-        <CenteredPage.Header>
-          <Typography variant="bodyHl" color="textSecondary" noWrap>
-            {isEdition && translate('text_1743077296189h6w5gkxmgwz')}
-            {!isEdition && translate('text_17423672666602uggxpe1r0v')}
-          </Typography>
-
-          <Button
-            variant="quaternary"
-            icon="close"
-            data-test={BILLING_ENTITY_CREATE_EDIT_CLOSE_BUTTON_TEST_ID}
-            onClick={handleClose}
-          />
-        </CenteredPage.Header>
+        <CenteredPage.Header
+          title={
+            isEdition
+              ? translate('text_1743077296189h6w5gkxmgwz')
+              : translate('text_17423672666602uggxpe1r0v')
+          }
+          onClose={handleClose}
+          closeButtonProps={{ 'data-test': BILLING_ENTITY_CREATE_EDIT_CLOSE_BUTTON_TEST_ID }}
+        />
 
         <CenteredPage.Container>
           {loading && <FormLoadingSkeleton id="create-billing-entity" />}

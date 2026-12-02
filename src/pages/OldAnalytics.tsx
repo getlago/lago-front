@@ -19,6 +19,7 @@ import Overview from '~/components/graphs/Overview'
 import Usage from '~/components/graphs/Usage'
 import { CurrencyEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { MenuPopper, PageHeader } from '~/styles'
@@ -28,6 +29,8 @@ const Analytics = () => {
   const { isPremium, currentUser, loading: currentUserDataLoading } = useCurrentUser()
   const { organization, loading: currentOrganizationDataLoading } = useOrganizationInfos()
   const { open: openPremiumWarningDialog } = usePremiumWarningDialog()
+
+  useAppDocumentTitle([translate('text_6553885df387fd0097fd7384')])
 
   const [periodScope, setPeriodScope] = useState<TPeriodScopeTranslationLookupValue>(
     AnalyticsPeriodScopeEnum.Year,
