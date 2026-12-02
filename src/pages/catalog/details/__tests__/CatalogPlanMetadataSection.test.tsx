@@ -335,6 +335,40 @@ describe('CatalogPlanMetadataSection', () => {
       })
       expect(mockOpenDrawer).toHaveBeenCalledTimes(1)
     })
+
+    it('WHEN another plan is shown before the read returns THEN does not open the drawer', async () => {
+      const user = userEvent.setup()
+      const mocks = [{ ...buildReadMock([{ key: 'region', value: 'eu' }]), delay: 30 }]
+      const { rerender } = renderSection({ metadata: [{ key: 'region', value: 'eu' }], mocks })
+
+      await user.click(await screen.findByTestId(CATALOG_PLAN_METADATA_ACTION_TEST_ID))
+      rerender(
+        <AllTheProviders forceTypenames mocks={mocks}>
+          <CatalogPlanMetadataSection catalogPlanId="plan-2" metadata={[]} />
+        </AllTheProviders>,
+      )
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 80))
+      })
+
+      expect(mockOpenDrawer).not.toHaveBeenCalled()
+    })
+
+    it('WHEN the section unmounts before the read returns THEN does not open the drawer', async () => {
+      const user = userEvent.setup()
+      const { unmount } = renderSection({
+        metadata: [{ key: 'region', value: 'eu' }],
+        mocks: [{ ...buildReadMock([{ key: 'region', value: 'eu' }]), delay: 30 }],
+      })
+
+      await user.click(await screen.findByTestId(CATALOG_PLAN_METADATA_ACTION_TEST_ID))
+      unmount()
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 80))
+      })
+
+      expect(mockOpenDrawer).not.toHaveBeenCalled()
+    })
   })
 
   describe('GIVEN the plan is loading', () => {
@@ -529,6 +563,23 @@ describe('CatalogPlanMetadataSection', () => {
         })
       },
     )
+
+    it('WHEN the API answers unauthorized THEN keeps the drawer open and leaves it to the logout', async () => {
+      const pairs = [{ key: 'a', value: 'b' }]
+
+      renderSection({
+        metadata: [],
+        mocks: [
+          buildMutationMock(pairs, {
+            data: { updateCatalogPlan: null },
+            errors: [new GraphQLError('Unauthorized', { extensions: { code: 'unauthorized' } })],
+          }),
+        ],
+      })
+
+      expect(await save({ metadata: pairs })).toBe(false)
+      expect(addToast).not.toHaveBeenCalled()
+    })
 
     it('WHEN the API answers unprocessable_entity THEN keeps the drawer open with the error toast', async () => {
       const pairs = [{ key: 'a', value: 'b' }]

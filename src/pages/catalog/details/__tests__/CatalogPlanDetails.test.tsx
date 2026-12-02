@@ -348,6 +348,31 @@ describe('CatalogPlanDetails', () => {
     expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-has-error', 'false')
   })
 
+  it('keeps the cached metadata and no error on the overview when a refetch fails', async () => {
+    await act(() =>
+      renderPage(CatalogPlanDetailsTabsOptionsEnum.overview, undefined, [
+        detailsQueryMock,
+        {
+          request: { query: GetCatalogPlanForDetailsDocument, variables: { id: 'plan-1' } },
+          error: new Error('network down'),
+        },
+      ]),
+    )
+
+    await waitFor(() =>
+      expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-metadata-count', '1'),
+    )
+
+    await act(async () => {
+      await getCapturedApolloClient()
+        .refetchQueries({ include: [GetCatalogPlanForDetailsDocument] })
+        .catch(() => undefined)
+    })
+
+    expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-has-error', 'false')
+    expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-metadata-count', '1')
+  })
+
   it('passes hasError and no metadata to the overview when the details query fails', async () => {
     await act(() =>
       renderPage(CatalogPlanDetailsTabsOptionsEnum.overview, undefined, [

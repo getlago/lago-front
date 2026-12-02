@@ -220,7 +220,7 @@ describe('MetadataAccordion', () => {
   })
 
   describe('GIVEN the pair cap', () => {
-    const buildPlan = (count: number) => ({
+    const buildPlan = (count: number): typeof planDetailsV2Fixture => ({
       ...planDetailsV2Fixture,
       metadata: Array.from({ length: count }, (_, index) => ({
         __typename: 'ItemMetadata' as const,

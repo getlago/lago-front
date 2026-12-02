@@ -38,6 +38,11 @@ const AUTH_ERRORS = [
   LagoApiError.Unauthorized,
 ]
 
+export const ERROR_LINK_SILENCED_CODES: LagoApiError[] = [
+  LagoApiError.Forbidden,
+  LagoApiError.OrganizationInactive,
+]
+
 const TIMEOUT = 300000 // 5 minutes timeout
 const SLOW_QUERY_THRESHOLD_MS = 8000 // threshold for considering a query as "slow" and logging it in Sentry
 
@@ -190,7 +195,7 @@ export const initializeApolloClient = async () => {
     } = operation.getContext()
 
     // Silent auth and permissions related errors by default
-    silentErrorCodes.push(...AUTH_ERRORS, LagoApiError.Forbidden, LagoApiError.OrganizationInactive)
+    const silencedCodes = [...silentErrorCodes, ...AUTH_ERRORS, ...ERROR_LINK_SILENCED_CODES]
 
     // Get operation type (query/mutation/subscription) for better grouping in Sentry
     const definition = getMainDefinition(operation.query)
@@ -218,7 +223,11 @@ export const initializeApolloClient = async () => {
         // Capture non-silent GraphQL errors with Sentry
         if (
           !silentError &&
-          !isSilencedGQLError({ extensions, silentErrorCodes, silentErrorDetails }) &&
+          !isSilencedGQLError({
+            extensions,
+            silentErrorCodes: silencedCodes,
+            silentErrorDetails,
+          }) &&
           !isUnauthorized &&
           message !== 'PersistedQueryNotFound'
         ) {

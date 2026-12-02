@@ -1,6 +1,6 @@
 import { gql } from '@apollo/client'
 import { GraphQLFormattedError } from 'graphql'
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { PaginatedContent } from '~/components/designSystem/Pagination/PaginatedContent'
 import { usePageSearchParam } from '~/components/designSystem/Pagination/usePageSearchParam'
@@ -11,7 +11,7 @@ import {
   ItemMetadataFormValues,
   useItemMetadataDrawer,
 } from '~/components/metadata/useItemMetadataDrawer'
-import { addToast } from '~/core/apolloClient'
+import { addToast, ERROR_LINK_SILENCED_CODES, isSilencedGQLError } from '~/core/apolloClient'
 import { DEFAULT_PAGE_SIZE } from '~/core/constants/pagination'
 import {
   CatalogPlanMetadataForSectionFragment,
@@ -27,16 +27,17 @@ export const CATALOG_PLAN_METADATA_ACTION_TEST_ID = 'catalog-plan-metadata-actio
 const SOMETHING_WENT_WRONG_KEY = 'text_1789030049529qvqnymyyk6j'
 const READ_FAILED_KEY = 'text_62b31e1f6a5b8b1b745ece48'
 
-// The error link silences `forbidden` and `organization_inactive` on every operation, and the
-// save adds `unprocessable_entity`.
-const ERROR_LINK_SILENCED_CODES: unknown[] = [
-  LagoApiError.UnprocessableEntity,
-  LagoApiError.Forbidden,
-  LagoApiError.OrganizationInactive,
-]
+const SAVE_SILENT_ERROR_CODES = [LagoApiError.UnprocessableEntity]
 
+// Auth errors are left out: the error link logs the user out on them.
 const isSilencedByErrorLink = (errors: readonly GraphQLFormattedError[]): boolean =>
-  errors.every(({ extensions }) => ERROR_LINK_SILENCED_CODES.includes(extensions?.code))
+  errors.every(({ extensions }) =>
+    isSilencedGQLError({
+      extensions,
+      silentErrorCodes: [...SAVE_SILENT_ERROR_CODES, ...ERROR_LINK_SILENCED_CODES],
+      silentErrorDetails: [],
+    }),
+  )
 
 gql`
   fragment CatalogPlanMetadataForSection on CatalogPlan {
@@ -84,10 +85,19 @@ export const CatalogPlanMetadataSection = ({
   })
   const [updateCatalogPlanMetadata] = useUpdateCatalogPlanMetadataMutation({
     errorPolicy: 'all',
-    context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },
+    context: { silentErrorCodes: SAVE_SILENT_ERROR_CODES },
   })
 
   const isOpeningRef = useRef(false)
+  const shownPlanIdRef = useRef<string | null>(catalogPlanId)
+
+  useEffect(() => {
+    shownPlanIdRef.current = catalogPlanId
+
+    return () => {
+      shownPlanIdRef.current = null
+    }
+  }, [catalogPlanId])
 
   const isLoading = metadata === undefined && !hasError
   const isReady = metadata !== undefined && !hasError
@@ -148,6 +158,9 @@ export const CatalogPlanMetadataSection = ({
 
     try {
       const result = await readMetadata({ variables: { id: catalogPlanId } })
+
+      if (shownPlanIdRef.current !== catalogPlanId) return
+
       const plan = result.data?.catalogPlan
 
       // On error Apollo still spreads the previous result into `data`, so check both.
