@@ -80,6 +80,7 @@ const fields: SSOIntegrationField<CreateEntraIdIntegrationInput>[] = [
     name: 'tenantId',
     labelKey: 'text_1784307344255tyzraziy4d1',
     placeholderKey: 'text_1784307344255xv4zgs56gin',
+    trim: true,
   },
 ]
 

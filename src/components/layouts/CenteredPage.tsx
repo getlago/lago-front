@@ -4,7 +4,7 @@ import { Button, ButtonProps } from '~/components/designSystem/Button'
 import { IconName } from '~/components/designSystem/Icon'
 import { Skeleton } from '~/components/designSystem/Skeleton'
 import { Typography, TypographyProps } from '~/components/designSystem/Typography'
-import { useDocumentTitle } from '~/hooks/core/useDocumentTitle'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { tw } from '~/styles/utils'
 
 // Test ID constants
@@ -56,7 +56,7 @@ const PageBannerHeader = ({
   onClose,
   closeButtonProps,
 }: PageBannerHeaderProps) => {
-  useDocumentTitle(title)
+  useAppDocumentTitle([title])
 
   const renderContent = (): JSX.Element => {
     if (loading) return <Skeleton className="w-50" variant="text" />

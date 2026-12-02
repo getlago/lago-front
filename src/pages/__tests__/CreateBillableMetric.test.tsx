@@ -529,6 +529,70 @@ describe('CreateBillableMetric', () => {
         })
       })
     })
+
+    describe('WHEN a value has leading or trailing spaces', () => {
+      it('THEN should save it trimmed', async () => {
+        const user = userEvent.setup()
+
+        setHook({
+          billableMetric: buildMetric({ hasPlans: false, hasSubscriptions: false, filters: [] }),
+        })
+        render(<CreateBillableMetric />)
+
+        await user.click(screen.getByTestId(BILLABLE_METRIC_ADD_FILTER_TEST_ID))
+        await user.type(
+          inputIn(getBillableMetricFilterTestId(BILLABLE_METRIC_FILTER_KEY_INPUT_TEST_ID, 0)),
+          'region',
+        )
+
+        const comboboxes = screen.getAllByRole('combobox')
+        const valuesInput = comboboxes[comboboxes.length - 1]
+
+        await user.type(valuesInput, ' us{enter}')
+
+        await user.click(screen.getByTestId(BILLABLE_METRIC_SUBMIT_TEST_ID))
+
+        await waitFor(() => {
+          expect(mockOnSave).toHaveBeenCalledWith(
+            expect.objectContaining({
+              filters: [{ key: 'region', values: ['us'] }],
+            }),
+          )
+        })
+      })
+    })
+
+    describe('WHEN a key has leading or trailing spaces', () => {
+      it('THEN should save it trimmed', async () => {
+        const user = userEvent.setup()
+
+        setHook({
+          billableMetric: buildMetric({ hasPlans: false, hasSubscriptions: false, filters: [] }),
+        })
+        render(<CreateBillableMetric />)
+
+        await user.click(screen.getByTestId(BILLABLE_METRIC_ADD_FILTER_TEST_ID))
+        await user.type(
+          inputIn(getBillableMetricFilterTestId(BILLABLE_METRIC_FILTER_KEY_INPUT_TEST_ID, 0)),
+          ' region ',
+        )
+
+        const comboboxes = screen.getAllByRole('combobox')
+        const valuesInput = comboboxes[comboboxes.length - 1]
+
+        await user.type(valuesInput, 'eu{enter}')
+
+        await user.click(screen.getByTestId(BILLABLE_METRIC_SUBMIT_TEST_ID))
+
+        await waitFor(() => {
+          expect(mockOnSave).toHaveBeenCalledWith(
+            expect.objectContaining({
+              filters: [{ key: 'region', values: ['eu'] }],
+            }),
+          )
+        })
+      })
+    })
   })
 
   describe('GIVEN the metric is still being fetched', () => {

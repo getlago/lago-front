@@ -7,12 +7,18 @@ import {
   GenericPlaceholderContentProps,
 } from '~/components/designSystem/GenericPlaceholder'
 import { Spinner } from '~/components/designSystem/Spinner'
-import { logOut } from '~/core/apolloClient'
+import { envGlobalVar, logOut } from '~/core/apolloClient'
 import { HOME_ROUTE, LOGIN_ROUTE, useLocation, useNavigate } from '~/core/router'
 import { findRefusedOrganization, getAccessibleMemberships } from '~/core/router/utils/orgSlug'
+import { isProductionAppEnv } from '~/core/utils/appEnv'
 import { setItemFromLS } from '~/core/utils/localStorage'
 import { REDIRECT_AFTER_LOGIN_LS_KEY } from '~/core/utils/localStorageKeys'
 import { CurrentUserInfosFragment } from '~/generated/graphql'
+import {
+  BASE_DOCUMENT_TITLE,
+  buildDocumentTitleFromParts,
+  useDocumentTitle,
+} from '~/hooks/core/useDocumentTitle'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useLocationHistory } from '~/hooks/core/useLocationHistory'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
@@ -114,14 +120,24 @@ const Forbidden = () => {
     }
   }
 
-  if (loading && !currentUser) return <Spinner />
+  const isResolvingUser = loading && !currentUser
+  const placeholderProps = getPlaceholderProps()
+
+  // Not useAppDocumentTitle: reached precisely when the org is refused/stale, so sourcing
+  // one via useOrganizationInfos only adds a doomed refetch; withhold title until resolved.
+  useDocumentTitle(
+    buildDocumentTitleFromParts({
+      parts: [isResolvingUser ? undefined : placeholderProps.title],
+      baseTitle: BASE_DOCUMENT_TITLE,
+      isProduction: isProductionAppEnv(envGlobalVar().appEnv),
+    }),
+  )
+
+  if (isResolvingUser) return <Spinner />
 
   return (
     <div className="flex h-screen w-screen">
-      <GenericPlaceholder
-        image={<ErrorImage width="136" height="104" />}
-        {...getPlaceholderProps()}
-      />
+      <GenericPlaceholder image={<ErrorImage width="136" height="104" />} {...placeholderProps} />
     </div>
   )
 }

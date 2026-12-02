@@ -1,5 +1,7 @@
+import { envGlobalVar } from '~/core/apolloClient/reactiveVars/envGlobalVar'
+import { isProductionAppEnv } from '~/core/utils/appEnv'
 import {
-  DOCUMENT_TITLE_SEPARATOR,
+  buildDocumentTitleFromParts,
   getBaseDocumentTitle,
   useDocumentTitle,
 } from '~/hooks/core/useDocumentTitle'
@@ -14,9 +16,13 @@ export const usePortalDocumentTitle = (section?: string): void => {
   const { data } = useCustomerPortalData()
   const organizationName = data?.customerPortalOrganization?.name
 
-  const title = organizationName
-    ? [section, organizationName].filter(Boolean).join(DOCUMENT_TITLE_SEPARATOR)
-    : BASE_DOCUMENT_TITLE
+  const title = buildDocumentTitleFromParts({
+    parts: [section],
+    organizationName,
+    baseTitle: BASE_DOCUMENT_TITLE,
+    isProduction: isProductionAppEnv(envGlobalVar().appEnv),
+    allowOwnerOnlyTitle: true,
+  })
 
   useDocumentTitle(title)
 }

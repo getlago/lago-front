@@ -84,7 +84,7 @@ const MainNavLayout = () => {
             {isLoading && <Spinner data-test={MAIN_NAV_LAYOUT_SPINNER_TEST_ID} />}
             {!isLoading && (
               <>
-                <MainHeader organizationName={organization?.name} />
+                <MainHeader />
                 <Outlet />
               </>
             )}

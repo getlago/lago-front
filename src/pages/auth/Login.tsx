@@ -21,9 +21,9 @@ import {
   useNavigate,
 } from '~/core/router'
 import { AuthenticationMethodsEnum, LagoApiError, useLoginUserMutation } from '~/generated/graphql'
-import { useDocumentTitle } from '~/hooks/core/useDocumentTitle'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { useDeveloperTool } from '~/hooks/useDeveloperTool'
 import { useIframeConfig } from '~/hooks/useIframeConfig'
 import { Card, Page, StyledLogo } from '~/styles/auth'
@@ -43,7 +43,7 @@ gql`
 const Login = () => {
   const { translate } = useInternationalization()
 
-  useDocumentTitle(translate('text_620bc4d4269a55014d493f08'))
+  useAppDocumentTitle([translate('text_620bc4d4269a55014d493f08')])
 
   const { isRunningInSalesForceIframe, isRunningInIframeContext } = useIframeConfig()
   const location = useLocation()
