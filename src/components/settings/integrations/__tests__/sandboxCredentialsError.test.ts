@@ -57,6 +57,27 @@ describe('sandboxCredentialsError', () => {
       })
     })
 
+    describe('WHEN the stored credentials make the provider unavailable in the sandbox', () => {
+      it('THEN should set the message under the field', async () => {
+        const formApi = buildFormApi()
+
+        await applySandboxCredentialsError({
+          formApi,
+          field: 'secretKey',
+          message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+          mutate: () => Promise.resolve({ errors: PROVIDER_UNAVAILABLE_IN_SANDBOX }),
+        })
+
+        expect(formApi.setErrorMap).toHaveBeenCalledWith({
+          onDynamic: {
+            fields: {
+              secretKey: { message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE, path: ['secretKey'] },
+            },
+          },
+        })
+      })
+    })
+
     describe('WHEN the refusal targets another field', () => {
       it('THEN should leave the form untouched', async () => {
         const formApi = buildFormApi()

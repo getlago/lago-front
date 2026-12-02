@@ -477,4 +477,41 @@ describe('useAddStripeDialog', () => {
       })
     })
   })
+
+  describe('GIVEN a sandbox connection that already holds a live secret key', () => {
+    beforeEach(() => {
+      mockGetProviderByCode.mockResolvedValue({
+        data: { paymentProvider: { id: stripeProvider.id } },
+      })
+      mockUpdateApiKey.mockResolvedValue({
+        data: null,
+        errors: [
+          {
+            message: 'Forbidden',
+            extensions: { code: 'payment_provider_unavailable_in_sandbox', status: 403 },
+          },
+        ],
+      })
+    })
+
+    describe('WHEN saving it', () => {
+      it('THEN shows the test-keys message under the secret key and keeps the dialog open', async () => {
+        const { result } = renderHook(() => useAddStripeDialog(), { wrapper })
+
+        act(() => {
+          result.current.openAddStripeDialog({ provider: stripeProvider })
+        })
+
+        const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+        await act(() => render(<>{dialogProps.children}</>))
+
+        await act(async () => {
+          await expect(dialogProps.form.submit()).rejects.toThrow()
+        })
+
+        expect(await screen.findByText(SANDBOX_STRIPE_TEST_KEYS_MESSAGE)).toBeInTheDocument()
+      })
+    })
+  })
 })

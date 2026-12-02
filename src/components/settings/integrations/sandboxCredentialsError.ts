@@ -41,7 +41,7 @@ export const applySandboxCredentialsError = async <TResult extends MutationResul
 }): Promise<TResult> => {
   const result = await mutate()
 
-  if (isCredentialsRefusal(result.errors, field)) {
+  if (isCredentialsRefusal(result.errors, field) || isProviderUnavailableInSandbox(result.errors)) {
     formApi.setErrorMap({ onDynamic: { fields: { [field]: { message, path: [field] } } } })
   }
 
