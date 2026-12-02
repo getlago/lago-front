@@ -12,9 +12,11 @@ on:
 
 jobs:
   cypress-run:
-    # Renovate PRs are already treated as auto-merge-safe; the manual
-    # workflow_dispatch trigger stays available to force a run on one.
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.draft == false && github.actor != 'renovate[bot]')
+    # Only the subset of Renovate PRs renovate.json actually auto-merges
+    # (labeled "automerge") skips e2e — majors and non-trusted minors still
+    # need it. The manual workflow_dispatch trigger stays available to force
+    # a run on any PR.
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.draft == false && !contains(github.event.pull_request.labels.*.name, 'automerge'))
     name: Run Test E2E
     runs-on: ubuntu-latest
     steps:
