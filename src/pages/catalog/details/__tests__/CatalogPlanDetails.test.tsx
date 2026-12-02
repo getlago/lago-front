@@ -371,8 +371,10 @@ describe('CatalogPlanDetails', () => {
       expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-metadata-count', '1'),
     )
 
-    await act(async () => {
+    act(() => {
       view?.rerender(<CatalogPlanDetailsWithHeader key="remount" />)
+    })
+    await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 50))
     })
 
