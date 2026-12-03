@@ -192,8 +192,8 @@ const BillingEntityCreateEdit = () => {
 
     // Red only while the refused value is still on: turning it off is the fix
     const isRefusedInSandbox = errorCode === FORM_ERRORS_ENUM.unavailableInSandbox && !!einvoicing
-    // A sandbox can't turn e-invoicing on, but may always turn it off. Until the organization is
-    // known it may be a sandbox, so turning it on waits for that.
+    // A sandbox can't turn e-invoicing on, even back on after turning it off. Until the
+    // organization is known it may be a sandbox, so turning it on waits for that.
     const canTurnOn = !isSandbox && !isSandboxLoading
 
     return (
@@ -219,7 +219,7 @@ const BillingEntityCreateEdit = () => {
             <field.SwitchField
               label={translate('text_1760103938878g88itu3cdah')}
               subLabel={translate('text_1760103938878069h2vcfis3')}
-              disabled={!canTurnOn && !field.state.value && !billingEntity?.einvoicing}
+              disabled={!canTurnOn && !field.state.value}
               dataTest={BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID}
             />
           )}

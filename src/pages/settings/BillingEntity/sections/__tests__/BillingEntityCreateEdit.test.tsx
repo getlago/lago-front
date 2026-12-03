@@ -590,6 +590,21 @@ describe('BillingEntityCreateEdit - e-invoicing in a sandbox', () => {
         expect(inputIn(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID)).toBeEnabled()
       })
     })
+
+    describe('WHEN the user turns e-invoicing off', () => {
+      it('THEN should lock the switch off', async () => {
+        setHook({ isEdition: true, billingEntity: frenchEntity(true) })
+
+        await renderPage()
+
+        await userEvent.click(
+          screen.getByTestId(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID),
+        )
+
+        expect(inputIn(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID)).not.toBeChecked()
+        expect(inputIn(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID)).toBeDisabled()
+      })
+    })
   })
 
   describe('GIVEN the organization is not known yet', () => {
