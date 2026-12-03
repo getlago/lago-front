@@ -33,6 +33,7 @@ import {
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
+import { useSandbox } from '~/hooks/useSandbox'
 
 gql`
   fragment AddX402ConnectionDialog on X402ConnectionObject {
@@ -89,7 +90,11 @@ export const useAddX402Dialog = (): {
   const { translate } = useInternationalization()
   const navigate = useNavigate()
   const { hasFeatureFlag } = useOrganizationInfos()
-  const enabledEnvironment = getEnabledX402Environment(hasFeatureFlag(FeatureFlagEnum.X402Mainnet))
+  const { isSandbox } = useSandbox()
+  const enabledEnvironment = getEnabledX402Environment({
+    isMainnetEnabled: hasFeatureFlag(FeatureFlagEnum.X402Mainnet),
+    isSandbox,
+  })
 
   const dataRef = useRef<OpenAddX402DialogData | null>(null)
 
@@ -128,7 +133,7 @@ export const useAddX402Dialog = (): {
     formApi: AnyFormApi,
     errors?: readonly GraphQLFormattedError[],
   ): void => {
-    const fields = getX402ServerFieldErrors(errors, enabledEnvironment)
+    const fields = getX402ServerFieldErrors(errors, enabledEnvironment, isSandbox)
 
     if (Object.keys(fields).length) {
       formApi.setErrorMap({ onDynamic: { fields } })
@@ -200,6 +205,7 @@ export const useAddX402Dialog = (): {
             form={form}
             isEdition={isEdition}
             enabledEnvironment={enabledEnvironment}
+            isSandbox={isSandbox}
           />
         ),
         closeOnError: false,

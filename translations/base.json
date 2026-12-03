@@ -5751,5 +5751,6 @@
   "text_1796796054697nsq6hfbn9zx": "Sandboxes only accept Flutterwave test keys (FLWSECK_TEST…). Use your live key in your production account.",
   "text_1796231282142p4b1gofpc2u": "QuickBooks invoice url",
   "text_1796287323273s3q10ggybad": "Sync invoice to QuickBooks",
-  "text_1796287323273zkj6fm2njps": "QuickBooks synchronisation successfully triggered."
+  "text_1796287323273zkj6fm2njps": "QuickBooks synchronisation successfully triggered.",
+  "text_17961382103185ykhpl079gc": "A sandbox runs on test networks only. Real payments run in production"
 }
