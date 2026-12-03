@@ -1,7 +1,7 @@
 import { GraphQLFormattedError } from 'graphql'
 
 import {
-  X402_ENVIRONMENT_NOT_ENABLED_TRANSLATIONS,
+  getX402EnvironmentNotEnabledTranslation,
   X402EnvironmentEnum,
 } from '~/components/settings/integrations/x402Connection'
 import { EXISTING_CODE_ERROR_MESSAGE } from '~/core/form/existingCodeError'
@@ -70,6 +70,7 @@ const disabledEnvironmentOf = (enabledEnvironment: X402EnvironmentEnum): X402Env
 export const getX402ServerFieldErrors = (
   errors: readonly GraphQLFormattedError[] | undefined,
   enabledEnvironment: X402EnvironmentEnum,
+  isSandbox: boolean,
 ): X402FieldErrors => {
   const details = errors?.[0]?.extensions?.details
   const fieldErrors: X402FieldErrors = {}
@@ -91,8 +92,10 @@ export const getX402ServerFieldErrors = (
 
     if (key === 'networks' && toCodes(value)[0] === 'environment_not_enabled') {
       fieldErrors.environment = {
-        message:
-          X402_ENVIRONMENT_NOT_ENABLED_TRANSLATIONS[disabledEnvironmentOf(enabledEnvironment)],
+        message: getX402EnvironmentNotEnabledTranslation(
+          disabledEnvironmentOf(enabledEnvironment),
+          isSandbox,
+        ),
         path: ['environment'],
       }
       return
