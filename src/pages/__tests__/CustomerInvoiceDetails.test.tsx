@@ -1040,9 +1040,16 @@ describe('CustomerInvoiceDetails', () => {
       })
     })
 
-    describe('WHEN the overview renders', () => {
-      it('THEN should pass it the linked QuickBooks integration', () => {
-        render(<CustomerInvoiceDetails />)
+    describe('WHEN the integrations load after the first render', () => {
+      it('THEN should pass the linked QuickBooks integration to the overview', () => {
+        const integrationsData = mockUseIntegrationsListQuery()
+
+        mockUseIntegrationsListQuery.mockReturnValueOnce({ data: undefined })
+
+        const { rerender } = render(<CustomerInvoiceDetails />)
+
+        mockUseIntegrationsListQuery.mockReturnValue(integrationsData)
+        rerender(<CustomerInvoiceDetails />)
         render(<>{capturedConfig?.tabs?.[0]?.content}</>)
 
         expect(mockInvoiceOverview).toHaveBeenLastCalledWith(
