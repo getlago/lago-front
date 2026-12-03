@@ -28,6 +28,7 @@ import {
 } from '~/core/router'
 import { deserializeAmount } from '~/core/serializers/serializeAmount'
 import { copyToClipboard } from '~/core/utils/copyToClipboard'
+import { canDownloadEinvoiceXml } from '~/core/utils/einvoicing'
 import {
   BillingEntityEmailSettingsEnum,
   CurrencyEnum,
@@ -42,6 +43,7 @@ import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { useNotFoundRedirect } from '~/hooks/useNotFoundRedirect'
 import { usePermissions } from '~/hooks/usePermissions'
 import { useResendEmailDialog } from '~/hooks/useResendEmailDialog'
+import { useSandbox } from '~/hooks/useSandbox'
 import { useDownloadCreditNote } from '~/pages/creditNoteDetails/common/useDownloadCreditNote'
 import ErrorImage from '~/public/images/maneki/error.svg'
 
@@ -107,6 +109,7 @@ const CreditNoteDetails = () => {
   const { customerId, invoiceId, creditNoteId } = useParams()
   const { openVoidCreditNoteDialog } = useVoidCreditNoteDialog()
   const { isPremium } = useCurrentUser()
+  const { isSandbox } = useSandbox()
   const activeTabContent = useMainHeaderTabContent()
 
   const {
@@ -198,9 +201,11 @@ const CreditNoteDetails = () => {
     }
   }, [creditNote, hasPermissions])
 
-  const canDownloadXmlFile = useMemo(() => {
-    return creditNote?.billingEntity.einvoicing || !!creditNote?.xmlUrl
-  }, [creditNote])
+  const canDownloadXmlFile = canDownloadEinvoiceXml({
+    isSandbox,
+    einvoicing: creditNote?.billingEntity.einvoicing,
+    xmlUrl: creditNote?.xmlUrl,
+  })
 
   const resendEmail = () => {
     showResendEmailDialog({

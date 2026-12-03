@@ -40,6 +40,7 @@ import {
 import { deserializeAmount } from '~/core/serializers/serializeAmount'
 import { intlFormatDateTime, TimeFormat } from '~/core/timezone'
 import { copyToClipboard } from '~/core/utils/copyToClipboard'
+import { canDownloadEinvoiceXml } from '~/core/utils/einvoicing'
 import {
   BillingEntityEmailSettingsEnum,
   CurrencyEnum,
@@ -56,6 +57,7 @@ import { useNotFoundRedirect } from '~/hooks/useNotFoundRedirect'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { usePermissions } from '~/hooks/usePermissions'
 import { useResendEmailDialog } from '~/hooks/useResendEmailDialog'
+import { useSandbox } from '~/hooks/useSandbox'
 import { MenuPopper } from '~/styles'
 
 gql`
@@ -213,6 +215,7 @@ const PaymentDetails = () => {
   const { hasPermissions } = usePermissions()
   const { translate } = useInternationalization()
   const { timezone } = useOrganizationInfos()
+  const { isSandbox } = useSandbox()
   const { customerId, paymentId } = useParams()
 
   const {
@@ -251,7 +254,11 @@ const PaymentDetails = () => {
     useDownloadPaymentReceipts()
   const canDownloadXmlFile =
     canDownloadPaymentReceipts &&
-    (!!payment?.paymentReceipt?.xmlUrl || !!payment?.customer?.billingEntity?.einvoicing)
+    canDownloadEinvoiceXml({
+      isSandbox,
+      einvoicing: payment?.customer?.billingEntity?.einvoicing,
+      xmlUrl: payment?.paymentReceipt?.xmlUrl,
+    })
 
   const canResendEmail =
     hasPermissions(['paymentReceiptsSend']) &&

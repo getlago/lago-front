@@ -61,6 +61,12 @@ jest.mock('~/hooks/useCurrentUser', () => ({
 
 const mockHasPermissions = jest.fn().mockReturnValue(true)
 
+let mockIsSandbox = false
+
+jest.mock('~/hooks/useSandbox', () => ({
+  useSandbox: () => ({ isSandbox: mockIsSandbox, productionPath: null }),
+}))
+
 jest.mock('~/hooks/usePermissions', () => ({
   usePermissions: () => ({
     hasPermissions: mockHasPermissions,
@@ -157,6 +163,7 @@ describe('CreditNoteDetails', () => {
     mockLoadingCreditNoteDownload = false
     mockLoadingCreditNoteXmlDownload = false
     mockHasPermissions.mockReturnValue(true)
+    mockIsSandbox = false
 
     const useParamsMock = jest.requireMock('react-router').useParams as jest.Mock
 
@@ -438,6 +445,49 @@ describe('CreditNoteDetails', () => {
 
           expect(visibleItems.length).toBeGreaterThanOrEqual(4)
         }
+      })
+    })
+  })
+
+  describe('GIVEN the organization is a sandbox', () => {
+    describe.each([
+      ['einvoicing is enabled', { billingEntity: { einvoicing: true } }],
+      ['xmlUrl is present', { xmlUrl: 'https://example.com/credit-note.xml' }],
+    ])('WHEN %s', (_, overrides) => {
+      it('THEN should hide the XML download and keep the plain download', () => {
+        mockIsSandbox = true
+        mockUseGetCreditNoteForDetailsQuery.mockReturnValue({
+          data: {
+            creditNote: {
+              ...mockCreditNoteData.creditNote,
+              ...overrides,
+              billingEntity: {
+                ...mockCreditNoteData.creditNote.billingEntity,
+                ...('billingEntity' in overrides ? overrides.billingEntity : {}),
+              },
+            },
+          },
+          loading: false,
+          error: null,
+        })
+
+        render(<CreditNoteDetails />)
+
+        const dropdownAction = capturedConfig?.actions?.items[0]
+
+        expect(dropdownAction?.type).toBe('dropdown')
+
+        if (dropdownAction?.type !== 'dropdown') return
+
+        const isVisible = (label: string): boolean =>
+          dropdownAction.items.some((item) => item.label === label && !item.hidden)
+
+        // Download credit note as XML file
+        expect(isVisible('text_1760447853022mkp6gwgqukb')).toBe(false)
+        // Download credit note as PDF file
+        expect(isVisible('text_17604478530211cbzl70dt83')).toBe(false)
+        // Download credit note
+        expect(isVisible('text_637655cb50f04bf1c8379cea')).toBe(true)
       })
     })
   })

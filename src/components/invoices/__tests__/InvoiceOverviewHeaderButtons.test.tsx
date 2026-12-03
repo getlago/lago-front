@@ -29,6 +29,12 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
   }),
 }))
 
+const mockUseSandbox = jest.fn()
+
+jest.mock('~/hooks/useSandbox', () => ({
+  useSandbox: () => mockUseSandbox(),
+}))
+
 const createInvoice = (
   overrides: Record<string, unknown> = {},
 ): AllInvoiceDetailsForCustomerInvoiceDetailsFragment =>
@@ -71,6 +77,7 @@ const renderButtons = (
 describe('InvoiceOverviewHeaderButtons', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockUseSandbox.mockReturnValue({ isSandbox: false, productionPath: null })
   })
 
   describe('GIVEN a draft invoice', () => {
@@ -171,6 +178,37 @@ describe('InvoiceOverviewHeaderButtons', () => {
         })
 
         expect(screen.getByTestId(INVOICE_OVERVIEW_RETRY_BUTTON_TEST_ID)).toBeDisabled()
+      })
+    })
+  })
+
+  describe.each([
+    ['e-invoicing is on', { billingEntity: { einvoicing: true } }],
+    ['an XML file exists', { xmlUrl: 'https://example.com/invoice.xml' }],
+  ])('GIVEN %s', (_, overrides) => {
+    describe('WHEN the organization is not a sandbox', () => {
+      it('THEN should offer the PDF and XML downloads in a menu', async () => {
+        renderButtons({ invoice: createInvoice(overrides) })
+
+        expect(
+          screen.queryByTestId(INVOICE_OVERVIEW_DOWNLOAD_BUTTON_TEST_ID),
+        ).not.toBeInTheDocument()
+
+        await userEvent.click(screen.getByTestId('coupon-details-actions'))
+
+        expect(screen.getByText('text_17603581704907ndpljkjzhg')).toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the organization is a sandbox', () => {
+      it('THEN should offer the PDF download only', () => {
+        mockUseSandbox.mockReturnValue({ isSandbox: true, productionPath: null })
+
+        renderButtons({ invoice: createInvoice(overrides) })
+
+        expect(screen.getByTestId(INVOICE_OVERVIEW_DOWNLOAD_BUTTON_TEST_ID)).toBeInTheDocument()
+        expect(screen.queryByTestId('coupon-details-actions')).not.toBeInTheDocument()
+        expect(screen.queryByText('text_17603581704907ndpljkjzhg')).not.toBeInTheDocument()
       })
     })
   })

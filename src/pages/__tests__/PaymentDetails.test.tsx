@@ -47,6 +47,12 @@ jest.mock('~/hooks/useOrganizationInfos', () => ({
 
 const mockHasPermissions = jest.fn().mockReturnValue(true)
 
+let mockIsSandbox = false
+
+jest.mock('~/hooks/useSandbox', () => ({
+  useSandbox: () => ({ isSandbox: mockIsSandbox, productionPath: null }),
+}))
+
 jest.mock('~/hooks/usePermissions', () => ({
   usePermissions: () => ({
     hasPermissions: mockHasPermissions,
@@ -143,6 +149,7 @@ describe('PaymentDetails', () => {
     jest.clearAllMocks()
     capturedConfig = null
     mockHasPermissions.mockReturnValue(true)
+    mockIsSandbox = false
 
     const useParamsMock = jest.requireMock('react-router').useParams as jest.Mock
 
@@ -356,6 +363,64 @@ describe('PaymentDetails', () => {
           expect(copyToClipboard).toHaveBeenCalledWith('payment-123')
           expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'info' }))
         }
+      })
+    })
+  })
+
+  describe.each([
+    [
+      'e-invoicing is on',
+      {
+        customer: {
+          ...mockPaymentData.payment.customer,
+          billingEntity: { ...mockPaymentData.payment.customer.billingEntity, einvoicing: true },
+        },
+      },
+    ],
+    [
+      'an XML receipt exists',
+      {
+        paymentReceipt: {
+          ...mockPaymentData.payment.paymentReceipt,
+          xmlUrl: 'https://example.com/receipt.xml',
+        },
+      },
+    ],
+  ])('GIVEN %s', (_, overrides) => {
+    const isVisible = (label: string): boolean => {
+      const dropdownAction = capturedConfig?.actions?.items[0]
+
+      if (dropdownAction?.type !== 'dropdown') return false
+
+      return dropdownAction.items.some((item) => item.label === label && !item.hidden)
+    }
+
+    beforeEach(() => {
+      mockUseGetPaymentDetailsQuery.mockReturnValue({
+        data: { payment: { ...mockPaymentData.payment, ...overrides } },
+        loading: false,
+      })
+    })
+
+    describe('WHEN the organization is not a sandbox', () => {
+      it('THEN should offer the XML receipt download', () => {
+        render(<PaymentDetails />)
+
+        expect(isVisible('text_17625290034260szr7wfl8cs')).toBe(true)
+        expect(isVisible('text_1741334392622fl3ozwejrul')).toBe(false)
+      })
+    })
+
+    describe('WHEN the organization is a sandbox', () => {
+      it('THEN should hide the XML receipt download and keep the plain download', () => {
+        mockIsSandbox = true
+
+        render(<PaymentDetails />)
+
+        expect(isVisible('text_17625290034260szr7wfl8cs')).toBe(false)
+        expect(isVisible('text_1762529003426q0xqqentmsc')).toBe(false)
+        expect(isVisible('text_1741334392622fl3ozwejrul')).toBe(true)
+        expect(screen.queryByText('text_17625290034260szr7wfl8cs')).not.toBeInTheDocument()
       })
     })
   })

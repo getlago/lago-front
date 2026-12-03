@@ -2,6 +2,7 @@ import { Button } from '~/components/designSystem/Button'
 import { Popper } from '~/components/designSystem/Popper'
 import { useFinalizeInvoiceDialog } from '~/components/invoices/FinalizeInvoiceDialog'
 import { envGlobalVar } from '~/core/apolloClient'
+import { canDownloadEinvoiceXml } from '~/core/utils/einvoicing'
 import {
   AllInvoiceDetailsForCustomerInvoiceDetailsFragment,
   DownloadInvoiceItemMutationFn,
@@ -11,6 +12,7 @@ import {
   RetryInvoiceMutationFn,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useSandbox } from '~/hooks/useSandbox'
 import { MenuPopper } from '~/styles'
 
 const { disablePdfGeneration } = envGlobalVar()
@@ -55,10 +57,15 @@ export const InvoiceOverviewHeaderButtons = ({
 }: InvoiceOverviewHeaderButtonsProps) => {
   const { translate } = useInternationalization()
   const { openFinalizeInvoiceDialog } = useFinalizeInvoiceDialog()
+  const { isSandbox } = useSandbox()
 
   const isTaxStatusPending = invoice?.taxStatus === InvoiceTaxStatusTypeEnum.Pending
   const canDownloadInvoice = !hasError && !loading && !disablePdfGeneration
-  const canDownloadXml = invoice?.billingEntity?.einvoicing || !!invoice?.xmlUrl
+  const canDownloadXml = canDownloadEinvoiceXml({
+    isSandbox,
+    einvoicing: invoice?.billingEntity?.einvoicing,
+    xmlUrl: invoice?.xmlUrl,
+  })
 
   if (invoice?.status === InvoiceStatusTypeEnum.Draft) {
     return (

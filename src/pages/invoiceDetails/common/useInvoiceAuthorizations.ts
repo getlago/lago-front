@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 
 import { LocalTaxProviderErrorsEnum } from '~/core/constants/form'
+import { canDownloadEinvoiceXml } from '~/core/utils/einvoicing'
 import {
   AllInvoiceDetailsForCustomerInvoiceDetailsFragment,
   Customer,
@@ -11,6 +12,7 @@ import {
 } from '~/generated/graphql'
 import { useCustomerHasActiveWallet } from '~/hooks/customer/useCustomerHasActiveWallet'
 import { usePermissionsInvoiceActions } from '~/hooks/usePermissionsInvoiceActions'
+import { useSandbox } from '~/hooks/useSandbox'
 
 const getErrorMessageFromErrorDetails = (
   errors: AllInvoiceDetailsForCustomerInvoiceDetailsFragment['errorDetails'],
@@ -96,6 +98,7 @@ export const useInvoiceAuthorizations = ({
   customer,
 }: UseInvoiceAuthorizationsParams): UseInvoiceAuthorizationsReturn => {
   const actions = usePermissionsInvoiceActions()
+  const { isSandbox } = useSandbox()
   const hasActiveWallet = useCustomerHasActiveWallet({
     customerId: customer?.id,
   })
@@ -127,9 +130,11 @@ export const useInvoiceAuthorizations = ({
     [actions, status, taxStatus],
   )
 
-  const canDownloadXmlFile = useMemo(() => {
-    return invoice?.billingEntity.einvoicing || !!invoice?.xmlUrl
-  }, [invoice])
+  const canDownloadXmlFile = canDownloadEinvoiceXml({
+    isSandbox,
+    einvoicing: invoice?.billingEntity.einvoicing,
+    xmlUrl: invoice?.xmlUrl,
+  })
 
   const authorizations = useMemo((): InvoiceAuthorizations => {
     return {

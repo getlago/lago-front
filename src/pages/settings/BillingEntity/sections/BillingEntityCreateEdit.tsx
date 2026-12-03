@@ -17,6 +17,7 @@ import { CountryCode } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import useCreateEditBillingEntity from '~/hooks/useCreateEditBillingEntity'
+import { useSandbox } from '~/hooks/useSandbox'
 import { MANDATORY_EINVOICING_COUNTRIES } from '~/pages/settings/BillingEntity/const'
 import {
   billingEntityCreateEditValidationSchema,
@@ -76,6 +77,7 @@ const BillingEntityCreateEdit = () => {
 
   const { isEdition, errorCode, loading, onClose, onSave, billingEntity } =
     useCreateEditBillingEntity()
+  const { isSandbox } = useSandbox()
 
   const centralizedDialog = useCentralizedDialog()
 
@@ -183,16 +185,27 @@ const BillingEntityCreateEdit = () => {
       )
     }
 
+    const isRefusedInSandbox = errorCode === FORM_ERRORS_ENUM.unavailableInSandbox
+
     return (
-      <form.AppField name="einvoicing">
-        {(field) => (
-          <field.SwitchField
-            label={translate('text_1760103938878g88itu3cdah')}
-            subLabel={translate('text_1760103938878069h2vcfis3')}
-            dataTest={BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID}
-          />
+      <>
+        {(isSandbox || isRefusedInSandbox) && (
+          <Alert type={isRefusedInSandbox ? 'danger' : 'info'}>
+            {translate('text_17963047370204u72f66oa7w')}
+          </Alert>
         )}
-      </form.AppField>
+        <form.AppField name="einvoicing">
+          {(field) => (
+            <field.SwitchField
+              label={translate('text_1760103938878g88itu3cdah')}
+              subLabel={translate('text_1760103938878069h2vcfis3')}
+              // A sandbox can't turn e-invoicing on, but one that already has it on may turn it off
+              disabled={isSandbox && !billingEntity?.einvoicing}
+              dataTest={BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID}
+            />
+          )}
+        </form.AppField>
+      </>
     )
   }
 
