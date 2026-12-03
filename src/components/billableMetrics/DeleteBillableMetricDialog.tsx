@@ -157,7 +157,7 @@ export const useDeleteBillableMetricDialog = (): UseDeleteBillableMetricDialogRe
 
     form.reset({ billableMetricId: id }, { keepDefaultValues: true })
 
-    formDialog
+    void formDialog
       .open({
         title: translate('text_6256f824b6368e01153caa47', { billableMetricName: name }),
         description: <DeleteBillableMetricDialogDescription billableMetricId={id} />,
