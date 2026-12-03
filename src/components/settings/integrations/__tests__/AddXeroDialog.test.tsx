@@ -1,4 +1,5 @@
-import { act, cleanup, renderHook } from '@testing-library/react'
+import { act, cleanup, renderHook, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { ReactNode } from 'react'
 
 import { XeroForCreateDialogDialogFragment } from '~/generated/graphql'
@@ -7,6 +8,7 @@ import { AllTheProviders, render } from '~/test-utils'
 import { describeDuplicateRejectionRouting, rejectedUnder } from './duplicateRejectionHelpers'
 
 import { useAddXeroDialog } from '../AddXeroDialog'
+import { EDIT_CONNECTION_WARNING_KEY } from '../EditConnectionWarning'
 
 const mockDialogOpen = jest.fn()
 const mockCreate = jest.fn()
@@ -58,6 +60,21 @@ const xeroProvider: XeroForCreateDialogDialogFragment = {
   syncPayments: true,
 }
 
+const openEditDialog = async (provider: XeroForCreateDialogDialogFragment = xeroProvider) => {
+  const { result } = renderHook(() => useAddXeroDialog(), { wrapper })
+
+  act(() => {
+    result.current.openAddXeroDialog({ provider })
+  })
+
+  const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+  await act(() => render(<>{dialogProps.children}</>))
+  render(<>{dialogProps.mainAction}</>)
+
+  return dialogProps
+}
+
 describe('useAddXeroDialog', () => {
   afterEach(cleanup)
 
@@ -66,6 +83,149 @@ describe('useAddXeroDialog', () => {
 
     // Keep the dialog pending so the `.then` cleanup does not reset the form mid-test
     mockDialogOpen.mockImplementation(() => new Promise(() => {}))
+  })
+
+  it('does not show the edit warning for a new connection', async () => {
+    const { result } = renderHook(() => useAddXeroDialog(), { wrapper })
+
+    act(() => {
+      result.current.openAddXeroDialog()
+    })
+
+    await act(() => render(<>{mockDialogOpen.mock.calls[0][0].children}</>))
+
+    expect(screen.queryByTestId('alert-type-warning')).not.toBeInTheDocument()
+  })
+
+  describe('GIVEN an existing connection', () => {
+    it('THEN shows saved values including off toggles, the warning, and save action', async () => {
+      const provider = {
+        ...xeroProvider,
+        syncCreditNotes: false,
+        syncInvoices: false,
+        syncPayments: false,
+      }
+
+      await openEditDialog(provider)
+
+      expect(screen.getByTestId('alert-type-warning')).toHaveTextContent(
+        EDIT_CONNECTION_WARNING_KEY,
+      )
+      expect(screen.getByPlaceholderText('text_6584550dc4cec7adf861504f')).toHaveValue(
+        provider.name,
+      )
+      expect(screen.getByPlaceholderText('text_6584550dc4cec7adf8615053')).toHaveValue(
+        provider.code,
+      )
+
+      const checkboxes = screen.getAllByRole('checkbox')
+
+      expect(checkboxes.slice(0, 3)).toEqual([
+        expect.objectContaining({ checked: true, disabled: true }),
+        expect.objectContaining({ checked: true, disabled: true }),
+        expect.objectContaining({ checked: true, disabled: true }),
+      ])
+      expect(checkboxes.slice(3)).toEqual([
+        expect.objectContaining({ checked: false, disabled: false }),
+        expect.objectContaining({ checked: false, disabled: false }),
+        expect.objectContaining({ checked: false, disabled: false }),
+      ])
+      expect(screen.getByRole('button', { name: 'text_65845f35d7d69c3ab4793dac' })).toBeEnabled()
+    })
+
+    it.each([false, true])(
+      'THEN persists editable toggles from %s to the opposite value',
+      async (initial) => {
+        const provider = {
+          ...xeroProvider,
+          syncCreditNotes: initial,
+          syncInvoices: initial,
+          syncPayments: initial,
+        }
+        const dialogProps = await openEditDialog(provider)
+        const enabledCheckboxes = screen
+          .getAllByRole('checkbox')
+          .filter((checkbox) => !checkbox.hasAttribute('disabled'))
+
+        await userEvent.click(enabledCheckboxes[0])
+        await userEvent.click(enabledCheckboxes[1])
+        await userEvent.click(enabledCheckboxes[2])
+
+        await act(async () => {
+          await dialogProps.form.submit().catch(() => undefined)
+        })
+
+        expect(mockUpdate).toHaveBeenCalledWith({
+          variables: {
+            input: {
+              id: provider.id,
+              name: provider.name,
+              code: provider.code,
+              syncCreditNotes: !initial,
+              syncInvoices: !initial,
+              syncPayments: !initial,
+            },
+          },
+        })
+      },
+    )
+
+    it('THEN dismissing it sends no mutation', async () => {
+      mockDialogOpen.mockResolvedValueOnce({ reason: 'close' })
+
+      const { result } = renderHook(() => useAddXeroDialog(), { wrapper })
+
+      act(() => {
+        result.current.openAddXeroDialog({ provider: xeroProvider })
+      })
+
+      await waitFor(() => expect(mockDialogOpen).toHaveBeenCalledTimes(1))
+      expect(mockUpdate).not.toHaveBeenCalled()
+    })
+
+    it('THEN a failed save keeps the entered values in the open dialog', async () => {
+      mockUpdate.mockRejectedValue(new Error('Network error'))
+      const dialogProps = await openEditDialog()
+      const nameInput = screen.getByPlaceholderText('text_6584550dc4cec7adf861504f')
+
+      await userEvent.clear(nameInput)
+      await userEvent.type(nameInput, 'Still editing')
+
+      await act(async () => {
+        await dialogProps.form.submit().catch(() => undefined)
+      })
+
+      expect(dialogProps.closeOnError).toBe(false)
+      expect(nameInput).toHaveValue('Still editing')
+    })
+
+    it('THEN disables save while an update is pending', async () => {
+      let resolveUpdate: (value: unknown) => void = () => undefined
+
+      mockUpdate.mockReturnValue(
+        new Promise((resolve) => {
+          resolveUpdate = resolve
+        }),
+      )
+
+      const dialogProps = await openEditDialog()
+      const saveButton = screen.getByRole('button', {
+        name: 'text_65845f35d7d69c3ab4793dac',
+      })
+      let submitPromise: Promise<unknown> = Promise.resolve()
+
+      act(() => {
+        submitPromise = dialogProps.form.submit()
+      })
+
+      await waitFor(() => expect(saveButton).toBeDisabled())
+      await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(1))
+
+      resolveUpdate({ data: { updateXeroIntegration: null } })
+      await act(async () => {
+        await submitPromise.catch(() => undefined)
+      })
+    })
   })
 
   describeDuplicateRejectionRouting('update', async (detailsKey) => {

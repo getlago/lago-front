@@ -25,6 +25,8 @@ import {
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 
+import { EditConnectionWarning } from './EditConnectionWarning'
+
 gql`
   fragment SalesforceForCreateDialog on SalesforceIntegration {
     id
@@ -207,6 +209,7 @@ export const useAddSalesforceDialog = () => {
         ),
         children: (
           <div className="flex w-full flex-col gap-8 p-8">
+            {isEdition && <EditConnectionWarning />}
             {showGlobalError && (
               <Alert type="danger">{translate('text_1749562792335fy21gc3sxn0')}</Alert>
             )}

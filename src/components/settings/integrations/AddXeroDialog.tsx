@@ -29,6 +29,8 @@ import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { XeroIntegrationDetailsTabs } from '~/pages/settings/XeroIntegrationDetails'
 
+import { EditConnectionWarning } from './EditConnectionWarning'
+
 gql`
   fragment XeroForCreateDialogDialog on XeroIntegration {
     id
@@ -236,6 +238,7 @@ export const useAddXeroDialog = () => {
         ),
         children: (
           <div className="flex flex-col gap-8 p-8">
+            {isEdition && <EditConnectionWarning />}
             {showGlobalError && (
               <Alert type="danger">{translate('text_1749562792335fy21gc3sxn0')}</Alert>
             )}
