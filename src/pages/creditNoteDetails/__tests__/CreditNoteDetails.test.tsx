@@ -4,7 +4,11 @@ import { copyToClipboard } from '~/core/utils/copyToClipboard'
 import { CurrencyEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
-import CreditNoteDetails from '../CreditNoteDetails'
+import CreditNoteDetails, {
+  CREDIT_NOTE_DETAILS_DOWNLOAD_ITEM_TEST_ID,
+  CREDIT_NOTE_DETAILS_DOWNLOAD_PDF_ITEM_TEST_ID,
+  CREDIT_NOTE_DETAILS_DOWNLOAD_XML_ITEM_TEST_ID,
+} from '../CreditNoteDetails'
 
 let capturedConfig: MainHeaderConfig | null = null
 
@@ -479,15 +483,12 @@ describe('CreditNoteDetails', () => {
 
         if (dropdownAction?.type !== 'dropdown') return
 
-        const isVisible = (label: string): boolean =>
-          dropdownAction.items.some((item) => item.label === label && !item.hidden)
+        const isVisible = (testId: string): boolean =>
+          dropdownAction.items.some((item) => item.dataTest === testId && !item.hidden)
 
-        // Download credit note as XML file
-        expect(isVisible('text_1760447853022mkp6gwgqukb')).toBe(false)
-        // Download credit note as PDF file
-        expect(isVisible('text_17604478530211cbzl70dt83')).toBe(false)
-        // Download credit note
-        expect(isVisible('text_637655cb50f04bf1c8379cea')).toBe(true)
+        expect(isVisible(CREDIT_NOTE_DETAILS_DOWNLOAD_XML_ITEM_TEST_ID)).toBe(false)
+        expect(isVisible(CREDIT_NOTE_DETAILS_DOWNLOAD_PDF_ITEM_TEST_ID)).toBe(false)
+        expect(isVisible(CREDIT_NOTE_DETAILS_DOWNLOAD_ITEM_TEST_ID)).toBe(true)
       })
     })
   })

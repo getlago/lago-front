@@ -19,7 +19,6 @@ import { intlFormatNumber } from '~/core/formats/intlFormatNumber'
 import { CUSTOMER_DETAILS_ROUTE, CUSTOMER_INVOICE_DETAILS_ROUTE, Link } from '~/core/router'
 import { deserializeAmount } from '~/core/serializers/serializeAmount'
 import { intlFormatDateTime } from '~/core/timezone'
-import { canDownloadEinvoiceXml } from '~/core/utils/einvoicing'
 import {
   CreditNoteDetailsForOverviewTableFragmentDoc,
   CurrencyEnum,
@@ -30,8 +29,8 @@ import {
   useGetCreditNoteForDetailsOverviewQuery,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useCanDownloadEinvoiceXml } from '~/hooks/useCanDownloadEinvoiceXml'
 import { usePermissions } from '~/hooks/usePermissions'
-import { useSandbox } from '~/hooks/useSandbox'
 import { SectionHeader } from '~/styles/customer'
 import { MenuPopper } from '~/styles/designSystem/PopperComponents'
 
@@ -89,7 +88,7 @@ export const CreditNoteDetailsOverview: FC<CreditNoteDetailsOverviewProps> = ({
   const { customerId, creditNoteId } = useParams()
   const { translate } = useInternationalization()
   const { hasPermissions } = usePermissions()
-  const { isSandbox } = useSandbox()
+  const canDownloadEinvoiceXml = useCanDownloadEinvoiceXml()
 
   const { data, loading, error } = useGetCreditNoteForDetailsOverviewQuery({
     variables: { id: creditNoteId as string },
@@ -109,7 +108,6 @@ export const CreditNoteDetailsOverview: FC<CreditNoteDetailsOverviewProps> = ({
     !hasError && !loading && hasPermissions(['creditNotesView']) && !disablePdfGeneration
 
   const canDownloadXmlFile = canDownloadEinvoiceXml({
-    isSandbox,
     einvoicing: creditNote?.billingEntity.einvoicing,
     xmlUrl: creditNote?.xmlUrl,
   })

@@ -2,7 +2,6 @@ import { Button } from '~/components/designSystem/Button'
 import { Popper } from '~/components/designSystem/Popper'
 import { useFinalizeInvoiceDialog } from '~/components/invoices/FinalizeInvoiceDialog'
 import { envGlobalVar } from '~/core/apolloClient'
-import { canDownloadEinvoiceXml } from '~/core/utils/einvoicing'
 import {
   AllInvoiceDetailsForCustomerInvoiceDetailsFragment,
   DownloadInvoiceItemMutationFn,
@@ -12,7 +11,7 @@ import {
   RetryInvoiceMutationFn,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
-import { useSandbox } from '~/hooks/useSandbox'
+import { useCanDownloadEinvoiceXml } from '~/hooks/useCanDownloadEinvoiceXml'
 import { MenuPopper } from '~/styles'
 
 const { disablePdfGeneration } = envGlobalVar()
@@ -21,6 +20,8 @@ export const INVOICE_OVERVIEW_REFRESH_BUTTON_TEST_ID = 'invoice-overview-refresh
 export const INVOICE_OVERVIEW_FINALIZE_BUTTON_TEST_ID = 'invoice-overview-finalize-button'
 export const INVOICE_OVERVIEW_RETRY_BUTTON_TEST_ID = 'invoice-overview-retry-button'
 export const INVOICE_OVERVIEW_DOWNLOAD_BUTTON_TEST_ID = 'invoice-overview-download-button'
+export const INVOICE_OVERVIEW_DOWNLOAD_MENU_BUTTON_TEST_ID = 'invoice-overview-download-menu-button'
+export const INVOICE_OVERVIEW_DOWNLOAD_XML_BUTTON_TEST_ID = 'invoice-overview-download-xml-button'
 
 interface InvoiceOverviewHeaderButtonsProps {
   invoice: AllInvoiceDetailsForCustomerInvoiceDetailsFragment | null | undefined
@@ -57,12 +58,11 @@ export const InvoiceOverviewHeaderButtons = ({
 }: InvoiceOverviewHeaderButtonsProps) => {
   const { translate } = useInternationalization()
   const { openFinalizeInvoiceDialog } = useFinalizeInvoiceDialog()
-  const { isSandbox } = useSandbox()
+  const canDownloadEinvoiceXml = useCanDownloadEinvoiceXml()
 
   const isTaxStatusPending = invoice?.taxStatus === InvoiceTaxStatusTypeEnum.Pending
   const canDownloadInvoice = !hasError && !loading && !disablePdfGeneration
   const canDownloadXml = canDownloadEinvoiceXml({
-    isSandbox,
     einvoicing: invoice?.billingEntity?.einvoicing,
     xmlUrl: invoice?.xmlUrl,
   })
@@ -132,7 +132,11 @@ export const InvoiceOverviewHeaderButtons = ({
       <Popper
         PopperProps={{ placement: 'bottom-end' }}
         opener={
-          <Button variant="inline" endIcon="chevron-down" data-test="coupon-details-actions">
+          <Button
+            variant="inline"
+            endIcon="chevron-down"
+            data-test={INVOICE_OVERVIEW_DOWNLOAD_MENU_BUTTON_TEST_ID}
+          >
             {translate('text_634687079be251fdb43833b9')}
           </Button>
         }
@@ -155,6 +159,7 @@ export const InvoiceOverviewHeaderButtons = ({
             <Button
               variant="quaternary"
               align="left"
+              data-test={INVOICE_OVERVIEW_DOWNLOAD_XML_BUTTON_TEST_ID}
               disabled={loadingInvoiceXmlDownload || isTaxStatusPending}
               onClick={async () => {
                 await downloadInvoiceXml({

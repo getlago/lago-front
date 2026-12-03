@@ -11,6 +11,8 @@ import BillingEntityCreateEdit, {
   BILLING_ENTITY_CREATE_EDIT_CLOSE_BUTTON_TEST_ID,
   BILLING_ENTITY_CREATE_EDIT_CODE_INPUT_TEST_ID,
   BILLING_ENTITY_CREATE_EDIT_COUNTRY_INPUT_TEST_ID,
+  BILLING_ENTITY_CREATE_EDIT_EINVOICING_SANDBOX_ALERT_TEST_ID,
+  BILLING_ENTITY_CREATE_EDIT_EINVOICING_SANDBOX_ERROR_TEST_ID,
   BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID,
   BILLING_ENTITY_CREATE_EDIT_FORM_ID,
   BILLING_ENTITY_CREATE_EDIT_NAME_INPUT_TEST_ID,
@@ -45,9 +47,14 @@ jest.mock('~/components/form/ComboBox/ComboBox', () => {
 })
 
 let mockIsSandbox = false
+let mockIsSandboxLoading = false
 
 jest.mock('~/hooks/useSandbox', () => ({
-  useSandbox: () => ({ isSandbox: mockIsSandbox, productionPath: null }),
+  useSandbox: () => ({
+    isSandbox: mockIsSandbox,
+    isLoading: mockIsSandboxLoading,
+    productionPath: null,
+  }),
 }))
 
 jest.mock('~/core/form/scrollToFirstInputError', () => ({
@@ -541,29 +548,30 @@ describe('BillingEntityCreateEdit - e-invoicing', () => {
 })
 
 describe('BillingEntityCreateEdit - e-invoicing in a sandbox', () => {
-  const SANDBOX_MESSAGE = /Sandboxes don't generate e-invoices/
+  const frenchEntity = (einvoicing: boolean) =>
+    baseBillingEntity({ country: 'FR', einvoicing }) as HookReturn['billingEntity']
 
   beforeEach(() => {
     jest.clearAllMocks()
     mockIsSandbox = true
+    mockIsSandboxLoading = false
   })
 
   afterAll(() => {
     mockIsSandbox = false
+    mockIsSandboxLoading = false
   })
 
   describe('GIVEN an entity in a mandatory country with e-invoicing off', () => {
     describe('WHEN the form renders', () => {
       it('THEN should explain why and disable the switch', async () => {
-        setHook({
-          isEdition: true,
-          billingEntity: baseBillingEntity({ country: 'FR', einvoicing: false }),
-        })
+        setHook({ isEdition: true, billingEntity: frenchEntity(false) })
 
         await renderPage()
 
-        expect(screen.getByText(SANDBOX_MESSAGE)).toBeInTheDocument()
-        expect(screen.getByTestId('alert-type-info')).toHaveTextContent(SANDBOX_MESSAGE)
+        expect(
+          screen.getByTestId(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SANDBOX_ALERT_TEST_ID),
+        ).toBeInTheDocument()
         expect(inputIn(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID)).toBeDisabled()
       })
     })
@@ -572,31 +580,88 @@ describe('BillingEntityCreateEdit - e-invoicing in a sandbox', () => {
   describe('GIVEN an entity in a mandatory country that kept e-invoicing on', () => {
     describe('WHEN the form renders', () => {
       it('THEN should leave the switch enabled so it can be turned off', async () => {
-        setHook({
-          isEdition: true,
-          billingEntity: baseBillingEntity({ country: 'FR', einvoicing: true }),
-        })
+        setHook({ isEdition: true, billingEntity: frenchEntity(true) })
 
         await renderPage()
 
-        expect(screen.getByText(SANDBOX_MESSAGE)).toBeInTheDocument()
+        expect(
+          screen.getByTestId(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SANDBOX_ALERT_TEST_ID),
+        ).toBeInTheDocument()
         expect(inputIn(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID)).toBeEnabled()
       })
     })
   })
 
-  describe('GIVEN the backend refused e-invoicing as unavailable in a sandbox', () => {
+  describe('GIVEN the organization is not known yet', () => {
     describe('WHEN the form renders', () => {
-      it('THEN should show the refusal as an error', async () => {
-        setHook({
-          isEdition: true,
-          billingEntity: baseBillingEntity({ country: 'FR', einvoicing: false }),
-          errorCode: FORM_ERRORS_ENUM.unavailableInSandbox,
-        })
+      it('THEN should not let e-invoicing be turned on yet', async () => {
+        mockIsSandbox = false
+        mockIsSandboxLoading = true
+        setHook({ isEdition: true, billingEntity: frenchEntity(false) })
 
         await renderPage()
 
-        expect(screen.getByTestId('alert-type-danger')).toHaveTextContent(SANDBOX_MESSAGE)
+        expect(inputIn(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID)).toBeDisabled()
+        expect(
+          screen.queryByTestId(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SANDBOX_ALERT_TEST_ID),
+        ).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN e-invoicing was turned on before the sandbox was known, then refused', () => {
+    const renderRefused = async () => {
+      mockIsSandbox = false
+      setHook({ isEdition: true, billingEntity: frenchEntity(false) })
+
+      let rerender: ReturnType<typeof render>['rerender'] = () => undefined
+
+      await act(async () => {
+        rerender = render(<BillingEntityCreateEdit />).rerender
+      })
+
+      await userEvent.click(
+        screen.getByTestId(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID),
+      )
+
+      mockIsSandbox = true
+      setHook({
+        isEdition: true,
+        billingEntity: frenchEntity(false),
+        errorCode: FORM_ERRORS_ENUM.unavailableInSandbox,
+      })
+
+      await act(async () => {
+        rerender(<BillingEntityCreateEdit />)
+      })
+    }
+
+    describe('WHEN the form renders the refusal', () => {
+      it('THEN should show the error and keep the switch usable to turn it off', async () => {
+        await renderRefused()
+
+        expect(
+          screen.getByTestId(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SANDBOX_ERROR_TEST_ID),
+        ).toBeInTheDocument()
+        expect(inputIn(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID)).toBeEnabled()
+      })
+    })
+
+    describe('WHEN the user turns e-invoicing off', () => {
+      it('THEN should clear the error and lock the switch off', async () => {
+        await renderRefused()
+
+        await userEvent.click(
+          screen.getByTestId(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID),
+        )
+
+        expect(
+          screen.queryByTestId(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SANDBOX_ERROR_TEST_ID),
+        ).not.toBeInTheDocument()
+        expect(
+          screen.getByTestId(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SANDBOX_ALERT_TEST_ID),
+        ).toBeInTheDocument()
+        expect(inputIn(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID)).toBeDisabled()
       })
     })
   })
@@ -605,14 +670,13 @@ describe('BillingEntityCreateEdit - e-invoicing in a sandbox', () => {
     describe('WHEN the form renders', () => {
       it('THEN should not show the sandbox message and keep the switch enabled', async () => {
         mockIsSandbox = false
-        setHook({
-          isEdition: true,
-          billingEntity: baseBillingEntity({ country: 'FR', einvoicing: false }),
-        })
+        setHook({ isEdition: true, billingEntity: frenchEntity(false) })
 
         await renderPage()
 
-        expect(screen.queryByText(SANDBOX_MESSAGE)).not.toBeInTheDocument()
+        expect(
+          screen.queryByTestId(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SANDBOX_ALERT_TEST_ID),
+        ).not.toBeInTheDocument()
         expect(inputIn(BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID)).toBeEnabled()
       })
     })

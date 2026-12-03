@@ -15,6 +15,9 @@ import {
 import { render } from '~/test-utils'
 
 import PaymentDetails, {
+  PAYMENT_DETAILS_DOWNLOAD_RECEIPT_ITEM_TEST_ID,
+  PAYMENT_DETAILS_DOWNLOAD_RECEIPT_PDF_ITEM_TEST_ID,
+  PAYMENT_DETAILS_DOWNLOAD_RECEIPT_XML_ITEM_TEST_ID,
   PAYMENT_METHOD_TEST_ID,
   X402_SETTLEMENT_CREDIT_GRANTED_TEST_ID,
   X402_SETTLEMENT_KIND_TEST_ID,
@@ -387,12 +390,12 @@ describe('PaymentDetails', () => {
       },
     ],
   ])('GIVEN %s', (_, overrides) => {
-    const isVisible = (label: string): boolean => {
+    const isVisible = (testId: string): boolean => {
       const dropdownAction = capturedConfig?.actions?.items[0]
 
       if (dropdownAction?.type !== 'dropdown') return false
 
-      return dropdownAction.items.some((item) => item.label === label && !item.hidden)
+      return dropdownAction.items.some((item) => item.dataTest === testId && !item.hidden)
     }
 
     beforeEach(() => {
@@ -406,8 +409,8 @@ describe('PaymentDetails', () => {
       it('THEN should offer the XML receipt download', () => {
         render(<PaymentDetails />)
 
-        expect(isVisible('text_17625290034260szr7wfl8cs')).toBe(true)
-        expect(isVisible('text_1741334392622fl3ozwejrul')).toBe(false)
+        expect(isVisible(PAYMENT_DETAILS_DOWNLOAD_RECEIPT_XML_ITEM_TEST_ID)).toBe(true)
+        expect(isVisible(PAYMENT_DETAILS_DOWNLOAD_RECEIPT_ITEM_TEST_ID)).toBe(false)
       })
     })
 
@@ -417,10 +420,9 @@ describe('PaymentDetails', () => {
 
         render(<PaymentDetails />)
 
-        expect(isVisible('text_17625290034260szr7wfl8cs')).toBe(false)
-        expect(isVisible('text_1762529003426q0xqqentmsc')).toBe(false)
-        expect(isVisible('text_1741334392622fl3ozwejrul')).toBe(true)
-        expect(screen.queryByText('text_17625290034260szr7wfl8cs')).not.toBeInTheDocument()
+        expect(isVisible(PAYMENT_DETAILS_DOWNLOAD_RECEIPT_XML_ITEM_TEST_ID)).toBe(false)
+        expect(isVisible(PAYMENT_DETAILS_DOWNLOAD_RECEIPT_PDF_ITEM_TEST_ID)).toBe(false)
+        expect(isVisible(PAYMENT_DETAILS_DOWNLOAD_RECEIPT_ITEM_TEST_ID)).toBe(true)
       })
     })
   })

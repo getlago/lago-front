@@ -19,6 +19,7 @@ type AlertProps = {
   ButtonProps?: AlertButtonProps
   className?: string
   fullWidth?: boolean
+  'data-test'?: string
 } & (
   | { type: AlertType; tone?: 'light' }
   // Dark tone: a nested Typography needs color="inherit" to stay white,

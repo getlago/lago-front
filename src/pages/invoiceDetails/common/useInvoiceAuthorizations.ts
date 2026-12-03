@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 
 import { LocalTaxProviderErrorsEnum } from '~/core/constants/form'
-import { canDownloadEinvoiceXml } from '~/core/utils/einvoicing'
 import {
   AllInvoiceDetailsForCustomerInvoiceDetailsFragment,
   Customer,
@@ -11,8 +10,8 @@ import {
   LagoApiError,
 } from '~/generated/graphql'
 import { useCustomerHasActiveWallet } from '~/hooks/customer/useCustomerHasActiveWallet'
+import { useCanDownloadEinvoiceXml } from '~/hooks/useCanDownloadEinvoiceXml'
 import { usePermissionsInvoiceActions } from '~/hooks/usePermissionsInvoiceActions'
-import { useSandbox } from '~/hooks/useSandbox'
 
 const getErrorMessageFromErrorDetails = (
   errors: AllInvoiceDetailsForCustomerInvoiceDetailsFragment['errorDetails'],
@@ -98,7 +97,7 @@ export const useInvoiceAuthorizations = ({
   customer,
 }: UseInvoiceAuthorizationsParams): UseInvoiceAuthorizationsReturn => {
   const actions = usePermissionsInvoiceActions()
-  const { isSandbox } = useSandbox()
+  const canDownloadEinvoiceXml = useCanDownloadEinvoiceXml()
   const hasActiveWallet = useCustomerHasActiveWallet({
     customerId: customer?.id,
   })
@@ -131,7 +130,6 @@ export const useInvoiceAuthorizations = ({
   )
 
   const canDownloadXmlFile = canDownloadEinvoiceXml({
-    isSandbox,
     einvoicing: invoice?.billingEntity.einvoicing,
     xmlUrl: invoice?.xmlUrl,
   })
