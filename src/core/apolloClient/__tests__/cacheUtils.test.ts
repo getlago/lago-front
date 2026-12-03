@@ -150,6 +150,17 @@ describe('onLogIn', () => {
       expect(mockUpdateAuthTokenVar).toHaveBeenCalledWith('token-123')
       expect(mockSetCurrentOrganizationId).not.toHaveBeenCalled()
     })
+
+    // Apollo ignores a fetchPolicy passed inside `context`: the user could be read from the cache.
+    it('THEN fetches the current user from the network, never from the cache', async () => {
+      const client = createMockClient()
+
+      await onLogIn(client, 'token-123')
+
+      expect(client.query).toHaveBeenCalledWith(
+        expect.objectContaining({ fetchPolicy: 'network-only' }),
+      )
+    })
   })
 
   describe('WHEN the current user cannot be fetched', () => {
