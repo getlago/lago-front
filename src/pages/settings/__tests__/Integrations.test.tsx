@@ -25,7 +25,9 @@ import { AllTheProviders, testMockNavigateFn, TestMocksType } from '~/test-utils
 
 import Integrations, {
   INTEGRATIONS_AGENT_STOREFRONT_TEST_ID,
+  INTEGRATIONS_GOCARDLESS_TEST_ID,
   INTEGRATIONS_HUBSPOT_TEST_ID,
+  INTEGRATIONS_MONEYHASH_TEST_ID,
   INTEGRATIONS_NETSUITE_TEST_ID,
   INTEGRATIONS_QUICKBOOKS_TEST_ID,
   INTEGRATIONS_SALESFORCE_TEST_ID,
@@ -159,6 +161,12 @@ jest.mock('~/hooks/useOrganizationInfos', () => ({
     refetchOrganizationInfos: mockRefetch,
     hasFeatureFlag: mockHasFeatureFlag,
   }),
+}))
+
+let mockIsSandbox = false
+
+jest.mock('~/hooks/useSandbox', () => ({
+  useSandbox: () => ({ isSandbox: mockIsSandbox, productionPath: null }),
 }))
 
 jest.mock('~/hooks/useCurrentUser', () => ({
@@ -328,8 +336,11 @@ const customRender = (
     ...options,
   })
 
-async function prepare({ mocks = emptyIntegrationsMock() }: { mocks?: TestMocksType } = {}) {
-  window.history.pushState({}, '', '/settings/integrations/lago')
+async function prepare({
+  mocks = emptyIntegrationsMock(),
+  path = '/settings/integrations/lago',
+}: { mocks?: TestMocksType; path?: string } = {}): Promise<void> {
+  window.history.pushState({}, '', path)
   await act(() => customRender(<Integrations />, { mocks }))
 }
 
@@ -345,6 +356,7 @@ describe('Integrations', () => {
         mockCanCreateIntegration || !permissions.includes('organizationIntegrationsCreate'),
     )
     mockIntegrationsSetting = undefined
+    mockIsSandbox = false
     mockIsPremium = true
     mockHasFeatureFlag.mockReturnValue(false)
     mockOrganizationData = {
@@ -908,6 +920,66 @@ describe('Integrations', () => {
       })
 
       expect(screen.queryByTestId(INTEGRATIONS_QUICKBOOKS_TEST_ID)).not.toBeInTheDocument()
+    })
+  })
+
+  describe.each([
+    {
+      name: 'GoCardless',
+      testId: INTEGRATIONS_GOCARDLESS_TEST_ID,
+      path: '/settings/integrations/lago',
+      typename: 'GocardlessProvider' as const,
+    },
+    {
+      name: 'Moneyhash',
+      testId: INTEGRATIONS_MONEYHASH_TEST_ID,
+      path: '/settings/integrations/community',
+      typename: 'MoneyhashProvider' as const,
+    },
+  ])('GIVEN $name, which a sandbox refuses', ({ testId, path, typename }) => {
+    const prepareTab = async (
+      paymentProviders: NonNullable<
+        IntegrationsSettingQuery['paymentProviders']
+      >['collection'] = [],
+    ): Promise<void> => {
+      mockIntegrationsSetting = {
+        loading: false,
+        data: {
+          paymentProviders: {
+            __typename: 'PaymentProviderCollection',
+            collection: paymentProviders,
+          },
+          integrations: { __typename: 'IntegrationCollection', collection: [] },
+        },
+      }
+
+      await prepare({ path })
+    }
+
+    describe('WHEN the organization is a production one', () => {
+      it('THEN should list it', async () => {
+        await prepareTab()
+
+        expect(screen.getByTestId(testId)).toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the organization is a sandbox', () => {
+      it('THEN should hide it', async () => {
+        mockIsSandbox = true
+
+        await prepareTab()
+
+        expect(screen.queryByTestId(testId)).not.toBeInTheDocument()
+      })
+
+      it('THEN should keep it once already connected', async () => {
+        mockIsSandbox = true
+
+        await prepareTab([{ __typename: typename, id: 'provider-123' }])
+
+        expect(screen.getByTestId(testId)).toBeInTheDocument()
+      })
     })
   })
 })

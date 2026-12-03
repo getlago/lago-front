@@ -5752,5 +5752,9 @@
   "text_17960475056777fkv8gir7z8": "Metadata defined on this plan will appear here.",
   "text_17960475056772usk6ygbzsn": "Delete metadata",
   "text_1796053277411hruiqhvcu1c": "Metadata key/value",
-  "text_17961476525889so7w6s0z75": "Plan metadata successfully edited"
+  "text_17961476525889so7w6s0z75": "Plan metadata successfully edited",
+  "text_17960424387034w219aw89ig": "Sandboxes only accept Stripe test keys (sk_test_… or rk_test_…). Use your live key in your production account.",
+  "text_1796042438705taphnbz2au9": "This payment provider isn't available in sandboxes yet. Connect it in your production account.",
+  "text_1796044871206q3kd8zmw1xa": "Sandboxes only accept the Adyen test environment. Delete this connection and connect it again without a live prefix.",
+  "text_1796796054697nsq6hfbn9zx": "Sandboxes only accept Flutterwave test keys (FLWSECK_TEST…). Use your live key in your production account."
 }

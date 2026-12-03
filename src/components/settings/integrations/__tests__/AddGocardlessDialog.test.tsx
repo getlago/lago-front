@@ -1,6 +1,8 @@
 import { act, cleanup, renderHook, screen } from '@testing-library/react'
 import { ReactNode } from 'react'
 
+import { SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE } from '~/components/settings/integrations/sandboxCredentialsError'
+import { addToast } from '~/core/apolloClient'
 import { EXISTING_CODE_ERROR_MESSAGE } from '~/core/form/existingCodeError'
 import { AddGocardlessProviderDialogFragment } from '~/generated/graphql'
 import { AllTheProviders, render } from '~/test-utils'
@@ -11,6 +13,11 @@ const mockDialogOpen = jest.fn()
 const mockUpdate = jest.fn()
 const mockGetProviderByCode = jest.fn()
 const mockDelete = jest.fn()
+
+jest.mock('~/core/apolloClient', () => ({
+  ...jest.requireActual('~/core/apolloClient'),
+  addToast: jest.fn(),
+}))
 
 jest.mock('~/components/dialogs/FormDialogOpeningDialog', () => ({
   useFormDialogOpeningDialog: () => ({ open: mockDialogOpen, close: jest.fn() }),
@@ -88,6 +95,42 @@ describe('useAddGocardlessDialog', () => {
         })
 
         expect(mockUpdate).not.toHaveBeenCalled()
+      })
+    })
+  })
+
+  describe('GIVEN a sandbox, which refuses GoCardless', () => {
+    describe('WHEN saving it', () => {
+      it('THEN explains that GoCardless is not available in sandboxes', async () => {
+        mockGetProviderByCode.mockResolvedValue({ data: { paymentProvider: { id: provider.id } } })
+        mockUpdate.mockResolvedValue({
+          data: null,
+          errors: [
+            {
+              message: 'Forbidden',
+              extensions: { code: 'payment_provider_unavailable_in_sandbox', status: 403 },
+            },
+          ],
+        })
+
+        const { result } = renderHook(() => useAddGocardlessDialog(), { wrapper })
+
+        act(() => {
+          result.current.openAddGocardlessDialog({ provider })
+        })
+
+        const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+        await act(() => render(<>{dialogProps.children}</>))
+
+        await act(async () => {
+          await expect(dialogProps.form.submit()).rejects.toThrow()
+        })
+
+        expect(addToast).toHaveBeenCalledWith({
+          severity: 'danger',
+          translateKey: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+        })
       })
     })
   })

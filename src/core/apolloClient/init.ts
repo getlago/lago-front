@@ -183,6 +183,7 @@ export const initializeApolloClient = async () => {
       silentError = false,
       silentErrorCodes = [],
       silentErrorDetails = [],
+      silentErrorDetailsAllMatch = [],
     } = operation.getContext()
 
     // Silent auth and permissions related errors by default
@@ -218,6 +219,7 @@ export const initializeApolloClient = async () => {
             extensions,
             silentErrorCodes: silencedCodes,
             silentErrorDetails,
+            silentErrorDetailsAllMatch,
           }) &&
           !isUnauthorized &&
           message !== 'PersistedQueryNotFound'
