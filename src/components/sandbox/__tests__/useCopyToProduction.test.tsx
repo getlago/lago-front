@@ -159,7 +159,10 @@ describe('useCopyToProduction', () => {
       it('THEN it copies the item and confirms it', async () => {
         await confirm()
 
-        expect(mockCopyToProduction).toHaveBeenCalledWith({ variables: { input: TARGET } })
+        expect(mockCopyToProduction).toHaveBeenCalledTimes(1)
+        expect(mockCopyToProduction.mock.calls[0][0]).toStrictEqual({
+          variables: { input: { itemType: TARGET.itemType, id: TARGET.id } },
+        })
         expect(addToast).toHaveBeenCalledWith({
           severity: 'success',
           message: `${SUCCESS_KEY}|storage`,
