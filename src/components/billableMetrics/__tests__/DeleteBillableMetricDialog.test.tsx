@@ -1,12 +1,17 @@
 import NiceModal from '@ebay/nice-modal-react'
 import { act, cleanup, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { GraphQLError } from 'graphql'
 import { ReactNode } from 'react'
 
 import { DIALOG_TITLE_TEST_ID, FORM_DIALOG_NAME } from '~/components/dialogs/const'
 import FormDialog from '~/components/dialogs/FormDialog'
-import { addToast } from '~/core/apolloClient'
-import { render } from '~/test-utils'
+import { addToast } from '~/core/apolloClient/reactiveVars/toastVar'
+import {
+  DeleteBillableMetricDocument,
+  GetBillableMetricToDeleteDocument,
+} from '~/generated/graphql'
+import { render, TestMocksType } from '~/test-utils'
 
 import {
   DELETE_BILLABLE_METRIC_SUBMIT_BUTTON_TEST_ID,
@@ -21,34 +26,45 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
   }),
 }))
 
-jest.mock('~/core/apolloClient', () => ({
-  ...jest.requireActual('~/core/apolloClient'),
+jest.mock('~/core/apolloClient/reactiveVars/toastVar', () => ({
+  ...jest.requireActual('~/core/apolloClient/reactiveVars/toastVar'),
   addToast: jest.fn(),
 }))
 
-const mockUseGetBillableMetricToDeleteQuery = jest.fn()
-const mockDeleteBillableMetric = jest.fn()
-
-jest.mock('~/generated/graphql', () => ({
-  ...jest.requireActual('~/generated/graphql'),
-  useGetBillableMetricToDeleteQuery: () => mockUseGetBillableMetricToDeleteQuery(),
-  useDeleteBillableMetricMutation: () => [mockDeleteBillableMetric],
-}))
-
 const BILLABLE_METRIC = { id: 'bm-123', name: 'API calls' }
+const UNUSED_DESCRIPTION = 'text_6256f824b6368e01153caa49'
+const LOAD_ERROR = 'text_62b31e1f6a5b8b1b745ece48'
 
-const LOADED_QUERY = {
-  data: {
-    billableMetric: {
-      id: BILLABLE_METRIC.id,
-      name: BILLABLE_METRIC.name,
-      hasDraftInvoices: false,
-      hasActiveSubscriptions: false,
+const billableMetricMock = (
+  overrides: Partial<TestMocksType[number]> = {},
+): TestMocksType[number] => ({
+  request: { query: GetBillableMetricToDeleteDocument, variables: { id: BILLABLE_METRIC.id } },
+  result: {
+    data: {
+      billableMetric: {
+        __typename: 'BillableMetric',
+        id: BILLABLE_METRIC.id,
+        name: BILLABLE_METRIC.name,
+        hasDraftInvoices: false,
+        hasActiveSubscriptions: false,
+      },
     },
   },
-  loading: false,
-  error: undefined,
-}
+  ...overrides,
+})
+
+const deleteMock = (overrides: Partial<TestMocksType[number]> = {}): TestMocksType[number] => ({
+  request: {
+    query: DeleteBillableMetricDocument,
+    variables: { input: { id: BILLABLE_METRIC.id } },
+  },
+  result: {
+    data: {
+      destroyBillableMetric: { __typename: 'DestroyBillableMetricPayload', id: BILLABLE_METRIC.id },
+    },
+  },
+  ...overrides,
+})
 
 const TestWrapper = ({ callback }: { callback?: () => void }): ReactNode => {
   const { openDeleteBillableMetricDialog } = useDeleteBillableMetricDialog()
@@ -63,12 +79,19 @@ const TestWrapper = ({ callback }: { callback?: () => void }): ReactNode => {
   )
 }
 
-const openDialog = async (callback?: () => void): Promise<void> => {
+const openDialog = async ({
+  mocks,
+  callback,
+}: {
+  mocks: TestMocksType
+  callback?: () => void
+}): Promise<void> => {
   await act(() =>
     render(
       <NiceModal.Provider>
         <TestWrapper callback={callback} />
       </NiceModal.Provider>,
+      { mocks },
     ),
   )
 
@@ -84,6 +107,12 @@ const openDialog = async (callback?: () => void): Promise<void> => {
 const getSubmitButton = (): HTMLElement =>
   screen.getByTestId(DELETE_BILLABLE_METRIC_SUBMIT_BUTTON_TEST_ID)
 
+const clickSubmit = async (): Promise<void> => {
+  await act(async () => {
+    await userEvent.click(getSubmitButton())
+  })
+}
+
 describe('useDeleteBillableMetricDialog', () => {
   afterEach(() => {
     cleanup()
@@ -91,81 +120,97 @@ describe('useDeleteBillableMetricDialog', () => {
   })
 
   describe('GIVEN the billable metric is still loading', () => {
-    beforeEach(() => {
-      mockUseGetBillableMetricToDeleteQuery.mockReturnValue({
-        data: undefined,
-        loading: true,
-        error: undefined,
-      })
-    })
-
     it('THEN should open the dialog with the submit button disabled', async () => {
-      await openDialog()
+      await openDialog({ mocks: [billableMetricMock({ delay: Infinity })] })
 
       expect(getSubmitButton()).toBeDisabled()
     })
   })
 
   describe('GIVEN the billable metric fails to load', () => {
-    beforeEach(() => {
-      mockUseGetBillableMetricToDeleteQuery.mockReturnValue({
-        data: undefined,
-        loading: false,
-        error: new Error('network error'),
-      })
-    })
-
     it('THEN should show an error and keep the submit button disabled', async () => {
-      await openDialog()
+      await openDialog({
+        mocks: [billableMetricMock({ result: undefined, error: new Error('network error') })],
+      })
 
-      expect(screen.getByText('text_62b31e1f6a5b8b1b745ece48')).toBeInTheDocument()
+      await waitFor(() => {
+        expect(screen.getByText(LOAD_ERROR)).toBeInTheDocument()
+      })
       expect(getSubmitButton()).toBeDisabled()
     })
   })
 
   describe('GIVEN the billable metric is loaded', () => {
-    beforeEach(() => {
-      mockUseGetBillableMetricToDeleteQuery.mockReturnValue(LOADED_QUERY)
-    })
-
-    it('THEN submitting should delete the billable metric and run the callback', async () => {
-      const callback = jest.fn()
-
-      mockDeleteBillableMetric.mockResolvedValue({
-        data: { destroyBillableMetric: { id: BILLABLE_METRIC.id } },
-      })
-
-      await openDialog(callback)
-      expect(getSubmitButton()).toBeEnabled()
-
-      await act(async () => {
-        await userEvent.click(getSubmitButton())
-      })
+    // A single mocked response: a second request would fail and keep the button disabled.
+    it('THEN should load it with one request and enable the submit button', async () => {
+      await openDialog({ mocks: [billableMetricMock()] })
 
       await waitFor(() => {
-        expect(mockDeleteBillableMetric).toHaveBeenCalledWith({
-          variables: { input: { id: BILLABLE_METRIC.id } },
+        expect(screen.getByText(UNUSED_DESCRIPTION)).toBeInTheDocument()
+      })
+      expect(getSubmitButton()).toBeEnabled()
+    })
+
+    describe('WHEN the delete succeeds', () => {
+      it('THEN should show a success toast, close the dialog and run the callback', async () => {
+        const callback = jest.fn()
+
+        await openDialog({ mocks: [billableMetricMock(), deleteMock()], callback })
+        await waitFor(() => expect(getSubmitButton()).toBeEnabled())
+        await clickSubmit()
+
+        await waitFor(() => {
+          expect(callback).toHaveBeenCalled()
+        })
+        expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
+        await waitFor(() => {
+          expect(screen.queryByTestId(DIALOG_TITLE_TEST_ID)).not.toBeInTheDocument()
         })
       })
-      expect(callback).toHaveBeenCalled()
     })
 
-    it('THEN a failed delete should keep the dialog open and show a danger toast', async () => {
-      const callback = jest.fn()
+    describe('WHEN the delete fails on the network', () => {
+      it('THEN should keep the dialog open, show a danger toast and not run the callback', async () => {
+        const callback = jest.fn()
 
-      mockDeleteBillableMetric.mockRejectedValue(new Error('network error'))
+        await openDialog({
+          mocks: [
+            billableMetricMock(),
+            deleteMock({ result: undefined, error: new Error('network error') }),
+          ],
+          callback,
+        })
+        await waitFor(() => expect(getSubmitButton()).toBeEnabled())
+        await clickSubmit()
 
-      await openDialog(callback)
-
-      await act(async () => {
-        await userEvent.click(getSubmitButton())
+        await waitFor(() => {
+          expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'danger' }))
+        })
+        expect(screen.getByTestId(DIALOG_TITLE_TEST_ID)).toBeInTheDocument()
+        expect(callback).not.toHaveBeenCalled()
       })
+    })
 
-      await waitFor(() => {
-        expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'danger' }))
+    describe('WHEN the delete returns a GraphQL error', () => {
+      it('THEN should keep the dialog open and not run the callback', async () => {
+        const callback = jest.fn()
+
+        await openDialog({
+          mocks: [
+            billableMetricMock(),
+            deleteMock({ result: { errors: [new GraphQLError('not allowed')] } }),
+          ],
+          callback,
+        })
+        await waitFor(() => expect(getSubmitButton()).toBeEnabled())
+        await clickSubmit()
+
+        await waitFor(() => {
+          expect(getSubmitButton()).toBeEnabled()
+        })
+        expect(screen.getByTestId(DIALOG_TITLE_TEST_ID)).toBeInTheDocument()
+        expect(callback).not.toHaveBeenCalled()
       })
-      expect(screen.getByTestId(DIALOG_TITLE_TEST_ID)).toBeInTheDocument()
-      expect(callback).not.toHaveBeenCalled()
     })
   })
 })

@@ -79,12 +79,15 @@ Notes:
   `useCentralizedDialog` with `colorVariant: 'danger'` — no form, no `mainAction`,
   just a single `onAction` callback.
 - A confirmation that loads data inside the dialog (usage counts before a delete) uses
-  `useFormDialog` instead: the description and a `mainAction` button component run the
-  same query (Apollo sends one request), and the button is
-  `disabled={loading || !data?.<entity>}`. `useCentralizedDialog` fixes its props at
-  `open()`, so it cannot disable its button once the data arrives; never work around
-  that with a ref and a thrown sentinel error. Reference:
-  `useDeleteBillableMetricDialog`.
+  `useFormDialog` instead. The description and the `mainAction` both run the same
+  `network-only` query (Apollo sends one request); the main action is
+  `<form.SubmitButton disabled={loading || !data?.<entity>}>` on a `useAppForm`
+  holding only the target id, whose `onSubmit` runs the action, so the button also
+  shows the pending spinner.
+  `useCentralizedDialog` fixes its props at `open()`, so its button cannot react once
+  the data arrives; never work around that with a ref and a thrown sentinel error.
+  When the user's input, not loaded data, decides the button, use `DialogActionButton`
+  instead. Reference: `useDeleteBillableMetricDialog`.
 - `useFormDialogOpeningDialog` is only for the compound "edit + delete-from-within"
   case; do not reach for it otherwise.
 - Every dialog hook is registered globally in `src/core/overlays/registeredDialogs.ts` —
