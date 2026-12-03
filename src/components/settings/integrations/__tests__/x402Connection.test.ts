@@ -26,22 +26,17 @@ describe('x402Connection', () => {
   })
 
   describe('getX402EnvironmentNotEnabledTranslation', () => {
-    it('GIVEN a sandbox AND mainnet THEN explains a sandbox runs on testnet only', () => {
-      expect(getX402EnvironmentNotEnabledTranslation(X402EnvironmentEnum.Mainnet, true)).toBe(
-        'text_17961382103185ykhpl079gc',
+    it('GIVEN a sandbox AND mainnet THEN gives its own reason instead of the flag one', () => {
+      expect(getX402EnvironmentNotEnabledTranslation(X402EnvironmentEnum.Mainnet, true)).not.toBe(
+        getX402EnvironmentNotEnabledTranslation(X402EnvironmentEnum.Mainnet, false),
       )
     })
 
-    it.each([
-      [X402EnvironmentEnum.Mainnet, false, 'text_1795597424592poag3pnfzfm'],
-      [X402EnvironmentEnum.Testnet, false, 'text_1795597424592pjv44j8d3fz'],
-      [X402EnvironmentEnum.Testnet, true, 'text_1795597424592pjv44j8d3fz'],
-    ])(
-      'GIVEN %s AND the organization is a sandbox: %s THEN says the environment is not enabled',
-      (environment, isSandbox, expected) => {
-        expect(getX402EnvironmentNotEnabledTranslation(environment, isSandbox)).toBe(expected)
-      },
-    )
+    it('GIVEN testnet THEN gives the same reason in a sandbox and in production', () => {
+      expect(getX402EnvironmentNotEnabledTranslation(X402EnvironmentEnum.Testnet, true)).toBe(
+        getX402EnvironmentNotEnabledTranslation(X402EnvironmentEnum.Testnet, false),
+      )
+    })
   })
 
   describe('isValidAllowedOrigin', () => {

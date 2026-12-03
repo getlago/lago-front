@@ -70,7 +70,6 @@ export const getEnabledX402Environment = ({
 }: X402EnvironmentContext): X402EnvironmentEnum =>
   isMainnetEnabled && !isSandbox ? X402EnvironmentEnum.Mainnet : X402EnvironmentEnum.Testnet
 
-/** Why an organization cannot pick this environment. */
 export const getX402EnvironmentNotEnabledTranslation = (
   environment: X402EnvironmentEnum,
   isSandbox: boolean,
