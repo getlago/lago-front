@@ -32,6 +32,15 @@ jest.mock('~/generated/graphql', () => ({
 }))
 
 const AVALARA_INTEGRATION_ID = 'avalara-integration-1'
+const QUICKBOOKS_INTEGRATION_ID = 'quickbooks-integration-1'
+const XERO_INTEGRATION_ID = 'xero-integration-1'
+const CREDIT_MEMO_ID = '146'
+
+const QUICKBOOKS_LINK = {
+  __typename: 'QuickbooksCustomer',
+  id: 'quickbooks-customer-1',
+  integrationId: QUICKBOOKS_INTEGRATION_ID,
+}
 
 describe('CreditNoteDetailsExternalSync', () => {
   beforeEach(() => {
@@ -49,6 +58,7 @@ describe('CreditNoteDetailsExternalSync', () => {
             avalaraCustomer: { id: 'avalara-customer-1', integrationId: AVALARA_INTEGRATION_ID },
             netsuiteCustomer: null,
             xeroCustomer: null,
+            integrationCustomers: [],
           },
         },
       },
@@ -93,6 +103,97 @@ describe('CreditNoteDetailsExternalSync', () => {
         const link = screen.getByText('tax-provider-object-1').closest('a')
 
         expect(link?.getAttribute('href')).not.toContain('sandbox.')
+      })
+    })
+  })
+
+  describe('GIVEN a credit note synced to an accounting provider', () => {
+    const mockAccountingSync = (customer: Record<string, unknown>, sandbox = false) => {
+      mockCreditNoteQuery.mockReturnValue({
+        data: {
+          creditNote: {
+            id: 'credit-note-1',
+            taxProviderId: null,
+            taxProviderSyncable: false,
+            externalIntegrationId: CREDIT_MEMO_ID,
+            customer: {
+              anrokCustomer: null,
+              avalaraCustomer: null,
+              netsuiteCustomer: null,
+              xeroCustomer: null,
+              integrationCustomers: [],
+              ...customer,
+            },
+          },
+        },
+      })
+
+      mockIntegrationsQuery.mockReturnValue({
+        data: {
+          integrations: {
+            collection: [
+              { __typename: 'QuickbooksIntegration', id: QUICKBOOKS_INTEGRATION_ID, sandbox },
+              { __typename: 'XeroIntegration', id: XERO_INTEGRATION_ID },
+            ],
+          },
+        },
+      })
+    }
+
+    const renderAndGetLink = () => {
+      render(<CreditNoteDetailsExternalSync retryTaxSync={jest.fn()} />, {
+        useParams: { customerId: 'customer-1', creditNoteId: 'credit-note-1' },
+      })
+
+      return screen.queryByText(CREDIT_MEMO_ID)?.closest('a')
+    }
+
+    describe('WHEN QuickBooks is the only accounting connection', () => {
+      it('THEN should link to the credit memo in QuickBooks', () => {
+        mockAccountingSync({ integrationCustomers: [QUICKBOOKS_LINK] })
+
+        expect(renderAndGetLink()).toHaveAttribute(
+          'href',
+          `https://app.qbo.intuit.com/app/creditmemo?txnId=${CREDIT_MEMO_ID}`,
+        )
+        expect(screen.getByText('text_1796316868189t3y4hdwme03')).toBeInTheDocument()
+      })
+
+      it('THEN should link to the sandbox credit memo for a sandbox connection', () => {
+        mockAccountingSync({ integrationCustomers: [QUICKBOOKS_LINK] }, true)
+
+        expect(renderAndGetLink()).toHaveAttribute(
+          'href',
+          `https://app.sandbox.qbo.intuit.com/app/creditmemo?txnId=${CREDIT_MEMO_ID}`,
+        )
+      })
+    })
+
+    describe('WHEN the customer is linked to QuickBooks and Xero', () => {
+      it('THEN should only show the Xero link', () => {
+        mockAccountingSync({
+          xeroCustomer: { id: 'xero-customer-1', integrationId: XERO_INTEGRATION_ID },
+          integrationCustomers: [QUICKBOOKS_LINK],
+        })
+
+        expect(renderAndGetLink()).toHaveAttribute(
+          'href',
+          `https://go.xero.com/AccountsReceivable/ViewCreditNote.aspx?creditNoteID=${CREDIT_MEMO_ID}`,
+        )
+        expect(screen.queryByText('text_1796316868189t3y4hdwme03')).not.toBeInTheDocument()
+        expect(screen.getByText('text_66911ce41415f40090d053ce')).toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the customer is linked to QuickBooks and NetSuite', () => {
+      it('THEN should not show the QuickBooks link', () => {
+        mockAccountingSync({
+          netsuiteCustomer: { id: 'netsuite-customer-1', integrationId: 'netsuite-integration-1' },
+          integrationCustomers: [QUICKBOOKS_LINK],
+        })
+
+        expect(renderAndGetLink()).toBeFalsy()
+        expect(screen.queryByText('text_1796316868189t3y4hdwme03')).not.toBeInTheDocument()
       })
     })
   })

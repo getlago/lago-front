@@ -14884,14 +14884,30 @@ export type CreditNoteDetailsActivityLogsQueryVariables = Exact<{
 
 export type CreditNoteDetailsActivityLogsQuery = { __typename?: 'Query', activityLogs?: { __typename?: 'ActivityLogCollection', collection: Array<{ __typename?: 'ActivityLog', activityId: string, activityType: ActivityTypeEnum, activityObject?: any | null, loggedAt: any, externalCustomerId?: string | null, externalSubscriptionId?: string | null }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } | null };
 
-export type CustomerForCreditNoteDetailsExternalSyncFragment = { __typename?: 'Customer', anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null };
+export type CustomerForCreditNoteDetailsExternalSyncFragment = { __typename?: 'Customer', anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
+    | { __typename?: 'AnrokCustomer' }
+    | { __typename?: 'AvalaraCustomer' }
+    | { __typename?: 'HubspotCustomer' }
+    | { __typename?: 'NetsuiteCustomer' }
+    | { __typename?: 'QuickbooksCustomer', id: string, integrationId?: string | null }
+    | { __typename?: 'SalesforceCustomer' }
+    | { __typename?: 'XeroCustomer' }
+  > };
 
 export type GetCreditNoteForDetailsExternalSyncQueryVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
 
 
-export type GetCreditNoteForDetailsExternalSyncQuery = { __typename?: 'Query', creditNote?: { __typename?: 'CreditNote', id: string, taxProviderId?: string | null, taxProviderSyncable: boolean, externalIntegrationId?: string | null, customer: { __typename?: 'Customer', anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null } } | null };
+export type GetCreditNoteForDetailsExternalSyncQuery = { __typename?: 'Query', creditNote?: { __typename?: 'CreditNote', id: string, taxProviderId?: string | null, taxProviderSyncable: boolean, externalIntegrationId?: string | null, customer: { __typename?: 'Customer', anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
+        | { __typename?: 'AnrokCustomer' }
+        | { __typename?: 'AvalaraCustomer' }
+        | { __typename?: 'HubspotCustomer' }
+        | { __typename?: 'NetsuiteCustomer' }
+        | { __typename?: 'QuickbooksCustomer', id: string, integrationId?: string | null }
+        | { __typename?: 'SalesforceCustomer' }
+        | { __typename?: 'XeroCustomer' }
+      > } } | null };
 
 export type GetIntegrationsListForCreditNoteDetailsExternalSyncQueryVariables = Exact<{
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -14906,7 +14922,7 @@ export type GetIntegrationsListForCreditNoteDetailsExternalSyncQuery = { __typen
       | { __typename?: 'HubspotIntegration' }
       | { __typename: 'NetsuiteIntegration', id: string, accountId?: string | null, name: string }
       | { __typename?: 'OktaIntegration' }
-      | { __typename?: 'QuickbooksIntegration' }
+      | { __typename: 'QuickbooksIntegration', id: string, sandbox: boolean }
       | { __typename?: 'SalesforceIntegration' }
       | { __typename: 'XeroIntegration', id: string }
     > } | null };
@@ -19695,7 +19711,15 @@ export type GetCreditNoteForDetailsQueryVariables = Exact<{
 }>;
 
 
-export type GetCreditNoteForDetailsQuery = { __typename?: 'Query', creditNote?: { __typename?: 'CreditNote', id: string, number: string, canBeVoided: boolean, totalAmountCents: any, creditAmountCents: any, refundAmountCents: any, offsetAmountCents: any, currency: CurrencyEnum, integrationSyncable: boolean, taxProviderSyncable: boolean, externalIntegrationId?: string | null, taxProviderId?: string | null, xmlUrl?: string | null, refundStatus?: CreditNoteRefundStatusEnum | null, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, name: string, email?: string | null, einvoicing: boolean, emailSettings?: Array<BillingEntityEmailSettingsEnum> | null, logoUrl?: string | null }, customer: { __typename?: 'Customer', id: string, email?: string | null, anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null } } | null };
+export type GetCreditNoteForDetailsQuery = { __typename?: 'Query', creditNote?: { __typename?: 'CreditNote', id: string, number: string, canBeVoided: boolean, totalAmountCents: any, creditAmountCents: any, refundAmountCents: any, offsetAmountCents: any, currency: CurrencyEnum, integrationSyncable: boolean, taxProviderSyncable: boolean, externalIntegrationId?: string | null, taxProviderId?: string | null, xmlUrl?: string | null, refundStatus?: CreditNoteRefundStatusEnum | null, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, name: string, email?: string | null, einvoicing: boolean, emailSettings?: Array<BillingEntityEmailSettingsEnum> | null, logoUrl?: string | null }, customer: { __typename?: 'Customer', id: string, email?: string | null, anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
+        | { __typename?: 'AnrokCustomer' }
+        | { __typename?: 'AvalaraCustomer' }
+        | { __typename?: 'HubspotCustomer' }
+        | { __typename?: 'NetsuiteCustomer' }
+        | { __typename?: 'QuickbooksCustomer', id: string, integrationId?: string | null }
+        | { __typename?: 'SalesforceCustomer' }
+        | { __typename?: 'XeroCustomer' }
+      > } } | null };
 
 export type SyncIntegrationCreditNoteMutationVariables = Exact<{
   input: SyncIntegrationCreditNoteInput;
@@ -22261,6 +22285,12 @@ export const CustomerForCreditNoteDetailsExternalSyncFragmentDoc = gql`
   xeroCustomer {
     id
     integrationId
+  }
+  integrationCustomers {
+    ... on QuickbooksCustomer {
+      id
+      integrationId
+    }
   }
 }
     `;
@@ -32404,6 +32434,11 @@ export const GetIntegrationsListForCreditNoteDetailsExternalSyncDocument = gql`
       ... on XeroIntegration {
         __typename
         id
+      }
+      ... on QuickbooksIntegration {
+        __typename
+        id
+        sandbox
       }
     }
   }
