@@ -29,6 +29,20 @@ function readJsonFile(filePath) {
   }
 }
 
+// `JSON.parse` silently keeps only the last occurrence of a duplicate top-level key,
+// so a check over the parsed object can never see one: this scans the raw text instead.
+function findDuplicateKeys(rawContent) {
+  const keyCounts = new Map()
+
+  for (const [, key] of rawContent.matchAll(/^\s*"([^"]+)":/gm)) {
+    keyCounts.set(key, (keyCounts.get(key) || 0) + 1)
+  }
+
+  return Array.from(keyCounts.entries())
+    .filter(([, count]) => count > 1)
+    .map(([key]) => key)
+}
+
 function getAllKeys(obj, prefix = '') {
   let keys = []
 
@@ -165,6 +179,21 @@ function main() {
       })
       console.info()
     }
+  }
+
+  // base.json is a flat single-level object; a duplicate top-level key there
+  // parses away silently, so check the raw text before `hasErrors` is final.
+  const baseJsonPath = path.join(TRANSLATIONS_DIR, 'base.json')
+  const duplicateKeys = findDuplicateKeys(fs.readFileSync(baseJsonPath, 'utf8'))
+
+  if (duplicateKeys.length > 0) {
+    hasErrors = true
+    console.info(`${colors.red}✗ base.json has duplicate keys${colors.reset}`)
+    console.info(`  ${colors.red}Duplicate keys: ${duplicateKeys.length}${colors.reset}`)
+    duplicateKeys.forEach((key) => {
+      console.info(`    - ${key}`)
+    })
+    console.info()
   }
 
   // Summary (counts every checked file: the locales + base.json + pt-BR.json)

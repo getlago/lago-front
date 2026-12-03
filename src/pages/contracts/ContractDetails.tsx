@@ -3,6 +3,10 @@ import { generatePath, useParams } from 'react-router'
 
 import { useCopyContractExternalId } from '~/components/contracts/useCopyContractExternalId'
 import {
+  PUBLISH_CONTRACT_ACTION_LABEL_KEY,
+  usePublishContract,
+} from '~/components/contracts/usePublishContract'
+import {
   getContractTerminationCopy,
   useTerminateContractDialog,
 } from '~/components/contracts/useTerminateContractDialog'
@@ -60,6 +64,7 @@ gql`
 
 export const CONTRACT_DETAILS_ACTIONS_TEST_ID = 'contract-details-actions'
 export const CONTRACT_DETAILS_COPY_ID_TEST_ID = 'contract-details-copy-external-id'
+export const CONTRACT_DETAILS_PUBLISH_TEST_ID = 'contract-details-publish'
 export const CONTRACT_DETAILS_TERMINATE_TEST_ID = 'contract-details-terminate'
 export const CONTRACT_DETAILS_CANCEL_TEST_ID = 'contract-details-cancel'
 
@@ -68,9 +73,10 @@ const ContractDetails = (): JSX.Element => {
   const { translate } = useInternationalization()
   const { isPremium } = useCurrentUser()
   const { hasPermissions } = usePermissions()
-  const { canTerminateContract } = useContractPermissionsActions()
+  const { canTerminateContract, canEditContract } = useContractPermissionsActions()
   const { copyContractExternalId, copyContractExternalIdLabel } = useCopyContractExternalId()
   const { openTerminateContractDialog } = useTerminateContractDialog()
+  const { publishContract } = usePublishContract()
 
   const { data, loading, error } = useGetContractForDetailsQuery({
     variables: { id },
@@ -102,22 +108,33 @@ const ContractDetails = (): JSX.Element => {
         ? [
             {
               label: copyContractExternalIdLabel,
-              startIcon: 'duplicate',
               dataTest: CONTRACT_DETAILS_COPY_ID_TEST_ID,
               onClick: (closePopper) => {
                 copyContractExternalId(contract.externalId)
                 closePopper()
               },
             },
+            ...(contract.status === ContractStatusEnum.Draft && canEditContract(contract.status)
+              ? [
+                  {
+                    label: translate(PUBLISH_CONTRACT_ACTION_LABEL_KEY),
+                    dataTest: CONTRACT_DETAILS_PUBLISH_TEST_ID,
+                    onClick: async (closePopper: () => void) => {
+                      await publishContract(contract.id)
+                      closePopper()
+                    },
+                  },
+                ]
+              : []),
             ...(terminationCopy && canTerminateContract(contract.status)
               ? [
                   {
                     label: translate(terminationCopy.actionText),
-                    startIcon: 'stop' as const,
-                    dataTest:
-                      contract.status === ContractStatusEnum.Pending
-                        ? CONTRACT_DETAILS_CANCEL_TEST_ID
-                        : CONTRACT_DETAILS_TERMINATE_TEST_ID,
+                    dataTest: [ContractStatusEnum.Pending, ContractStatusEnum.Draft].includes(
+                      contract.status,
+                    )
+                      ? CONTRACT_DETAILS_CANCEL_TEST_ID
+                      : CONTRACT_DETAILS_TERMINATE_TEST_ID,
                     onClick: (closePopper: () => void) => {
                       closePopper()
                       openTerminateContractDialog(contract)
@@ -161,7 +178,10 @@ const ContractDetails = (): JSX.Element => {
                 <ContractDetailsOverview
                   currency={contract?.currency}
                   rateCardsCount={contract?.appliedRateCardsCount}
-                  isRateCardsLocked={contract?.status !== ContractStatusEnum.Pending}
+                  isRateCardsLocked={
+                    contract?.status !== ContractStatusEnum.Pending &&
+                    contract?.status !== ContractStatusEnum.Draft
+                  }
                   loading={loading}
                 />
               </DetailsPage.Container>

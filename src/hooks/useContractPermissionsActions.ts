@@ -2,7 +2,9 @@ import { ContractStatusEnum } from '~/generated/graphql'
 import { usePermissions } from '~/hooks/usePermissions'
 
 const isLiveStatus = (status: ContractStatusEnum | null | undefined): boolean =>
-  status === ContractStatusEnum.Active || status === ContractStatusEnum.Pending
+  status === ContractStatusEnum.Active ||
+  status === ContractStatusEnum.Pending ||
+  status === ContractStatusEnum.Draft
 
 export const useContractPermissionsActions = () => {
   const { hasPermissions } = usePermissions()
