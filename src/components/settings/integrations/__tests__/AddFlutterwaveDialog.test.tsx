@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook, screen } from '@testing-library/react'
 import { ReactNode } from 'react'
 
+import { SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE } from '~/components/settings/integrations/sandboxCredentialsError'
 import { EXISTING_CODE_ERROR_MESSAGE } from '~/core/form/existingCodeError'
 import { FlutterwaveIntegrationDetailsFragment } from '~/generated/graphql'
 import { AllTheProviders, render } from '~/test-utils'
@@ -93,6 +94,42 @@ describe('useAddFlutterwaveDialog', () => {
         })
 
         expect(mockUpdate).not.toHaveBeenCalled()
+      })
+    })
+  })
+
+  describe('GIVEN the organization is a sandbox, which refuses a live secret key', () => {
+    describe('WHEN saving the connection', () => {
+      it('THEN shows the test-keys message under the secret key', async () => {
+        mockGetProviderByCode.mockResolvedValue({ data: { paymentProvider: { id: provider.id } } })
+        mockUpdate.mockResolvedValue({
+          data: null,
+          errors: [
+            {
+              message: 'Unprocessable Entity',
+              extensions: {
+                code: 'unprocessable_entity',
+                details: { secretKey: ['sandbox_requires_test_credentials'] },
+              },
+            },
+          ],
+        })
+
+        const { result } = renderHook(() => useAddFlutterwaveDialog(), { wrapper })
+
+        act(() => {
+          result.current.openAddFlutterwaveDialog({ provider })
+        })
+
+        const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+        await act(() => render(<>{dialogProps.children}</>))
+
+        await act(async () => {
+          await expect(dialogProps.form.submit()).rejects.toThrow()
+        })
+
+        expect(await screen.findByText(SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE)).toBeInTheDocument()
       })
     })
   })

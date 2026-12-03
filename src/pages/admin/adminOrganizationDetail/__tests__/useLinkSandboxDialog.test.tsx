@@ -160,6 +160,7 @@ const LINK_REFUSAL_CODES = [
   LagoApiError.SandboxHasOtherMembers,
   LagoApiError.SandboxHasOtherRoles,
   LagoApiError.SandboxHasOtherMemberRoles,
+  LagoApiError.SandboxHasLivePaymentProvider,
   LagoApiError.LockAcquisitionFailed,
 ]
 
@@ -471,6 +472,10 @@ describe('useLinkSandboxDialog', () => {
         [
           LagoApiError.SandboxHasOtherMemberRoles,
           'Some members hold other roles here than on the production organization. Align their roles first.',
+        ],
+        [
+          LagoApiError.SandboxHasLivePaymentProvider,
+          'This organization has a live payment provider, or one a sandbox cannot use. Remove it before linking.',
         ],
         [LagoApiError.LockAcquisitionFailed, 'Another link is in progress. Try again in a moment.'],
       ])('THEN should show the %s refusal message', async (code, message) => {

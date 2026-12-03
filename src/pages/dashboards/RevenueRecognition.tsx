@@ -3,12 +3,15 @@ import { FullscreenPage } from '~/components/layouts/FullscreenPage'
 import PremiumFeature from '~/components/premium/PremiumFeature'
 import { PremiumIntegrationTypeEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import Dashboard from '~/pages/dashboards/Dashboard'
 
 const RevenueRecognitionDashboard = () => {
   const { translate } = useInternationalization()
   const { hasOrganizationPremiumAddon } = useOrganizationInfos()
+
+  useAppDocumentTitle([translate('text_1780667013874s6wl9cmxe7q')])
 
   const hasAccess = hasOrganizationPremiumAddon(PremiumIntegrationTypeEnum.RevenueRecognition)
 

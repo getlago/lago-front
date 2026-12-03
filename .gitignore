@@ -19,5 +19,6 @@ docker-compose.worktree.yml
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
 docs/
+!.agents/docs/
 .playwright-mcp/
 .conductor/settings.local.toml

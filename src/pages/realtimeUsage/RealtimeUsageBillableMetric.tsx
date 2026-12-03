@@ -22,6 +22,7 @@ import {
   useGetRealtimeUsageBillableMetricQuery,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { RealtimeUsageDimensionsTable } from '~/pages/realtimeUsage/billableMetric/RealtimeUsageDimensionsTable'
 import { RealtimeUsageBarChart } from '~/pages/realtimeUsage/common/RealtimeUsageBarChart'
 import { RealtimeUsageError } from '~/pages/realtimeUsage/common/RealtimeUsageError'
@@ -98,6 +99,8 @@ const RealtimeUsageBillableMetric = (): JSX.Element => {
   const report = data?.realtimeUsageBillableMetric
   const title = report?.billableMetricName || billableMetricCode
   const isLoading = loading && !report
+
+  useAppDocumentTitle([title])
 
   const { series } = useMemo(
     () => buildDimensionSeries(report, translate, now),

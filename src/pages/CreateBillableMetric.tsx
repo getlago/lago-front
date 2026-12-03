@@ -653,6 +653,7 @@ const CreateBillableMetric = () => {
                                     )}
                                     label={translate('text_63fcc3218d35b9377840f5a3')}
                                     placeholder={translate('text_65e9c6d183491188fbbcf076')}
+                                    infoText={translate('text_1796145010281pv27ldpo8nh')}
                                   />
                                 )}
                               </form.AppField>
@@ -701,6 +702,7 @@ const CreateBillableMetric = () => {
                                       translate('text_65e9c6d183491188fbbcf078')
                                     }
                                     placeholder={translate('text_65e9c6d183491188fbbcf07a')}
+                                    infoText={translate('text_1796145010281pv27ldpo8nh')}
                                   />
                                 )}
                               </form.AppField>

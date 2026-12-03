@@ -17,14 +17,10 @@ import { useMainHeaderDocumentTitle } from './useMainHeaderDocumentTitle'
  * MainHeader — layout-level component that reads from MainHeaderContext.
  * Renders the actual header based on the config provided by the nearest <MainHeader.Configure>.
  */
-type MainHeaderProps = {
-  organizationName?: string
-}
-
-const MainHeaderComponent: FC<MainHeaderProps> = ({ organizationName }) => {
+const MainHeaderComponent: FC = () => {
   const { config } = useMainHeaderReader()
 
-  useMainHeaderDocumentTitle(config, organizationName)
+  useMainHeaderDocumentTitle(config)
 
   if (!config) return null
 
