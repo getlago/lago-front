@@ -516,6 +516,22 @@ const CustomerInvoiceDetails = () => {
       },
     })
 
+  // The invoice's external id comes from one accounting connection without saying which, so a
+  // QuickBooks link is only built when QuickBooks is the customer's only accounting connection.
+  const hasOtherAccountingConnection = !!customer?.netsuiteCustomer || !!customer?.xeroCustomer
+  const quickbooksLink = customer?.integrationCustomers?.find((link) => 'integrationId' in link)
+  const quickbooksIntegrationId =
+    !hasOtherAccountingConnection && quickbooksLink && 'integrationId' in quickbooksLink
+      ? quickbooksLink.integrationId
+      : undefined
+
+  const getAccountingSyncKey = (netsuiteKey: string, quickbooksKey: string, xeroKey: string) => {
+    if (customer?.netsuiteCustomer) return netsuiteKey
+    if (quickbooksIntegrationId) return quickbooksKey
+
+    return xeroKey
+  }
+
   const [syncIntegrationInvoice, { loading: loadingSyncIntegrationInvoice }] =
     useSyncIntegrationInvoiceMutation({
       variables: { input: { invoiceId: invoiceId || '' } },
@@ -523,9 +539,11 @@ const CustomerInvoiceDetails = () => {
         if (syncIntegrationInvoiceResult?.invoiceId) {
           addToast({
             severity: 'success',
-            translateKey: !!customer?.netsuiteCustomer
-              ? 'text_6655a88569eed300ee8c4d44'
-              : 'text_17268445285571pwim3q27vl',
+            translateKey: getAccountingSyncKey(
+              'text_6655a88569eed300ee8c4d44',
+              'text_1796287323273zkj6fm2njps',
+              'text_17268445285571pwim3q27vl',
+            ),
           })
         }
       },
@@ -559,15 +577,6 @@ const CustomerInvoiceDetails = () => {
 
   const { downloadInvoice, loadingInvoiceDownload, downloadInvoiceXml, loadingInvoiceXmlDownload } =
     useDownloadInvoice()
-
-  // The invoice's external id comes from one accounting connection without saying which, so a
-  // QuickBooks link is only built when QuickBooks is the customer's only accounting connection.
-  const hasOtherAccountingConnection = !!customer?.netsuiteCustomer || !!customer?.xeroCustomer
-  const quickbooksLink = customer?.integrationCustomers?.find((link) => 'integrationId' in link)
-  const quickbooksIntegrationId =
-    !hasOtherAccountingConnection && quickbooksLink && 'integrationId' in quickbooksLink
-      ? quickbooksLink.integrationId
-      : undefined
 
   const { data: integrationsData } = useIntegrationsListForCustomerInvoiceDetailsQuery({
     variables: { limit: 1000 },
@@ -1045,9 +1054,11 @@ const CustomerInvoiceDetails = () => {
         },
         {
           label: translate(
-            customer?.netsuiteCustomer
-              ? 'text_6650b36fc702a4014c8788fd'
-              : 'text_6690ef918777230093114d90',
+            getAccountingSyncKey(
+              'text_6650b36fc702a4014c8788fd',
+              'text_1796287323273s3q10ggybad',
+              'text_6690ef918777230093114d90',
+            ),
           ),
           hidden: !authorizations.canSyncAccountingIntegration,
           disabled: loadingSyncIntegrationInvoice,

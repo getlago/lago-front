@@ -1324,6 +1324,73 @@ describe('CustomerInvoiceDetails', () => {
     })
   })
 
+  describe('GIVEN accounting sync is allowed', () => {
+    const SYNC_TO_QUICKBOOKS_LABEL = 'text_1796287323273s3q10ggybad'
+    const SYNC_TO_XERO_LABEL = 'text_6690ef918777230093114d90'
+
+    const getVisibleDropdownLabels = (): Array<string | undefined> => {
+      const dropdownAction = capturedConfig?.actions?.items[0]
+
+      if (dropdownAction?.type !== 'dropdown') return []
+
+      return dropdownAction.items.filter((item) => !item.hidden).map((item) => item.label)
+    }
+
+    const mockCustomer = (customer: Record<string, unknown>) =>
+      mockUseGetInvoiceCustomerQuery.mockReturnValue({
+        data: { customer: { ...mockCustomerData.customer, ...customer } },
+        loading: false,
+      })
+
+    beforeEach(() => {
+      mockUseInvoiceAuthorizations.mockReturnValue({
+        ...mockDefaultAuthorizationsReturn,
+        authorizations: { ...mockDefaultAuthorizations, canSyncAccountingIntegration: true },
+      })
+    })
+
+    describe('WHEN the customer is connected to QuickBooks only', () => {
+      beforeEach(() => {
+        mockCustomer({
+          integrationCustomers: [
+            { __typename: 'QuickbooksCustomer', id: 'qb-cust-1', integrationId: 'qb-int-1' },
+          ],
+        })
+      })
+
+      it('THEN should offer to sync the invoice to QuickBooks', () => {
+        render(<CustomerInvoiceDetails />)
+
+        expect(getVisibleDropdownLabels()).toContain(SYNC_TO_QUICKBOOKS_LABEL)
+        expect(getVisibleDropdownLabels()).not.toContain(SYNC_TO_XERO_LABEL)
+      })
+
+      it('THEN should confirm the QuickBooks sync in the toast', () => {
+        render(<CustomerInvoiceDetails />)
+
+        mockMutationOptions.syncIntegration?.onCompleted?.({
+          syncIntegrationInvoice: { invoiceId: 'invoice-123' },
+        })
+
+        expect(addToast).toHaveBeenCalledWith(
+          expect.objectContaining({ translateKey: 'text_1796287323273zkj6fm2njps' }),
+        )
+      })
+    })
+
+    describe('WHEN the customer is connected to Xero', () => {
+      beforeEach(() => {
+        mockCustomer({ xeroCustomer: { id: 'xero-cust-1', integrationId: 'xero-int-1' } })
+      })
+
+      it('THEN should offer to sync the invoice to Xero', () => {
+        render(<CustomerInvoiceDetails />)
+
+        expect(getVisibleDropdownLabels()).toContain(SYNC_TO_XERO_LABEL)
+      })
+    })
+  })
+
   describe('GIVEN the regenerate authorization is granted', () => {
     const REGENERATE_LABEL = 'text_1750678506388oynw9hd01l9'
     const VOID_AND_REGENERATE_LABEL = 'text_1750678506388d4fr5etxbhh'
