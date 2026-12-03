@@ -64,19 +64,23 @@ export const isSilencedGQLError = ({
   extensions,
   silentErrorCodes,
   silentErrorDetails,
+  silentErrorDetailsAllMatch = [],
 }: {
   extensions?: GraphQLFormattedError['extensions']
   silentErrorCodes: unknown[]
   silentErrorDetails: unknown[]
+  silentErrorDetailsAllMatch?: unknown[]
 }): boolean => {
   if (silentErrorCodes.includes(extensions?.code)) return true
-
-  if (!silentErrorDetails.length) return false
 
   const details = (extensions?.details || {}) as LagoGQLError['extensions']['details']
   const detailCodes = Object.values(details).flat()
 
-  return silentErrorDetails.some((code) => detailCodes.includes(code as string))
+  if (silentErrorDetails.some((code) => detailCodes.includes(code as string))) return true
+
+  if (!silentErrorDetailsAllMatch.length || !detailCodes.length) return false
+
+  return detailCodes.every((code) => silentErrorDetailsAllMatch.includes(code))
 }
 
 export const getDetailError = (

@@ -8,6 +8,11 @@ import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeni
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
+import {
+  applySandboxCredentialsError,
+  SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE,
+  SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+} from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
@@ -26,6 +31,7 @@ import {
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
+import { useSandbox } from '~/hooks/useSandbox'
 
 gql`
   fragment AddAdyenProviderDialog on AdyenProvider {
@@ -118,11 +124,13 @@ export const useAddAdyenDialog = () => {
   const { translate } = useInternationalization()
   const navigate = useNavigate()
   const client = useApolloClient()
+  const { isSandbox } = useSandbox()
 
   const dataRef = useRef<OpenAddAdyenDialogData | null>(null)
   const successRef = useRef(false)
 
   const [addApiKey] = useAddAdyenApiKeyMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted({ addAdyenPaymentProvider }) {
       if (addAdyenPaymentProvider?.id) {
         successRef.current = true
@@ -142,6 +150,7 @@ export const useAddAdyenDialog = () => {
   })
 
   const [updateApiKey] = useUpdateAdyenApiKeyMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted({ updateAdyenPaymentProvider }) {
       if (updateAdyenPaymentProvider?.id) {
         successRef.current = true
@@ -186,22 +195,26 @@ export const useAddAdyenDialog = () => {
 
       const { apiKey, merchantAccount, hmacKey, livePrefix, ...rest } = value
 
-      if (isEdition) {
-        await updateApiKey({
-          variables: {
-            input: {
-              ...rest,
-              id: adyenProvider?.id || '',
-            },
-          },
-        })
-      } else {
-        await addApiKey({
-          variables: {
-            input: { ...rest, apiKey, merchantAccount, hmacKey, livePrefix },
-          },
-        })
-      }
+      await applySandboxCredentialsError({
+        formApi,
+        field: 'livePrefix',
+        message: SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE,
+        mutate: () =>
+          isEdition
+            ? updateApiKey({
+                variables: {
+                  input: {
+                    ...rest,
+                    id: adyenProvider?.id || '',
+                  },
+                },
+              })
+            : addApiKey({
+                variables: {
+                  input: { ...rest, apiKey, merchantAccount, hmacKey, livePrefix },
+                },
+              }),
+      })
     },
   })
 
@@ -220,6 +233,7 @@ export const useAddAdyenDialog = () => {
     dataRef.current = data ?? null
     const adyenProvider = data?.provider
     const isEdition = !!adyenProvider
+    const showLivePrefix = isEdition ? !!adyenProvider.livePrefix : !isSandbox
 
     form.reset()
     if (adyenProvider) {
@@ -276,7 +290,7 @@ export const useAddAdyenDialog = () => {
                 />
               )}
             </form.AppField>
-            {(!isEdition || !!adyenProvider.livePrefix) && (
+            {showLivePrefix && (
               <form.AppField name="livePrefix">
                 {(field) => (
                   <field.TextInputField

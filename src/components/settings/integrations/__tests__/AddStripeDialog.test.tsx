@@ -3,6 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { ReactNode } from 'react'
 
 import { CentralizedDialogProps } from '~/components/dialogs/CentralizedDialog'
+import {
+  SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+  SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
+} from '~/components/settings/integrations/sandboxCredentialsError'
 import { EXISTING_CODE_ERROR_MESSAGE } from '~/core/form/existingCodeError'
 import {
   AddStripeApiKeyMutation,
@@ -32,8 +36,14 @@ const DELETE_DIALOG_PROPS: CentralizedDialogProps = {
   onAction: jest.fn(),
 }
 
-type AddMutationOptions = { onCompleted?: (data: AddStripeApiKeyMutation) => void }
-type UpdateMutationOptions = { onCompleted?: (data: UpdateStripeApiKeyMutation) => void }
+type AddMutationOptions = {
+  context?: unknown
+  onCompleted?: (data: AddStripeApiKeyMutation) => void
+}
+type UpdateMutationOptions = {
+  context?: unknown
+  onCompleted?: (data: UpdateStripeApiKeyMutation) => void
+}
 
 let mockAddApiKeyOptions: AddMutationOptions | undefined
 let mockUpdateApiKeyOptions: UpdateMutationOptions | undefined
@@ -414,6 +424,94 @@ describe('useAddStripeDialog', () => {
             input: expect.objectContaining({ id: 'stripe-provider-id', sellerProfile: '' }),
           },
         })
+      })
+    })
+  })
+
+  describe('GIVEN the sandbox refuses a live secret key', () => {
+    beforeEach(() => {
+      mockAddApiKey.mockResolvedValue({
+        data: null,
+        errors: [
+          {
+            message: 'Unprocessable Entity',
+            extensions: {
+              code: 'unprocessable_entity',
+              details: { secretKey: ['sandbox_requires_test_credentials'] },
+            },
+          },
+        ],
+      })
+    })
+
+    describe('WHEN submitting a live key', () => {
+      it('THEN shows the test-keys message under the secret key and keeps the dialog open', async () => {
+        const user = userEvent.setup()
+        const { result } = renderHook(() => useAddStripeDialog(), { wrapper })
+
+        act(() => {
+          result.current.openAddStripeDialog()
+        })
+
+        const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+        await act(() => render(<>{dialogProps.children}</>))
+
+        await user.type(screen.getByPlaceholderText(NAME_INPUT_PLACEHOLDER_KEY), 'My Stripe')
+        await user.type(
+          screen.getByPlaceholderText(SECRET_KEY_INPUT_PLACEHOLDER_KEY),
+          'sk_live_123',
+        )
+
+        await act(async () => {
+          await expect(dialogProps.form.submit()).rejects.toThrow()
+        })
+
+        expect(await screen.findByText(SANDBOX_STRIPE_TEST_KEYS_MESSAGE)).toBeInTheDocument()
+      })
+
+      it('THEN silences the global error toast for the refusal on add and update', () => {
+        renderHook(() => useAddStripeDialog(), { wrapper })
+
+        expect(mockAddApiKeyOptions?.context).toEqual(SANDBOX_CREDENTIALS_ERROR_CONTEXT)
+        expect(mockUpdateApiKeyOptions?.context).toEqual(SANDBOX_CREDENTIALS_ERROR_CONTEXT)
+      })
+    })
+  })
+
+  describe('GIVEN a sandbox connection that already holds a live secret key', () => {
+    beforeEach(() => {
+      mockGetProviderByCode.mockResolvedValue({
+        data: { paymentProvider: { id: stripeProvider.id } },
+      })
+      mockUpdateApiKey.mockResolvedValue({
+        data: null,
+        errors: [
+          {
+            message: 'Forbidden',
+            extensions: { code: 'payment_provider_unavailable_in_sandbox', status: 403 },
+          },
+        ],
+      })
+    })
+
+    describe('WHEN saving it', () => {
+      it('THEN shows the test-keys message under the secret key and keeps the dialog open', async () => {
+        const { result } = renderHook(() => useAddStripeDialog(), { wrapper })
+
+        act(() => {
+          result.current.openAddStripeDialog({ provider: stripeProvider })
+        })
+
+        const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+        await act(() => render(<>{dialogProps.children}</>))
+
+        await act(async () => {
+          await expect(dialogProps.form.submit()).rejects.toThrow()
+        })
+
+        expect(await screen.findByText(SANDBOX_STRIPE_TEST_KEYS_MESSAGE)).toBeInTheDocument()
       })
     })
   })

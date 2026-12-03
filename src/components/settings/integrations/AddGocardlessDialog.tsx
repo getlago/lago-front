@@ -8,6 +8,11 @@ import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeni
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
+import {
+  notifySandboxCredentialsError,
+  SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+  SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+} from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast, envGlobalVar } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { buildGocardlessAuthUrl } from '~/core/constants/externalUrls'
@@ -100,6 +105,7 @@ export const useAddGocardlessDialog = () => {
   const successRef = useRef(false)
 
   const [updateApiKey] = useUpdateGocardlessApiKeyMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted({ updateGocardlessPaymentProvider }) {
       if (updateGocardlessPaymentProvider?.id) {
         successRef.current = true
@@ -154,10 +160,14 @@ export const useAddGocardlessDialog = () => {
       }
 
       if (isEdition) {
-        await updateApiKey({
-          variables: {
-            input: { ...value, id: gocardlessProvider?.id || '' },
-          },
+        await notifySandboxCredentialsError({
+          message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+          mutate: () =>
+            updateApiKey({
+              variables: {
+                input: { ...value, id: gocardlessProvider?.id || '' },
+              },
+            }),
         })
       } else {
         const myWindow = window.open('', '_blank')

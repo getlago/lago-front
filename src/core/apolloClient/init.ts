@@ -187,6 +187,7 @@ export const initializeApolloClient = async () => {
       silentError = false,
       silentErrorCodes = [],
       silentErrorDetails = [],
+      silentErrorDetailsAllMatch = [],
     } = operation.getContext()
 
     // Silent auth and permissions related errors by default
@@ -218,7 +219,12 @@ export const initializeApolloClient = async () => {
         // Capture non-silent GraphQL errors with Sentry
         if (
           !silentError &&
-          !isSilencedGQLError({ extensions, silentErrorCodes, silentErrorDetails }) &&
+          !isSilencedGQLError({
+            extensions,
+            silentErrorCodes,
+            silentErrorDetails,
+            silentErrorDetailsAllMatch,
+          }) &&
           !isUnauthorized &&
           message !== 'PersistedQueryNotFound'
         ) {

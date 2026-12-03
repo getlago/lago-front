@@ -9,6 +9,11 @@ import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
 import { useDeleteStripeIntegrationDialog } from '~/components/settings/integrations/DeleteStripeIntegrationDialog'
+import {
+  applySandboxCredentialsError,
+  SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+  SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
+} from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast } from '~/core/apolloClient'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
 import { applyExistingCodeError } from '~/core/form/existingCodeError'
@@ -120,6 +125,7 @@ export const useAddStripeDialog = () => {
   const successRef = useRef(false)
 
   const [addApiKey] = useAddStripeApiKeyMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted({ addStripePaymentProvider }) {
       if (addStripePaymentProvider?.id) {
         successRef.current = true
@@ -139,6 +145,7 @@ export const useAddStripeDialog = () => {
   })
 
   const [updateApiKey] = useUpdateStripeApiKeyMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted({ updateStripePaymentProvider }) {
       if (updateStripePaymentProvider?.id) {
         successRef.current = true
@@ -182,22 +189,26 @@ export const useAddStripeDialog = () => {
       const { secretKey, sellerProfile, ...values } = value
       const rest = isStorefrontEnabled ? { ...values, sellerProfile } : values
 
-      if (isEdition) {
-        await updateApiKey({
-          variables: {
-            input: {
-              ...rest,
-              id: stripeProvider?.id || '',
-            },
-          },
-        })
-      } else {
-        await addApiKey({
-          variables: {
-            input: { ...rest, secretKey },
-          },
-        })
-      }
+      await applySandboxCredentialsError({
+        formApi,
+        field: 'secretKey',
+        message: SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
+        mutate: () =>
+          isEdition
+            ? updateApiKey({
+                variables: {
+                  input: {
+                    ...rest,
+                    id: stripeProvider?.id || '',
+                  },
+                },
+              })
+            : addApiKey({
+                variables: {
+                  input: { ...rest, secretKey },
+                },
+              }),
+      })
     },
   })
 
