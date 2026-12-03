@@ -15,6 +15,7 @@ export const typeDefs = gql`
     sandbox_has_sso_integration
     sandbox_has_extra_premium_integrations
     sandbox_has_extra_feature_flags
+    sandbox_has_mainnet_x402_connection
     sandbox_has_stricter_authentication
     sandbox_has_pending_invites
     sandbox_has_other_members

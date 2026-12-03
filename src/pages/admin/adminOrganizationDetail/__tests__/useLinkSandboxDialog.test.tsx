@@ -155,6 +155,7 @@ const LINK_REFUSAL_CODES = [
   LagoApiError.SandboxHasSsoIntegration,
   LagoApiError.SandboxHasExtraPremiumIntegrations,
   LagoApiError.SandboxHasExtraFeatureFlags,
+  LagoApiError.SandboxHasMainnetX402Connection,
   LagoApiError.SandboxHasStricterAuthentication,
   LagoApiError.SandboxHasPendingInvites,
   LagoApiError.SandboxHasOtherMembers,
@@ -452,6 +453,10 @@ describe('useLinkSandboxDialog', () => {
         [
           LagoApiError.SandboxHasExtraFeatureFlags,
           'This organization has feature flags the production organization lacks. Linking would remove them: align them first.',
+        ],
+        [
+          LagoApiError.SandboxHasMainnetX402Connection,
+          'This organization has an x402 connection on mainnet, and a sandbox runs x402 on testnet only. Delete that connection first.',
         ],
         [
           LagoApiError.SandboxHasStricterAuthentication,
