@@ -525,6 +525,7 @@ const CustomerInvoiceDetails = () => {
       ? quickbooksLink.integrationId
       : undefined
 
+  // A customer linked to QuickBooks and another accounting provider keeps that provider's label.
   const getAccountingSyncKey = (netsuiteKey: string, quickbooksKey: string, xeroKey: string) => {
     if (customer?.netsuiteCustomer) return netsuiteKey
     if (quickbooksIntegrationId) return quickbooksKey

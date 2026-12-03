@@ -1387,6 +1387,43 @@ describe('CustomerInvoiceDetails', () => {
         render(<CustomerInvoiceDetails />)
 
         expect(getVisibleDropdownLabels()).toContain(SYNC_TO_XERO_LABEL)
+        expect(getVisibleDropdownLabels()).not.toContain(SYNC_TO_QUICKBOOKS_LABEL)
+      })
+    })
+
+    describe('WHEN the customer is connected to NetSuite', () => {
+      beforeEach(() => {
+        mockCustomer({
+          netsuiteCustomer: {
+            id: 'ns-cust-1',
+            integrationId: 'ns-int-1',
+            externalCustomerId: 'ext-1',
+          },
+        })
+      })
+
+      it('THEN should offer to sync the invoice to NetSuite', () => {
+        render(<CustomerInvoiceDetails />)
+
+        expect(getVisibleDropdownLabels()).toContain('text_6650b36fc702a4014c8788fd')
+      })
+    })
+
+    describe('WHEN the customer is connected to QuickBooks and Xero', () => {
+      beforeEach(() => {
+        mockCustomer({
+          xeroCustomer: { id: 'xero-cust-1', integrationId: 'xero-int-1' },
+          integrationCustomers: [
+            { __typename: 'QuickbooksCustomer', id: 'qb-cust-1', integrationId: 'qb-int-1' },
+          ],
+        })
+      })
+
+      it('THEN should keep the Xero label', () => {
+        render(<CustomerInvoiceDetails />)
+
+        expect(getVisibleDropdownLabels()).toContain(SYNC_TO_XERO_LABEL)
+        expect(getVisibleDropdownLabels()).not.toContain(SYNC_TO_QUICKBOOKS_LABEL)
       })
     })
   })
