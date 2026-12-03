@@ -16,6 +16,17 @@ export interface LagoGQLError extends GraphQLFormattedError {
   }
 }
 
+export const AUTH_ERRORS: LagoApiError[] = [
+  LagoApiError.ExpiredJwtToken,
+  LagoApiError.TokenEncodingError,
+  LagoApiError.Unauthorized,
+]
+
+export const ERROR_LINK_SILENCED_CODES: LagoApiError[] = [
+  LagoApiError.Forbidden,
+  LagoApiError.OrganizationInactive,
+]
+
 export const extractThirdPartyErrorMessage = (
   errorObject?: ApolloError | readonly GraphQLFormattedError[],
 ): string | undefined => {

@@ -1256,6 +1256,7 @@ export type CatalogPlan = {
   description?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   invoiceDisplayName?: Maybe<Scalars['String']['output']>;
+  metadata?: Maybe<Array<ItemMetadata>>;
   name: Scalars['String']['output'];
   organization?: Maybe<Organization>;
   taxes: Array<Tax>;
@@ -12976,6 +12977,8 @@ export type UpdateCatalogPlanInput = {
   description?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
   invoiceDisplayName?: InputMaybe<Scalars['String']['input']>;
+  /** Replaces all pairs. Omit to keep them, [] to empty, null to remove. */
+  metadata?: InputMaybe<Array<MetadataInput>>;
   name?: InputMaybe<Scalars['String']['input']>;
   taxCodes?: InputMaybe<Array<Scalars['String']['input']>>;
 };
@@ -19084,14 +19087,30 @@ export type GetCatalogPlanContractsQueryVariables = Exact<{
 
 export type GetCatalogPlanContractsQuery = { __typename?: 'Query', contracts: { __typename?: 'ContractCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'Contract', id: string, name?: string | null, externalId: string, status: ContractStatusEnum, startedAt?: any | null, endedAt?: any | null, plan?: { __typename?: 'CatalogPlan', id: string, name: string } | null }> } };
 
-export type CatalogPlanForCatalogPlanDetailsFragment = { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean };
+export type CatalogPlanForCatalogPlanDetailsFragment = { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
 
 export type GetCatalogPlanForDetailsQueryVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
 
 
-export type GetCatalogPlanForDetailsQuery = { __typename?: 'Query', catalogPlan?: { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean } | null };
+export type GetCatalogPlanForDetailsQuery = { __typename?: 'Query', catalogPlan?: { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
+
+export type CatalogPlanMetadataForSectionFragment = { __typename?: 'CatalogPlan', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
+
+export type GetCatalogPlanMetadataForEditionQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type GetCatalogPlanMetadataForEditionQuery = { __typename?: 'Query', catalogPlan?: { __typename?: 'CatalogPlan', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
+
+export type UpdateCatalogPlanMetadataMutationVariables = Exact<{
+  input: UpdateCatalogPlanInput;
+}>;
+
+
+export type UpdateCatalogPlanMetadataMutation = { __typename?: 'Mutation', updateCatalogPlan?: { __typename?: 'CatalogPlan', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
 
 export type CatalogPlanForCatalogPlanDetailsOverviewFragment = { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean };
 
@@ -27268,6 +27287,15 @@ export const ContractForCatalogPlanContractsFragmentDoc = gql`
   }
 }
     `;
+export const CatalogPlanMetadataForSectionFragmentDoc = gql`
+    fragment CatalogPlanMetadataForSection on CatalogPlan {
+  id
+  metadata {
+    key
+    value
+  }
+}
+    `;
 export const CatalogPlanForCatalogPlanDetailsFragmentDoc = gql`
     fragment CatalogPlanForCatalogPlanDetails on CatalogPlan {
   id
@@ -27278,10 +27306,12 @@ export const CatalogPlanForCatalogPlanDetailsFragmentDoc = gql`
   invoiceDisplayName
   appliedRateCardsCount
   attachedToContracts
+  ...CatalogPlanMetadataForSection
   ...CatalogPlanForCatalogPlanDrawer
   ...CatalogPlanForDeleteCatalogPlanDialog
 }
-    ${CatalogPlanForCatalogPlanDrawerFragmentDoc}
+    ${CatalogPlanMetadataForSectionFragmentDoc}
+${CatalogPlanForCatalogPlanDrawerFragmentDoc}
 ${CatalogPlanForDeleteCatalogPlanDialogFragmentDoc}`;
 export const CatalogPlanForCatalogPlanDetailsOverviewFragmentDoc = gql`
     fragment CatalogPlanForCatalogPlanDetailsOverview on CatalogPlan {
@@ -50856,6 +50886,84 @@ export type GetCatalogPlanForDetailsQueryHookResult = ReturnType<typeof useGetCa
 export type GetCatalogPlanForDetailsLazyQueryHookResult = ReturnType<typeof useGetCatalogPlanForDetailsLazyQuery>;
 export type GetCatalogPlanForDetailsSuspenseQueryHookResult = ReturnType<typeof useGetCatalogPlanForDetailsSuspenseQuery>;
 export type GetCatalogPlanForDetailsQueryResult = Apollo.QueryResult<GetCatalogPlanForDetailsQuery, GetCatalogPlanForDetailsQueryVariables>;
+export const GetCatalogPlanMetadataForEditionDocument = gql`
+    query getCatalogPlanMetadataForEdition($id: ID!) {
+  catalogPlan(id: $id) {
+    id
+    ...CatalogPlanMetadataForSection
+  }
+}
+    ${CatalogPlanMetadataForSectionFragmentDoc}`;
+
+/**
+ * __useGetCatalogPlanMetadataForEditionQuery__
+ *
+ * To run a query within a React component, call `useGetCatalogPlanMetadataForEditionQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetCatalogPlanMetadataForEditionQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetCatalogPlanMetadataForEditionQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useGetCatalogPlanMetadataForEditionQuery(baseOptions: Apollo.QueryHookOptions<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables> & ({ variables: GetCatalogPlanMetadataForEditionQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>(GetCatalogPlanMetadataForEditionDocument, options);
+      }
+export function useGetCatalogPlanMetadataForEditionLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>(GetCatalogPlanMetadataForEditionDocument, options);
+        }
+// @ts-ignore
+export function useGetCatalogPlanMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>): Apollo.UseSuspenseQueryResult<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>;
+export function useGetCatalogPlanMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>): Apollo.UseSuspenseQueryResult<GetCatalogPlanMetadataForEditionQuery | undefined, GetCatalogPlanMetadataForEditionQueryVariables>;
+export function useGetCatalogPlanMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>(GetCatalogPlanMetadataForEditionDocument, options);
+        }
+export type GetCatalogPlanMetadataForEditionQueryHookResult = ReturnType<typeof useGetCatalogPlanMetadataForEditionQuery>;
+export type GetCatalogPlanMetadataForEditionLazyQueryHookResult = ReturnType<typeof useGetCatalogPlanMetadataForEditionLazyQuery>;
+export type GetCatalogPlanMetadataForEditionSuspenseQueryHookResult = ReturnType<typeof useGetCatalogPlanMetadataForEditionSuspenseQuery>;
+export type GetCatalogPlanMetadataForEditionQueryResult = Apollo.QueryResult<GetCatalogPlanMetadataForEditionQuery, GetCatalogPlanMetadataForEditionQueryVariables>;
+export const UpdateCatalogPlanMetadataDocument = gql`
+    mutation updateCatalogPlanMetadata($input: UpdateCatalogPlanInput!) {
+  updateCatalogPlan(input: $input) {
+    id
+    ...CatalogPlanMetadataForSection
+  }
+}
+    ${CatalogPlanMetadataForSectionFragmentDoc}`;
+export type UpdateCatalogPlanMetadataMutationFn = Apollo.MutationFunction<UpdateCatalogPlanMetadataMutation, UpdateCatalogPlanMetadataMutationVariables>;
+
+/**
+ * __useUpdateCatalogPlanMetadataMutation__
+ *
+ * To run a mutation, you first call `useUpdateCatalogPlanMetadataMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateCatalogPlanMetadataMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateCatalogPlanMetadataMutation, { data, loading, error }] = useUpdateCatalogPlanMetadataMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateCatalogPlanMetadataMutation(baseOptions?: Apollo.MutationHookOptions<UpdateCatalogPlanMetadataMutation, UpdateCatalogPlanMetadataMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateCatalogPlanMetadataMutation, UpdateCatalogPlanMetadataMutationVariables>(UpdateCatalogPlanMetadataDocument, options);
+      }
+export type UpdateCatalogPlanMetadataMutationHookResult = ReturnType<typeof useUpdateCatalogPlanMetadataMutation>;
+export type UpdateCatalogPlanMetadataMutationResult = Apollo.MutationResult<UpdateCatalogPlanMetadataMutation>;
+export type UpdateCatalogPlanMetadataMutationOptions = Apollo.BaseMutationOptions<UpdateCatalogPlanMetadataMutation, UpdateCatalogPlanMetadataMutationVariables>;
 export const GetCatalogPlanForDetailsOverviewDocument = gql`
     query getCatalogPlanForDetailsOverview($id: ID!) {
   catalogPlan(id: $id) {
