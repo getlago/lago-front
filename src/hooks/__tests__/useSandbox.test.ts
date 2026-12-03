@@ -65,6 +65,28 @@ describe('useSandbox', () => {
     })
   })
 
+  describe('GIVEN the organization query is skipped, so not loading but with no organization', () => {
+    it('THEN should report the environment as not known yet', () => {
+      setOrganization(undefined, false)
+      setStrippedPathname('/customers')
+
+      const { result } = renderHook(() => useSandbox())
+
+      expect(result.current.isLoading).toBe(true)
+    })
+  })
+
+  describe('GIVEN a production organization being refetched', () => {
+    it('THEN should keep the environment known', () => {
+      setOrganization({ environment: OrganizationEnvironmentEnum.Production }, true)
+      setStrippedPathname('/customers')
+
+      const { result } = renderHook(() => useSandbox())
+
+      expect(result.current).toEqual({ isSandbox: false, isLoading: false, productionPath: null })
+    })
+  })
+
   describe('GIVEN a production organization', () => {
     it('THEN should not be a sandbox and have no production path', () => {
       setOrganization({

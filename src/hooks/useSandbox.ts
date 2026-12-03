@@ -11,12 +11,14 @@ type UseSandbox = () => {
 }
 
 export const useSandbox: UseSandbox = () => {
-  const { organization, loading } = useOrganizationInfos()
+  const { organization } = useOrganizationInfos()
   const { strippedPathname, search } = useLocation()
   const { currentUser } = useCurrentUser()
 
   const isSandbox = organization?.environment === OrganizationEnvironmentEnum.Sandbox
-  const isLoading = !!loading
+  // Not Apollo's `loading`: it is false while the query is skipped and true during a refetch
+  // that still holds the organization. Only an unknown organization leaves the environment open.
+  const isLoading = !organization
   const production = organization?.productionOrganization
   const isProductionAccessible = !!currentUser?.memberships.find(
     (membership) => membership.organization.id === production?.id,
