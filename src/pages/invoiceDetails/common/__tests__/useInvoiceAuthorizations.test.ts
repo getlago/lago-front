@@ -44,6 +44,12 @@ jest.mock('~/hooks/customer/useCustomerHasActiveWallet', () => ({
   useCustomerHasActiveWallet: () => mockHasActiveWallet,
 }))
 
+let mockIsSandbox = false
+
+jest.mock('~/hooks/useSandbox', () => ({
+  useSandbox: () => ({ isSandbox: mockIsSandbox, productionPath: null }),
+}))
+
 // -- Helpers --
 
 const createMockInvoice = (overrides: Record<string, unknown> = {}) =>
@@ -103,6 +109,7 @@ describe('useInvoiceAuthorizations', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockHasActiveWallet = false
+    mockIsSandbox = false
     // Default: all action permissions granted
     Object.values(mockActions).forEach((fn) => fn.mockReturnValue(true))
     // Default invoice is Finalized, so canFinalize should be false
@@ -457,6 +464,20 @@ describe('useInvoiceAuthorizations', () => {
         })
 
         expect(result.current.authorizations.canDownloadPdfAndXml).toBe(false)
+      })
+
+      it.each([
+        ['einvoicing is enabled', { billingEntity: { einvoicing: true } }],
+        ['xmlUrl is present', { xmlUrl: 'https://example.com/invoice.xml' }],
+      ])('should offer the PDF only in a sandbox, even when %s', (_, overrides) => {
+        mockIsSandbox = true
+        mockActions.canFinalize.mockReturnValue(false)
+        mockActions.canDownload.mockReturnValue(true)
+
+        const { result } = prepare({ invoice: createMockInvoice(overrides) })
+
+        expect(result.current.authorizations.canDownloadPdfAndXml).toBe(false)
+        expect(result.current.authorizations.canDownloadOnlyPdf).toBe(true)
       })
 
       it('should be false when there is a tax error', () => {

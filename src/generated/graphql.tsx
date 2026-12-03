@@ -6296,6 +6296,7 @@ export enum LagoApiError {
   TokenExpired = 'token_expired',
   TooManyRequests = 'too_many_requests',
   Unauthorized = 'unauthorized',
+  UnavailableInSandbox = 'unavailable_in_sandbox',
   UnprocessableEntity = 'unprocessable_entity',
   UrlIsInvalid = 'url_is_invalid',
   UserAlreadyExists = 'user_already_exists',

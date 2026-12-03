@@ -25,6 +25,7 @@ export const typeDefs = gql`
     sandbox_has_live_payment_provider
     sandbox_requires_test_credentials
     payment_provider_unavailable_in_sandbox
+    unavailable_in_sandbox
     lock_acquisition_failed
     cannot_link_organization_to_itself
     not_found

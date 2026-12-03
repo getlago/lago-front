@@ -5751,5 +5751,6 @@
   "text_1796796054697nsq6hfbn9zx": "Sandboxes only accept Flutterwave test keys (FLWSECK_TEST…). Use your live key in your production account.",
   "text_17961382103185ykhpl079gc": "A sandbox runs on test networks only. Real payments run in production",
   "text_1796047506370tgiinbudj9w": "Test mode:",
-  "text_1796047506370z66jvkajfhj": "this portal shows sandbox data only. Invoices and payments here are not valid or compliant."
+  "text_1796047506370z66jvkajfhj": "this portal shows sandbox data only. Invoices and payments here are not valid or compliant.",
+  "text_17963047370204u72f66oa7w": "Sandboxes don't generate e-invoices, so e-invoicing can't be turned on. Turn it on in your production account."
 }
