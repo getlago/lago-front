@@ -1,5 +1,5 @@
 import NiceModal from '@ebay/nice-modal-react'
-import { act, cleanup, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { GraphQLError } from 'graphql'
 import { ReactNode } from 'react'
@@ -11,7 +11,7 @@ import {
   DeleteBillableMetricDocument,
   GetBillableMetricToDeleteDocument,
 } from '~/generated/graphql'
-import { render, TestMocksType } from '~/test-utils'
+import { AllTheProviders, TestMocksType } from '~/test-utils'
 
 import {
   DELETE_BILLABLE_METRIC_SUBMIT_BUTTON_TEST_ID,
@@ -30,6 +30,9 @@ jest.mock('~/core/apolloClient/reactiveVars/toastVar', () => ({
   ...jest.requireActual('~/core/apolloClient/reactiveVars/toastVar'),
   addToast: jest.fn(),
 }))
+
+// init.ts: mutations resolve GraphQL errors as data instead of rejecting.
+const PRODUCTION_DEFAULT_OPTIONS = { mutate: { errorPolicy: 'all' as const } }
 
 const BILLABLE_METRIC = { id: 'bm-123', name: 'API calls' }
 const UNUSED_DESCRIPTION = 'text_6256f824b6368e01153caa49'
@@ -91,7 +94,13 @@ const openDialog = async ({
       <NiceModal.Provider>
         <TestWrapper callback={callback} />
       </NiceModal.Provider>,
-      { mocks },
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <AllTheProviders mocks={mocks} defaultOptions={PRODUCTION_DEFAULT_OPTIONS}>
+            {children}
+          </AllTheProviders>
+        ),
+      },
     ),
   )
 
@@ -166,6 +175,17 @@ describe('useDeleteBillableMetricDialog', () => {
         await waitFor(() => {
           expect(screen.queryByTestId(DIALOG_TITLE_TEST_ID)).not.toBeInTheDocument()
         })
+      })
+    })
+
+    describe('WHEN the delete is running', () => {
+      it('THEN should keep the submit button disabled until it answers', async () => {
+        await openDialog({ mocks: [billableMetricMock(), deleteMock({ delay: Infinity })] })
+        await waitFor(() => expect(getSubmitButton()).toBeEnabled())
+        await clickSubmit()
+
+        expect(getSubmitButton()).toBeDisabled()
+        expect(screen.getByTestId(DIALOG_TITLE_TEST_ID)).toBeInTheDocument()
       })
     })
 
