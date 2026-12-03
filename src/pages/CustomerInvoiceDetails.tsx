@@ -560,9 +560,14 @@ const CustomerInvoiceDetails = () => {
   const { downloadInvoice, loadingInvoiceDownload, downloadInvoiceXml, loadingInvoiceXmlDownload } =
     useDownloadInvoice()
 
+  // The invoice's external id comes from one accounting connection without saying which, so a
+  // QuickBooks link is only built when QuickBooks is the customer's only accounting connection.
+  const hasOtherAccountingConnection = !!customer?.netsuiteCustomer || !!customer?.xeroCustomer
   const quickbooksLink = customer?.integrationCustomers?.find((link) => 'integrationId' in link)
   const quickbooksIntegrationId =
-    quickbooksLink && 'integrationId' in quickbooksLink ? quickbooksLink.integrationId : undefined
+    !hasOtherAccountingConnection && quickbooksLink && 'integrationId' in quickbooksLink
+      ? quickbooksLink.integrationId
+      : undefined
 
   const { data: integrationsData } = useIntegrationsListForCustomerInvoiceDetailsQuery({
     variables: { limit: 1000 },

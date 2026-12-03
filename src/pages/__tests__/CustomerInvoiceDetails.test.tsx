@@ -1064,6 +1064,42 @@ describe('CustomerInvoiceDetails', () => {
     })
   })
 
+  describe('GIVEN a customer linked to QuickBooks and Xero', () => {
+    beforeEach(() => {
+      mockUseGetInvoiceCustomerQuery.mockReturnValue({
+        data: {
+          customer: {
+            ...mockCustomerData.customer,
+            xeroCustomer: { id: 'xero-cust-1', integrationId: 'xero-int-1' },
+            integrationCustomers: [
+              { __typename: 'QuickbooksCustomer', id: 'qb-cust-1', integrationId: 'qb-int-1' },
+            ],
+          },
+        },
+        loading: false,
+      })
+
+      mockUseIntegrationsListQuery.mockReturnValue({
+        data: {
+          integrations: {
+            collection: [{ __typename: 'QuickbooksIntegration', id: 'qb-int-1', sandbox: true }],
+          },
+        },
+      })
+    })
+
+    describe('WHEN the overview renders', () => {
+      it('THEN should not pass it a QuickBooks integration', () => {
+        render(<CustomerInvoiceDetails />)
+        render(<>{capturedConfig?.tabs?.[0]?.content}</>)
+
+        expect(mockInvoiceOverview).toHaveBeenLastCalledWith(
+          expect.objectContaining({ connectedQuickbooksIntegration: undefined }),
+        )
+      })
+    })
+  })
+
   describe('GIVEN customer has integration connections', () => {
     beforeEach(() => {
       mockUseGetInvoiceCustomerQuery.mockReturnValue({
