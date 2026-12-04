@@ -1,32 +1,34 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 
 import { envGlobalVar } from '~/core/apolloClient'
-import { hasBillingAccount, isBillingAccountsFixturesModeOn } from '~/core/utils/billingAccounts'
+import { checkBillingAccount, isBillingAccountsFixturesModeOn } from '~/core/utils/billingAccounts'
 import { MainOrganizationInfosFragment, OrganizationEnvironmentEnum } from '~/generated/graphql'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
+export type BillingPageRefusal = 'organization' | 'role'
+
 export type BillingPageGate =
   | { status: 'loading' }
   | { status: 'allowed' }
-  | { status: 'refused' }
+  | { status: 'refused'; reason: BillingPageRefusal }
   | { status: 'unavailable'; retry: () => void }
 
-type BillingAccountCheck = 'pending' | 'found' | 'missing' | 'failed'
+type AccountCheckState = 'pending' | 'found' | 'missing' | 'not_admin' | 'failed'
 
 // Module scope, shared by the nav item and the page: one show call per organization per app load.
-const accountChecks = new Map<string, BillingAccountCheck>()
+const accountChecks = new Map<string, AccountCheckState>()
 const listeners = new Set<() => void>()
 
-const setAccountCheck = (organizationId: string, check: BillingAccountCheck): void => {
+const setAccountCheck = (organizationId: string, check: AccountCheckState): void => {
   accountChecks.set(organizationId, check)
   listeners.forEach((listener) => listener())
 }
 
 const startAccountCheck = (organizationId: string): void => {
   setAccountCheck(organizationId, 'pending')
-  hasBillingAccount(organizationId).then(
-    (found) => setAccountCheck(organizationId, found ? 'found' : 'missing'),
+  checkBillingAccount(organizationId).then(
+    (check) => setAccountCheck(organizationId, check),
     () => setAccountCheck(organizationId, 'failed'),
   )
 }
@@ -54,19 +56,21 @@ const getEligibility = ({
   isFixturesMode: boolean
   organization: Pick<MainOrganizationInfosFragment, 'selfServe' | 'environment'> | undefined
   roles: string[] | undefined
-}): 'loading' | 'refused' | 'eligible' => {
+}): Exclude<BillingPageGate, { status: 'allowed' | 'unavailable' }> | 'eligible' => {
   const { selfServeEnabled, billingAccountsUrl } = envGlobalVar()
 
-  if (!isFixturesMode && (!selfServeEnabled || !billingAccountsUrl)) return 'refused'
-  if (!organization) return 'loading'
+  if (!isFixturesMode && (!selfServeEnabled || !billingAccountsUrl)) {
+    return { status: 'refused', reason: 'organization' }
+  }
+  if (!organization) return { status: 'loading' }
   if (
     !isFixturesMode &&
     (!organization.selfServe || organization.environment !== OrganizationEnvironmentEnum.Production)
   ) {
-    return 'refused'
+    return { status: 'refused', reason: 'organization' }
   }
-  if (!roles) return 'loading'
-  if (!isAdmin(roles)) return 'refused'
+  if (!roles) return { status: 'loading' }
+  if (!isAdmin(roles)) return { status: 'refused', reason: 'role' }
 
   return 'eligible'
 }
@@ -94,13 +98,15 @@ export const useBillingPageGate = (): BillingPageGate => {
     if (organizationId) startAccountCheck(organizationId)
   }, [organizationId])
 
-  if (eligibility !== 'eligible') return { status: eligibility }
+  if (eligibility !== 'eligible') return eligibility
 
   switch (accountCheck) {
     case 'found':
       return { status: 'allowed' }
     case 'missing':
-      return { status: 'refused' }
+      return { status: 'refused', reason: 'organization' }
+    case 'not_admin':
+      return { status: 'refused', reason: 'role' }
     case 'failed':
       return { status: 'unavailable', retry }
     default:

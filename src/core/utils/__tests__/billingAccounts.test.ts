@@ -2,8 +2,8 @@ import { SelfServeApiError } from '~/core/selfServe/client'
 
 import {
   activateBillingAccount,
+  checkBillingAccount,
   getFromBillingAccounts,
-  hasBillingAccount,
   isBillingAccountsFixturesModeOn,
   putToBillingAccounts,
   requestBillingAccounts,
@@ -207,29 +207,29 @@ describe('billingAccounts', () => {
     })
   })
 
-  describe('hasBillingAccount', () => {
+  describe('checkBillingAccount', () => {
     describe('GIVEN billing-accounts answers 200', () => {
-      it('THEN should GET the show route of the encoded organization and answer true', async () => {
+      it('THEN should GET the show route of the encoded organization and answer found', async () => {
         mockFetch.mockResolvedValue(buildResponse(200, billingAccountBody('suspended')))
 
-        const result = await hasBillingAccount('org/1')
+        const result = await checkBillingAccount('org/1')
 
         expect(mockFetch).toHaveBeenCalledWith(
           `${BILLING_ACCOUNTS_URL}/api/v1/billing_accounts/org%2F1`,
           expect.objectContaining({ method: 'GET' }),
         )
-        expect(result).toBe(true)
+        expect(result).toBe('found')
       })
     })
 
     describe.each([
-      [404, 'billing_account_not_found'],
-      [403, 'not_organization_admin'],
-    ])('GIVEN billing-accounts answers %s %s', (status, code) => {
-      it('THEN should answer false', async () => {
+      [404, 'billing_account_not_found', 'missing'],
+      [403, 'not_organization_admin', 'not_admin'],
+    ])('GIVEN billing-accounts answers %s %s', (status, code, expected) => {
+      it(`THEN should answer ${expected}`, async () => {
         mockFetch.mockResolvedValue(buildResponse(status, { status, error: 'Refused', code }))
 
-        expect(await hasBillingAccount('production-id')).toBe(false)
+        expect(await checkBillingAccount('production-id')).toBe(expected)
       })
     })
 
@@ -239,7 +239,7 @@ describe('billingAccounts', () => {
           buildResponse(422, { status: 422, error: 'Unprocessable', code: 'third_party_error' }),
         )
 
-        const error = await hasBillingAccount('production-id').catch((reason) => reason)
+        const error = await checkBillingAccount('production-id').catch((reason) => reason)
 
         expect(error).toBeInstanceOf(SelfServeApiError)
         expect(error).toMatchObject({ status: 422, code: 'third_party_error' })

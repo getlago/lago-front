@@ -75,7 +75,7 @@ describe('BillingSettings', () => {
 
   describe('GIVEN the gate refuses the page', () => {
     it('THEN should only send the user to the forbidden page', () => {
-      mockUseBillingPageGate.mockReturnValue({ status: 'refused' })
+      mockUseBillingPageGate.mockReturnValue({ status: 'refused', reason: 'role' })
 
       renderAt('/settings/billing')
 
@@ -100,7 +100,7 @@ describe('BillingPlanDetails', () => {
   })
 
   it('GIVEN the gate refuses the page THEN should send the user to the forbidden page', () => {
-    mockUseBillingPageGate.mockReturnValue({ status: 'refused' })
+    mockUseBillingPageGate.mockReturnValue({ status: 'refused', reason: 'role' })
 
     renderAt('/settings/billing/plan/details', <BillingPlanDetails />)
 

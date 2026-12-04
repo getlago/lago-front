@@ -4,7 +4,7 @@ import { OrganizationEnvironmentEnum } from '~/generated/graphql'
 import { __resetBillingAccountChecksForTests, useBillingPageGate } from '~/hooks/useBillingPageGate'
 
 const mockEnvGlobalVar = jest.fn()
-const mockHasBillingAccount = jest.fn()
+const mockCheckBillingAccount = jest.fn()
 const mockIsBillingAccountsFixturesModeOn = jest.fn()
 const mockUseOrganizationInfos = jest.fn()
 const mockUseCurrentUser = jest.fn()
@@ -14,7 +14,7 @@ jest.mock('~/core/apolloClient', () => ({
 }))
 
 jest.mock('~/core/utils/billingAccounts', () => ({
-  hasBillingAccount: (organizationId: string) => mockHasBillingAccount(organizationId),
+  checkBillingAccount: (organizationId: string) => mockCheckBillingAccount(organizationId),
   isBillingAccountsFixturesModeOn: () => mockIsBillingAccountsFixturesModeOn(),
 }))
 
@@ -51,7 +51,7 @@ describe('useBillingPageGate', () => {
     jest.clearAllMocks()
     __resetBillingAccountChecksForTests()
     mockIsBillingAccountsFixturesModeOn.mockReturnValue(false)
-    mockHasBillingAccount.mockResolvedValue(true)
+    mockCheckBillingAccount.mockResolvedValue('found')
     setEnv({ selfServeEnabled: true, billingAccountsUrl: 'https://billing-accounts.example.com' })
     setOrganization(SELF_SERVE_PRODUCTION)
     setRoles(['Admin'])
@@ -65,23 +65,35 @@ describe('useBillingPageGate', () => {
         expect(result.current).toEqual({ status: 'loading' })
 
         await waitFor(() => expect(result.current).toEqual({ status: 'allowed' }))
-        expect(mockHasBillingAccount).toHaveBeenCalledWith(ORGANIZATION_ID)
+        expect(mockCheckBillingAccount).toHaveBeenCalledWith(ORGANIZATION_ID)
       })
     })
 
     describe('WHEN the organization has no billing account', () => {
-      it('THEN should refuse the page', async () => {
-        mockHasBillingAccount.mockResolvedValue(false)
+      it('THEN should refuse the page for the organization', async () => {
+        mockCheckBillingAccount.mockResolvedValue('missing')
 
         const { result } = renderHook(() => useBillingPageGate())
 
-        await waitFor(() => expect(result.current).toEqual({ status: 'refused' }))
+        await waitFor(() =>
+          expect(result.current).toEqual({ status: 'refused', reason: 'organization' }),
+        )
+      })
+    })
+
+    describe('WHEN billing-accounts answers that the user is not an admin', () => {
+      it('THEN should refuse the page for the role', async () => {
+        mockCheckBillingAccount.mockResolvedValue('not_admin')
+
+        const { result } = renderHook(() => useBillingPageGate())
+
+        await waitFor(() => expect(result.current).toEqual({ status: 'refused', reason: 'role' }))
       })
     })
 
     describe('WHEN billing-accounts cannot answer', () => {
       it('THEN should report the page unavailable, then allow it after a retry', async () => {
-        mockHasBillingAccount.mockRejectedValueOnce(new Error('network'))
+        mockCheckBillingAccount.mockRejectedValueOnce(new Error('network'))
 
         const { result } = renderHook(() => useBillingPageGate())
 
@@ -92,7 +104,7 @@ describe('useBillingPageGate', () => {
         })
 
         await waitFor(() => expect(result.current).toEqual({ status: 'allowed' }))
-        expect(mockHasBillingAccount).toHaveBeenCalledTimes(2)
+        expect(mockCheckBillingAccount).toHaveBeenCalledTimes(2)
       })
     })
 
@@ -106,7 +118,7 @@ describe('useBillingPageGate', () => {
 
         renderHook(() => useBillingPageGate())
 
-        expect(mockHasBillingAccount).toHaveBeenCalledTimes(1)
+        expect(mockCheckBillingAccount).toHaveBeenCalledTimes(1)
       })
     })
   })
@@ -121,7 +133,7 @@ describe('useBillingPageGate', () => {
       const { result } = renderHook(() => useBillingPageGate())
 
       expect(result.current).toEqual({ status: 'loading' })
-      expect(mockHasBillingAccount).not.toHaveBeenCalled()
+      expect(mockCheckBillingAccount).not.toHaveBeenCalled()
     })
   })
 
@@ -147,14 +159,22 @@ describe('useBillingPageGate', () => {
             environment: OrganizationEnvironmentEnum.Sandbox,
           }),
       ],
-      ['the user is not an admin', () => setRoles(['Finance', 'Manager'])],
-    ])('WHEN %s THEN should refuse without checking', (_, arrange) => {
+    ])('WHEN %s THEN should refuse for the organization without checking', (_, arrange) => {
       arrange()
 
       const { result } = renderHook(() => useBillingPageGate())
 
-      expect(result.current).toEqual({ status: 'refused' })
-      expect(mockHasBillingAccount).not.toHaveBeenCalled()
+      expect(result.current).toEqual({ status: 'refused', reason: 'organization' })
+      expect(mockCheckBillingAccount).not.toHaveBeenCalled()
+    })
+
+    it('WHEN the user is not an admin THEN should refuse for the role without checking', () => {
+      setRoles(['Finance', 'Manager'])
+
+      const { result } = renderHook(() => useBillingPageGate())
+
+      expect(result.current).toEqual({ status: 'refused', reason: 'role' })
+      expect(mockCheckBillingAccount).not.toHaveBeenCalled()
     })
   })
 
@@ -180,8 +200,8 @@ describe('useBillingPageGate', () => {
 
       const { result } = renderHook(() => useBillingPageGate())
 
-      expect(result.current).toEqual({ status: 'refused' })
-      expect(mockHasBillingAccount).not.toHaveBeenCalled()
+      expect(result.current).toEqual({ status: 'refused', reason: 'role' })
+      expect(mockCheckBillingAccount).not.toHaveBeenCalled()
     })
   })
 })
