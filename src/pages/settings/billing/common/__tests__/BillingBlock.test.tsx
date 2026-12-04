@@ -18,11 +18,12 @@ const BLOCK_TEST_ID = 'billing-wallets-block'
 
 type Query = Parameters<typeof BillingBlock<string[]>>[0]['query']
 
-const renderBlock = (query: Query, loadingState?: JSX.Element): void => {
+const renderBlock = (query: Query, loadingState?: JSX.Element, toolbar?: JSX.Element): void => {
   render(
     <BillingBlock
       title="Wallets"
       description="Prepaid credits"
+      toolbar={toolbar}
       query={query}
       isEmpty={(wallets) => wallets.length === 0}
       emptyState={<span>No wallets</span>}
@@ -85,6 +86,19 @@ describe('BillingBlock', () => {
 
       expect(screen.getByText('Usage credits, Events credits')).toBeInTheDocument()
       expect(screen.queryByText('No wallets')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('GIVEN a toolbar', () => {
+    it.each<[string, Query]>([
+      ['loading', { status: 'loading', refetch }],
+      ['failed', { status: 'error', refetch }],
+      ['empty', { status: 'success', data: [], refetch }],
+      ['loaded', { status: 'success', data: ['Usage credits'], refetch }],
+    ])('WHEN the block is %s THEN should keep the toolbar', (_, query) => {
+      renderBlock(query, undefined, <input aria-label="Search wallets" />)
+
+      expect(screen.getByLabelText('Search wallets')).toBeInTheDocument()
     })
   })
 })

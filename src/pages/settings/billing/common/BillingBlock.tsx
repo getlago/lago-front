@@ -17,6 +17,8 @@ type BillingBlockProps<T> = {
   title: string
   description?: string
   action?: JSX.Element
+  // Between the header and the content, kept through every state (a search input keeps its value).
+  toolbar?: ReactNode
   query: BillingBlockQuery<T>
   isEmpty: (data: T) => boolean
   emptyState: ReactNode
@@ -31,6 +33,7 @@ export const BillingBlock = <T,>({
   title,
   description,
   action,
+  toolbar,
   query,
   isEmpty,
   emptyState,
@@ -76,6 +79,8 @@ export const BillingBlock = <T,>({
   return (
     <SettingsListItem data-test={dataTest}>
       <SettingsListItemHeader label={title} sublabel={description} action={action} />
+
+      {toolbar}
 
       {renderContent()}
     </SettingsListItem>
