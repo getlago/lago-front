@@ -21,6 +21,7 @@ import {
 
 const mockGetBillingPaymentMethods = jest.fn()
 const mockCreateBillingPaymentMethodCheckoutUrl = jest.fn()
+const mockOpenStripeCheckout = jest.fn()
 const mockAddToast = jest.fn()
 
 const mockOrganizationInfos = { organization: { id: 'production-id' } }
@@ -41,6 +42,10 @@ jest.mock('../../common/billingApi', () => ({
     mockCreateBillingPaymentMethodCheckoutUrl(...args),
 }))
 
+jest.mock('~/core/utils/openStripeCheckout', () => ({
+  openStripeCheckout: (url: string) => mockOpenStripeCheckout(url),
+}))
+
 const PAYMENT_METHODS: BillingPaymentMethod[] = [
   { lagoId: 'default-card-id', isDefault: true },
   { lagoId: 'other-card-id', isDefault: false },
@@ -48,32 +53,16 @@ const PAYMENT_METHODS: BillingPaymentMethod[] = [
 
 const CHECKOUT_URL = 'https://checkout.stripe.com/c/pay/cs_test_setup'
 
-// jsdom locks `window.location`; its methods can only be stubbed on the implementation object.
-const getLocationImpl = (): Location => {
-  const implSymbol = Object.getOwnPropertySymbols(window.location).find(
-    (symbol) => symbol.description === 'impl',
-  ) as symbol
-
-  return (window.location as unknown as Record<symbol, Location>)[implSymbol]
-}
-
 const paymentMethodRows = async (): Promise<HTMLElement[]> =>
   screen.findAllByTestId(BILLING_PAYMENT_METHOD_ROW_TEST_ID)
 
 describe('SettingsPaymentMethodsBlock', () => {
-  let mockAssign: jest.SpyInstance
-
   beforeAll(async () => {
     await initializeTranslations()
   })
 
   beforeEach(() => {
     jest.resetAllMocks()
-    mockAssign = jest.spyOn(getLocationImpl(), 'assign').mockImplementation(() => undefined)
-  })
-
-  afterEach(() => {
-    mockAssign.mockRestore()
   })
 
   describe('GIVEN cards on the billing account', () => {
@@ -152,7 +141,7 @@ describe('SettingsPaymentMethodsBlock', () => {
 
         await userEvent.click(screen.getByTestId(BILLING_PAYMENT_METHODS_ADD_BUTTON_TEST_ID))
 
-        await waitFor(() => expect(mockAssign).toHaveBeenCalledWith(CHECKOUT_URL))
+        await waitFor(() => expect(mockOpenStripeCheckout).toHaveBeenCalledWith(CHECKOUT_URL))
         expect(mockCreateBillingPaymentMethodCheckoutUrl).toHaveBeenCalledWith('production-id')
         expect(mockAddToast).not.toHaveBeenCalled()
         expect(
@@ -181,7 +170,7 @@ describe('SettingsPaymentMethodsBlock', () => {
             translateKey: 'text_1796405859947dbe2udb8rkg',
           }),
         )
-        expect(mockAssign).not.toHaveBeenCalled()
+        expect(mockOpenStripeCheckout).not.toHaveBeenCalled()
         expect(await paymentMethodRows()).toHaveLength(2)
       })
     })
