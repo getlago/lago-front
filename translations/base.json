@@ -5745,8 +5745,20 @@
   "text_1796116810320pt8h8cfh6bq": "Feature",
   "text_17961258421175ipp4v33wnj": "Catalog plan",
   "text_1796145010281pv27ldpo8nh": "Leading and trailing spaces will be removed",
+  "text_1796047505677gnljfp6qkcq": "Stored custom key-value pairs on this plan.",
+  "text_1796047505677q87kcgb807w": "Create metadata",
+  "text_1796047505677zxju1z4h0s7": "Store up to 50 custom key-value pairs on this plan.",
+  "text_1796047505677b879ezzha6x": "No metadata have been added yet",
+  "text_17960475056777fkv8gir7z8": "Metadata defined on this plan will appear here.",
+  "text_17960475056772usk6ygbzsn": "Delete metadata",
+  "text_1796053277411hruiqhvcu1c": "Metadata key/value",
+  "text_17961476525889so7w6s0z75": "Plan metadata successfully edited",
   "text_17960424387034w219aw89ig": "Sandboxes only accept Stripe test keys (sk_test_… or rk_test_…). Use your live key in your production account.",
   "text_1796042438705taphnbz2au9": "This payment provider isn't available in sandboxes yet. Connect it in your production account.",
   "text_1796044871206q3kd8zmw1xa": "Sandboxes only accept the Adyen test environment. Delete this connection and connect it again without a live prefix.",
-  "text_1796796054697nsq6hfbn9zx": "Sandboxes only accept Flutterwave test keys (FLWSECK_TEST…). Use your live key in your production account."
+  "text_1796796054697nsq6hfbn9zx": "Sandboxes only accept Flutterwave test keys (FLWSECK_TEST…). Use your live key in your production account.",
+  "text_17961382103185ykhpl079gc": "A sandbox runs on test networks only. Real payments run in production",
+  "text_1796047506370tgiinbudj9w": "Test mode:",
+  "text_1796047506370z66jvkajfhj": "this portal shows sandbox data only. Invoices and payments here are not valid or compliant.",
+  "text_17963047370204u72f66oa7w": "Sandboxes don't generate e-invoices, so e-invoicing can't be turned on. Turn it on in your production account."
 }

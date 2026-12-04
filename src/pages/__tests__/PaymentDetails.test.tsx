@@ -15,6 +15,9 @@ import {
 import { render } from '~/test-utils'
 
 import PaymentDetails, {
+  PAYMENT_DETAILS_DOWNLOAD_RECEIPT_ITEM_TEST_ID,
+  PAYMENT_DETAILS_DOWNLOAD_RECEIPT_PDF_ITEM_TEST_ID,
+  PAYMENT_DETAILS_DOWNLOAD_RECEIPT_XML_ITEM_TEST_ID,
   PAYMENT_METHOD_TEST_ID,
   X402_SETTLEMENT_CREDIT_GRANTED_TEST_ID,
   X402_SETTLEMENT_KIND_TEST_ID,
@@ -46,6 +49,12 @@ jest.mock('~/hooks/useOrganizationInfos', () => ({
 }))
 
 const mockHasPermissions = jest.fn().mockReturnValue(true)
+
+let mockIsSandbox = false
+
+jest.mock('~/hooks/useSandbox', () => ({
+  useSandbox: () => ({ isSandbox: mockIsSandbox, productionPath: null }),
+}))
 
 jest.mock('~/hooks/usePermissions', () => ({
   usePermissions: () => ({
@@ -143,6 +152,7 @@ describe('PaymentDetails', () => {
     jest.clearAllMocks()
     capturedConfig = null
     mockHasPermissions.mockReturnValue(true)
+    mockIsSandbox = false
 
     const useParamsMock = jest.requireMock('react-router').useParams as jest.Mock
 
@@ -356,6 +366,63 @@ describe('PaymentDetails', () => {
           expect(copyToClipboard).toHaveBeenCalledWith('payment-123')
           expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'info' }))
         }
+      })
+    })
+  })
+
+  describe.each([
+    [
+      'e-invoicing is on',
+      {
+        customer: {
+          ...mockPaymentData.payment.customer,
+          billingEntity: { ...mockPaymentData.payment.customer.billingEntity, einvoicing: true },
+        },
+      },
+    ],
+    [
+      'an XML receipt exists',
+      {
+        paymentReceipt: {
+          ...mockPaymentData.payment.paymentReceipt,
+          xmlUrl: 'https://example.com/receipt.xml',
+        },
+      },
+    ],
+  ])('GIVEN %s', (_, overrides) => {
+    const isVisible = (testId: string): boolean => {
+      const dropdownAction = capturedConfig?.actions?.items[0]
+
+      if (dropdownAction?.type !== 'dropdown') return false
+
+      return dropdownAction.items.some((item) => item.dataTest === testId && !item.hidden)
+    }
+
+    beforeEach(() => {
+      mockUseGetPaymentDetailsQuery.mockReturnValue({
+        data: { payment: { ...mockPaymentData.payment, ...overrides } },
+        loading: false,
+      })
+    })
+
+    describe('WHEN the organization is not a sandbox', () => {
+      it('THEN should offer the XML receipt download', () => {
+        render(<PaymentDetails />)
+
+        expect(isVisible(PAYMENT_DETAILS_DOWNLOAD_RECEIPT_XML_ITEM_TEST_ID)).toBe(true)
+        expect(isVisible(PAYMENT_DETAILS_DOWNLOAD_RECEIPT_ITEM_TEST_ID)).toBe(false)
+      })
+    })
+
+    describe('WHEN the organization is a sandbox', () => {
+      it('THEN should hide the XML receipt download and keep the plain download', () => {
+        mockIsSandbox = true
+
+        render(<PaymentDetails />)
+
+        expect(isVisible(PAYMENT_DETAILS_DOWNLOAD_RECEIPT_XML_ITEM_TEST_ID)).toBe(false)
+        expect(isVisible(PAYMENT_DETAILS_DOWNLOAD_RECEIPT_PDF_ITEM_TEST_ID)).toBe(false)
+        expect(isVisible(PAYMENT_DETAILS_DOWNLOAD_RECEIPT_ITEM_TEST_ID)).toBe(true)
       })
     })
   })

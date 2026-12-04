@@ -15,6 +15,7 @@ export const typeDefs = gql`
     sandbox_has_sso_integration
     sandbox_has_extra_premium_integrations
     sandbox_has_extra_feature_flags
+    sandbox_has_mainnet_x402_connection
     sandbox_has_stricter_authentication
     sandbox_has_pending_invites
     sandbox_has_other_members
@@ -24,6 +25,7 @@ export const typeDefs = gql`
     sandbox_has_live_payment_provider
     sandbox_requires_test_credentials
     payment_provider_unavailable_in_sandbox
+    unavailable_in_sandbox
     lock_acquisition_failed
     cannot_link_organization_to_itself
     not_found

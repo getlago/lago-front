@@ -5,7 +5,7 @@ import { BasicMultipleComboBoxData } from '~/components/form/MultipleComboBox/ty
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
 import {
   getX402Environment,
-  X402_ENVIRONMENT_NOT_ENABLED_TRANSLATIONS,
+  getX402EnvironmentNotEnabledTranslation,
   X402_ENVIRONMENT_TRANSLATIONS,
   X402_NETWORKS,
   X402EnvironmentEnum,
@@ -17,8 +17,8 @@ import { x402DefaultValues } from './validationSchema'
 
 const X402ConnectionFields = withForm({
   defaultValues: x402DefaultValues,
-  props: { isEdition: false, enabledEnvironment: X402EnvironmentEnum.Testnet },
-  render: function Render({ form, isEdition, enabledEnvironment }) {
+  props: { isEdition: false, enabledEnvironment: X402EnvironmentEnum.Testnet, isSandbox: false },
+  render: function Render({ form, isEdition, enabledEnvironment, isSandbox }) {
     const { translate } = useInternationalization()
 
     const environmentOption = (
@@ -31,7 +31,9 @@ const X402ConnectionFields = withForm({
         value: environment,
         label: translate(X402_ENVIRONMENT_TRANSLATIONS[environment]),
         description: translate(
-          isEnabled ? descriptionKey : X402_ENVIRONMENT_NOT_ENABLED_TRANSLATIONS[environment],
+          isEnabled
+            ? descriptionKey
+            : getX402EnvironmentNotEnabledTranslation(environment, isSandbox),
         ),
         disabled: !isEnabled,
       }
