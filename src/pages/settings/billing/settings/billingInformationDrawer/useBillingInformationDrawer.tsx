@@ -3,6 +3,7 @@ import { revalidateLogic } from '@tanstack/react-form'
 import { useFormDrawer } from '~/components/drawers/useDrawer'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import { addToast } from '~/core/apolloClient'
+import { scrollToFirstInputError } from '~/core/form/scrollToFirstInputError'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
@@ -54,6 +55,7 @@ export const useBillingInformationDrawer = ({
 
         if (fieldErrors) {
           formApi.setErrorMap({ onDynamic: { fields: fieldErrors } })
+          scrollToFirstInputError(BILLING_INFORMATION_FORM_ID, fieldErrors)
 
           return
         }

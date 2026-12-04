@@ -4,6 +4,7 @@ import { ComponentProps } from 'react'
 
 import { FormDrawerProps } from '~/components/drawers/FormDrawer'
 import { initializeTranslations } from '~/core/apolloClient'
+import { scrollToFirstInputError } from '~/core/form/scrollToFirstInputError'
 import { SelfServeApiError, SelfServeTimeoutError } from '~/core/selfServe/client'
 import { CountryCode } from '~/generated/graphql'
 import { render } from '~/test-utils'
@@ -41,6 +42,10 @@ jest.mock('~/components/form/ComboBox', () => {
     ),
   }
 })
+
+jest.mock('~/core/form/scrollToFirstInputError', () => ({
+  scrollToFirstInputError: jest.fn(),
+}))
 
 jest.mock('~/hooks/useOrganizationInfos', () => ({
   useOrganizationInfos: () => mockOrganizationInfos,
@@ -194,6 +199,7 @@ describe('useBillingInformationDrawer', () => {
       expect(mockUpdateBillingInformation).toHaveBeenCalledWith('production-id', saved)
       expect(mockOnSaved).toHaveBeenCalledWith(saved)
       expect(mockClose).toHaveBeenCalledTimes(1)
+      expect(scrollToFirstInputError).not.toHaveBeenCalled()
       expect(mockAddToast).toHaveBeenCalledWith({
         severity: 'success',
         translateKey: 'text_1796405859947nz7uufjxjhf',
@@ -254,6 +260,16 @@ describe('useBillingInformationDrawer', () => {
       expect(screen.getByText('Select a valid country.')).toBeInTheDocument()
       expect(screen.getByText('This value is not valid')).toBeInTheDocument()
       expect(inputNamed('email')).toHaveValue('billing.acme.example')
+      expect(scrollToFirstInputError).toHaveBeenCalledWith(
+        BILLING_INFORMATION_FORM_ID,
+        expect.objectContaining({
+          email: expect.anything(),
+          addressLine1: expect.anything(),
+          city: expect.anything(),
+          state: expect.anything(),
+          country: expect.anything(),
+        }),
+      )
       expect(mockClose).not.toHaveBeenCalled()
       expect(mockOnSaved).not.toHaveBeenCalled()
       expect(mockAddToast).not.toHaveBeenCalled()
@@ -304,6 +320,7 @@ describe('useBillingInformationDrawer', () => {
           translateKey: 'text_62b31e1f6a5b8b1b745ece48',
         })
         expect(inputNamed('city')).toHaveValue('Oakland')
+        expect(scrollToFirstInputError).not.toHaveBeenCalled()
         expect(mockClose).not.toHaveBeenCalled()
         expect(mockOnSaved).not.toHaveBeenCalled()
       },
