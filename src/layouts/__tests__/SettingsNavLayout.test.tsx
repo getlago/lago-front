@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { EventsStoreEnum, FeatureFlagEnum, GetBillingEntitiesDocument } from '~/generated/graphql'
+import { BillingPageGate } from '~/hooks/useBillingPageGate'
 import { TMembershipPermissions } from '~/hooks/usePermissions'
 import { render } from '~/test-utils'
 
@@ -24,6 +25,12 @@ jest.mock('~/hooks/useOrganizationInfos', () => ({
     organization: { canCreateBillingEntity: false, eventsStore: mockEventsStore },
     hasFeatureFlag: (flag: FeatureFlagEnum) => mockFeatureFlags.has(flag),
   }),
+}))
+
+let mockBillingPageGate: BillingPageGate = { status: 'refused', reason: 'organization' }
+
+jest.mock('~/hooks/useBillingPageGate', () => ({
+  useBillingPageGate: () => mockBillingPageGate,
 }))
 
 jest.mock('~/hooks/core/useLocationHistory', () => ({
@@ -59,6 +66,7 @@ describe('SettingsNavLayout', () => {
   beforeEach(() => {
     mockPermissions.clear()
     mockFeatureFlags.clear()
+    mockBillingPageGate = { status: 'refused', reason: 'organization' }
     window.history.replaceState({}, '', '/acme/settings/general')
   })
 
@@ -171,6 +179,30 @@ describe('SettingsNavLayout', () => {
 
     expect(screen.getByRole('link', { name: 'Taxes' })).toBeInTheDocument()
   })
+
+  it.each<BillingPageGate>([{ status: 'allowed' }, { status: 'unavailable', retry: jest.fn() }])(
+    'shows Billing when the billing page gate is $status',
+    (gate) => {
+      mockBillingPageGate = gate
+      renderSettings()
+
+      expect(screen.getAllByRole('link')).toHaveLength(1)
+      expect(screen.getByRole('link', { name: 'Billing' })).toHaveAttribute(
+        'href',
+        '/acme/settings/billing/plan',
+      )
+    },
+  )
+
+  it.each<BillingPageGate>([{ status: 'loading' }, { status: 'refused', reason: 'organization' }])(
+    'hides Billing when the billing page gate is $status',
+    (gate) => {
+      mockBillingPageGate = gate
+      renderSettings()
+
+      expect(screen.queryByRole('link', { name: 'Billing' })).not.toBeInTheDocument()
+    },
+  )
 
   it('navigates to taxes in the organization from the URL', async () => {
     mockPermissions.add('organizationTaxesView')

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { DIALOG_BODY_TEST_ID, DIALOG_TITLE_TEST_ID } from '~/components/dialogs/const'
 import { OrganizationActivationStatusEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
+import { getLocationImpl } from '~/test-utils/windowLocation'
 
 import {
   PENDING_ORGANIZATION_ADD_PAYMENT_METHOD_BUTTON_TEST_ID,
@@ -71,15 +72,6 @@ const renderShell = (
     typeof PendingOrganizationShell
   >[0]['organization'] = pendingOrganization,
 ) => render(<PendingOrganizationShell organization={organization} />)
-
-// jsdom locks `window.location`; its methods can only be stubbed on the implementation object.
-const getLocationImpl = (): Location => {
-  const implSymbol = Object.getOwnPropertySymbols(window.location).find(
-    (symbol) => symbol.description === 'impl',
-  ) as symbol
-
-  return (window.location as unknown as Record<symbol, Location>)[implSymbol]
-}
 
 const productionMembership = (activationStatus: OrganizationActivationStatusEnum) => ({
   organization: { id: PRODUCTION_ID, activationStatus },

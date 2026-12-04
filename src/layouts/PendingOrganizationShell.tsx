@@ -10,6 +10,7 @@ import { addToast } from '~/core/apolloClient'
 import { HOME_ROUTE, useLocation, useNavigate } from '~/core/router'
 import { getCounterpartPath } from '~/core/router/utils/counterpartPath'
 import { startBillingAccount } from '~/core/utils/billingAccounts'
+import { openStripeCheckout } from '~/core/utils/openStripeCheckout'
 import { CurrentUserInfosFragment, OrganizationActivationStatusEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
@@ -160,15 +161,7 @@ export const PendingOrganizationShell = ({
       if (checkoutUrl) {
         // Stripe's page has no cancel link: Back from it would land on this entry and start a new checkout.
         window.history.replaceState(null, '', sandboxPath)
-        // A page restored from the back-forward cache would keep this loader forever.
-        window.addEventListener(
-          'pageshow',
-          (event) => {
-            if (event.persisted) window.location.reload()
-          },
-          { once: true },
-        )
-        window.location.assign(checkoutUrl)
+        openStripeCheckout(checkoutUrl)
 
         return
       }

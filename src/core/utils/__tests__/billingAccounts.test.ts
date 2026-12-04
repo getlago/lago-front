@@ -1,6 +1,15 @@
 import { SelfServeApiError } from '~/core/selfServe/client'
 
-import { activateBillingAccount, startBillingAccount } from '../billingAccounts'
+import {
+  activateBillingAccount,
+  checkBillingAccount,
+  getFromBillingAccounts,
+  isBillingAccountsFixturesModeOn,
+  putToBillingAccounts,
+  requestBillingAccounts,
+  startBillingAccount,
+} from '../billingAccounts'
+import { BILLING_ACCOUNTS_FIXTURES_LS_KEY } from '../billingAccountsFixtures'
 
 const mockEnvGlobalVar = jest.fn()
 const mockGetItemFromLS = jest.fn()
@@ -145,6 +154,140 @@ describe('billingAccounts', () => {
           status: 404,
           code: 'billing_account_not_found',
         })
+      })
+    })
+  })
+
+  describe('getFromBillingAccounts', () => {
+    describe('GIVEN a path and a query', () => {
+      it('THEN should GET the path with the query and return the body', async () => {
+        mockFetch.mockResolvedValue(buildResponse(200, { invoices: [] }))
+
+        const result = await getFromBillingAccounts('/api/v1/billing_accounts/org/invoices', {
+          search_term: undefined,
+          cursor: 'next',
+        })
+
+        expect(mockFetch).toHaveBeenCalledWith(
+          `${BILLING_ACCOUNTS_URL}/api/v1/billing_accounts/org/invoices?cursor=next`,
+          {
+            method: 'GET',
+            headers: { Authorization: `Bearer ${TOKEN}` },
+            signal: expect.any(AbortSignal),
+          },
+        )
+        expect(result).toEqual({ invoices: [] })
+      })
+    })
+  })
+
+  describe('putToBillingAccounts', () => {
+    describe('GIVEN a path and a body', () => {
+      it('THEN should PUT the JSON body and return the answer', async () => {
+        mockFetch.mockResolvedValue(buildResponse(200, { billing_information: { name: 'Acme' } }))
+
+        const result = await putToBillingAccounts(
+          '/api/v1/billing_accounts/org/billing_information',
+          {
+            billing_information: { name: 'Acme' },
+          },
+        )
+
+        expect(mockFetch).toHaveBeenCalledWith(
+          `${BILLING_ACCOUNTS_URL}/api/v1/billing_accounts/org/billing_information`,
+          {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${TOKEN}` },
+            body: JSON.stringify({ billing_information: { name: 'Acme' } }),
+            signal: expect.any(AbortSignal),
+          },
+        )
+        expect(result).toEqual({ billing_information: { name: 'Acme' } })
+      })
+    })
+  })
+
+  describe('checkBillingAccount', () => {
+    describe('GIVEN billing-accounts answers 200', () => {
+      it('THEN should GET the show route of the encoded organization and answer found', async () => {
+        mockFetch.mockResolvedValue(buildResponse(200, billingAccountBody('suspended')))
+
+        const result = await checkBillingAccount('org/1')
+
+        expect(mockFetch).toHaveBeenCalledWith(
+          `${BILLING_ACCOUNTS_URL}/api/v1/billing_accounts/org%2F1`,
+          expect.objectContaining({ method: 'GET' }),
+        )
+        expect(result).toBe('found')
+      })
+    })
+
+    describe.each([
+      [404, 'billing_account_not_found', 'missing'],
+      [403, 'not_organization_admin', 'not_admin'],
+    ])('GIVEN billing-accounts answers %s %s', (status, code, expected) => {
+      it(`THEN should answer ${expected}`, async () => {
+        mockFetch.mockResolvedValue(buildResponse(status, { status, error: 'Refused', code }))
+
+        expect(await checkBillingAccount('production-id')).toBe(expected)
+      })
+    })
+
+    describe('GIVEN billing-accounts answers another error', () => {
+      it('THEN should reject with it', async () => {
+        mockFetch.mockResolvedValue(
+          buildResponse(422, { status: 422, error: 'Unprocessable', code: 'third_party_error' }),
+        )
+
+        const error = await checkBillingAccount('production-id').catch((reason) => reason)
+
+        expect(error).toBeInstanceOf(SelfServeApiError)
+        expect(error).toMatchObject({ status: 422, code: 'third_party_error' })
+      })
+    })
+  })
+
+  describe('requestBillingAccounts', () => {
+    const originalNodeEnv = process.env.NODE_ENV
+
+    afterEach(() => {
+      process.env.NODE_ENV = originalNodeEnv
+      jest.useRealTimers()
+    })
+
+    describe('GIVEN the fixtures key is set outside the dev server', () => {
+      it('THEN should call billing-accounts', async () => {
+        process.env.NODE_ENV = 'production'
+        mockFetch.mockResolvedValue(buildResponse(200, billingAccountBody('active')))
+        mockGetItemFromLS.mockImplementation((key: string) =>
+          key === BILLING_ACCOUNTS_FIXTURES_LS_KEY ? 'filled' : TOKEN,
+        )
+
+        await requestBillingAccounts({ method: 'GET', path: '/api/v1/billing_accounts/org' })
+
+        expect(isBillingAccountsFixturesModeOn()).toBe(false)
+        expect(mockFetch).toHaveBeenCalled()
+      })
+    })
+
+    describe('GIVEN the fixtures key is set on the dev server', () => {
+      it('THEN should answer from the fixtures without calling billing-accounts', async () => {
+        process.env.NODE_ENV = 'development'
+        jest.useFakeTimers()
+        mockGetItemFromLS.mockImplementation((key: string) =>
+          key === BILLING_ACCOUNTS_FIXTURES_LS_KEY ? 'filled' : TOKEN,
+        )
+
+        const result = requestBillingAccounts({
+          method: 'GET',
+          path: '/api/v1/billing_accounts/org/wallets',
+        })
+
+        await jest.runAllTimersAsync()
+
+        expect(isBillingAccountsFixturesModeOn()).toBe(true)
+        expect(await result).toMatchObject({ status: 200, body: { wallets: expect.any(Array) } })
+        expect(mockFetch).not.toHaveBeenCalled()
       })
     })
   })
