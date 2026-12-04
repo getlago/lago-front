@@ -53,16 +53,21 @@ const INVOICE: BillingInvoice = {
 const apiError = (status: number, code: string | null): SelfServeApiError =>
   new SelfServeApiError({ serviceName: 'billing-accounts', status, code, errorDetails: null })
 
-const deferDownload = (): {
+type DeferredDownload = {
   promise: Promise<BillingInvoiceDownload>
   answer: (download: BillingInvoiceDownload) => void
-} => {
-  let answer: (download: BillingInvoiceDownload) => void = () => undefined
-  const promise = new Promise<BillingInvoiceDownload>((resolve) => {
+  fail: (error: unknown) => void
+}
+
+const deferDownload = (): DeferredDownload => {
+  let answer: DeferredDownload['answer'] = () => undefined
+  let fail: DeferredDownload['fail'] = () => undefined
+  const promise = new Promise<BillingInvoiceDownload>((resolve, reject) => {
     answer = resolve
+    fail = reject
   })
 
-  return { promise, answer }
+  return { promise, answer, fail }
 }
 
 const advancePoll = async (attempts = 1): Promise<void> => {
@@ -234,6 +239,40 @@ describe('useBillingInvoiceDownload', () => {
       expect(mockHandleDownloadFile).toHaveBeenCalledWith(PDF_URL)
       expect(result.current.isRequestingInvoice(INVOICE.lagoId)).toBe(false)
     })
+
+    it.each<[string, (request: DeferredDownload) => void]>([
+      ['the PDF is being generated', (request) => request.answer({ status: 'generating' })],
+      ['the PDF is ready', (request) => request.answer({ status: 'ready', pdfUrl: PDF_URL })],
+      ['it failed', (request) => request.fail(apiError(404, 'invoice_not_found'))],
+    ])(
+      'WHEN the page unmounts before it answers that %s THEN should neither poll, open nor toast',
+      async (_, settle) => {
+        const firstRequest = deferDownload()
+
+        mockRequestBillingInvoiceDownload
+          .mockReturnValueOnce(firstRequest.promise)
+          .mockResolvedValue({ status: 'ready', pdfUrl: PDF_URL })
+
+        const { result, unmount } = renderHook(() => useBillingInvoiceDownload())
+        let firstClick: Promise<void> = Promise.resolve()
+
+        act(() => {
+          firstClick = result.current.downloadInvoice(INVOICE)
+        })
+
+        unmount()
+
+        await act(async () => {
+          settle(firstRequest)
+          await firstClick
+        })
+        await advancePoll(INVOICE_DOWNLOAD_POLL_ATTEMPTS + 2)
+
+        expect(mockRequestBillingInvoiceDownload).toHaveBeenCalledTimes(1)
+        expect(mockHandleDownloadFile).not.toHaveBeenCalled()
+        expect(mockAddToast).not.toHaveBeenCalled()
+      },
+    )
   })
 
   describe('GIVEN billing-accounts refuses the download', () => {

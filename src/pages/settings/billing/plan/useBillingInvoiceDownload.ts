@@ -77,26 +77,30 @@ export const useBillingInvoiceDownload = (): UseBillingInvoiceDownload => {
   const organizationId = organization?.id
   const { handleDownloadFile } = useDownloadFile()
   const [downloads, setDownloads] = useState<BillingInvoiceDownloads>({})
-  const pollsRef = useRef(new Set<AbortController>())
+  const requestsRef = useRef(new Set<AbortController>())
 
   useEffect(() => {
-    const polls = pollsRef.current
+    const requests = requestsRef.current
 
-    return () => polls.forEach((poll) => poll.abort())
+    return () => requests.forEach((request) => request.abort())
   }, [])
 
   const showDownloadError = (): void => handleDownloadFile(null)
 
-  const pollForPdf = async (currentOrganizationId: string, invoiceId: string): Promise<void> => {
-    const poll = new AbortController()
+  const settle = (request: AbortController): boolean => {
+    requestsRef.current.delete(request)
 
-    pollsRef.current.add(poll)
+    return !request.signal.aborted
+  }
 
-    const download = await waitForPdf(currentOrganizationId, invoiceId, poll.signal)
+  const pollForPdf = async (
+    currentOrganizationId: string,
+    invoiceId: string,
+    request: AbortController,
+  ): Promise<void> => {
+    const download = await waitForPdf(currentOrganizationId, invoiceId, request.signal)
 
-    pollsRef.current.delete(poll)
-
-    if (poll.signal.aborted) return
+    if (!settle(request)) return
 
     if (download?.status === 'ready') {
       setDownloads((current) => ({ ...current, [invoiceId]: download }))
@@ -120,6 +124,9 @@ export const useBillingInvoiceDownload = (): UseBillingInvoiceDownload => {
 
     if (known || !organizationId) return
 
+    const request = new AbortController()
+
+    requestsRef.current.add(request)
     setDownloads((current) => ({ ...current, [lagoId]: { status: 'requesting' } }))
 
     let download: BillingInvoiceDownload
@@ -127,21 +134,26 @@ export const useBillingInvoiceDownload = (): UseBillingInvoiceDownload => {
     try {
       download = await requestBillingInvoiceDownload(organizationId, lagoId)
     } catch {
+      if (!settle(request)) return
+
       setDownloads((current) => withoutInvoice(current, lagoId))
       showDownloadError()
 
       return
     }
 
+    if (request.signal.aborted) return
+
     setDownloads((current) => ({ ...current, [lagoId]: download }))
 
     if (download.status === 'ready') {
+      settle(request)
       handleDownloadFile(download.pdfUrl)
 
       return
     }
 
-    void pollForPdf(organizationId, lagoId)
+    void pollForPdf(organizationId, lagoId, request)
   }
 
   const isRequestingInvoice = (invoiceId: string): boolean =>
