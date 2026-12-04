@@ -21,6 +21,7 @@ import {
   UPDATE_FEATURE_ROUTE,
   useNavigate,
 } from '~/core/router'
+import { FeatureFlags, isFeatureFlagActive } from '~/core/utils/featureFlags'
 import {
   CopyToProductionItemTypeEnum,
   FeatureFlagEnum,
@@ -61,7 +62,9 @@ const FeatureDetails = () => {
   const { openDrawer: openFeatureDrawer } = useFeatureDrawer()
   const { canCopyToProduction, copyToProduction } = useCopyToProduction()
   const { hasFeatureFlag } = useOrganizationInfos()
-  const isProductCatalogEnabled = hasFeatureFlag(FeatureFlagEnum.ProductCatalog)
+  const isFeaturesV2Enabled =
+    hasFeatureFlag(FeatureFlagEnum.ProductCatalog) &&
+    isFeatureFlagActive(FeatureFlags.ENTITLEMENTS_V2)
 
   const {
     data: featureResult,
@@ -96,7 +99,7 @@ const FeatureDetails = () => {
               dataTest: 'feature-details-edit',
               hidden: !hasPermissions(['featuresUpdate']),
               onClick: (closePopper) => {
-                if (isProductCatalogEnabled) {
+                if (isFeaturesV2Enabled) {
                   openFeatureDrawer({ feature })
                 } else {
                   navigate(generatePath(UPDATE_FEATURE_ROUTE, { featureId: feature.id }))
@@ -160,11 +163,7 @@ const FeatureDetails = () => {
             }),
             content: (
               <DetailsPage.Container>
-                {isProductCatalogEnabled ? (
-                  <FeatureOverviewSectionV2 />
-                ) : (
-                  <FeatureDetailsOverview />
-                )}
+                {isFeaturesV2Enabled ? <FeatureOverviewSectionV2 /> : <FeatureDetailsOverview />}
               </DetailsPage.Container>
             ),
           },
