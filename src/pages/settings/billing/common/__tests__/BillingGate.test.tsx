@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { GENERIC_PLACEHOLDER_BUTTON_TEST_ID } from '~/components/designSystem/GenericPlaceholder'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
 import { ENTITY_SECTION_VIEW_NAME_TEST_ID } from '~/components/MainHeader/mainHeaderTestIds'
-import { FORBIDDEN_ROUTE } from '~/core/router'
+import { FORBIDDEN_ROUTE, HOME_ROUTE } from '~/core/router'
 import { render, testMockNavigateFn } from '~/test-utils'
 
 import {
@@ -85,13 +85,26 @@ describe('BillingGate', () => {
     })
   })
 
-  describe('GIVEN the gate refuses the page', () => {
-    it('THEN should send the user to the forbidden page', () => {
-      mockUseBillingPageGate.mockReturnValue({ status: 'refused' })
+  describe('GIVEN the gate refuses the page for the organization', () => {
+    it('THEN should send the user home', () => {
+      mockUseBillingPageGate.mockReturnValue({ status: 'refused', reason: 'organization' })
 
       renderGate()
 
       expect(screen.queryByTestId(PAGE_TEST_ID)).not.toBeInTheDocument()
+      expect(testMockNavigateFn).toHaveBeenCalledTimes(1)
+      expect(testMockNavigateFn).toHaveBeenCalledWith(HOME_ROUTE, { replace: true })
+    })
+  })
+
+  describe('GIVEN the gate refuses the page for the role', () => {
+    it('THEN should send the user to the forbidden page', () => {
+      mockUseBillingPageGate.mockReturnValue({ status: 'refused', reason: 'role' })
+
+      renderGate()
+
+      expect(screen.queryByTestId(PAGE_TEST_ID)).not.toBeInTheDocument()
+      expect(testMockNavigateFn).toHaveBeenCalledTimes(1)
       expect(testMockNavigateFn).toHaveBeenCalledWith(FORBIDDEN_ROUTE)
     })
   })

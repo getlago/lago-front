@@ -27,7 +27,7 @@ jest.mock('~/hooks/useOrganizationInfos', () => ({
   }),
 }))
 
-let mockBillingPageGate: BillingPageGate = { status: 'refused' }
+let mockBillingPageGate: BillingPageGate = { status: 'refused', reason: 'organization' }
 
 jest.mock('~/hooks/useBillingPageGate', () => ({
   useBillingPageGate: () => mockBillingPageGate,
@@ -66,7 +66,7 @@ describe('SettingsNavLayout', () => {
   beforeEach(() => {
     mockPermissions.clear()
     mockFeatureFlags.clear()
-    mockBillingPageGate = { status: 'refused' }
+    mockBillingPageGate = { status: 'refused', reason: 'organization' }
     window.history.replaceState({}, '', '/acme/settings/general')
   })
 
@@ -194,7 +194,7 @@ describe('SettingsNavLayout', () => {
     },
   )
 
-  it.each<BillingPageGate>([{ status: 'loading' }, { status: 'refused' }])(
+  it.each<BillingPageGate>([{ status: 'loading' }, { status: 'refused', reason: 'organization' }])(
     'hides Billing when the billing page gate is $status',
     (gate) => {
       mockBillingPageGate = gate

@@ -13,7 +13,6 @@ import {
 } from '~/core/utils/billingAccountsFixtures'
 
 const BILLING_ACCOUNTS_PATH = '/api/v1/billing_accounts'
-const NO_BILLING_ACCOUNT_CODES = new Set(['billing_account_not_found', 'not_organization_admin'])
 
 const billingAccountsService = (): SelfServeService => ({
   name: 'billing-accounts',
@@ -57,14 +56,19 @@ export const putToBillingAccounts = async (path: string, body: unknown): Promise
   return response.body
 }
 
-export const hasBillingAccount = async (organizationId: string): Promise<boolean> => {
+export type BillingAccountCheck = 'found' | 'missing' | 'not_admin'
+
+export const checkBillingAccount = async (organizationId: string): Promise<BillingAccountCheck> => {
   try {
     await getFromBillingAccounts(billingAccountPath(organizationId))
 
-    return true
+    return 'found'
   } catch (error) {
-    if (error instanceof SelfServeApiError && NO_BILLING_ACCOUNT_CODES.has(error.code ?? '')) {
-      return false
+    if (error instanceof SelfServeApiError && error.code === 'billing_account_not_found') {
+      return 'missing'
+    }
+    if (error instanceof SelfServeApiError && error.code === 'not_organization_admin') {
+      return 'not_admin'
     }
 
     throw error

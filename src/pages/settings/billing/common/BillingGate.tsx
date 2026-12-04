@@ -3,7 +3,7 @@ import { PropsWithChildren, useEffect } from 'react'
 import { GenericPlaceholder } from '~/components/designSystem/GenericPlaceholder'
 import { Spinner } from '~/components/designSystem/Spinner'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
-import { FORBIDDEN_ROUTE, useNavigate } from '~/core/router'
+import { FORBIDDEN_ROUTE, HOME_ROUTE, useNavigate } from '~/core/router'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useBillingPageGate } from '~/hooks/useBillingPageGate'
 import ErrorImage from '~/public/images/maneki/error.svg'
@@ -16,9 +16,12 @@ export const BillingGate = ({ children }: PropsWithChildren): JSX.Element | null
   const navigate = useNavigate()
   const gate = useBillingPageGate()
 
+  const refusal = gate.status === 'refused' ? gate.reason : undefined
+
   useEffect(() => {
-    if (gate.status === 'refused') navigate(FORBIDDEN_ROUTE)
-  }, [gate.status, navigate])
+    if (refusal === 'role') navigate(FORBIDDEN_ROUTE)
+    if (refusal === 'organization') navigate(HOME_ROUTE, { replace: true })
+  }, [refusal, navigate])
 
   if (gate.status === 'refused') return null
   if (gate.status === 'allowed') return <>{children}</>
