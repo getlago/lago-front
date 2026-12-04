@@ -25,6 +25,10 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({ translate: (key: string) => key }),
 }))
 
+jest.mock('~/components/drawers/useDrawer', () => ({
+  useFormDrawer: () => ({ open: jest.fn(), close: jest.fn(), update: jest.fn() }),
+}))
+
 const renderAt = (path: string, page: JSX.Element = <BillingSettings />): void => {
   window.history.pushState({}, '', path)
   render(
