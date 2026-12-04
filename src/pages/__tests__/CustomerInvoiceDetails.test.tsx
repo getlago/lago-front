@@ -22,11 +22,13 @@ import CustomerInvoiceDetails, {
 } from '../CustomerInvoiceDetails'
 
 let capturedConfig: MainHeaderConfig | null = null
+const configureCalls: MainHeaderConfig[] = []
 
 jest.mock('~/components/MainHeader/MainHeader', () => ({
   MainHeader: Object.assign(() => null, {
     Configure: (props: MainHeaderConfig) => {
       capturedConfig = props
+      configureCalls.push(props)
       return null
     },
   }),
@@ -36,15 +38,19 @@ jest.mock('~/components/MainHeader/useMainHeaderTabContent', () => ({
   useMainHeaderTabContent: () => <div data-test="active-tab-content">Tab Content</div>,
 }))
 
+// A stable translate and goBack, so the page's memoized tabs only rebuild when one of their real inputs changes.
+const mockTranslate = (key: string) => key
+const mockGoBack = jest.fn()
+
 jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({
-    translate: (key: string) => key,
+    translate: mockTranslate,
   }),
 }))
 
 jest.mock('~/hooks/core/useLocationHistory', () => ({
   useLocationHistory: () => ({
-    goBack: jest.fn(),
+    goBack: mockGoBack,
   }),
 }))
 
@@ -302,6 +308,7 @@ describe('CustomerInvoiceDetails', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     capturedConfig = null
+    configureCalls.length = 0
     mockIsProductCatalogEnabled = false
     mockOrganization = {}
     mockUseGetInvoiceProductCatalogContractsQuery.mockReturnValue({
@@ -1047,9 +1054,16 @@ describe('CustomerInvoiceDetails', () => {
         mockUseIntegrationsListQuery.mockReturnValueOnce({ data: undefined })
 
         const { rerender } = render(<CustomerInvoiceDetails />)
+        const configBeforeLoad = configureCalls[configureCalls.length - 1]
 
         mockUseIntegrationsListQuery.mockReturnValue(integrationsData)
         rerender(<CustomerInvoiceDetails />)
+
+        // MainHeader only takes a new config when its snapshot key changes, so the key must change
+        // and the tabs must be rebuilt for the overview to receive the integration.
+        expect(capturedConfig?.snapshotKey).not.toEqual(configBeforeLoad?.snapshotKey)
+        expect(capturedConfig?.tabs).not.toBe(configBeforeLoad?.tabs)
+
         render(<>{capturedConfig?.tabs?.[0]?.content}</>)
 
         expect(mockInvoiceOverview).toHaveBeenLastCalledWith(
