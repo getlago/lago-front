@@ -1,7 +1,8 @@
 import { act, renderHook, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { ComponentProps, ReactNode } from 'react'
+import { ComponentProps } from 'react'
 
+import { FormDrawerProps } from '~/components/drawers/FormDrawer'
 import { initializeTranslations } from '~/core/apolloClient'
 import { SelfServeApiError, SelfServeTimeoutError } from '~/core/selfServe/client'
 import { CountryCode } from '~/generated/graphql'
@@ -13,17 +14,8 @@ import {
   useBillingInformationDrawer,
 } from '../useBillingInformationDrawer'
 
-type CapturedDrawerArgs = {
-  title?: ReactNode
-  children?: ReactNode
-  cancelOrCloseText?: 'close' | 'cancel'
-  closeOnSubmitSuccess?: boolean
-  form?: { id: string; submit: () => void | Promise<void> }
-  shouldPromptOnClose?: () => boolean
-}
-
-let lastDrawerArgs: CapturedDrawerArgs | null = null
-const mockOpen = jest.fn((args: CapturedDrawerArgs) => {
+let lastDrawerArgs: FormDrawerProps | null = null
+const mockOpen = jest.fn((args: FormDrawerProps) => {
   lastDrawerArgs = args
 })
 const mockClose = jest.fn()
@@ -139,7 +131,7 @@ const selectCountry = async (country: CountryCode): Promise<void> => {
 
 const submit = async (): Promise<void> => {
   await act(async () => {
-    await lastDrawerArgs?.form?.submit()
+    await lastDrawerArgs?.form.submit()
   })
 }
 
@@ -159,7 +151,7 @@ describe('useBillingInformationDrawer', () => {
 
       expect(mockOpen).toHaveBeenCalledTimes(1)
       expect(lastDrawerArgs?.title).toBe('Edit billing information')
-      expect(lastDrawerArgs?.form?.id).toBe(BILLING_INFORMATION_FORM_ID)
+      expect(lastDrawerArgs?.form.id).toBe(BILLING_INFORMATION_FORM_ID)
       expect(lastDrawerArgs?.closeOnSubmitSuccess).toBe(false)
       expect(lastDrawerArgs?.cancelOrCloseText).toBe('cancel')
       expect(lastDrawerArgs?.shouldPromptOnClose?.()).toBe(false)
