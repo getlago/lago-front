@@ -31,11 +31,14 @@ const MAINNET_LABEL = 'Mainnet'
 const DEVNET_LABEL = 'Devnet'
 const MAINNET_NOT_ENABLED = 'Real payments on live networks are not enabled on your organization'
 const DEVNET_NOT_ENABLED = 'Devnet is not enabled on your organization'
+const SANDBOX_MAINNET_NOT_ENABLED =
+  'A sandbox runs on test networks only. Real payments run in production'
 
 const mockDialogOpen = jest.fn()
 const mockCreateConnection = jest.fn()
 const mockUpdateConnection = jest.fn()
 const mockHasFeatureFlag = jest.fn()
+const mockUseSandbox = jest.fn()
 
 let mockCreateOptions: CreateX402ConnectionMutationOptions | undefined
 let mockUpdateOptions: UpdateX402ConnectionMutationOptions | undefined
@@ -46,6 +49,10 @@ jest.mock('~/components/dialogs/FormDialog', () => ({
 
 jest.mock('~/hooks/useOrganizationInfos', () => ({
   useOrganizationInfos: () => ({ hasFeatureFlag: mockHasFeatureFlag }),
+}))
+
+jest.mock('~/hooks/useSandbox', () => ({
+  useSandbox: () => mockUseSandbox(),
 }))
 
 jest.mock('~/core/form/scrollToFirstInputError', () => ({
@@ -167,6 +174,7 @@ describe('useAddX402Dialog', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockHasFeatureFlag.mockReturnValue(false)
+    mockUseSandbox.mockReturnValue({ isSandbox: false, productionPath: null })
     mockDialogOpen.mockImplementation(() => new Promise(() => {}))
     mockCreateConnection.mockImplementation(async () => {
       const data: CreateX402ConnectionMutation = {
@@ -279,6 +287,49 @@ describe('useAddX402Dialog', () => {
 
         expect(devnet).toHaveAttribute('aria-disabled', 'true')
         expect(within(devnet).getByText(DEVNET_NOT_ENABLED)).toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the organization is a sandbox whose production runs on mainnet', () => {
+      beforeEach(() => {
+        mockHasFeatureFlag.mockImplementation((flag) => flag === FeatureFlagEnum.X402Mainnet)
+        mockUseSandbox.mockReturnValue({ isSandbox: true, productionPath: null })
+      })
+
+      it('THEN preselects Devnet and says a sandbox runs on test networks only', async () => {
+        await openDialog()
+
+        expect(screen.getByPlaceholderText(ENVIRONMENT_PLACEHOLDER)).toHaveValue(DEVNET_LABEL)
+
+        const mainnet = await environmentOption(MAINNET_LABEL)
+
+        expect(mainnet).toHaveAttribute('aria-disabled', 'true')
+        expect(within(mainnet).getByText(SANDBOX_MAINNET_NOT_ENABLED)).toBeInTheDocument()
+      })
+
+      it('THEN offers the test networks only', async () => {
+        await openDialog()
+
+        fireEvent.mouseDown(screen.getByPlaceholderText(NETWORK_PLACEHOLDER))
+
+        expect(await screen.findByText('Base Sepolia')).toBeInTheDocument()
+        expect(screen.getByText('Solana Devnet')).toBeInTheDocument()
+        expect(screen.queryByText('Base')).not.toBeInTheDocument()
+        expect(screen.queryByText('Solana')).not.toBeInTheDocument()
+      })
+
+      it('THEN explains a refused mainnet connection on the environment field', async () => {
+        mockUpdateConnection.mockResolvedValueOnce(
+          unprocessable({ networks: ['environment_not_enabled'] }),
+        )
+        const dialogProps = await openDialog({ connection })
+
+        expect(await submit(dialogProps)).toBe('failure')
+        expect(
+          within(fieldOf(screen.getByDisplayValue(MAINNET_LABEL))).getByText(
+            SANDBOX_MAINNET_NOT_ENABLED,
+          ),
+        ).toBeInTheDocument()
       })
     })
   })

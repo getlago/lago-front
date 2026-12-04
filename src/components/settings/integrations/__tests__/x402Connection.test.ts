@@ -1,5 +1,7 @@
 import {
+  getEnabledX402Environment,
   getX402Environment,
+  getX402EnvironmentNotEnabledTranslation,
   getX402Families,
   getX402Family,
   isValidAllowedOrigin,
@@ -9,6 +11,34 @@ import {
 } from '../x402Connection'
 
 describe('x402Connection', () => {
+  describe('getEnabledX402Environment', () => {
+    it.each([
+      [false, false, X402EnvironmentEnum.Testnet],
+      [true, false, X402EnvironmentEnum.Mainnet],
+      [false, true, X402EnvironmentEnum.Testnet],
+      [true, true, X402EnvironmentEnum.Testnet],
+    ])(
+      'GIVEN the mainnet flag is %s AND the organization is a sandbox: %s THEN returns %s',
+      (isMainnetEnabled, isSandbox, expected) => {
+        expect(getEnabledX402Environment({ isMainnetEnabled, isSandbox })).toBe(expected)
+      },
+    )
+  })
+
+  describe('getX402EnvironmentNotEnabledTranslation', () => {
+    it('GIVEN a sandbox AND mainnet THEN gives its own reason instead of the flag one', () => {
+      expect(getX402EnvironmentNotEnabledTranslation(X402EnvironmentEnum.Mainnet, true)).not.toBe(
+        getX402EnvironmentNotEnabledTranslation(X402EnvironmentEnum.Mainnet, false),
+      )
+    })
+
+    it('GIVEN testnet THEN gives the same reason in a sandbox and in production', () => {
+      expect(getX402EnvironmentNotEnabledTranslation(X402EnvironmentEnum.Testnet, true)).toBe(
+        getX402EnvironmentNotEnabledTranslation(X402EnvironmentEnum.Testnet, false),
+      )
+    })
+  })
+
   describe('isValidAllowedOrigin', () => {
     it.each([
       'https://example.com',

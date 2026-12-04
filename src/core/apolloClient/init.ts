@@ -25,18 +25,14 @@ import { cache } from './cache'
 import { setupCachePersistor } from './cachePersistor'
 import { omitDeep } from './cacheUtils'
 import {
+  AUTH_ERRORS,
   buildGraphQLErrorFingerprint,
+  ERROR_LINK_SILENCED_CODES,
   getGraphQLErrorCode,
   isSilencedGQLError,
   redactSensitiveVariables,
 } from './errorUtils'
 import { resolvers, typeDefs } from './graphqlResolvers'
-
-const AUTH_ERRORS = [
-  LagoApiError.ExpiredJwtToken,
-  LagoApiError.TokenEncodingError,
-  LagoApiError.Unauthorized,
-]
 
 const TIMEOUT = 300000 // 5 minutes timeout
 const SLOW_QUERY_THRESHOLD_MS = 8000 // threshold for considering a query as "slow" and logging it in Sentry
@@ -191,7 +187,7 @@ export const initializeApolloClient = async () => {
     } = operation.getContext()
 
     // Silent auth and permissions related errors by default
-    silentErrorCodes.push(...AUTH_ERRORS, LagoApiError.Forbidden, LagoApiError.OrganizationInactive)
+    const silencedCodes = [...silentErrorCodes, ...AUTH_ERRORS, ...ERROR_LINK_SILENCED_CODES]
 
     // Get operation type (query/mutation/subscription) for better grouping in Sentry
     const definition = getMainDefinition(operation.query)
@@ -221,7 +217,7 @@ export const initializeApolloClient = async () => {
           !silentError &&
           !isSilencedGQLError({
             extensions,
-            silentErrorCodes,
+            silentErrorCodes: silencedCodes,
             silentErrorDetails,
             silentErrorDetailsAllMatch,
           }) &&

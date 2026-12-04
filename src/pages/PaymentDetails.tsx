@@ -52,6 +52,7 @@ import {
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import useDownloadPaymentReceipts from '~/hooks/paymentReceipts/useDownloadPaymentReceipts'
+import { useCanDownloadEinvoiceXml } from '~/hooks/useCanDownloadEinvoiceXml'
 import { useNotFoundRedirect } from '~/hooks/useNotFoundRedirect'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { usePermissions } from '~/hooks/usePermissions'
@@ -163,6 +164,11 @@ const Loading = () => {
 }
 
 export const PAYMENT_METHOD_TEST_ID = 'payment-method'
+export const PAYMENT_DETAILS_DOWNLOAD_RECEIPT_ITEM_TEST_ID = 'payment-details-download-receipt'
+export const PAYMENT_DETAILS_DOWNLOAD_RECEIPT_PDF_ITEM_TEST_ID =
+  'payment-details-download-receipt-pdf'
+export const PAYMENT_DETAILS_DOWNLOAD_RECEIPT_XML_ITEM_TEST_ID =
+  'payment-details-download-receipt-xml'
 export const X402_SETTLEMENT_SECTION_TEST_ID = 'payment-x402-settlement'
 export const X402_SETTLEMENT_KIND_TEST_ID = 'payment-x402-settlement-kind'
 export const X402_SETTLEMENT_STATUS_TEST_ID = 'payment-x402-settlement-status'
@@ -213,6 +219,7 @@ const PaymentDetails = () => {
   const { hasPermissions } = usePermissions()
   const { translate } = useInternationalization()
   const { timezone } = useOrganizationInfos()
+  const canDownloadEinvoiceXml = useCanDownloadEinvoiceXml()
   const { customerId, paymentId } = useParams()
 
   const {
@@ -251,7 +258,10 @@ const PaymentDetails = () => {
     useDownloadPaymentReceipts()
   const canDownloadXmlFile =
     canDownloadPaymentReceipts &&
-    (!!payment?.paymentReceipt?.xmlUrl || !!payment?.customer?.billingEntity?.einvoicing)
+    canDownloadEinvoiceXml({
+      einvoicing: payment?.customer?.billingEntity?.einvoicing,
+      xmlUrl: payment?.paymentReceipt?.xmlUrl,
+    })
 
   const canResendEmail =
     hasPermissions(['paymentReceiptsSend']) &&
@@ -326,6 +336,7 @@ const PaymentDetails = () => {
         },
         {
           label: translate('text_1741334392622fl3ozwejrul'),
+          dataTest: PAYMENT_DETAILS_DOWNLOAD_RECEIPT_ITEM_TEST_ID,
           hidden: !canDownloadPaymentReceipts || canDownloadXmlFile,
           disabled: !payment?.paymentReceipt?.id,
           onClick: (closePopper) => {
@@ -337,6 +348,7 @@ const PaymentDetails = () => {
         },
         {
           label: translate('text_1762529003426q0xqqentmsc'),
+          dataTest: PAYMENT_DETAILS_DOWNLOAD_RECEIPT_PDF_ITEM_TEST_ID,
           hidden: !canDownloadXmlFile,
           disabled: !payment?.paymentReceipt?.id,
           onClick: (closePopper) => {
@@ -348,6 +360,7 @@ const PaymentDetails = () => {
         },
         {
           label: translate('text_17625290034260szr7wfl8cs'),
+          dataTest: PAYMENT_DETAILS_DOWNLOAD_RECEIPT_XML_ITEM_TEST_ID,
           hidden: !canDownloadXmlFile,
           disabled: !payment?.paymentReceipt?.id,
           onClick: (closePopper) => {

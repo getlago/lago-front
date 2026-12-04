@@ -17,6 +17,7 @@ import { CountryCode } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import useCreateEditBillingEntity from '~/hooks/useCreateEditBillingEntity'
+import { useSandbox } from '~/hooks/useSandbox'
 import { MANDATORY_EINVOICING_COUNTRIES } from '~/pages/settings/BillingEntity/const'
 import {
   billingEntityCreateEditValidationSchema,
@@ -30,6 +31,10 @@ export const BILLING_ENTITY_CREATE_EDIT_CODE_INPUT_TEST_ID = 'billing-entity-cod
 export const BILLING_ENTITY_CREATE_EDIT_COUNTRY_INPUT_TEST_ID = 'billing-entity-country-input'
 export const BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID =
   'billing-entity-einvoicing-switch'
+export const BILLING_ENTITY_CREATE_EDIT_EINVOICING_SANDBOX_ALERT_TEST_ID =
+  'billing-entity-einvoicing-sandbox-alert'
+export const BILLING_ENTITY_CREATE_EDIT_EINVOICING_SANDBOX_ERROR_TEST_ID =
+  'billing-entity-einvoicing-sandbox-error'
 export const BILLING_ENTITY_CREATE_EDIT_CLOSE_BUTTON_TEST_ID = 'billing-entity-close-button'
 export const BILLING_ENTITY_CREATE_EDIT_CANCEL_BUTTON_TEST_ID = 'billing-entity-cancel-button'
 export const BILLING_ENTITY_CREATE_EDIT_SUBMIT_BUTTON_TEST_ID = 'billing-entity-submit-button'
@@ -76,6 +81,7 @@ const BillingEntityCreateEdit = () => {
 
   const { isEdition, errorCode, loading, onClose, onSave, billingEntity } =
     useCreateEditBillingEntity()
+  const { isSandbox, isLoading: isSandboxLoading } = useSandbox()
 
   const centralizedDialog = useCentralizedDialog()
 
@@ -153,6 +159,7 @@ const BillingEntityCreateEdit = () => {
   const isDirty = useStore(form.store, (state) => state.isDirty)
   const country = useStore(form.store, (state) => state.values.country)
   const logo = useStore(form.store, (state) => state.values.logo)
+  const einvoicing = useStore(form.store, (state) => state.values.einvoicing)
 
   const handleSubmit = (event: React.FormEvent): void => {
     event.preventDefault()
@@ -183,16 +190,41 @@ const BillingEntityCreateEdit = () => {
       )
     }
 
+    // Red only while the refused value is still on: turning it off is the fix
+    const isRefusedInSandbox = errorCode === FORM_ERRORS_ENUM.unavailableInSandbox && !!einvoicing
+    // A sandbox can't turn e-invoicing on, even back on after turning it off. Until the
+    // organization is known it may be a sandbox, so turning it on waits for that.
+    const canTurnOn = !isSandbox && !isSandboxLoading
+
     return (
-      <form.AppField name="einvoicing">
-        {(field) => (
-          <field.SwitchField
-            label={translate('text_1760103938878g88itu3cdah')}
-            subLabel={translate('text_1760103938878069h2vcfis3')}
-            dataTest={BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID}
-          />
+      <>
+        {isRefusedInSandbox && (
+          <Alert
+            type="danger"
+            data-test={BILLING_ENTITY_CREATE_EDIT_EINVOICING_SANDBOX_ERROR_TEST_ID}
+          >
+            {translate('text_17963047370204u72f66oa7w')}
+          </Alert>
         )}
-      </form.AppField>
+        {isSandbox && !isRefusedInSandbox && (
+          <Alert
+            type="info"
+            data-test={BILLING_ENTITY_CREATE_EDIT_EINVOICING_SANDBOX_ALERT_TEST_ID}
+          >
+            {translate('text_17963047370204u72f66oa7w')}
+          </Alert>
+        )}
+        <form.AppField name="einvoicing">
+          {(field) => (
+            <field.SwitchField
+              label={translate('text_1760103938878g88itu3cdah')}
+              subLabel={translate('text_1760103938878069h2vcfis3')}
+              disabled={!canTurnOn && !field.state.value}
+              dataTest={BILLING_ENTITY_CREATE_EDIT_EINVOICING_SWITCH_TEST_ID}
+            />
+          )}
+        </form.AppField>
+      </>
     )
   }
 

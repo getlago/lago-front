@@ -10,12 +10,14 @@ import {
 
 type Props = {
   activeSection?: CatalogPlanOverviewSectionsEnum
+  metadataCount?: number
   rateCardsCount?: number
   loading?: boolean
 }
 
 const renderNav = ({
   activeSection = CatalogPlanOverviewSectionsEnum.planOverview,
+  metadataCount = 0,
   rateCardsCount = 0,
   loading = false,
 }: Props = {}): void => {
@@ -23,6 +25,7 @@ const renderNav = ({
     <CatalogPlanOverviewNav
       catalogPlanId="plan-1"
       activeSection={activeSection}
+      metadataCount={metadataCount}
       rateCardsCount={rateCardsCount}
       loading={loading}
     />,
@@ -34,15 +37,55 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({ translate: (key: string) => key }),
 }))
 
-const PLAN_OVERVIEW_LABEL = 'text_1789030049529z30uq3e7z48'
-const RATE_CARDS_LABEL = 'text_1783104239825nxqno33u945'
+const PLAN_OVERVIEW_HREF = '/plan-pricing/plan-1/overview'
+const METADATA_HREF = '/plan-pricing/plan-1/overview/metadata'
+const RATE_CARDS_HREF = '/plan-pricing/plan-1/overview/rate-cards'
+
+const getLinkByHref = (
+  href: string,
+  scope: Pick<typeof screen, 'getAllByRole'> = screen,
+): HTMLElement => {
+  const link = scope
+    .getAllByRole('link')
+    .find((candidate) => candidate.getAttribute('href') === href)
+
+  if (!link) throw new Error(`No link with href ${href}`)
+
+  return link
+}
 
 describe('CatalogPlanOverviewNav', () => {
-  it('GIVEN the nav THEN lists both sections', () => {
+  it('GIVEN the nav THEN lists plan overview, metadata and rate cards in that order', () => {
     renderNav()
 
-    expect(screen.getByText(PLAN_OVERVIEW_LABEL)).toBeInTheDocument()
-    expect(screen.getByText(RATE_CARDS_LABEL)).toBeInTheDocument()
+    const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
+
+    expect(hrefs).toEqual([PLAN_OVERVIEW_HREF, METADATA_HREF, RATE_CARDS_HREF])
+  })
+
+  it('GIVEN a metadata count THEN renders it beside the metadata item', () => {
+    renderNav({ metadataCount: 7, rateCardsCount: 4 })
+
+    const metadataLink = getLinkByHref(METADATA_HREF)
+
+    expect(within(metadataLink).getByText('7')).toBeInTheDocument()
+  })
+
+  it('GIVEN no metadata THEN renders a zero count', () => {
+    renderNav({ metadataCount: 0, rateCardsCount: 4 })
+
+    const metadataLink = getLinkByHref(METADATA_HREF)
+
+    expect(within(metadataLink).getByText('0')).toBeInTheDocument()
+  })
+
+  it('GIVEN the metadata section THEN links it to the section path', () => {
+    renderNav()
+
+    expect(getLinkByHref(METADATA_HREF)).toHaveAttribute(
+      'href',
+      '/plan-pricing/plan-1/overview/metadata',
+    )
   })
 
   it('GIVEN a rate card count THEN renders it beside the rate cards item', () => {
@@ -54,7 +97,7 @@ describe('CatalogPlanOverviewNav', () => {
   it('GIVEN the plan overview section THEN links it to the bare overview path', () => {
     renderNav()
 
-    expect(screen.getByRole('link', { name: new RegExp(PLAN_OVERVIEW_LABEL) })).toHaveAttribute(
+    expect(getLinkByHref(PLAN_OVERVIEW_HREF)).toHaveAttribute(
       'href',
       '/plan-pricing/plan-1/overview',
     )
@@ -63,7 +106,7 @@ describe('CatalogPlanOverviewNav', () => {
   it('GIVEN the rate cards section THEN links it to the section path', () => {
     renderNav()
 
-    expect(screen.getByRole('link', { name: new RegExp(RATE_CARDS_LABEL) })).toHaveAttribute(
+    expect(getLinkByHref(RATE_CARDS_HREF)).toHaveAttribute(
       'href',
       '/plan-pricing/plan-1/overview/rate-cards',
     )
@@ -72,13 +115,8 @@ describe('CatalogPlanOverviewNav', () => {
   it('GIVEN an active section THEN marks only that link current', () => {
     renderNav({ activeSection: CatalogPlanOverviewSectionsEnum.rateCards })
 
-    expect(screen.getByRole('link', { name: new RegExp(RATE_CARDS_LABEL) })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
-    expect(screen.getByRole('link', { name: new RegExp(PLAN_OVERVIEW_LABEL) })).not.toHaveAttribute(
-      'aria-current',
-    )
+    expect(getLinkByHref(RATE_CARDS_HREF)).toHaveAttribute('aria-current', 'page')
+    expect(getLinkByHref(PLAN_OVERVIEW_HREF)).not.toHaveAttribute('aria-current')
   })
 
   it('GIVEN loading THEN hides the count rather than showing a stale zero', () => {
@@ -91,8 +129,8 @@ describe('CatalogPlanOverviewNav', () => {
     renderNav({ rateCardsCount: undefined, loading: true })
 
     const nav = within(screen.getByTestId(CATALOG_PLAN_OVERVIEW_NAV_TEST_ID))
-    const planOverviewLink = nav.getByRole('link', { name: new RegExp(PLAN_OVERVIEW_LABEL) })
-    const rateCardsLink = nav.getByRole('link', { name: new RegExp(RATE_CARDS_LABEL) })
+    const planOverviewLink = getLinkByHref(PLAN_OVERVIEW_HREF, nav)
+    const rateCardsLink = getLinkByHref(RATE_CARDS_HREF, nav)
 
     expect(planOverviewLink.querySelector('.animate-pulse')).not.toBeInTheDocument()
     expect(rateCardsLink.querySelector('.animate-pulse')).toBeInTheDocument()

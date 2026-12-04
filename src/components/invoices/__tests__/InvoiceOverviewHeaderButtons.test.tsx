@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 
 import {
   INVOICE_OVERVIEW_DOWNLOAD_BUTTON_TEST_ID,
+  INVOICE_OVERVIEW_DOWNLOAD_MENU_BUTTON_TEST_ID,
+  INVOICE_OVERVIEW_DOWNLOAD_XML_BUTTON_TEST_ID,
   INVOICE_OVERVIEW_FINALIZE_BUTTON_TEST_ID,
   INVOICE_OVERVIEW_REFRESH_BUTTON_TEST_ID,
   INVOICE_OVERVIEW_RETRY_BUTTON_TEST_ID,
@@ -27,6 +29,12 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({
     translate: (key: string) => key,
   }),
+}))
+
+const mockUseSandbox = jest.fn()
+
+jest.mock('~/hooks/useSandbox', () => ({
+  useSandbox: () => mockUseSandbox(),
 }))
 
 const createInvoice = (
@@ -71,6 +79,7 @@ const renderButtons = (
 describe('InvoiceOverviewHeaderButtons', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockUseSandbox.mockReturnValue({ isSandbox: false, isLoading: false, productionPath: null })
   })
 
   describe('GIVEN a draft invoice', () => {
@@ -171,6 +180,44 @@ describe('InvoiceOverviewHeaderButtons', () => {
         })
 
         expect(screen.getByTestId(INVOICE_OVERVIEW_RETRY_BUTTON_TEST_ID)).toBeDisabled()
+      })
+    })
+  })
+
+  describe.each([
+    ['e-invoicing is on', { billingEntity: { einvoicing: true } }],
+    ['an XML file exists', { xmlUrl: 'https://example.com/invoice.xml' }],
+  ])('GIVEN %s', (_, overrides) => {
+    describe('WHEN the organization is not a sandbox', () => {
+      it('THEN should offer the PDF and XML downloads in a menu', async () => {
+        renderButtons({ invoice: createInvoice(overrides) })
+
+        expect(
+          screen.queryByTestId(INVOICE_OVERVIEW_DOWNLOAD_BUTTON_TEST_ID),
+        ).not.toBeInTheDocument()
+
+        await userEvent.click(screen.getByTestId(INVOICE_OVERVIEW_DOWNLOAD_MENU_BUTTON_TEST_ID))
+
+        expect(screen.getByTestId(INVOICE_OVERVIEW_DOWNLOAD_XML_BUTTON_TEST_ID)).toBeInTheDocument()
+      })
+    })
+
+    describe.each([
+      ['is a sandbox', { isSandbox: true, isLoading: false }],
+      ['is not known yet', { isSandbox: false, isLoading: true }],
+    ])('WHEN the organization %s', (__, sandbox) => {
+      it('THEN should offer the PDF download only', () => {
+        mockUseSandbox.mockReturnValue({ ...sandbox, productionPath: null })
+
+        renderButtons({ invoice: createInvoice(overrides) })
+
+        expect(screen.getByTestId(INVOICE_OVERVIEW_DOWNLOAD_BUTTON_TEST_ID)).toBeInTheDocument()
+        expect(
+          screen.queryByTestId(INVOICE_OVERVIEW_DOWNLOAD_MENU_BUTTON_TEST_ID),
+        ).not.toBeInTheDocument()
+        expect(
+          screen.queryByTestId(INVOICE_OVERVIEW_DOWNLOAD_XML_BUTTON_TEST_ID),
+        ).not.toBeInTheDocument()
       })
     })
   })
