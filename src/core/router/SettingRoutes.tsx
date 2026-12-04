@@ -43,6 +43,8 @@ const CreateInvoiceCustomSection = lazyLoad(
 
 const TaxesSettings = lazyLoad(() => import('~/pages/settings/TaxesSettings'))
 const GovernanceSettings = lazyLoad(() => import('~/pages/settings/governance/GovernanceSettings'))
+const BillingSettings = lazyLoad(() => import('~/pages/settings/billing/BillingSettings'))
+const BillingPlanDetails = lazyLoad(() => import('~/pages/settings/billing/BillingPlanDetails'))
 const OrganizationGeneralSettings = lazyLoad(
   () => import('~/pages/settings/OrganizationGeneralSettings/OrganizationGeneralSettings'),
 )
@@ -133,6 +135,9 @@ export const INVOICE_SETTINGS_ROUTE = `${SETTINGS_ROUTE}/invoice-sections`
 export const TAXES_SETTINGS_ROUTE = `${SETTINGS_ROUTE}/taxes`
 export const GOVERNANCE_SETTINGS_ROUTE = `${SETTINGS_ROUTE}/governance`
 export const GOVERNANCE_SETTINGS_TAB_ROUTE = `${GOVERNANCE_SETTINGS_ROUTE}/:tab`
+export const BILLING_SETTINGS_ROUTE = `${SETTINGS_ROUTE}/billing`
+export const BILLING_SETTINGS_TAB_ROUTE = `${BILLING_SETTINGS_ROUTE}/:tab`
+export const BILLING_PLAN_DETAILS_ROUTE = `${BILLING_SETTINGS_ROUTE}/plan/details`
 export const GENERAL_SETTINGS_ROUTE = `${SETTINGS_ROUTE}/general`
 const ROOT_INTEGRATIONS_ROUTE = `${SETTINGS_ROUTE}/integrations`
 
@@ -277,6 +282,16 @@ export const settingRoutes: CustomRouteObject[] = [
         permissions: ['usageAttributionTypesView'],
         featureFlag: FeatureFlagEnum.AccountTree,
         requiresUsageGovernance: true,
+      },
+      {
+        path: [BILLING_SETTINGS_ROUTE, BILLING_SETTINGS_TAB_ROUTE],
+        private: true,
+        element: <BillingSettings />,
+      },
+      {
+        path: BILLING_PLAN_DETAILS_ROUTE,
+        private: true,
+        element: <BillingPlanDetails />,
       },
       {
         path: [GENERAL_SETTINGS_ROUTE],
