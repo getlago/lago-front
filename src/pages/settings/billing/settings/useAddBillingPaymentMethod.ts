@@ -1,10 +1,10 @@
 import { useState } from 'react'
 
 import { addToast } from '~/core/apolloClient'
+import { openStripeCheckout } from '~/core/utils/openStripeCheckout'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
 import { createBillingPaymentMethodCheckoutUrl } from '../common/billingApi'
-import { openStripeCheckout } from '../common/openStripeCheckout'
 
 const CHECKOUT_FAILED_TOAST_KEY = 'text_1796405859947dbe2udb8rkg'
 

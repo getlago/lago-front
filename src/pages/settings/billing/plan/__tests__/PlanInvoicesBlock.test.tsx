@@ -58,7 +58,7 @@ jest.mock('../../common/billingApi', () => ({
     mockCreateBillingInvoicePaymentUrl(...args),
 }))
 
-jest.mock('../../common/openStripeCheckout', () => ({
+jest.mock('~/core/utils/openStripeCheckout', () => ({
   openStripeCheckout: (url: string) => mockOpenStripeCheckout(url),
 }))
 

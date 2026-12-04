@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { addToast } from '~/core/apolloClient'
+import { openStripeCheckout } from '~/core/utils/openStripeCheckout'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
 import {
@@ -8,7 +9,6 @@ import {
   createBillingInvoicePaymentUrl,
   getBillingAccountsErrorCode,
 } from '../common/billingApi'
-import { openStripeCheckout } from '../common/openStripeCheckout'
 import { BillingInvoice } from '../common/types'
 
 const INVOICE_NOT_PAYABLE_TOAST_KEY = 'text_17964039123882dyaof2svhl'
