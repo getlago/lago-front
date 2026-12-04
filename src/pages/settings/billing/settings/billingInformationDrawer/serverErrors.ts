@@ -39,7 +39,6 @@ export const getBillingInformationFieldErrorKey = (
   if (code === BillingInformationFieldErrorCode.notAValidCountryCode) {
     return INVALID_COUNTRY_ERROR_KEY
   }
-  // The billing information is a customer of the billing organization, so the customer limits apply.
   if (code === BillingInformationFieldErrorCode.valueIsTooLong) {
     return getCustomerTooLongErrorKey(
       getCustomerConstrainedField(field)?.maxLength ?? CUSTOMER_TEXT_MAX_LENGTH,

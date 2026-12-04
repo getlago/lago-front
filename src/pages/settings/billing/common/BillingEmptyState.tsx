@@ -7,7 +7,6 @@ type BillingEmptyStateProps = {
   'data-test': string
 }
 
-// The empty state of a Billing block, drawn as the design system's table placeholder.
 export const BillingEmptyState = ({
   title,
   subtitle,

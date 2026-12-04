@@ -34,7 +34,6 @@ const WalletsTable = ({
   isLoading?: boolean
 }): JSX.Element => {
   const { translate } = useInternationalization()
-  // Wallets have no id: the endpoint's order is kept, so the index identifies a row.
   const rows: WalletRow[] = wallets.map((wallet, index) => ({ ...wallet, id: `wallet-${index}` }))
 
   return (

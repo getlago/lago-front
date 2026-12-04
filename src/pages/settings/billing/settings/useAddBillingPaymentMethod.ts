@@ -4,11 +4,10 @@ import { addToast } from '~/core/apolloClient'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
 import { createBillingPaymentMethodCheckoutUrl } from '../common/billingApi'
+import { openStripeCheckout } from '../common/openStripeCheckout'
 
 const CHECKOUT_FAILED_TOAST_KEY = 'text_1796405859947dbe2udb8rkg'
 
-// Add a payment method leaves for Stripe Checkout in the same tab; the button keeps loading until
-// the browser leaves the page.
 export const useAddBillingPaymentMethod = (): {
   isOpeningCheckout: boolean
   addPaymentMethod: () => Promise<void>
@@ -33,15 +32,7 @@ export const useAddBillingPaymentMethod = (): {
       return
     }
 
-    // A page restored from the back-forward cache would keep the button loading forever.
-    window.addEventListener(
-      'pageshow',
-      (event) => {
-        if (event.persisted) window.location.reload()
-      },
-      { once: true },
-    )
-    window.location.assign(checkoutUrl)
+    openStripeCheckout(checkoutUrl)
   }
 
   return { isOpeningCheckout, addPaymentMethod }

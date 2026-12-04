@@ -8,8 +8,6 @@ import { BillingUsageLine } from '../common/types'
 const QUANTITY_KEY = 'text_179640503145443rxtmqj6ul'
 const PERIOD_KEY = 'text_633dae57ca9a923dd53c2097'
 
-// Never rounds: a fixed product reads "1.00 unit", a billing volume "18,432.55 USD" (or
-// "1,000,000 USD" when whole), events "1,284,311 events".
 const getFractionDigits = ({ unit, units }: Pick<BillingUsageLine, 'unit' | 'units'>): number => {
   const decimals = countBillingDecimals(units)
 

@@ -1,8 +1,8 @@
-// Stands in for billing-accounts until it serves the Billing page endpoints. Dev server only:
-// `localStorage.setItem('billingAccountsFixtures', 'filled' | 'empty' | 'error')`, then reload.
 import { SelfServeApiError, SelfServeRequest, SelfServeResponse } from '~/core/selfServe/client'
 import { getItemFromLS } from '~/core/utils/localStorage'
 
+// Stands in for billing-accounts until it serves the Billing page endpoints. Dev server only:
+// `localStorage.setItem('billingAccountsFixtures', 'filled' | 'empty' | 'error')`, then reload.
 export const BILLING_ACCOUNTS_FIXTURES_LS_KEY = 'billingAccountsFixtures'
 
 const FIXTURES_MODES = ['filled', 'empty', 'error'] as const
@@ -221,7 +221,6 @@ const savedBillingInformation = new Map<
 const pdfUrlOf = (invoiceNumber: string): string =>
   `https://api.example.com/rails/active_storage/blobs/redirect/fixture/${invoiceNumber}.pdf`
 
-// Stripe would send the user back to the app: reloading the current page stands in for it.
 const stripeReturnUrl = (): string => window.location.href
 
 const listInvoices = (

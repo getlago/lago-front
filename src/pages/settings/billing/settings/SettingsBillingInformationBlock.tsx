@@ -98,7 +98,6 @@ export const SettingsBillingInformationBlock = (): JSX.Element => {
         </Button>
       }
       query={information}
-      // Every field has its own placeholder, so the block never shows an empty state.
       isEmpty={() => false}
       emptyState={null}
       loadingState={<InformationRowsSkeleton />}

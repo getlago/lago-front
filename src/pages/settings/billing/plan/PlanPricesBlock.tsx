@@ -19,7 +19,6 @@ const LOADING_ROW_COUNT = 3
 
 type PriceRow = BillingPlanProduct & { id: string; categoryIndex: number; categoryName: string }
 
-// One row per product, in the order the plan endpoint sorts them (categories, then products).
 const toPriceRows = (plan: BillingPlan): PriceRow[] =>
   plan.categories.flatMap((category, categoryIndex) =>
     category.products.map((product, productIndex) => ({

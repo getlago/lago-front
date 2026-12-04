@@ -19,7 +19,6 @@ export const BILLING_PAYMENT_METHOD_DEFAULT_BADGE_TEST_ID = 'billing-payment-met
 
 const LOADING_ROW_COUNT = 2
 
-// billing-accounts lists cards without their details yet: the type alone reads "Card".
 const CARD_DETAILS = { type: 'card' }
 
 type PaymentMethodRow = BillingPaymentMethod & { id: string }

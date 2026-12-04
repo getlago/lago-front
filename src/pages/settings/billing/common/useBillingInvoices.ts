@@ -28,7 +28,6 @@ export type BillingInvoicesResult = (
       data: BillingInvoice[]
       hasMore: boolean
       isLoadingMore: boolean
-      // null unless the last Load more failed
       loadMoreError: unknown
     }
 ) & {
@@ -36,8 +35,6 @@ export type BillingInvoicesResult = (
   refetch: () => void
 }
 
-// `searchTerm` is sent trimmed, blank as none. A new term reloads from the first page, and an
-// answer for an older term or cursor is dropped.
 export const useBillingInvoices = (searchTerm = ''): BillingInvoicesResult => {
   const { organization } = useOrganizationInfos()
   const organizationId = organization?.id

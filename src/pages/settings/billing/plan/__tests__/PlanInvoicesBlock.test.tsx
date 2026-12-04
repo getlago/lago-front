@@ -16,6 +16,7 @@ import {
   BILLING_INVOICE_GENERATING_TEST_ID,
   BILLING_INVOICE_PAY_ACTION_TEST_ID,
   BILLING_INVOICE_PAYMENT_STATUS_TEST_ID,
+  BILLING_INVOICE_PENDING_TEST_ID,
   BILLING_INVOICE_ROW_TEST_ID,
   BILLING_INVOICES_EMPTY_STATE_TEST_ID,
   BILLING_INVOICES_LOAD_MORE_TEST_ID,
@@ -28,6 +29,7 @@ const mockGetBillingInvoices = jest.fn()
 const mockRequestBillingInvoiceDownload = jest.fn()
 const mockCreateBillingInvoicePaymentUrl = jest.fn()
 const mockHandleDownloadFile = jest.fn()
+const mockOpenStripeCheckout = jest.fn()
 const mockAddToast = jest.fn()
 
 const mockOrganizationInfos = { organization: { id: 'production-id' } }
@@ -54,6 +56,10 @@ jest.mock('../../common/billingApi', () => ({
   requestBillingInvoiceDownload: (...args: unknown[]) => mockRequestBillingInvoiceDownload(...args),
   createBillingInvoicePaymentUrl: (...args: unknown[]) =>
     mockCreateBillingInvoicePaymentUrl(...args),
+}))
+
+jest.mock('../../common/openStripeCheckout', () => ({
+  openStripeCheckout: (url: string) => mockOpenStripeCheckout(url),
 }))
 
 const invoice = (
@@ -85,6 +91,8 @@ const SECOND_PAGE: BillingInvoicesPage = {
 
 const EMPTY_PAGE: BillingInvoicesPage = { invoices: [], nextCursor: null }
 
+const PAYMENT_URL = 'https://checkout.stripe.com/c/pay/cs_test_123'
+
 const rows = (): HTMLElement[] => screen.getAllByTestId(BILLING_INVOICE_ROW_TEST_ID)
 
 const rowNumbers = (): string[] =>
@@ -97,7 +105,6 @@ const openRowMenu = async (index: number): Promise<void> => {
 // `userEvent.type` reads computed styles, which jsdom cannot match against the table's `:has()`
 // rules: a change event is enough for a search box.
 const typeSearch = (term: string): void => {
-  // The test id sits on the field's wrapper.
   const input = screen.getByTestId(BILLING_INVOICES_SEARCH_TEST_ID).querySelector('input')
 
   if (!input) throw new Error('The search input is missing')
@@ -107,7 +114,6 @@ const typeSearch = (term: string): void => {
 
 describe('PlanInvoicesBlock', () => {
   beforeEach(() => {
-    // Also drops the answers an earlier test queued and did not consume.
     jest.resetAllMocks()
   })
 
@@ -204,6 +210,30 @@ describe('PlanInvoicesBlock', () => {
         'production-id',
         'id-LAG-202611-006',
       )
+    })
+
+    it('WHEN Pay invoice is clicked THEN should show the row pending while the payment link loads', async () => {
+      let answer: (url: string) => void = () => undefined
+
+      mockCreateBillingInvoicePaymentUrl.mockReturnValue(
+        new Promise<string>((resolve) => {
+          answer = resolve
+        }),
+      )
+
+      render(<PlanInvoicesBlock />)
+
+      await waitFor(() => expect(rows()).toHaveLength(3))
+      await openRowMenu(1)
+      await userEvent.click(screen.getByTestId(BILLING_INVOICE_PAY_ACTION_TEST_ID))
+
+      expect(within(rows()[1]).getByTestId(BILLING_INVOICE_PENDING_TEST_ID)).toBeVisible()
+      expect(within(rows()[0]).queryByTestId(BILLING_INVOICE_PENDING_TEST_ID)).toBeNull()
+
+      answer(PAYMENT_URL)
+
+      await waitFor(() => expect(mockOpenStripeCheckout).toHaveBeenCalledWith(PAYMENT_URL))
+      expect(mockCreateBillingInvoicePaymentUrl).toHaveBeenCalledTimes(1)
     })
 
     it('WHEN Pay invoice is refused as no longer payable THEN should reload the list', async () => {

@@ -21,7 +21,6 @@ const graduated = (
   ...overrides,
 })
 
-// The real English copy, so each expectation reads as the page shows it.
 let translate: TranslateFunc
 
 beforeAll(async () => {
