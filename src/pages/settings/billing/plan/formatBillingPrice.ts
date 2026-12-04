@@ -4,14 +4,16 @@ import { CurrencyEnum } from '~/generated/graphql'
 import { TranslateFunc } from '~/hooks/core/useInternationalization'
 
 import {
+  countBillingDecimals,
+  formatBillingUnitNoun,
+  MAX_BILLING_FRACTION_DIGITS,
+} from '../common/formatBillingUnits'
+import {
   BillingGraduatedRange,
   BillingIntervalUnit,
   BillingPlanProduct,
   BillingUsageUnit,
 } from '../common/types'
-
-// The most fraction digits `toLocaleString` accepts in every supported browser.
-const MAX_FRACTION_DIGITS = 20
 
 const PERCENTAGE_PRICE_KEY = 'text_1796403912388gz39f255nv3'
 const FREE_TIER_PER_INTERVAL_KEY = 'text_1796403912389xlegkhc4y0e'
@@ -21,11 +23,6 @@ const UP_TO_KEY = 'text_1796403912389qsbrb8esafb'
 const FLAT_AMOUNT_KEY = 'text_17964039123894ruyw8kthe7'
 const NEXT_TIER_KEY = 'text_17964039123897zbkmi15f3p'
 const EVERY_DURATION_KEY = 'text_17918384599832tqq2f0ezu9'
-
-const UNIT_NOUN_KEY: Record<Exclude<BillingUsageUnit, 'usd'>, string> = {
-  unit: 'text_17476657511358tgyvof5x1u',
-  event: 'text_17936131674161z4bfd6cpig',
-}
 
 const INTERVAL_NOUN_KEY: Record<BillingIntervalUnit, string> = {
   day: 'text_179640391238993a1vecwm8l',
@@ -43,16 +40,12 @@ const SINGLE_INTERVAL_KEY: Record<BillingIntervalUnit, string> = {
 
 type BillingInterval = BillingPlanProduct['billingInterval']
 
-// Significant decimals of a decimal string: "1000.50" has 1, "2.0" none.
-const countDecimals = (value: string): number =>
-  Math.min((value.split('.')[1] ?? '').replace(/0+$/, '').length, MAX_FRACTION_DIGITS)
-
 const isZero = (value: string): boolean => Number(value) === 0
 
 // Never rounds: a whole amount reads "$0", a sub-cent one keeps its digits ("$0.005"), any
 // other one shows at least the currency's precision ("$1,000.50").
 export const formatBillingPriceAmount = (amount: string, currency: CurrencyEnum): string => {
-  const decimals = countDecimals(amount)
+  const decimals = countBillingDecimals(amount)
   const fractionDigits = decimals === 0 ? 0 : Math.max(getCurrencyPrecision(currency), decimals)
 
   return intlFormatNumber(Number(amount), {
@@ -63,24 +56,17 @@ export const formatBillingPriceAmount = (amount: string, currency: CurrencyEnum)
 }
 
 const formatDecimal = (value: string): string =>
-  intlFormatNumber(Number(value), { style: 'decimal', maximumFractionDigits: countDecimals(value) })
+  intlFormatNumber(Number(value), {
+    style: 'decimal',
+    maximumFractionDigits: countBillingDecimals(value),
+  })
 
 // Compact but exact: "5M", "1.5K", "1.234567M".
 const formatTierBound = (value: string): string =>
   Number(value).toLocaleString('en-US', {
     notation: 'compact',
-    maximumFractionDigits: MAX_FRACTION_DIGITS,
+    maximumFractionDigits: MAX_BILLING_FRACTION_DIGITS,
   })
-
-const formatUnitNoun = (
-  unit: BillingUsageUnit | null,
-  count: number,
-  translate: TranslateFunc,
-): string => {
-  if (unit === 'usd') return CurrencyEnum.Usd
-
-  return translate(UNIT_NOUN_KEY[unit ?? 'unit'], undefined, count)
-}
 
 const formatFreeTier = (
   toValue: string,
@@ -90,7 +76,7 @@ const formatFreeTier = (
 ): string => {
   const data = {
     count: formatTierBound(toValue),
-    unit: formatUnitNoun(unit, Number(toValue), translate),
+    unit: formatBillingUnitNoun(unit, Number(toValue), translate),
   }
 
   if (!billingInterval) return translate(FREE_TIER_KEY, data)
@@ -113,14 +99,14 @@ const formatGraduatedTier = (
 ): string => {
   let text = translate(UNIT_PRICE_KEY, {
     amount: formatBillingPriceAmount(range.perUnitAmount, currency),
-    unit: formatUnitNoun(unit, 1, translate),
+    unit: formatBillingUnitNoun(unit, 1, translate),
   })
 
   if (range.toValue !== null) {
     text = translate(UP_TO_KEY, {
       price: text,
       count: formatTierBound(range.toValue),
-      unit: formatUnitNoun(unit, Number(range.toValue), translate),
+      unit: formatBillingUnitNoun(unit, Number(range.toValue), translate),
     })
   }
 

@@ -5853,5 +5853,14 @@
   "text_1796403912389qafh86qfoxs": "weeks|week|{{count}} weeks",
   "text_1796403912389iaycdp771b7": "months|month|{{count}} months",
   "text_1796403912389jlrsibo0n0b": "years|year|{{count}} years",
-  "text_1796403912389jypcwie1l9x": "Daily"
+  "text_1796403912389jypcwie1l9x": "Daily",
+  "text_1796405031454ehccld1scxj": "Current credit balance",
+  "text_17964050314546srt951vlm3": "No credits yet",
+  "text_17964050314548b8pakjnihz": "Your credits show here once they are granted to your account.",
+  "text_17964050314541r3eeg9cds7": "Before credits and taxes, which apply on your invoice",
+  "text_179640503145443rxtmqj6ul": "{{quantity}} {{unit}}",
+  "text_17964050314547p3r95xz878": "No usage yet",
+  "text_17964050314546nft80sxxqp": "Your usage for the current billing period shows here once your plan is active.",
+  "text_17964050314545jb0m5zqpmz": "Daily usage is not available yet",
+  "text_1796405031454wsm8u0sewjw": "Charts of your daily usage will show here."
 }
