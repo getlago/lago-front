@@ -11,9 +11,15 @@ const mockIsPremium = jest.fn()
 const mockUseGetFeatureForDetailsQuery = jest.fn()
 const mockHasFeatureFlag = jest.fn()
 const mockOpenFeatureDrawer = jest.fn()
+const mockIsFeatureFlagActive = jest.fn()
 
 jest.mock('~/hooks/useOrganizationInfos', () => ({
   useOrganizationInfos: () => ({ hasFeatureFlag: mockHasFeatureFlag }),
+}))
+
+jest.mock('~/core/utils/featureFlags', () => ({
+  ...jest.requireActual('~/core/utils/featureFlags'),
+  isFeatureFlagActive: (flag: string) => mockIsFeatureFlagActive(flag),
 }))
 
 jest.mock('~/components/features/featuresV2/useFeatureDrawer', () => ({
@@ -97,6 +103,7 @@ describe('FeatureDetails', () => {
     useParamsMock.mockReturnValue({ featureId: 'feat-123' })
     mockIsPremium.mockReturnValue(true)
     mockHasFeatureFlag.mockReturnValue(false)
+    mockIsFeatureFlagActive.mockReturnValue(false)
     mockUseGetFeatureForDetailsQuery.mockReturnValue({
       data: {
         feature: {
@@ -301,11 +308,12 @@ describe('FeatureDetails', () => {
     })
   })
 
-  describe('GIVEN Product Catalog is enabled', () => {
+  describe('GIVEN Product Catalog and the Entitlements V2 harness are both enabled', () => {
     beforeEach(() => {
       mockHasFeatureFlag.mockImplementation(
         (flag: string) => flag === FeatureFlagEnum.ProductCatalog,
       )
+      mockIsFeatureFlagActive.mockReturnValue(true)
       mockHasPermissions.mockReturnValue(true)
     })
 
@@ -329,6 +337,29 @@ describe('FeatureDetails', () => {
       render(<FeatureDetails />)
 
       expect(mockMainHeaderConfigure.mock.calls[0]?.[0]?.snapshotKey).toBe('A description')
+    })
+  })
+
+  describe('GIVEN Product Catalog is enabled but the Entitlements V2 harness is not', () => {
+    beforeEach(() => {
+      mockHasFeatureFlag.mockImplementation(
+        (flag: string) => flag === FeatureFlagEnum.ProductCatalog,
+      )
+      mockIsFeatureFlagActive.mockReturnValue(false)
+      mockHasPermissions.mockReturnValue(true)
+    })
+
+    it('THEN the Edit action still navigates instead of opening the drawer', () => {
+      render(<FeatureDetails />)
+
+      const actions = mockMainHeaderConfigure.mock.calls[0]?.[0]?.actions
+        ?.items as MainHeaderDropdownAction[]
+      const editItem = actions[0]?.items[0]
+      const closePopper = jest.fn()
+
+      editItem?.onClick(closePopper)
+
+      expect(mockOpenFeatureDrawer).not.toHaveBeenCalled()
     })
   })
 })

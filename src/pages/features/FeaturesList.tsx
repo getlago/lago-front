@@ -27,6 +27,7 @@ import {
   UPDATE_FEATURE_ROUTE,
 } from '~/core/router/ObjectsRoutes'
 import { DateFormat, intlFormatDateTime } from '~/core/timezone'
+import { FeatureFlags, isFeatureFlagActive } from '~/core/utils/featureFlags'
 import {
   CopyToProductionItemTypeEnum,
   FeatureFlagEnum,
@@ -74,7 +75,11 @@ const FeaturesList = () => {
   const { hasPermissions } = usePermissions()
   const { translate } = useInternationalization()
   const { hasFeatureFlag } = useOrganizationInfos()
-  const isProductCatalogEnabled = hasFeatureFlag(FeatureFlagEnum.ProductCatalog)
+  // The dev-only local flag keeps this behind a harness until the V2 work is ready
+  // for every Product Catalog org, not just the ones whose devtools opted in.
+  const isFeaturesV2Enabled =
+    hasFeatureFlag(FeatureFlagEnum.ProductCatalog) &&
+    isFeatureFlagActive(FeatureFlags.ENTITLEMENTS_V2)
 
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
   const { page, goToPage } = usePageSearchParam()
@@ -102,13 +107,13 @@ const FeaturesList = () => {
   const { canCopyToProduction, copyToProduction } = useCopyToProduction()
 
   const handleCreateFeature = useCallback((): void => {
-    if (isProductCatalogEnabled) {
+    if (isFeaturesV2Enabled) {
       openFeatureDrawer()
       return
     }
 
     navigate(CREATE_FEATURE_ROUTE)
-  }, [isProductCatalogEnabled, openFeatureDrawer, navigate])
+  }, [isFeaturesV2Enabled, openFeatureDrawer, navigate])
 
   const tablePlaceholder = useMemo(
     () => ({
@@ -144,7 +149,7 @@ const FeaturesList = () => {
 
   const featuresTotalCount = featuresData?.features?.metadata?.totalCount
 
-  const countColumn: TableColumn<FeatureForFeaturesListFragment> = isProductCatalogEnabled
+  const countColumn: TableColumn<FeatureForFeaturesListFragment> = isFeaturesV2Enabled
     ? {
         key: 'privilegesCount',
         minWidth: 140,
@@ -272,7 +277,7 @@ const FeaturesList = () => {
           actionColumn={(feature) => {
             const actions: ActionItem<typeof feature>[] = []
 
-            if (canUpdateFeatures && isProductCatalogEnabled) {
+            if (canUpdateFeatures && isFeaturesV2Enabled) {
               actions.push({
                 title: translate('text_63e51ef4985f0ebd75c212fc'),
                 startIcon: 'pen',
