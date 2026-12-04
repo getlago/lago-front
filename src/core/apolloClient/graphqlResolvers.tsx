@@ -15,6 +15,7 @@ export const typeDefs = gql`
     sandbox_has_sso_integration
     sandbox_has_extra_premium_integrations
     sandbox_has_extra_feature_flags
+    sandbox_has_mainnet_x402_connection
     sandbox_has_stricter_authentication
     sandbox_has_pending_invites
     sandbox_has_other_members
@@ -24,6 +25,7 @@ export const typeDefs = gql`
     sandbox_has_live_payment_provider
     sandbox_requires_test_credentials
     payment_provider_unavailable_in_sandbox
+    unavailable_in_sandbox
     lock_acquisition_failed
     cannot_link_organization_to_itself
     not_found
@@ -45,10 +47,13 @@ export const typeDefs = gql`
     login_method_not_authorized
 
     # Validation errors
+    alert_already_exists
     coupon_is_not_reusable
     is_succeeded
     currencies_does_not_match
     does_not_match_item_amounts
+    duplicate_threshold_codes
+    duplicate_threshold_values
     email_already_used
     events_targeting_wallets_disabled
     invalid_status
@@ -68,6 +73,10 @@ export const typeDefs = gql`
     wallet_refresh_unavailable
     product_already_priced
     product_filter_already_priced
+    product_required_for_units
+    recurring_not_supported
+    recurring_value_is_negative
+    triggered_is_mandatory
     url_is_invalid
     user_already_exists
     user_does_not_exist

@@ -188,6 +188,10 @@ const useCreateEditBillingEntity = () => {
       return FORM_ERRORS_ENUM.existingCode
     }
 
+    if (hasDefinedGQLError('UnavailableInSandbox', createError || updateError, 'einvoicing')) {
+      return FORM_ERRORS_ENUM.unavailableInSandbox
+    }
+
     return undefined
   }, [createError, updateError])
 

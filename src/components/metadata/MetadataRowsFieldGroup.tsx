@@ -21,6 +21,9 @@ type MetadataRowsFieldGroupProps = {
   addRowLabel: string
   addRowDataTest: string
   gridClassName: string
+  keyPlaceholder?: string
+  valuePlaceholder?: string
+  removeRowTooltip?: string
 }
 
 const defaultValues: MetadataRowsValues = {
@@ -70,6 +73,9 @@ export const MetadataRowsFieldGroup = withFieldGroup({
     addRowLabel,
     addRowDataTest,
     gridClassName,
+    keyPlaceholder,
+    valuePlaceholder,
+    removeRowTooltip,
   }) {
     const { translate } = useInternationalization()
 
@@ -106,7 +112,10 @@ export const MetadataRowsFieldGroup = withFieldGroup({
               >
                 <field.TextInputField
                   silentError={!hasCustomError}
-                  placeholder={translate(isKey ? KEY_PLACEHOLDER : VALUE_PLACEHOLDER)}
+                  placeholder={
+                    (isKey ? keyPlaceholder : valuePlaceholder) ??
+                    translate(isKey ? KEY_PLACEHOLDER : VALUE_PLACEHOLDER)
+                  }
                   displayErrorText={false}
                 />
               </Tooltip>
@@ -138,7 +147,7 @@ export const MetadataRowsFieldGroup = withFieldGroup({
                   <Tooltip
                     className="flex items-center"
                     placement="top-end"
-                    title={translate(REMOVE_ROW_TOOLTIP)}
+                    title={removeRowTooltip ?? translate(REMOVE_ROW_TOOLTIP)}
                   >
                     <Button
                       variant="quaternary"

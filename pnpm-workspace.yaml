@@ -11,7 +11,7 @@ catalog:
   '@testing-library/user-event': 14.6.13
   '@trivago/prettier-plugin-sort-imports': 6.0.2
   '@types/jest': 30.0.0
-  '@types/react': 18.3.31
+  '@types/react': 18.3.32
   '@types/react-dom': 18.3.7
   autoprefixer: 10.7.0
   babel-jest: 30.5.2
@@ -19,7 +19,7 @@ catalog:
   eslint: 9.39.5
   jest: 30.5.2
   jest-environment-jsdom: 30.5.2
-  lucide-react: 1.78.0
+  lucide-react: 1.81.0
   postcss: 8.5.33
   postcss-preset-env: 11.6.3
   prettier: 3.9.10
@@ -39,6 +39,8 @@ minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   # Renovate security update: sanitize-html@2.18.1
   - sanitize-html@2.18.1
+  # Security fix for OSS release, GHSA-ghv9-86vm-4v8m (CVE-2026-137199)
+  - cross-spawn@7.1.2
 
 # Patch maintenance and removal criteria: patches/README.md
 patchedDependencies:

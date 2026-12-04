@@ -27,6 +27,10 @@ jest.mock('~/hooks/useOrganizationInfos', () => ({
   useOrganizationInfos: () => ({ hasFeatureFlag: () => false }),
 }))
 
+jest.mock('~/hooks/useSandbox', () => ({
+  useSandbox: () => ({ isSandbox: false, productionPath: null }),
+}))
+
 jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({ translate: (key: string) => key }),
 }))

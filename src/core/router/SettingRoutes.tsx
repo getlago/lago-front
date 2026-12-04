@@ -343,14 +343,12 @@ export const settingRoutes: CustomRouteObject[] = [
         private: true,
         element: <AgentStorefrontIntegrations />,
         permissions: ['organizationIntegrationsView'],
-        featureFlag: FeatureFlagEnum.AgentStorefront,
       },
       {
         path: AGENT_STOREFRONT_INTEGRATION_DETAILS_ROUTE,
         private: true,
         element: <AgentStorefrontIntegrationDetails />,
         permissions: ['organizationIntegrationsView'],
-        featureFlag: FeatureFlagEnum.AgentStorefront,
       },
 
       {

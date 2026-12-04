@@ -29,6 +29,7 @@ import {
   useGetCreditNoteForDetailsOverviewQuery,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useCanDownloadEinvoiceXml } from '~/hooks/useCanDownloadEinvoiceXml'
 import { usePermissions } from '~/hooks/usePermissions'
 import { SectionHeader } from '~/styles/customer'
 import { MenuPopper } from '~/styles/designSystem/PopperComponents'
@@ -87,6 +88,7 @@ export const CreditNoteDetailsOverview: FC<CreditNoteDetailsOverviewProps> = ({
   const { customerId, creditNoteId } = useParams()
   const { translate } = useInternationalization()
   const { hasPermissions } = usePermissions()
+  const canDownloadEinvoiceXml = useCanDownloadEinvoiceXml()
 
   const { data, loading, error } = useGetCreditNoteForDetailsOverviewQuery({
     variables: { id: creditNoteId as string },
@@ -105,7 +107,10 @@ export const CreditNoteDetailsOverview: FC<CreditNoteDetailsOverviewProps> = ({
   const canDownloadCreditNote =
     !hasError && !loading && hasPermissions(['creditNotesView']) && !disablePdfGeneration
 
-  const canDownloadXmlFile = creditNote?.billingEntity.einvoicing || !!creditNote?.xmlUrl
+  const canDownloadXmlFile = canDownloadEinvoiceXml({
+    einvoicing: creditNote?.billingEntity.einvoicing,
+    xmlUrl: creditNote?.xmlUrl,
+  })
 
   return (
     <div>

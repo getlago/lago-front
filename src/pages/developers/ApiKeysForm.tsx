@@ -76,7 +76,7 @@ const PERMISSION_RESOURCES: Record<
   },
   [ApiKeysPermissionsEnum.Alert]: {
     translationKey: 'text_17465238490269pahbvl3s2m',
-    availability: 'withoutProductCatalog',
+    availability: 'all',
   },
   [ApiKeysPermissionsEnum.Analytic]: {
     translationKey: 'text_6553885df387fd0097fd7384',

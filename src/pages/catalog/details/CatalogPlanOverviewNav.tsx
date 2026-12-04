@@ -24,6 +24,7 @@ type CatalogPlanOverviewNavItem = {
 type CatalogPlanOverviewNavProps = {
   catalogPlanId: string
   activeSection: CatalogPlanOverviewSectionsEnum
+  metadataCount?: number
   rateCardsCount?: number
   loading?: boolean
 }
@@ -31,6 +32,7 @@ type CatalogPlanOverviewNavProps = {
 export const CatalogPlanOverviewNav = ({
   catalogPlanId,
   activeSection,
+  metadataCount,
   rateCardsCount,
   loading = false,
 }: CatalogPlanOverviewNavProps): JSX.Element => {
@@ -49,6 +51,13 @@ export const CatalogPlanOverviewNav = ({
       icon: 'file',
       labelKey: 'text_1789030049529z30uq3e7z48',
       hasCount: false,
+    },
+    {
+      section: CatalogPlanOverviewSectionsEnum.metadata,
+      icon: 'brackets',
+      labelKey: 'text_63fcc3218d35b9377840f59b',
+      hasCount: true,
+      count: metadataCount,
     },
     {
       section: CatalogPlanOverviewSectionsEnum.rateCards,
