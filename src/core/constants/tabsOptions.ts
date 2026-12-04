@@ -49,6 +49,12 @@ export enum GovernanceSettingsTabsOptionsEnum {
   flat = 'flat',
 }
 
+export enum BillingSettingsTabsOptionsEnum {
+  plan = 'plan',
+  usage = 'usage',
+  settings = 'settings',
+}
+
 export enum IntegrationsTabsOptionsEnum {
   Lago = 'lago',
   Community = 'community',
