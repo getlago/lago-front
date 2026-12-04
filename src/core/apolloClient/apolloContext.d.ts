@@ -18,5 +18,6 @@ declare module '@apollo/client' {
     /** Silences only the errors carrying one of these codes in `extensions.details`. */
     silentErrorDetails?: string[]
     silentErrorDetailsAllMatch?: string[]
+    attempts?: number
   }
 }
