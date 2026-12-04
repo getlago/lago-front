@@ -236,7 +236,7 @@ export const useFeatureDrawer = (): UseFeatureDrawerReturn => {
     resetCreateMore()
     resetForm(feature)
 
-    drawer.open({
+    void drawer.open({
       title: translate(feature ? 'text_1796409226840xs8zn0l7ce3' : 'text_1752693359315fi592i0bpyz'),
       form: { id: FEATURE_DRAWER_FORM_ID, submit: form.handleSubmit },
       closeOnSubmitSuccess: false,
