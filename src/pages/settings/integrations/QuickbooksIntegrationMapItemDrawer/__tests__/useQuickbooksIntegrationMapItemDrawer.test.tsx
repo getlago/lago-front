@@ -16,6 +16,25 @@ jest.mock('~/components/form/ComboBox/ComboBox', () => {
   return { ComboBox: (props: ComboBoxProps) => <ComboBox {...props} virtualized={false} /> }
 })
 
+const mockAddToast = jest.fn()
+
+jest.mock('~/core/apolloClient', () => ({
+  ...jest.requireActual('~/core/apolloClient'),
+  addToast: (...args: unknown[]) => mockAddToast(...args),
+}))
+
+const mockSubmitMappings = jest.fn()
+
+jest.mock('~/pages/settings/integrations/IntegrationMapItemDrawer', () => {
+  const actual = jest.requireActual('~/pages/settings/integrations/IntegrationMapItemDrawer')
+
+  return {
+    ...actual,
+    submitIntegrationMapItemMappings: (...args: unknown[]) =>
+      mockSubmitMappings(...args) ?? actual.submitIntegrationMapItemMappings(...args),
+  }
+})
+
 const mockOpen = jest.fn()
 const mockClose = jest.fn()
 
@@ -235,6 +254,51 @@ describe('useQuickbooksIntegrationMapItemDrawer', () => {
         expect(mockCreateMapping.mock.calls[0][0].variables.input).not.toHaveProperty(
           'externalAccountCode',
         )
+      })
+    })
+  })
+
+  describe('GIVEN QuickBooks refuses the tax code of a billing entity', () => {
+    const refusal = (billingEntityKey: string) => ({
+      success: false,
+      itemMappings: DRAWER_PROPS.itemMappings,
+      errorsPerBillingEntity: {
+        [billingEntityKey]: [
+          {
+            message: 'Unprocessable Entity',
+            extensions: { details: { externalId: ['tax_code_not_found'] } },
+          },
+        ],
+      },
+    })
+
+    describe('WHEN its field is not on screen', () => {
+      it('THEN should show the refusal as a danger toast and keep the drawer open', async () => {
+        mockSubmitMappings.mockResolvedValueOnce(refusal('billing-entity-2'))
+        const { payload } = await openDrawerAndRenderBody()
+
+        await submit(payload)
+
+        expect(mockAddToast).toHaveBeenCalledWith(
+          expect.objectContaining({
+            severity: 'danger',
+            message:
+              'This tax code is no longer in QuickBooks. Refresh the list and pick another one.',
+          }),
+        )
+        expect(mockClose).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN its field is on screen', () => {
+      it('THEN should show the error on the field without a toast', async () => {
+        mockSubmitMappings.mockResolvedValueOnce(refusal('default'))
+        const { payload } = await openDrawerAndRenderBody()
+
+        await submit(payload)
+
+        expect(mockAddToast).not.toHaveBeenCalled()
+        expect(mockClose).not.toHaveBeenCalled()
       })
     })
   })

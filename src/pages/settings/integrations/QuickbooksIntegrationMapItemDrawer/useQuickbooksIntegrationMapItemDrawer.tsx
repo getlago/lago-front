@@ -106,6 +106,19 @@ export const useQuickbooksIntegrationMapItemDrawer =
           if (Object.keys(fieldErrors).length) {
             formApi.setErrorMap({ onDynamic: { fields: fieldErrors } })
             scrollToFirstInputError(QUICKBOOKS_INTEGRATION_MAP_ITEM_FORM_ID, fieldErrors)
+
+            // `setErrorMap` only reaches mounted fields: a billing entity whose tab is not on screen would
+            // fail silently, so its refusal is shown as a toast instead.
+            const mountedFields = Object.entries(formApi.fieldInfo)
+              .filter(([, info]) => info?.instance)
+              .map(([name]) => name)
+            const hiddenError = Object.entries(fieldErrors).find(
+              ([name]) => !mountedFields.includes(name),
+            )
+
+            if (hiddenError) {
+              addToast({ message: translate(hiddenError[1].message), severity: 'danger' })
+            }
           }
 
           return
