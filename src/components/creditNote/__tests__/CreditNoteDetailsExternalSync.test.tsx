@@ -28,7 +28,8 @@ const mockIntegrationsQuery = jest.fn()
 jest.mock('~/generated/graphql', () => ({
   ...jest.requireActual('~/generated/graphql'),
   useGetCreditNoteForDetailsExternalSyncQuery: () => mockCreditNoteQuery(),
-  useGetIntegrationsListForCreditNoteDetailsExternalSyncQuery: () => mockIntegrationsQuery(),
+  useGetIntegrationsListForCreditNoteDetailsExternalSyncQuery: (options: unknown) =>
+    mockIntegrationsQuery(options),
 }))
 
 const AVALARA_INTEGRATION_ID = 'avalara-integration-1'
@@ -157,6 +158,16 @@ describe('CreditNoteDetailsExternalSync', () => {
           `https://app.qbo.intuit.com/app/creditmemo?txnId=${CREDIT_MEMO_ID}`,
         )
         expect(screen.getByText('text_1796316868189t3y4hdwme03')).toBeInTheDocument()
+      })
+
+      it('THEN should load the integrations list, which the link needs', () => {
+        mockAccountingSync({ integrationCustomers: [QUICKBOOKS_LINK] })
+
+        renderAndGetLink()
+
+        expect(mockIntegrationsQuery).toHaveBeenLastCalledWith(
+          expect.objectContaining({ skip: false }),
+        )
       })
 
       it('THEN should link to the sandbox credit memo for a sandbox connection', () => {
