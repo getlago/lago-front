@@ -1,6 +1,6 @@
 import { MainHeaderDropdownAction, MainHeaderDropdownItem } from '~/components/MainHeader/types'
 import { COPY_TO_PRODUCTION_ACTION_TEST_ID } from '~/components/sandbox/useCopyToProduction'
-import { CopyToProductionItemTypeEnum } from '~/generated/graphql'
+import { CopyToProductionItemTypeEnum, FeatureFlagEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
 import FeatureDetails from '../FeatureDetails'
@@ -9,6 +9,20 @@ const mockMainHeaderConfigure = jest.fn()
 const mockHasPermissions = jest.fn()
 const mockIsPremium = jest.fn()
 const mockUseGetFeatureForDetailsQuery = jest.fn()
+const mockHasFeatureFlag = jest.fn()
+const mockOpenFeatureDrawer = jest.fn()
+
+jest.mock('~/hooks/useOrganizationInfos', () => ({
+  useOrganizationInfos: () => ({ hasFeatureFlag: mockHasFeatureFlag }),
+}))
+
+jest.mock('~/components/features/featuresV2/useFeatureDrawer', () => ({
+  useFeatureDrawer: () => ({ openDrawer: mockOpenFeatureDrawer }),
+}))
+
+jest.mock('~/components/features/featuresV2/FeatureOverviewSectionV2', () => ({
+  FeatureOverviewSectionV2: () => null,
+}))
 
 jest.mock('~/components/MainHeader/MainHeader', () => ({
   MainHeader: {
@@ -82,12 +96,14 @@ describe('FeatureDetails', () => {
 
     useParamsMock.mockReturnValue({ featureId: 'feat-123' })
     mockIsPremium.mockReturnValue(true)
+    mockHasFeatureFlag.mockReturnValue(false)
     mockUseGetFeatureForDetailsQuery.mockReturnValue({
       data: {
         feature: {
           id: 'feat-123',
           name: 'Test Feature',
           code: 'test-feature',
+          description: 'A description',
         },
       },
       loading: false,
@@ -282,6 +298,37 @@ describe('FeatureDetails', () => {
       render(<FeatureDetails />)
 
       expect(getMoveItem()?.hidden).toBe(true)
+    })
+  })
+
+  describe('GIVEN Product Catalog is enabled', () => {
+    beforeEach(() => {
+      mockHasFeatureFlag.mockImplementation(
+        (flag: string) => flag === FeatureFlagEnum.ProductCatalog,
+      )
+      mockHasPermissions.mockReturnValue(true)
+    })
+
+    it('THEN the Edit action opens the drawer instead of navigating', () => {
+      render(<FeatureDetails />)
+
+      const actions = mockMainHeaderConfigure.mock.calls[0]?.[0]?.actions
+        ?.items as MainHeaderDropdownAction[]
+      const editItem = actions[0]?.items[0]
+      const closePopper = jest.fn()
+
+      editItem?.onClick(closePopper)
+
+      expect(mockOpenFeatureDrawer).toHaveBeenCalledWith({
+        feature: expect.objectContaining({ id: 'feat-123' }),
+      })
+      expect(closePopper).toHaveBeenCalled()
+    })
+
+    it('THEN the snapshotKey includes the description so a description-only edit is not stale', () => {
+      render(<FeatureDetails />)
+
+      expect(mockMainHeaderConfigure.mock.calls[0]?.[0]?.snapshotKey).toBe('A description')
     })
   })
 })

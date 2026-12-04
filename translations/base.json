@@ -5795,5 +5795,9 @@
   "text_17961382103185ykhpl079gc": "A sandbox runs on test networks only. Real payments run in production",
   "text_1796047506370tgiinbudj9w": "Test mode:",
   "text_1796047506370z66jvkajfhj": "this portal shows sandbox data only. Invoices and payments here are not valid or compliant.",
-  "text_17963047370204u72f66oa7w": "Sandboxes don't generate e-invoices, so e-invoicing can't be turned on. Turn it on in your production account."
+  "text_17963047370204u72f66oa7w": "Sandboxes don't generate e-invoices, so e-invoicing can't be turned on. Turn it on in your production account.",
+  "text_1796409226840it07h9ph19h": "A feature defines granular access privileges and can be added to plans or contracts to unlock specific functionalities.",
+  "text_1796409226840xs8zn0l7ce3": "Edit feature",
+  "text_17964092268402v6fcv5tt7r": "Feature <a data-text=\"{{featureName}}\" href=\"{{featureUrl}}\">-</a> successfully created",
+  "text_179640945105641z8uv6s9li": "# privileges"
 }
