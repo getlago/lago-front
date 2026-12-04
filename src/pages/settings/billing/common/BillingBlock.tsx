@@ -2,7 +2,7 @@ import { ReactNode } from 'react'
 
 import { Alert } from '~/components/designSystem/Alert'
 import { Skeleton } from '~/components/designSystem/Skeleton'
-import { SettingsListItem, SettingsListItemHeader } from '~/components/layouts/Settings'
+import { SettingsListItemHeader } from '~/components/layouts/Settings'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
 export const BILLING_BLOCK_ERROR_TEST_ID = 'billing-block-error'
@@ -17,7 +17,6 @@ type BillingBlockProps<T> = {
   title: string
   description?: string
   action?: JSX.Element
-  // Between the header and the content, kept through every state (a search input keeps its value).
   toolbar?: ReactNode
   query: BillingBlockQuery<T>
   isEmpty: (data: T) => boolean
@@ -27,8 +26,6 @@ type BillingBlockProps<T> = {
   'data-test'?: string
 }
 
-// One frame per block: each block loads, fails and retries on its own, so one failing
-// billing-accounts endpoint never blanks the page.
 export const BillingBlock = <T,>({
   title,
   description,
@@ -77,12 +74,12 @@ export const BillingBlock = <T,>({
   }
 
   return (
-    <SettingsListItem data-test={dataTest}>
+    <div className="flex flex-col gap-4" data-test={dataTest}>
       <SettingsListItemHeader label={title} sublabel={description} action={action} />
 
       {toolbar}
 
       {renderContent()}
-    </SettingsListItem>
+    </div>
   )
 }

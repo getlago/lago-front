@@ -16,7 +16,6 @@ import {
 } from './types'
 import { BillingQueryResult, useBillingQuery } from './useBillingQuery'
 
-// `null`: the organization has no contract yet, which the block shows as its empty state.
 export const useBillingContract = (): BillingQueryResult<BillingContract | null> =>
   useBillingQuery(getBillingContract)
 

@@ -34,7 +34,6 @@ type UsageLinesTableProps =
 
 const UsageLinesTable = (props: UsageLinesTableProps): JSX.Element => {
   const { translate } = useInternationalization()
-  // Lines have no id: the endpoint's order is kept, so the index identifies a row.
   const rows: UsageLineRow[] = props.isLoading
     ? []
     : props.lines.map((line, index) => ({
@@ -167,7 +166,6 @@ export const UsageCurrentUsageBlock = (): JSX.Element => {
         </Button>
       }
       query={usage}
-      // The currency is null only without a contract, which also has no line.
       isEmpty={(data) => data.lines.length === 0 || data.currency === null}
       emptyState={
         <BillingEmptyState

@@ -42,8 +42,6 @@ type BillingInterval = BillingPlanProduct['billingInterval']
 
 const isZero = (value: string): boolean => Number(value) === 0
 
-// Never rounds: a whole amount reads "$0", a sub-cent one keeps its digits ("$0.005"), any
-// other one shows at least the currency's precision ("$1,000.50").
 export const formatBillingPriceAmount = (amount: string, currency: CurrencyEnum): string => {
   const decimals = countBillingDecimals(amount)
   const fractionDigits = decimals === 0 ? 0 : Math.max(getCurrencyPrecision(currency), decimals)
@@ -61,7 +59,6 @@ const formatDecimal = (value: string): string =>
     maximumFractionDigits: countBillingDecimals(value),
   })
 
-// Compact but exact: "5M", "1.5K", "1.234567M".
 const formatTierBound = (value: string): string =>
   Number(value).toLocaleString('en-US', {
     notation: 'compact',
@@ -120,8 +117,6 @@ const formatGraduatedTier = (
   return isFirstTier ? text : translate(NEXT_TIER_KEY, { price: text })
 }
 
-// Builds the price from the structured fields the plan endpoint returns: the page never shows
-// a price text written by the backend, nor computes with the amounts.
 export const formatBillingPrice = (
   { price, unit, billingInterval }: Pick<BillingPlanProduct, 'price' | 'unit' | 'billingInterval'>,
   translate: TranslateFunc,

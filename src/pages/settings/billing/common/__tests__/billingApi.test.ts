@@ -204,7 +204,6 @@ describe('billingApi', () => {
                 },
                 {
                   name: 'Events',
-                  // An unknown unit falls back to the generic noun.
                   unit: null,
                   price: {
                     rateModel: 'graduated',

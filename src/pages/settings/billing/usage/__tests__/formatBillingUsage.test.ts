@@ -6,7 +6,6 @@ import { TranslateFunc } from '~/hooks/core/useInternationalization'
 import { BillingUsageLine } from '../../common/types'
 import { formatBillingUsagePeriod, formatBillingUsageQuantity } from '../formatBillingUsage'
 
-// The real English copy, so each expectation reads as the page shows it.
 let translate: TranslateFunc
 
 const initialDefaultZone = Settings.defaultZone

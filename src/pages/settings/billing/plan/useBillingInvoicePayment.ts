@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { addToast } from '~/core/apolloClient'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
@@ -6,6 +8,7 @@ import {
   createBillingInvoicePaymentUrl,
   getBillingAccountsErrorCode,
 } from '../common/billingApi'
+import { openStripeCheckout } from '../common/openStripeCheckout'
 import { BillingInvoice } from '../common/types'
 
 const INVOICE_NOT_PAYABLE_TOAST_KEY = 'text_17964039123882dyaof2svhl'
@@ -20,24 +23,30 @@ const RETRYABLE_PAYMENT_CODES: ReadonlyArray<string | null> = [
 export const isBillingInvoicePayable = ({ paymentStatus }: BillingInvoice): boolean =>
   paymentStatus === 'unpaid' || paymentStatus === 'overdue'
 
-// Pay invoice leaves for Stripe Checkout in the same tab. `onNotPayable` reloads the list when the
-// invoice turns out to be paid already.
 export const useBillingInvoicePayment = ({
   onNotPayable,
 }: {
   onNotPayable: () => void
-}): { payInvoice: (invoice: BillingInvoice) => Promise<void> } => {
+}): {
+  payInvoice: (invoice: BillingInvoice) => Promise<void>
+  isPayingInvoice: (invoiceId: string) => boolean
+} => {
   const { organization } = useOrganizationInfos()
   const organizationId = organization?.id
+  const [payingInvoiceId, setPayingInvoiceId] = useState<string | null>(null)
 
   const payInvoice = async ({ lagoId }: BillingInvoice): Promise<void> => {
-    if (!organizationId) return
+    if (payingInvoiceId || !organizationId) return
+
+    setPayingInvoiceId(lagoId)
 
     let paymentUrl: string
 
     try {
       paymentUrl = await createBillingInvoicePaymentUrl(organizationId, lagoId)
     } catch (error) {
+      setPayingInvoiceId(null)
+
       const code = getBillingAccountsErrorCode(error)
 
       if (code === BillingAccountsErrorCode.invoiceNotPayable) {
@@ -57,8 +66,10 @@ export const useBillingInvoicePayment = ({
       return
     }
 
-    window.location.assign(paymentUrl)
+    openStripeCheckout(paymentUrl)
   }
 
-  return { payInvoice }
+  const isPayingInvoice = (invoiceId: string): boolean => payingInvoiceId === invoiceId
+
+  return { payInvoice, isPayingInvoice }
 }

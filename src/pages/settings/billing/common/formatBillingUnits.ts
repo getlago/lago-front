@@ -11,7 +11,6 @@ const UNIT_NOUN_KEY: Record<Exclude<BillingUsageUnit, 'usd'>, string> = {
   event: 'text_17936131674161z4bfd6cpig',
 }
 
-// Significant decimals of a decimal string: "1000.50" has 1, "2.0" none.
 export const countBillingDecimals = (value: string): number =>
   Math.min((value.split('.')[1] ?? '').replace(/0+$/, '').length, MAX_BILLING_FRACTION_DIGITS)
 

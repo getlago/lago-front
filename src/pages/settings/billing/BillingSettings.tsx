@@ -46,7 +46,6 @@ const BillingSettingsTabs = (): JSX.Element => {
     [translate],
   )
 
-  // The root route and an unknown tab open the Plan tab.
   useEffect(() => {
     if (isBillingTab(currentTab)) return
 

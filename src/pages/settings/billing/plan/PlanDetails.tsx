@@ -17,8 +17,6 @@ export const BILLING_PLAN_DETAILS_CONTRACT_ERROR_TEST_ID = 'billing-plan-details
 export const BILLING_PLAN_DETAILS_CONTRACT_RETRY_BUTTON_TEST_ID =
   'billing-plan-details-contract-retry-button'
 
-// The header reads the contract and the Prices block reads the plan: each one fails and retries
-// on its own.
 const PlanDetails = (): JSX.Element => {
   const { translate } = useInternationalization()
   const contract = useBillingContract()

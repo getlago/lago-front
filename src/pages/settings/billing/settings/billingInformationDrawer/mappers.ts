@@ -17,7 +17,6 @@ export const mapFromApiToForm = (
   country: information.country,
 })
 
-// Blank fields stay blank here: `updateBillingInformation` sends them as null.
 export const mapFromFormToApi = (values: BillingInformationFormValues): BillingInformation => ({
   name: values.name,
   legalName: values.legalName,

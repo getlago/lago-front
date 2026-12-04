@@ -2,7 +2,6 @@ import { z } from 'zod'
 
 import { CountryCode } from '~/generated/graphql'
 
-// No field is required: billing-accounts accepts a blank name and email, and checks the rest itself.
 export const billingInformationValidationSchema = z.object({
   name: z.string(),
   legalName: z.string(),

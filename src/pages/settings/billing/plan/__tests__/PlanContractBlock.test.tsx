@@ -61,7 +61,6 @@ describe('PlanContractBlock', () => {
       expect(within(row).getByTestId(BILLING_PLAN_CONTRACT_STATUS_TEST_ID)).toHaveTextContent(
         'Active',
       )
-      // Status, then plan name, then start date: no end date follows.
       expect(row).toHaveTextContent(/^ActiveLago CloudSep 11, 2026$/)
     })
 
@@ -75,7 +74,6 @@ describe('PlanContractBlock', () => {
 
       expect(viewDetails).toHaveTextContent('View plan details')
       expect(link).toHaveAttribute('href', BILLING_PLAN_DETAILS_ROUTE)
-      // The menu lists its items side by side: the link is its only one.
       expect(link?.parentElement?.children).toHaveLength(1)
     })
   })

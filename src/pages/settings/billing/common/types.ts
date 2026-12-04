@@ -17,7 +17,6 @@ export type BillingGraduatedRange = {
   flatAmount: string
 }
 
-// Amounts, rates and bounds are decimal strings: format them, never compute with them.
 export type BillingPrice =
   | { rateModel: 'standard'; currency: CurrencyEnum; amount: string }
   | { rateModel: 'percentage'; currency: CurrencyEnum; rate: string }

@@ -53,7 +53,6 @@ const walletRows = async (): Promise<HTMLElement[]> =>
 describe('UsageCreditsBlock', () => {
   beforeAll(async () => {
     await initializeTranslations()
-    // The Status chip reads its own copy, loaded after its first render otherwise.
     await preloadContextualLocale('en')
   })
 

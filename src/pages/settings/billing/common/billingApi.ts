@@ -35,7 +35,6 @@ import {
   BillingWallet,
 } from './types'
 
-// The codes the Billing page branches on. Any other failure is the block's error state.
 export const BillingAccountsErrorCode = {
   contractNotFound: 'contract_not_found',
   invalidPaginationCursor: 'invalid_pagination_cursor',
@@ -178,7 +177,6 @@ export const updateBillingInformation = async (
   return parseBody(billingInformationResponseSchema, body, 'billing information')
 }
 
-// The error codes of each field the update refused, or null when it failed for another reason.
 export const getBillingInformationFieldErrors = (
   error: unknown,
 ): BillingInformationFieldErrors | null => {

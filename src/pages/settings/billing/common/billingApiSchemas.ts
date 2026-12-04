@@ -16,12 +16,8 @@ import {
   BillingWallet,
 } from './types'
 
-// Every billing-accounts wire key of the Billing page lives here: the rest of the page reads the
-// camelCase models of `./types`.
-
 const currencySchema = z.enum(CurrencyEnum)
 
-// A unit the page does not know yet falls back to the generic noun rather than failing the block.
 const usageUnitSchema = z.enum(['unit', 'usd', 'event']).nullish().catch(null)
 
 export const contractResponseSchema = z

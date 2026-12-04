@@ -14,7 +14,6 @@ export type SelfServeRequest =
 
 export type SelfServeResponse = {
   status: number
-  // `undefined` for an empty or non-JSON 2xx body, such as a 202 or a 204
   body: unknown
 }
 

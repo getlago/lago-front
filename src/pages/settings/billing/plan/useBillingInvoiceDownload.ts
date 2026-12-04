@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { addToast } from '~/core/apolloClient'
+import {
+  SelfServeApiError,
+  SelfServeNetworkError,
+  SelfServeTimeoutError,
+} from '~/core/selfServe/client'
 import { pollUntilCondition } from '~/core/utils/pollUntilCondition'
 import { useDownloadFile } from '~/hooks/useDownloadFile'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
-import { requestBillingInvoiceDownload } from '../common/billingApi'
+import { BillingAccountsErrorCode, requestBillingInvoiceDownload } from '../common/billingApi'
 import { BillingInvoice, BillingInvoiceDownload } from '../common/types'
 
 export const INVOICE_DOWNLOAD_POLL_INTERVAL_MS = 2_000
@@ -13,10 +18,11 @@ export const INVOICE_DOWNLOAD_POLL_ATTEMPTS = 15
 
 const INVOICE_READY_TOAST_KEY = 'text_1796403912388putokjcp85g'
 
-type BillingInvoiceDownloads = Record<string, BillingInvoiceDownload>
+type BillingInvoiceDownloads = Record<string, BillingInvoiceDownload | { status: 'requesting' }>
 
 export type UseBillingInvoiceDownload = {
   downloadInvoice: (invoice: BillingInvoice) => Promise<void>
+  isRequestingInvoice: (invoiceId: string) => boolean
   isGeneratingInvoice: (invoiceId: string) => boolean
 }
 
@@ -26,9 +32,46 @@ const withoutInvoice = (
 ): BillingInvoiceDownloads =>
   Object.fromEntries(Object.entries(downloads).filter(([id]) => id !== invoiceId))
 
-// A 202 means the billing org is still generating the PDF, so the row polls until it is ready.
-// A tab opened when the poll ends would be blocked as a pop-up: the URL waits on the row for the
-// next click on Download invoice.
+const isTransientDownloadError = (error: unknown): boolean => {
+  if (error instanceof SelfServeTimeoutError || error instanceof SelfServeNetworkError) return true
+
+  return (
+    error instanceof SelfServeApiError &&
+    (error.status >= 500 || error.code === BillingAccountsErrorCode.thirdPartyError)
+  )
+}
+
+const retryTransientDownloadError = (error: unknown): null => {
+  if (isTransientDownloadError(error)) return null
+
+  throw error
+}
+
+const waitForPdf = async (
+  organizationId: string,
+  invoiceId: string,
+  signal: AbortSignal,
+): Promise<BillingInvoiceDownload | null> => {
+  try {
+    const { data } = await pollUntilCondition(
+      () =>
+        requestBillingInvoiceDownload(organizationId, invoiceId).catch(retryTransientDownloadError),
+      (download) => download?.status === 'ready',
+      {
+        maxAttempts: INVOICE_DOWNLOAD_POLL_ATTEMPTS,
+        pollInterval: INVOICE_DOWNLOAD_POLL_INTERVAL_MS,
+        signal,
+      },
+    )
+
+    return data
+  } catch {
+    return null
+  }
+}
+
+// A tab opened when the poll ends would be blocked as a pop-up: the PDF URL waits on the row for
+// the next click on Download invoice.
 export const useBillingInvoiceDownload = (): UseBillingInvoiceDownload => {
   const { organization } = useOrganizationInfos()
   const organizationId = organization?.id
@@ -42,7 +85,6 @@ export const useBillingInvoiceDownload = (): UseBillingInvoiceDownload => {
     return () => polls.forEach((poll) => poll.abort())
   }, [])
 
-  // Without a URL, `handleDownloadFile` shows the app's download error toast.
   const showDownloadError = (): void => handleDownloadFile(null)
 
   const pollForPdf = async (currentOrganizationId: string, invoiceId: string): Promise<void> => {
@@ -50,23 +92,14 @@ export const useBillingInvoiceDownload = (): UseBillingInvoiceDownload => {
 
     pollsRef.current.add(poll)
 
-    const { data } = await pollUntilCondition(
-      // A failed read does not stop the poll: the next attempt may succeed.
-      () => requestBillingInvoiceDownload(currentOrganizationId, invoiceId).catch(() => null),
-      (download) => download?.status === 'ready',
-      {
-        maxAttempts: INVOICE_DOWNLOAD_POLL_ATTEMPTS,
-        pollInterval: INVOICE_DOWNLOAD_POLL_INTERVAL_MS,
-        signal: poll.signal,
-      },
-    )
+    const download = await waitForPdf(currentOrganizationId, invoiceId, poll.signal)
 
     pollsRef.current.delete(poll)
 
     if (poll.signal.aborted) return
 
-    if (data?.status === 'ready') {
-      setDownloads((current) => ({ ...current, [invoiceId]: data }))
+    if (download?.status === 'ready') {
+      setDownloads((current) => ({ ...current, [invoiceId]: download }))
       addToast({ severity: 'info', translateKey: INVOICE_READY_TOAST_KEY })
 
       return
@@ -85,19 +118,21 @@ export const useBillingInvoiceDownload = (): UseBillingInvoiceDownload => {
       return
     }
 
-    if (known?.status === 'generating' || !organizationId) return
+    if (known || !organizationId) return
+
+    setDownloads((current) => ({ ...current, [lagoId]: { status: 'requesting' } }))
 
     let download: BillingInvoiceDownload
 
     try {
       download = await requestBillingInvoiceDownload(organizationId, lagoId)
     } catch {
+      setDownloads((current) => withoutInvoice(current, lagoId))
       showDownloadError()
 
       return
     }
 
-    // A ready URL stays on the row too: a second click opens it without a new request.
     setDownloads((current) => ({ ...current, [lagoId]: download }))
 
     if (download.status === 'ready') {
@@ -106,12 +141,14 @@ export const useBillingInvoiceDownload = (): UseBillingInvoiceDownload => {
       return
     }
 
-    // Not awaited: the row menu closes while the poll runs.
     void pollForPdf(organizationId, lagoId)
   }
+
+  const isRequestingInvoice = (invoiceId: string): boolean =>
+    downloads[invoiceId]?.status === 'requesting'
 
   const isGeneratingInvoice = (invoiceId: string): boolean =>
     downloads[invoiceId]?.status === 'generating'
 
-  return { downloadInvoice, isGeneratingInvoice }
+  return { downloadInvoice, isRequestingInvoice, isGeneratingInvoice }
 }
