@@ -10,15 +10,17 @@ import {
   buildAnrokCreditNoteUrl,
   buildAvalaraObjectId,
   buildNetsuiteCreditNoteUrl,
+  buildQuickbooksCreditMemoUrl,
   buildXeroCreditNoteUrl,
 } from '~/core/constants/externalUrls'
 import { Link } from '~/core/router'
 import { isProductionAppEnv } from '~/core/utils/appEnv'
-import { getConnectedIntegration } from '~/core/utils/integrations'
+import { getConnectedIntegration, getQuickbooksOnlyIntegrationId } from '~/core/utils/integrations'
 import {
   AnrokIntegration,
   AvalaraIntegration,
   NetsuiteIntegration,
+  QuickbooksIntegration,
   useGetCreditNoteForDetailsExternalSyncQuery,
   useGetIntegrationsListForCreditNoteDetailsExternalSyncQuery,
   XeroIntegration,
@@ -45,6 +47,12 @@ gql`
     xeroCustomer {
       id
       integrationId
+    }
+    integrationCustomers {
+      ... on QuickbooksCustomer {
+        id
+        integrationId
+      }
     }
   }
 
@@ -82,6 +90,11 @@ gql`
         ... on XeroIntegration {
           __typename
           id
+        }
+        ... on QuickbooksIntegration {
+          __typename
+          id
+          sandbox
         }
       }
     }
@@ -149,11 +162,14 @@ export const CreditNoteDetailsExternalSync: FC<CreditNoteDetailsExternalSyncProp
   const creditNote = data?.creditNote
   const customer = creditNote?.customer
 
+  const quickbooksIntegrationId = getQuickbooksOnlyIntegrationId(customer)
+
   const hasCustomerIntegration =
     customer?.anrokCustomer?.integrationId ||
     customer?.avalaraCustomer?.id ||
     customer?.netsuiteCustomer?.integrationId ||
-    customer?.xeroCustomer?.integrationId
+    customer?.xeroCustomer?.integrationId ||
+    quickbooksIntegrationId
 
   const { data: integrationsData } = useGetIntegrationsListForCreditNoteDetailsExternalSyncQuery({
     variables: { limit: 1000 },
@@ -178,6 +194,12 @@ export const CreditNoteDetailsExternalSync: FC<CreditNoteDetailsExternalSyncProp
     customer?.xeroCustomer?.integrationId,
   )
 
+  const connectedQuickbooksIntegration = getConnectedIntegration<QuickbooksIntegration>(
+    integrationsData?.integrations?.collection,
+    'QuickbooksIntegration',
+    quickbooksIntegrationId,
+  )
+
   const connectedAvalaraIntegration = getConnectedIntegration<AvalaraIntegration>(
     integrationsData?.integrations?.collection,
     'AvalaraIntegration',
@@ -193,6 +215,7 @@ export const CreditNoteDetailsExternalSync: FC<CreditNoteDetailsExternalSyncProp
       !!connectedXeroIntegration &&
       !!customer?.xeroCustomer?.integrationId &&
       !!creditNote?.externalIntegrationId,
+    quickbooks: !!connectedQuickbooksIntegration && !!creditNote?.externalIntegrationId,
     anrok:
       !!connectedAnrokIntegration &&
       !!customer?.anrokCustomer?.integrationId &&
@@ -222,6 +245,16 @@ export const CreditNoteDetailsExternalSync: FC<CreditNoteDetailsExternalSyncProp
         <OverviewLine
           title={translate('text_66911ce41415f40090d053ce')}
           link={buildXeroCreditNoteUrl(creditNote?.externalIntegrationId)}
+          id={creditNote?.externalIntegrationId ?? ''}
+        />
+      )}
+      {hasIntegration.quickbooks && (
+        <OverviewLine
+          title={translate('text_1796316868189t3y4hdwme03')}
+          link={buildQuickbooksCreditMemoUrl(
+            creditNote?.externalIntegrationId,
+            connectedQuickbooksIntegration?.sandbox,
+          )}
           id={creditNote?.externalIntegrationId ?? ''}
         />
       )}
