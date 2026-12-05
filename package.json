@@ -70,7 +70,7 @@
     "@trivago/prettier-plugin-sort-imports": "catalog:",
     "@types/apollo-upload-client": "17.0.5",
     "@types/jest": "catalog:",
-    "@types/lodash": "4.17.26",
+    "@types/lodash": "4.17.28",
     "@types/luxon": "3.7.6",
     "@types/node": "24.19.4",
     "@types/prismjs": "1.26.6",
