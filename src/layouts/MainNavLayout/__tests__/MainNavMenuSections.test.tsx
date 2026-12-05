@@ -177,7 +177,6 @@ describe('MainNavMenuSections', () => {
 
     it.each([
       ['legacy Plans', PLANS_ROUTE],
-      ['Features', FEATURES_ROUTE],
       ['Add-ons', ADD_ONS_ROUTE],
       ['Coupons', COUPONS_ROUTE],
     ])('hides %s when Product Catalog is enabled', (_, route) => {
@@ -185,6 +184,13 @@ describe('MainNavMenuSections', () => {
       render(<MainNavMenuSections {...defaultProps} />)
 
       expect(document.querySelector(`a[href="${route}"]`)).not.toBeInTheDocument()
+    })
+
+    it('shows Features when Product Catalog is enabled', () => {
+      mockHasFeatureFlag.mockImplementation((flag) => flag === FeatureFlagEnum.ProductCatalog)
+      render(<MainNavMenuSections {...defaultProps} />)
+
+      expect(document.querySelector(`a[href="${FEATURES_ROUTE}"]`)).toBeInTheDocument()
     })
 
     it.each([
