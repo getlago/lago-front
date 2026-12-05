@@ -14,6 +14,11 @@ import { quickbooksMappingDefaultValues } from './validationSchema'
 
 export const QUICKBOOKS_MAPPING_RELOAD_BUTTON_TEST_ID = 'quickbooks-mapping-reload-button'
 
+const FIELD_LABEL_KEYS: Partial<Record<MappingTypeEnum | MappableTypeEnum, string>> = {
+  [MappingTypeEnum.Account]: 'text_1795519180458zs30h9yzidm',
+  [MappingTypeEnum.Tax]: 'text_1796058854764kela2yv7n4m',
+}
+
 type QuickbooksIntegrationMapItemFormWrapperProps = {
   billingEntityKey: string
   items: BasicComboBoxData[]
@@ -86,8 +91,11 @@ export const QuickbooksIntegrationMapItemFormWrapper = withForm({
     )
 
     const hasListedOption = comboboxData.some(({ hidden }) => !hidden)
-    const helperText =
-      !isBusy && !hasListedOption ? translate('text_6630ec823adac97d3bf0fb4b') : undefined
+    const getHelperText = (): string | undefined => {
+      if (formType === MappingTypeEnum.Tax) return translate('text_1796058854764u9n6b4uxquh')
+
+      return !isBusy && !hasListedOption ? translate('text_6630ec823adac97d3bf0fb4b') : undefined
+    }
 
     return (
       <div className="mb-8 flex flex-row gap-3">
@@ -98,12 +106,10 @@ export const QuickbooksIntegrationMapItemFormWrapper = withForm({
                 data={comboboxData}
                 loading={isBusy}
                 label={translate(
-                  formType === MappingTypeEnum.Account
-                    ? 'text_1795519180458zs30h9yzidm'
-                    : 'text_17954348915427eym1cdesug',
+                  (formType && FIELD_LABEL_KEYS[formType]) || 'text_17954348915427eym1cdesug',
                 )}
                 placeholder={translate('text_6630e51df0a194013daea622')}
-                helperText={helperText}
+                helperText={getHelperText()}
                 searchQuery={search}
                 fetchOnMount={false}
                 PopperProps={{ displayInDialog: true }}

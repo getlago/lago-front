@@ -13,7 +13,9 @@ import {
   useGetQuickbooksIntegrationItemsQuery,
   useTriggerQuickbooksIntegrationAccountsRefetchMutation,
   useTriggerQuickbooksIntegrationItemsRefetchMutation,
+  useTriggerQuickbooksIntegrationTaxCodesRefetchMutation,
 } from '~/generated/graphql'
+import { TranslateFunc, useInternationalization } from '~/hooks/core/useInternationalization'
 
 import { toQuickbooksOption } from './toQuickbooksOption'
 
@@ -24,6 +26,7 @@ gql`
     externalName
     externalAccountCode
     itemType
+    taxRate
   }
 
   # Item fetch
@@ -67,6 +70,14 @@ gql`
       }
     }
   }
+
+  mutation triggerQuickbooksIntegrationTaxCodesRefetch($input: FetchIntegrationTaxCodesInput!) {
+    fetchIntegrationTaxCodes(input: $input) {
+      collection {
+        id
+      }
+    }
+  }
 `
 
 const ITEMS_LIMIT = 1000
@@ -88,14 +99,18 @@ export type UseQuickbooksIntegrationItemSearchReturn = {
   search: ComboBoxProps['searchQuery']
 }
 
-const getItemType = (formType: QuickbooksFormType): IntegrationItemTypeEnum =>
-  formType === MappingTypeEnum.Account
-    ? IntegrationItemTypeEnum.Account
-    : IntegrationItemTypeEnum.Standard
+const getItemType = (formType: QuickbooksFormType): IntegrationItemTypeEnum => {
+  if (formType === MappingTypeEnum.Account) return IntegrationItemTypeEnum.Account
+  if (formType === MappingTypeEnum.Tax) return IntegrationItemTypeEnum.Tax
+
+  return IntegrationItemTypeEnum.Standard
+}
 
 const toComboboxData = (
   data: GetQuickbooksIntegrationItemsQuery | undefined,
-): BasicComboBoxData[] => (data?.integrationItems?.collection || []).map(toQuickbooksOption)
+  translate: TranslateFunc,
+): BasicComboBoxData[] =>
+  (data?.integrationItems?.collection || []).map((item) => toQuickbooksOption(item, translate))
 
 // Owned by the drawer and fetched once: the form wrappers mount and unmount with the billing
 // entity tabs, so a query of theirs would re-run on every switch.
@@ -103,6 +118,7 @@ export const useQuickbooksIntegrationItems = (
   formType: QuickbooksFormType,
   integrationId: string | undefined,
 ): UseQuickbooksIntegrationItemsReturn => {
+  const { translate } = useInternationalization()
   const itemType = getItemType(formType)
 
   const { data, loading: itemsFetchLoading } = useGetQuickbooksIntegrationItemsQuery({
@@ -126,7 +142,15 @@ export const useQuickbooksIntegrationItems = (
       refetchQueries: ['getQuickbooksIntegrationItems'],
     })
 
-  const items = useMemo(() => toComboboxData(data), [data])
+  const [triggerTaxCodeRefetch, { loading: taxCodesLoading }] =
+    useTriggerQuickbooksIntegrationTaxCodesRefetchMutation({
+      ...(integrationId && {
+        variables: { input: { integrationId } },
+      }),
+      refetchQueries: ['getQuickbooksIntegrationItems'],
+    })
+
+  const items = useMemo(() => toComboboxData(data, translate), [data, translate])
 
   // The API replaces the whole catalog on each fetch, so two at once collide on its unique index.
   const isRefreshingRef = useRef(false)
@@ -136,8 +160,13 @@ export const useQuickbooksIntegrationItems = (
 
     isRefreshingRef.current = true
 
-    const trigger =
-      itemType === IntegrationItemTypeEnum.Account ? triggerAccountItemRefetch : triggerItemRefetch
+    const triggers: Record<IntegrationItemTypeEnum, () => Promise<unknown>> = {
+      [IntegrationItemTypeEnum.Account]: triggerAccountItemRefetch,
+      [IntegrationItemTypeEnum.Customer]: triggerItemRefetch,
+      [IntegrationItemTypeEnum.Standard]: triggerItemRefetch,
+      [IntegrationItemTypeEnum.Tax]: triggerTaxCodeRefetch,
+    }
+    const trigger = triggers[itemType]
 
     // The error link only toasts GraphQL errors: a network failure still rejects.
     void trigger()
@@ -147,13 +176,14 @@ export const useQuickbooksIntegrationItems = (
       .finally(() => {
         isRefreshingRef.current = false
       })
-  }, [itemType, triggerAccountItemRefetch, triggerItemRefetch])
+  }, [itemType, triggerAccountItemRefetch, triggerItemRefetch, triggerTaxCodeRefetch])
 
   return {
     items,
     // Gated on the first load: under cache-and-network a reopened drawer revalidates a cached
     // catalog, and `loading` alone would spin over the list the field is already showing.
-    isLoading: (itemsFetchLoading && !data) || refetchItemsLoading || accountItemsLoading,
+    isLoading:
+      (itemsFetchLoading && !data) || refetchItemsLoading || accountItemsLoading || taxCodesLoading,
     refresh,
   }
 }
@@ -164,6 +194,7 @@ export const useQuickbooksIntegrationItemSearch = (
   formType: QuickbooksFormType,
   integrationId: string | undefined,
 ): UseQuickbooksIntegrationItemSearchReturn => {
+  const { translate } = useInternationalization()
   const [searchResults, setSearchResults] = useState<BasicComboBoxData[] | undefined>(undefined)
   const [latestSearchTerm, setLatestSearchTerm] = useState<string | undefined>(undefined)
 
@@ -189,8 +220,8 @@ export const useQuickbooksIntegrationItemSearch = (
       return
     }
 
-    setSearchResults(toComboboxData(data))
-  }, [data, loading, variables, latestSearchTerm])
+    setSearchResults(toComboboxData(data, translate))
+  }, [data, loading, variables, latestSearchTerm, translate])
 
   const search = useCallback<
     LazyQueryExecFunction<

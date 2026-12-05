@@ -9,6 +9,7 @@ import {
   MappingTypeEnum,
   TriggerQuickbooksIntegrationAccountsRefetchDocument,
   TriggerQuickbooksIntegrationItemsRefetchDocument,
+  TriggerQuickbooksIntegrationTaxCodesRefetchDocument,
 } from '~/generated/graphql'
 import { stringifyOptionValue } from '~/pages/settings/integrations/common/stringifyOptionValue'
 import { AllTheProviders, TestMocksType } from '~/test-utils'
@@ -44,6 +45,13 @@ const buildItem = (id: string, name: string) => ({
   externalName: name,
   externalAccountCode: null,
   itemType: 'standard',
+  taxRate: null,
+})
+
+const buildTaxCode = (id: string, name: string, taxRate: number | null) => ({
+  ...buildItem(id, name),
+  itemType: 'tax',
+  taxRate,
 })
 
 const buildGetItemsMock = (
@@ -82,6 +90,16 @@ const buildItemsRefetchMock = () => ({
   },
   result: {
     data: { fetchIntegrationItems: { __typename: 'IntegrationItems', collection: [] } },
+  },
+})
+
+const buildTaxCodesRefetchMock = () => ({
+  request: {
+    query: TriggerQuickbooksIntegrationTaxCodesRefetchDocument,
+    variables: { input: { integrationId: INTEGRATION_ID } },
+  },
+  result: {
+    data: { fetchIntegrationTaxCodes: { __typename: 'IntegrationItems', collection: [] } },
   },
 })
 
@@ -436,6 +454,64 @@ describe('useQuickbooksIntegrationItems', () => {
         })
 
         await waitFor(() => expect(result.current.isLoading).toBe(true))
+        await waitFor(() => expect(result.current.isLoading).toBe(false))
+      })
+    })
+  })
+
+  describe('GIVEN a tax mapping', () => {
+    const taxCodes = [
+      buildTaxCode('1', 'Lago Tax', 0),
+      buildTaxCode('2', 'VAT', 8.5),
+      buildTaxCode('3', 'Exempt', null),
+    ]
+
+    describe('WHEN the hook mounts', () => {
+      // The mock list holds no tax code sync: one would fail the test.
+      it('THEN should list the tax codes with their rate, without syncing them', async () => {
+        const { result } = renderHook(
+          () => useQuickbooksIntegrationItems(MappingTypeEnum.Tax, INTEGRATION_ID),
+          { wrapper: createWrapper([buildGetItemsMock({ itemType: 'tax' }, taxCodes)]) },
+        )
+
+        await waitFor(() => expect(result.current.items).toHaveLength(3))
+
+        expect(
+          result.current.items.map(({ label, description, disabled }) => ({
+            label,
+            description,
+            disabled,
+          })),
+        ).toEqual([
+          { label: 'Lago Tax', description: '0% rate', disabled: false },
+          { label: 'VAT', description: '8.5% rate', disabled: true },
+          { label: 'Exempt', description: 'No rate', disabled: true },
+        ])
+      })
+    })
+
+    describe('WHEN refresh is called', () => {
+      it('THEN should sync the tax codes', async () => {
+        const syncResult = jest.fn(() => buildTaxCodesRefetchMock().result)
+
+        const { result } = renderHook(
+          () => useQuickbooksIntegrationItems(MappingTypeEnum.Tax, INTEGRATION_ID),
+          {
+            wrapper: createWrapper([
+              buildGetItemsMock({ itemType: 'tax' }, taxCodes),
+              { ...buildTaxCodesRefetchMock(), newData: syncResult },
+              buildGetItemsMock({ itemType: 'tax' }, taxCodes),
+            ]),
+          },
+        )
+
+        await waitFor(() => expect(result.current.items).toHaveLength(3))
+
+        act(() => {
+          result.current.refresh()
+        })
+
+        await waitFor(() => expect(syncResult).toHaveBeenCalledTimes(1))
         await waitFor(() => expect(result.current.isLoading).toBe(false))
       })
     })
