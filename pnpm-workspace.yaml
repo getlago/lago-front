@@ -4,7 +4,7 @@ packages:
 
 catalog:
   '@base-ui/react': 1.9.0
-  '@tanstack/react-virtual': 3.14.28
+  '@tanstack/react-virtual': 3.14.29
   '@testing-library/dom': 10.4.2
   '@testing-library/jest-dom': 8.0.0
   '@testing-library/react': 16.3.3
