@@ -131,7 +131,7 @@
     "@rails/actioncable": "8.1.401",
     "@sentry/react": "11.19.0",
     "@superset-ui/embedded-sdk": "0.4.0",
-    "@tanstack/react-form": "1.33.0",
+    "@tanstack/react-form": "1.33.6",
     "@tanstack/react-table": "9.3.1",
     "@tanstack/react-virtual": "3.14.28",
     "@tiptap/core": "3.35.0",
