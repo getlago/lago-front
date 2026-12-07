@@ -169,7 +169,7 @@ export const UsageCurrentUsageBlock = (): JSX.Element => {
         </Button>
       }
       query={usage}
-      isEmpty={(data) => data.lines.length === 0 || data.currency === null}
+      isEmpty={(data) => data.lines.length === 0}
       emptyState={
         <BillingEmptyState
           title={translate('text_17964050314547p3r95xz878')}
