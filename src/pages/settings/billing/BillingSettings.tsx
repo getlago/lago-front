@@ -1,11 +1,11 @@
-import { useEffect, useMemo } from 'react'
-import { generatePath, matchPath } from 'react-router'
+import { useMemo } from 'react'
+import { generatePath } from 'react-router'
 
 import { MainHeader } from '~/components/MainHeader/MainHeader'
 import { MainHeaderTab } from '~/components/MainHeader/types'
 import { useMainHeaderTabContent } from '~/components/MainHeader/useMainHeaderTabContent'
 import { BillingSettingsTabsOptionsEnum } from '~/core/constants/tabsOptions'
-import { BILLING_SETTINGS_TAB_ROUTE, useLocation, useNavigate } from '~/core/router'
+import { BILLING_SETTINGS_TAB_ROUTE } from '~/core/router'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
 import { BillingGate } from './common/BillingGate'
@@ -16,14 +16,8 @@ import UsageTab from './usage/UsageTab'
 const tabLink = (tab: BillingSettingsTabsOptionsEnum): string =>
   generatePath(BILLING_SETTINGS_TAB_ROUTE, { tab })
 
-const isBillingTab = (tab: string | undefined): boolean =>
-  Object.values(BillingSettingsTabsOptionsEnum).some((option) => option === tab)
-
 const BillingSettingsTabs = (): JSX.Element => {
   const { translate } = useInternationalization()
-  const navigate = useNavigate()
-  const { strippedPathname } = useLocation()
-  const currentTab = matchPath(BILLING_SETTINGS_TAB_ROUTE, strippedPathname)?.params.tab
 
   const tabs = useMemo<MainHeaderTab[]>(
     () => [
@@ -45,12 +39,6 @@ const BillingSettingsTabs = (): JSX.Element => {
     ],
     [translate],
   )
-
-  useEffect(() => {
-    if (isBillingTab(currentTab)) return
-
-    navigate(tabLink(BillingSettingsTabsOptionsEnum.plan), { replace: true })
-  }, [currentTab, navigate])
 
   const tabContent = useMainHeaderTabContent()
 
