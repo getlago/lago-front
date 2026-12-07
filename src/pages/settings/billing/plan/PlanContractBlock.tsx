@@ -17,13 +17,7 @@ export const BILLING_PLAN_VIEW_DETAILS_ACTION_TEST_ID = 'billing-plan-view-detai
 
 type ContractRow = BillingContract & { id: string }
 
-const ContractTable = ({
-  contracts,
-  isLoading = false,
-}: {
-  contracts: ContractRow[]
-  isLoading?: boolean
-}): JSX.Element => {
+const ContractTable = ({ contracts }: { contracts: ContractRow[] }): JSX.Element => {
   const { translate } = useInternationalization()
 
   return (
@@ -31,8 +25,6 @@ const ContractTable = ({
       name="billing-plan-contract"
       containerClassName="h-auto shrink-0"
       containerSize={{ default: 0 }}
-      isLoading={isLoading}
-      loadingRowCount={1}
       data={contracts}
       rowDataTestId={() => BILLING_PLAN_CONTRACT_ROW_TEST_ID}
       columns={[
@@ -100,7 +92,6 @@ export const PlanContractBlock = (): JSX.Element => {
     <BillingBlock
       title={translate('text_63d3a658c6d84a5843032145')}
       query={contract}
-      loadingState={<ContractTable contracts={[]} isLoading />}
       data-test={BILLING_PLAN_CONTRACT_BLOCK_TEST_ID}
     >
       {(data) => <ContractTable contracts={[{ id: 'contract', ...data }]} />}

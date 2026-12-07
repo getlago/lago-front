@@ -33,8 +33,6 @@ export const BILLING_INVOICE_DOWNLOAD_ACTION_TEST_ID = 'billing-invoice-download
 export const BILLING_INVOICE_PAY_ACTION_TEST_ID = 'billing-invoice-pay-action'
 export const BILLING_INVOICE_PENDING_TEST_ID = 'billing-invoice-pending'
 
-const LOADING_ROW_COUNT = 4
-
 const PAYMENT_STATUS: Record<BillingInvoicePaymentStatus, StatusProps> = {
   paid: { type: StatusType.success, label: 'pay' },
   unpaid: { type: StatusType.default, label: 'toPay' },
@@ -43,27 +41,20 @@ const PAYMENT_STATUS: Record<BillingInvoicePaymentStatus, StatusProps> = {
 
 type InvoiceRow = BillingInvoice & { id: string }
 
-type InvoicesTableProps =
-  | { isLoading: true }
-  | {
-      isLoading: false
-      invoices: BillingInvoice[]
-      renderActions: (invoice: InvoiceRow) => Array<ActionItem<InvoiceRow> | null> | ReactNode
-    }
+type InvoicesTableProps = {
+  invoices: BillingInvoice[]
+  renderActions: (invoice: InvoiceRow) => Array<ActionItem<InvoiceRow> | null> | ReactNode
+}
 
-const InvoicesTable = (props: InvoicesTableProps): JSX.Element => {
+const InvoicesTable = ({ invoices, renderActions }: InvoicesTableProps): JSX.Element => {
   const { translate } = useInternationalization()
-  const rows = props.isLoading
-    ? []
-    : props.invoices.map((invoice) => ({ ...invoice, id: invoice.lago_id }))
+  const rows = invoices.map((invoice) => ({ ...invoice, id: invoice.lago_id }))
 
   return (
     <Table
       name="billing-invoices"
       containerClassName="h-auto shrink-0"
       containerSize={{ default: 0 }}
-      isLoading={props.isLoading}
-      loadingRowCount={LOADING_ROW_COUNT}
       data={rows}
       rowDataTestId={() => BILLING_INVOICE_ROW_TEST_ID}
       columns={[
@@ -110,7 +101,7 @@ const InvoicesTable = (props: InvoicesTableProps): JSX.Element => {
           ),
         },
       ]}
-      actionColumn={props.isLoading ? undefined : props.renderActions}
+      actionColumn={renderActions}
     />
   )
 }
@@ -211,12 +202,11 @@ export const PlanInvoicesBlock = (): JSX.Element => {
       query={invoices}
       isEmpty={(data) => data.length === 0}
       emptyState={renderEmptyState()}
-      loadingState={<InvoicesTable isLoading />}
       data-test={BILLING_INVOICES_BLOCK_TEST_ID}
     >
       {(data) => (
         <div className="flex flex-col gap-4">
-          <InvoicesTable isLoading={false} invoices={data} renderActions={renderActions} />
+          <InvoicesTable invoices={data} renderActions={renderActions} />
 
           {renderPagination()}
         </div>

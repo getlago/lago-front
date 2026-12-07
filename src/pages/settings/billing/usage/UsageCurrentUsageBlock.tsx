@@ -1,5 +1,4 @@
 import { Button } from '~/components/designSystem/Button'
-import { Skeleton } from '~/components/designSystem/Skeleton'
 import { Table } from '~/components/designSystem/Table/Table'
 import { Typography } from '~/components/designSystem/Typography'
 import { intlFormatNumber } from '~/core/formats/intlFormatNumber'
@@ -21,26 +20,24 @@ export const BILLING_USAGE_TOTAL_TEST_ID = 'billing-usage-total'
 export const BILLING_USAGE_LINES_TEST_ID = 'billing-usage-lines'
 export const BILLING_USAGE_LINE_ROW_TEST_ID = 'billing-usage-line-row'
 
-const LOADING_ROW_COUNT = 3
-
 type UsageLineRow = BillingUsageLine & { id: string; currency: CurrencyEnum }
 
 const formatAmount = (amountCents: number, currency: CurrencyEnum): string =>
   intlFormatNumber(deserializeAmount(amountCents, currency), { currency })
 
-type UsageLinesTableProps =
-  | { isLoading: true }
-  | { isLoading: false; planName: string | null; currency: CurrencyEnum; lines: BillingUsageLine[] }
+type UsageLinesTableProps = {
+  planName: string | null
+  currency: CurrencyEnum
+  lines: BillingUsageLine[]
+}
 
-const UsageLinesTable = (props: UsageLinesTableProps): JSX.Element => {
+const UsageLinesTable = ({ planName, currency, lines }: UsageLinesTableProps): JSX.Element => {
   const { translate } = useInternationalization()
-  const rows: UsageLineRow[] = props.isLoading
-    ? []
-    : props.lines.map((line, index) => ({
-        ...line,
-        id: `usage-line-${index}`,
-        currency: props.currency,
-      }))
+  const rows: UsageLineRow[] = lines.map((line, index) => ({
+    ...line,
+    id: `usage-line-${index}`,
+    currency,
+  }))
 
   return (
     <div data-test={BILLING_USAGE_LINES_TEST_ID}>
@@ -49,15 +46,12 @@ const UsageLinesTable = (props: UsageLinesTableProps): JSX.Element => {
         containerClassName="h-auto shrink-0"
         containerSize={{ default: 0 }}
         rowSize={72}
-        isLoading={props.isLoading}
-        loadingRowCount={LOADING_ROW_COUNT}
         data={rows}
         rowDataTestId={() => BILLING_USAGE_LINE_ROW_TEST_ID}
         columns={[
           {
             key: 'name',
-            title:
-              (!props.isLoading && props.planName) || translate('text_1783020794400si0ioidu0m5'),
+            title: planName || translate('text_1783020794400si0ioidu0m5'),
             maxSpace: true,
             content: ({ name, from_datetime: fromDatetime, to_datetime: toDatetime }) => (
               <div className="flex flex-col">
@@ -138,19 +132,6 @@ const UsageTotal = ({
   )
 }
 
-const UsageLoadingState = (): JSX.Element => (
-  <div className="flex flex-col gap-4">
-    <div className="flex min-h-18 items-center justify-between gap-6 px-1 py-3 shadow-b">
-      <div className="flex flex-col gap-2">
-        <Skeleton variant="text" className="w-40" />
-        <Skeleton variant="text" className="w-60" />
-      </div>
-      <Skeleton variant="text" className="w-20" />
-    </div>
-    <UsageLinesTable isLoading />
-  </div>
-)
-
 export const UsageCurrentUsageBlock = (): JSX.Element => {
   const { translate } = useInternationalization()
   const usage = useBillingCurrentUsage()
@@ -177,7 +158,6 @@ export const UsageCurrentUsageBlock = (): JSX.Element => {
           data-test={BILLING_USAGE_EMPTY_STATE_TEST_ID}
         />
       }
-      loadingState={<UsageLoadingState />}
       data-test={BILLING_USAGE_BLOCK_TEST_ID}
     >
       {({
@@ -198,12 +178,7 @@ export const UsageCurrentUsageBlock = (): JSX.Element => {
               fromDatetime={fromDatetime}
               toDatetime={toDatetime}
             />
-            <UsageLinesTable
-              isLoading={false}
-              planName={planName}
-              currency={currency}
-              lines={lines}
-            />
+            <UsageLinesTable planName={planName} currency={currency} lines={lines} />
           </div>
         )
       }}

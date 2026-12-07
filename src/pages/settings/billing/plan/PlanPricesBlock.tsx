@@ -13,8 +13,6 @@ export const BILLING_PRICES_BLOCK_TEST_ID = 'billing-prices-block'
 export const BILLING_PRICES_CATEGORY_TEST_ID = 'billing-prices-category'
 export const BILLING_PRICES_PRODUCT_ROW_TEST_ID = 'billing-prices-product-row'
 
-const LOADING_ROW_COUNT = 3
-
 type PriceRow = BillingPlanProduct & { id: string; categoryIndex: number; categoryName: string }
 
 const toPriceRows = (plan: BillingPlan): PriceRow[] =>
@@ -27,13 +25,7 @@ const toPriceRows = (plan: BillingPlan): PriceRow[] =>
     })),
   )
 
-const PricesTable = ({
-  rows,
-  isLoading,
-}: {
-  rows: PriceRow[]
-  isLoading: boolean
-}): JSX.Element => {
+const PricesTable = ({ rows }: { rows: PriceRow[] }): JSX.Element => {
   const { translate } = useInternationalization()
 
   return (
@@ -41,8 +33,6 @@ const PricesTable = ({
       name="billing-prices"
       containerClassName="h-auto shrink-0"
       containerSize={{ default: 0 }}
-      isLoading={isLoading}
-      loadingRowCount={LOADING_ROW_COUNT}
       data={rows}
       rowDataTestId={() => BILLING_PRICES_PRODUCT_ROW_TEST_ID}
       getRowGroupHeader={(row, index, data) => {
@@ -106,10 +96,9 @@ export const PlanPricesBlock = (): JSX.Element => {
       title={translate('text_179640391238885lvcceywb8')}
       description={translate('text_1796403912388922iux4wfm3')}
       query={plan}
-      loadingState={<PricesTable rows={[]} isLoading />}
       data-test={BILLING_PRICES_BLOCK_TEST_ID}
     >
-      {(data) => <PricesTable rows={toPriceRows(data)} isLoading={false} />}
+      {(data) => <PricesTable rows={toPriceRows(data)} />}
     </BillingBlock>
   )
 }

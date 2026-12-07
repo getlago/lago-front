@@ -17,8 +17,6 @@ export const BILLING_CREDITS_EMPTY_STATE_TEST_ID = 'billing-credits-empty-state'
 export const BILLING_CREDITS_WALLET_ROW_TEST_ID = 'billing-credits-wallet-row'
 export const BILLING_CREDITS_WALLET_STATUS_TEST_ID = 'billing-credits-wallet-status'
 
-const LOADING_ROW_COUNT = 2
-
 const WALLET_STATUS: Record<BillingWallet['status'], StatusProps> = {
   active: { type: StatusType.success, label: 'active' },
   terminated: { type: StatusType.danger, label: 'terminated' },
@@ -26,13 +24,7 @@ const WALLET_STATUS: Record<BillingWallet['status'], StatusProps> = {
 
 type WalletRow = BillingWallet & { id: string }
 
-const WalletsTable = ({
-  wallets,
-  isLoading = false,
-}: {
-  wallets: BillingWallet[]
-  isLoading?: boolean
-}): JSX.Element => {
+const WalletsTable = ({ wallets }: { wallets: BillingWallet[] }): JSX.Element => {
   const { translate } = useInternationalization()
   const rows: WalletRow[] = wallets.map((wallet, index) => ({ ...wallet, id: `wallet-${index}` }))
 
@@ -41,8 +33,6 @@ const WalletsTable = ({
       name="billing-credits"
       containerClassName="h-auto shrink-0"
       containerSize={{ default: 0 }}
-      isLoading={isLoading}
-      loadingRowCount={LOADING_ROW_COUNT}
       data={rows}
       rowDataTestId={() => BILLING_CREDITS_WALLET_ROW_TEST_ID}
       columns={[
@@ -106,7 +96,6 @@ export const UsageCreditsBlock = (): JSX.Element => {
           data-test={BILLING_CREDITS_EMPTY_STATE_TEST_ID}
         />
       }
-      loadingState={<WalletsTable wallets={[]} isLoading />}
       data-test={BILLING_CREDITS_BLOCK_TEST_ID}
     >
       {(data) => <WalletsTable wallets={data} />}

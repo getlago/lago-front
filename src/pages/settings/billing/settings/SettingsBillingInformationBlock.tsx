@@ -1,5 +1,4 @@
 import { Button } from '~/components/designSystem/Button'
-import { Skeleton } from '~/components/designSystem/Skeleton'
 import { Typography } from '~/components/designSystem/Typography'
 import { formatAddress } from '~/core/formats/formatAddress'
 import { TranslateFunc, useInternationalization } from '~/hooks/core/useInternationalization'
@@ -13,9 +12,6 @@ import { BillingInformation } from '../common/types'
 export const BILLING_INFORMATION_BLOCK_TEST_ID = 'billing-information-block'
 export const BILLING_INFORMATION_EDIT_BUTTON_TEST_ID = 'billing-information-edit-button'
 export const BILLING_INFORMATION_ROW_TEST_ID = 'billing-information-row'
-export const BILLING_INFORMATION_LOADING_TEST_ID = 'billing-information-loading'
-
-const LOADING_ROW_COUNT = 4
 
 type InformationRow = { key: string; label: string; value: string | null }
 
@@ -63,19 +59,6 @@ const InformationRows = ({ information }: { information: BillingInformation }): 
   )
 }
 
-const InformationRowsSkeleton = (): JSX.Element => (
-  <div className="flex flex-col gap-3" data-test={BILLING_INFORMATION_LOADING_TEST_ID}>
-    {Array.from({ length: LOADING_ROW_COUNT }, (_, index) => (
-      <div key={`billing-information-loading-${index}`} className="flex h-6 items-center gap-4">
-        <div className="w-50 shrink-0">
-          <Skeleton variant="text" className="w-30" />
-        </div>
-        <Skeleton variant="text" className="w-60" />
-      </div>
-    ))}
-  </div>
-)
-
 export const SettingsBillingInformationBlock = (): JSX.Element => {
   const { translate } = useInternationalization()
   const information = useBillingInformation()
@@ -98,7 +81,6 @@ export const SettingsBillingInformationBlock = (): JSX.Element => {
         </Button>
       }
       query={information}
-      loadingState={<InformationRowsSkeleton />}
       data-test={BILLING_INFORMATION_BLOCK_TEST_ID}
     >
       {(data) => <InformationRows information={data} />}

@@ -17,18 +17,14 @@ export const BILLING_PAYMENT_METHODS_EMPTY_STATE_TEST_ID = 'billing-payment-meth
 export const BILLING_PAYMENT_METHOD_ROW_TEST_ID = 'billing-payment-method-row'
 export const BILLING_PAYMENT_METHOD_DEFAULT_BADGE_TEST_ID = 'billing-payment-method-default-badge'
 
-const LOADING_ROW_COUNT = 2
-
 const CARD_DETAILS = { type: 'card' }
 
 type PaymentMethodRow = BillingPaymentMethod & { id: string }
 
 const PaymentMethodsTable = ({
   paymentMethods,
-  isLoading = false,
 }: {
   paymentMethods: BillingPaymentMethod[]
-  isLoading?: boolean
 }): JSX.Element => {
   const { translate } = useInternationalization()
   const rows: PaymentMethodRow[] = paymentMethods.map((method) => ({
@@ -42,8 +38,6 @@ const PaymentMethodsTable = ({
       containerClassName="h-auto shrink-0"
       containerSize={{ default: 0 }}
       rowSize={72}
-      isLoading={isLoading}
-      loadingRowCount={LOADING_ROW_COUNT}
       data={rows}
       rowDataTestId={() => BILLING_PAYMENT_METHOD_ROW_TEST_ID}
       columns={[
@@ -97,7 +91,6 @@ export const SettingsPaymentMethodsBlock = (): JSX.Element => {
           data-test={BILLING_PAYMENT_METHODS_EMPTY_STATE_TEST_ID}
         />
       }
-      loadingState={<PaymentMethodsTable paymentMethods={[]} isLoading />}
       data-test={BILLING_PAYMENT_METHODS_BLOCK_TEST_ID}
     >
       {(data) => <PaymentMethodsTable paymentMethods={data} />}

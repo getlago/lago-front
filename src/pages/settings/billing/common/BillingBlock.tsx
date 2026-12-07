@@ -21,7 +21,6 @@ type BillingBlockProps<T> = {
   query: BillingBlockQuery<T>
   isEmpty?: (data: T) => boolean
   emptyState?: ReactNode
-  loadingState?: ReactNode
   children: (data: T) => ReactNode
   'data-test'?: string
 }
@@ -34,7 +33,6 @@ export const BillingBlock = <T,>({
   query,
   isEmpty,
   emptyState,
-  loadingState,
   children,
   'data-test': dataTest,
 }: BillingBlockProps<T>): JSX.Element => {
@@ -43,12 +41,10 @@ export const BillingBlock = <T,>({
   const renderContent = (): ReactNode => {
     if (query.status === 'loading') {
       return (
-        loadingState ?? (
-          <div className="flex flex-col gap-3" data-test={BILLING_BLOCK_LOADING_TEST_ID}>
-            <Skeleton variant="text" className="w-60" />
-            <Skeleton variant="text" className="w-40" />
-          </div>
-        )
+        <div className="flex flex-col gap-3" data-test={BILLING_BLOCK_LOADING_TEST_ID}>
+          <Skeleton variant="text" className="w-60" />
+          <Skeleton variant="text" className="w-40" />
+        </div>
       )
     }
 
