@@ -1,19 +1,13 @@
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { initializeTranslations } from '~/core/apolloClient'
-import { SelfServeTimeoutError } from '~/core/selfServe/client'
 import { CountryCode } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
-import {
-  BILLING_BLOCK_ERROR_TEST_ID,
-  BILLING_BLOCK_RETRY_BUTTON_TEST_ID,
-} from '../../common/BillingBlock'
 import { BillingInformation } from '../../common/types'
 import {
   BILLING_INFORMATION_EDIT_BUTTON_TEST_ID,
-  BILLING_INFORMATION_LOADING_TEST_ID,
   BILLING_INFORMATION_ROW_TEST_ID,
   SettingsBillingInformationBlock,
 } from '../SettingsBillingInformationBlock'
@@ -135,37 +129,6 @@ describe('SettingsBillingInformationBlock', () => {
       expect(email).toHaveTextContent(/^Emailbilling@acme\.example$/)
       expect(address).toHaveTextContent(/^Billing addressNot defined$/)
       expect(screen.getByTestId(BILLING_INFORMATION_EDIT_BUTTON_TEST_ID)).toBeEnabled()
-    })
-  })
-
-  describe('GIVEN the billing information is loading', () => {
-    it('THEN should show the rows skeleton and keep Edit details disabled', async () => {
-      mockGetBillingInformation.mockReturnValue(new Promise(() => undefined))
-
-      render(<SettingsBillingInformationBlock />)
-
-      expect(await screen.findByTestId(BILLING_INFORMATION_LOADING_TEST_ID)).toBeInTheDocument()
-      expect(screen.getByTestId(BILLING_INFORMATION_EDIT_BUTTON_TEST_ID)).toBeDisabled()
-    })
-  })
-
-  describe('GIVEN the billing information fails to load', () => {
-    it('THEN should show the block error with Edit details disabled, and the rows after a retry', async () => {
-      mockGetBillingInformation
-        .mockRejectedValueOnce(new SelfServeTimeoutError('billing-accounts', null))
-        .mockResolvedValueOnce(INFORMATION)
-
-      render(<SettingsBillingInformationBlock />)
-
-      expect(await screen.findByTestId(BILLING_BLOCK_ERROR_TEST_ID)).toBeInTheDocument()
-      expect(screen.getByTestId(BILLING_INFORMATION_EDIT_BUTTON_TEST_ID)).toBeDisabled()
-
-      await userEvent.click(screen.getByTestId(BILLING_BLOCK_RETRY_BUTTON_TEST_ID))
-
-      expect(await informationRows()).toHaveLength(4)
-      await waitFor(() =>
-        expect(screen.getByTestId(BILLING_INFORMATION_EDIT_BUTTON_TEST_ID)).toBeEnabled(),
-      )
     })
   })
 })

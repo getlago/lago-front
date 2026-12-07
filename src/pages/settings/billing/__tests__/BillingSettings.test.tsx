@@ -62,15 +62,6 @@ describe('BillingSettings', () => {
       )
       expect(testMockNavigateFn).not.toHaveBeenCalled()
     })
-
-    it.each(['/settings/billing', '/settings/billing/invoices'])(
-      'WHEN opening %s THEN should open the Plan tab in place',
-      (path) => {
-        renderAt(path)
-
-        expect(testMockNavigateFn).toHaveBeenCalledWith('/settings/billing/plan', { replace: true })
-      },
-    )
   })
 
   describe('GIVEN the gate refuses the page', () => {

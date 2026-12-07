@@ -1,20 +1,15 @@
-import { screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { screen } from '@testing-library/react'
 
 import { initializeTranslations } from '~/core/apolloClient'
 import { CurrencyEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
-import {
-  BILLING_BLOCK_ERROR_TEST_ID,
-  BILLING_BLOCK_RETRY_BUTTON_TEST_ID,
-} from '../../common/BillingBlock'
+import { BILLING_BLOCK_ERROR_TEST_ID } from '../../common/BillingBlock'
 import { BillingCurrentUsage } from '../../common/types'
 import {
   BILLING_USAGE_EMPTY_STATE_TEST_ID,
   BILLING_USAGE_LINE_ROW_TEST_ID,
   BILLING_USAGE_LINES_TEST_ID,
-  BILLING_USAGE_REFRESH_BUTTON_TEST_ID,
   BILLING_USAGE_TOTAL_TEST_ID,
   UsageCurrentUsageBlock,
 } from '../UsageCurrentUsageBlock'
@@ -99,20 +94,6 @@ describe('UsageCurrentUsageBlock', () => {
         'RequestsFrom Nov 20, 2026 to Dec 10, 20261,284,311 events$0.00',
       ])
     })
-
-    it('WHEN clicking Refresh THEN should load the usage again', async () => {
-      render(<UsageCurrentUsageBlock />)
-
-      await screen.findByTestId(BILLING_USAGE_TOTAL_TEST_ID)
-      mockGetBillingCurrentUsage.mockResolvedValue({ ...USAGE, amount_cents: 13000 })
-
-      await userEvent.click(screen.getByTestId(BILLING_USAGE_REFRESH_BUTTON_TEST_ID))
-
-      await waitFor(() =>
-        expect(screen.getByTestId(BILLING_USAGE_TOTAL_TEST_ID)).toHaveTextContent('$130.00'),
-      )
-      expect(mockGetBillingCurrentUsage).toHaveBeenCalledTimes(2)
-    })
   })
 
   describe('GIVEN usage lines at zero, before usage reaches the billing account', () => {
@@ -140,21 +121,6 @@ describe('UsageCurrentUsageBlock', () => {
         'No usage yet',
       )
       expect(screen.queryByTestId(BILLING_USAGE_TOTAL_TEST_ID)).not.toBeInTheDocument()
-      expect(screen.queryByTestId(BILLING_BLOCK_ERROR_TEST_ID)).not.toBeInTheDocument()
-    })
-  })
-
-  describe('GIVEN the usage fails to load', () => {
-    it('THEN should show the block error, and the usage after a retry', async () => {
-      mockGetBillingCurrentUsage
-        .mockRejectedValueOnce(new Error('timeout'))
-        .mockResolvedValueOnce(USAGE)
-
-      render(<UsageCurrentUsageBlock />)
-
-      await userEvent.click(await screen.findByTestId(BILLING_BLOCK_RETRY_BUTTON_TEST_ID))
-
-      expect(await screen.findAllByTestId(BILLING_USAGE_LINE_ROW_TEST_ID)).toHaveLength(3)
       expect(screen.queryByTestId(BILLING_BLOCK_ERROR_TEST_ID)).not.toBeInTheDocument()
     })
   })

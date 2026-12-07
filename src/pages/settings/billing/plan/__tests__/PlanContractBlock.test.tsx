@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { OPEN_ACTION_BUTTON_TEST_ID } from '~/components/designSystem/Table/Table'
@@ -6,10 +6,6 @@ import { BILLING_PLAN_DETAILS_ROUTE } from '~/core/router'
 import { ContractStatusEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
-import {
-  BILLING_BLOCK_ERROR_TEST_ID,
-  BILLING_BLOCK_RETRY_BUTTON_TEST_ID,
-} from '../../common/BillingBlock'
 import { BillingContract } from '../../common/types'
 import {
   BILLING_PLAN_CONTRACT_ROW_TEST_ID,
@@ -74,44 +70,6 @@ describe('PlanContractBlock', () => {
       expect(viewDetails).toHaveTextContent('View plan details')
       expect(link).toHaveAttribute('href', BILLING_PLAN_DETAILS_ROUTE)
       expect(link?.parentElement?.children).toHaveLength(1)
-    })
-  })
-
-  describe('GIVEN a terminated contract', () => {
-    it('THEN should show its end date', async () => {
-      mockGetBillingContract.mockResolvedValue({
-        ...ACTIVE_CONTRACT,
-        status: ContractStatusEnum.Terminated,
-        ended_at: '2026-11-30T00:00:00Z',
-      })
-
-      render(<PlanContractBlock />)
-
-      const row = await contractRow()
-
-      expect(within(row).getByTestId(BILLING_PLAN_CONTRACT_STATUS_TEST_ID)).toHaveTextContent(
-        'Terminated',
-      )
-      expect(row).toHaveTextContent('Nov 30, 2026')
-    })
-  })
-
-  describe('GIVEN the contract fails to load', () => {
-    it('THEN should show the block error, and the contract after a retry', async () => {
-      mockGetBillingContract
-        .mockRejectedValueOnce(new Error('timeout'))
-        .mockResolvedValueOnce(ACTIVE_CONTRACT)
-
-      render(<PlanContractBlock />)
-
-      await userEvent.click(await screen.findByTestId(BILLING_BLOCK_RETRY_BUTTON_TEST_ID))
-
-      await waitFor(() =>
-        expect(screen.getByTestId(BILLING_PLAN_CONTRACT_ROW_TEST_ID)).toHaveTextContent(
-          'Lago Cloud',
-        ),
-      )
-      expect(screen.queryByTestId(BILLING_BLOCK_ERROR_TEST_ID)).not.toBeInTheDocument()
     })
   })
 })

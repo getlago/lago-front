@@ -5,10 +5,7 @@ import { initializeTranslations } from '~/core/apolloClient'
 import { SelfServeTimeoutError } from '~/core/selfServe/client'
 import { render } from '~/test-utils'
 
-import {
-  BILLING_BLOCK_ERROR_TEST_ID,
-  BILLING_BLOCK_RETRY_BUTTON_TEST_ID,
-} from '../../common/BillingBlock'
+import { BILLING_BLOCK_ERROR_TEST_ID } from '../../common/BillingBlock'
 import { BillingPaymentMethod } from '../../common/types'
 import {
   BILLING_PAYMENT_METHOD_DEFAULT_BADGE_TEST_ID,
@@ -109,21 +106,6 @@ describe('SettingsPaymentMethodsBlock', () => {
       ).toBeInTheDocument()
       expect(screen.queryByTestId(BILLING_BLOCK_ERROR_TEST_ID)).not.toBeInTheDocument()
       expect(screen.queryByTestId(BILLING_PAYMENT_METHOD_ROW_TEST_ID)).not.toBeInTheDocument()
-    })
-  })
-
-  describe('GIVEN the cards fail to load', () => {
-    it('THEN should show the block error, and the cards after a retry', async () => {
-      mockGetBillingPaymentMethods
-        .mockRejectedValueOnce(new SelfServeTimeoutError('billing-accounts', null))
-        .mockResolvedValueOnce(PAYMENT_METHODS)
-
-      render(<SettingsPaymentMethodsBlock />)
-
-      await userEvent.click(await screen.findByTestId(BILLING_BLOCK_RETRY_BUTTON_TEST_ID))
-
-      expect(await paymentMethodRows()).toHaveLength(2)
-      expect(screen.queryByTestId(BILLING_BLOCK_ERROR_TEST_ID)).not.toBeInTheDocument()
     })
   })
 

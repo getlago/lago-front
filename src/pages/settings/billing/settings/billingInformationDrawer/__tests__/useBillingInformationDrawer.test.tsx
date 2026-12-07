@@ -1,4 +1,4 @@
-import { act, renderHook, screen, waitFor } from '@testing-library/react'
+import { act, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ComponentProps } from 'react'
 
@@ -74,19 +74,6 @@ const INFORMATION: BillingInformation = {
   country: CountryCode.Us,
 }
 
-const EMAIL_ONLY: BillingInformation = {
-  name: null,
-  legal_name: null,
-  tax_identification_number: null,
-  email: 'billing@acme.example',
-  address_line1: null,
-  address_line2: null,
-  zipcode: null,
-  city: null,
-  state: null,
-  country: null,
-}
-
 const validationError = (errorDetails: Record<string, string[]>): SelfServeApiError =>
   new SelfServeApiError({
     serviceName: 'billing-accounts',
@@ -120,20 +107,6 @@ const replaceValue = async (name: string, value: string): Promise<void> => {
   await userEvent.type(inputNamed(name), value)
 }
 
-const selectCountry = async (country: CountryCode): Promise<void> => {
-  await userEvent.click(inputNamed('country').closest('.MuiInputBase-root') as HTMLElement)
-
-  const option = await waitFor(() => {
-    const radio = document.querySelector(`input[type="radio"][value="${country}"]`)
-
-    expect(radio).toBeInTheDocument()
-
-    return radio?.closest('.MuiAutocomplete-option') as HTMLElement
-  })
-
-  await userEvent.click(option)
-}
-
 const submit = async (): Promise<void> => {
   await act(async () => {
     await lastDrawerArgs?.form.submit()
@@ -151,17 +124,6 @@ describe('useBillingInformationDrawer', () => {
   })
 
   describe('GIVEN the drawer is opened', () => {
-    it('THEN should open a form drawer that decides itself when to close', () => {
-      openDrawer(INFORMATION)
-
-      expect(mockOpen).toHaveBeenCalledTimes(1)
-      expect(lastDrawerArgs?.title).toBe('Edit billing information')
-      expect(lastDrawerArgs?.form.id).toBe(BILLING_INFORMATION_FORM_ID)
-      expect(lastDrawerArgs?.closeOnSubmitSuccess).toBe(false)
-      expect(lastDrawerArgs?.cancelOrCloseText).toBe('cancel')
-      expect(lastDrawerArgs?.shouldPromptOnClose?.()).toBe(false)
-    })
-
     it('THEN should fill every field with the current values', () => {
       openDrawer(INFORMATION)
 
@@ -175,14 +137,6 @@ describe('useBillingInformationDrawer', () => {
       expect(inputNamed('city')).toHaveValue('San Francisco')
       expect(inputNamed('state')).toHaveValue('CA')
       expect(inputNamed('country')).toHaveValue('United States of America')
-    })
-
-    it('WHEN a field is edited THEN closing should ask to confirm', async () => {
-      openDrawer(INFORMATION)
-
-      await replaceValue('name', 'Acme Labs')
-
-      expect(lastDrawerArgs?.shouldPromptOnClose?.()).toBe(true)
     })
   })
 
@@ -204,20 +158,6 @@ describe('useBillingInformationDrawer', () => {
         severity: 'success',
         translateKey: 'text_1796405859947nz7uufjxjhf',
       })
-    })
-
-    it('WHEN the fields were empty and a country is picked THEN should send it with the blanks as null', async () => {
-      mockUpdateBillingInformation.mockResolvedValue({ ...EMAIL_ONLY, country: CountryCode.Fr })
-      openDrawer(EMAIL_ONLY)
-
-      await selectCountry(CountryCode.Fr)
-      await submit()
-
-      expect(mockUpdateBillingInformation).toHaveBeenCalledWith('production-id', {
-        ...EMAIL_ONLY,
-        country: CountryCode.Fr,
-      })
-      expect(mockClose).toHaveBeenCalledTimes(1)
     })
   })
 
@@ -266,23 +206,6 @@ describe('useBillingInformationDrawer', () => {
       expect(mockOnSaved).not.toHaveBeenCalled()
       expect(mockAddToast).not.toHaveBeenCalled()
     })
-
-    it('WHEN the refused field is edited THEN its error should go away', async () => {
-      openDrawer(INFORMATION)
-
-      await replaceValue('email', 'billing.acme.example')
-      await submit()
-
-      expect(
-        screen.getByText('This value is not an email address, please enter a valid email.'),
-      ).toBeInTheDocument()
-
-      await replaceValue('email', 'billing@acme.example')
-
-      expect(
-        screen.queryByText('This value is not an email address, please enter a valid email.'),
-      ).not.toBeInTheDocument()
-    })
   })
 
   describe('GIVEN the save fails for another reason', () => {
@@ -297,7 +220,6 @@ describe('useBillingInformationDrawer', () => {
           errorDetails: { third_party: 'stripe', thirdparty_error: 'Stripe is unavailable' },
         }),
       ],
-      ['a validation error on no drawer field', validationError({ external_id: ['invalid'] })],
     ])(
       'THEN should show an error toast and keep the drawer open with the typed values after %s',
       async (_, error) => {

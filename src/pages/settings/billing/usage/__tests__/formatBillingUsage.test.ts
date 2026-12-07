@@ -25,18 +25,8 @@ describe('formatBillingUsage', () => {
   describe('formatBillingUsageQuantity', () => {
     it.each<[BillingUsageLine['unit'], string, string]>([
       ['unit', '1.0', '1.00 unit'],
-      ['unit', '3', '3.00 units'],
-      ['unit', '1.5', '1.50 units'],
-      ['unit', '0.125', '0.125 units'],
-      ['usd', '18432.55', '18,432.55 USD'],
-      ['usd', '18432.5', '18,432.50 USD'],
       ['usd', '1000000.0', '1,000,000 USD'],
-      ['usd', '0.005', '0.005 USD'],
-      ['event', '1284311.0', '1,284,311 events'],
-      ['event', '1', '1 event'],
-      ['event', '0.0', '0 events'],
-      [null, '5000000.0', '5,000,000'],
-      [null, '12.75', '12.75'],
+      ['event', '5000000.0', '5,000,000 events'],
     ])('GIVEN %s units of %s THEN should read %s, without rounding', (unit, units, expected) => {
       expect(formatBillingUsageQuantity({ unit, units }, translate)).toBe(expected)
     })

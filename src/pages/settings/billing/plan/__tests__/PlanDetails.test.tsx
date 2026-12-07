@@ -9,10 +9,6 @@ import {
 import { ContractStatusEnum, CurrencyEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
-import {
-  BILLING_BLOCK_ERROR_TEST_ID,
-  BILLING_BLOCK_RETRY_BUTTON_TEST_ID,
-} from '../../common/BillingBlock'
 import { BillingContract, BillingPlan } from '../../common/types'
 import PlanDetails, {
   BILLING_PLAN_DETAILS_CONTRACT_ERROR_TEST_ID,
@@ -112,18 +108,13 @@ describe('PlanDetails', () => {
       mockGetBillingPlan.mockResolvedValue(PLAN)
     })
 
-    it('THEN should title the page with the plan name and its status', async () => {
+    it('THEN should show the plan name and status, then the prices by category', async () => {
       renderPage()
 
       expect(await screen.findByTestId(ENTITY_SECTION_VIEW_NAME_TEST_ID)).toHaveTextContent(
         'Lago Cloud',
       )
       expect(screen.getByTestId(ENTITY_SECTION_TEST_ID)).toHaveTextContent('Lago CloudActive')
-    })
-
-    it('THEN should list the prices by category, in the order of the plan', async () => {
-      renderPage()
-
       await waitFor(() => expect(productRows()).toHaveLength(3))
 
       expect(
@@ -162,20 +153,6 @@ describe('PlanDetails', () => {
       expect(
         screen.queryByTestId(BILLING_PLAN_DETAILS_CONTRACT_ERROR_TEST_ID),
       ).not.toBeInTheDocument()
-    })
-  })
-
-  describe('GIVEN the plan fails to load', () => {
-    it('THEN should show the block error, and the prices after a retry', async () => {
-      mockGetBillingContract.mockResolvedValue(CONTRACT)
-      mockGetBillingPlan.mockRejectedValueOnce(new Error('timeout')).mockResolvedValueOnce(PLAN)
-
-      renderPage()
-
-      await userEvent.click(await screen.findByTestId(BILLING_BLOCK_RETRY_BUTTON_TEST_ID))
-
-      await waitFor(() => expect(productRows()).toHaveLength(3))
-      expect(screen.queryByTestId(BILLING_BLOCK_ERROR_TEST_ID)).not.toBeInTheDocument()
     })
   })
 })

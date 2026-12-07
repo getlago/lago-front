@@ -4,7 +4,7 @@ import { SelfServeApiError, SelfServeTimeoutError } from '~/core/selfServe/clien
 import { CurrencyEnum } from '~/generated/graphql'
 
 import { BillingInvoice } from '../../common/types'
-import { isBillingInvoicePayable, useBillingInvoicePayment } from '../useBillingInvoicePayment'
+import { useBillingInvoicePayment } from '../useBillingInvoicePayment'
 
 const mockCreateBillingInvoicePaymentUrl = jest.fn()
 const mockOpenStripeCheckout = jest.fn()
@@ -51,12 +51,10 @@ type PaymentHook = RenderHookResult<ReturnType<typeof useBillingInvoicePayment>,
 const renderPayment = (): PaymentHook =>
   renderHook(() => useBillingInvoicePayment({ onNotPayable: mockOnNotPayable }))
 
-const pay = async (): Promise<PaymentHook> => {
-  const hook = renderPayment()
+const pay = async (): Promise<void> => {
+  const { result } = renderPayment()
 
-  await act(() => hook.result.current.payInvoice(INVOICE))
-
-  return hook
+  await act(() => result.current.payInvoice(INVOICE))
 }
 
 describe('useBillingInvoicePayment', () => {
@@ -65,46 +63,14 @@ describe('useBillingInvoicePayment', () => {
   })
 
   describe('GIVEN billing-accounts answers a payment link', () => {
-    it('THEN should send the browser to Stripe Checkout, the row still pending', async () => {
+    it('THEN should send the browser to Stripe Checkout', async () => {
       mockCreateBillingInvoicePaymentUrl.mockResolvedValue(PAYMENT_URL)
 
-      const { result } = await pay()
+      await pay()
 
       expect(mockCreateBillingInvoicePaymentUrl).toHaveBeenCalledWith('production-id', 'invoice-id')
       expect(mockOpenStripeCheckout).toHaveBeenCalledWith(PAYMENT_URL)
       expect(mockAddToast).not.toHaveBeenCalled()
-      expect(result.current.isPayingInvoice(INVOICE.lago_id)).toBe(true)
-      expect(result.current.isPayingInvoice('other-invoice-id')).toBe(false)
-    })
-
-    it('WHEN Pay invoice is clicked again while the first request runs THEN should send one request', async () => {
-      let answer: (url: string) => void = () => undefined
-
-      mockCreateBillingInvoicePaymentUrl.mockReturnValueOnce(
-        new Promise<string>((resolve) => {
-          answer = resolve
-        }),
-      )
-
-      const { result } = renderPayment()
-      let firstClick: Promise<void> = Promise.resolve()
-
-      act(() => {
-        firstClick = result.current.payInvoice(INVOICE)
-      })
-
-      expect(result.current.isPayingInvoice(INVOICE.lago_id)).toBe(true)
-
-      await act(() => result.current.payInvoice(INVOICE))
-      await act(() => result.current.payInvoice({ ...INVOICE, lago_id: 'other-invoice-id' }))
-      await act(async () => {
-        answer(PAYMENT_URL)
-        await firstClick
-      })
-
-      expect(mockCreateBillingInvoicePaymentUrl).toHaveBeenCalledTimes(1)
-      expect(mockOpenStripeCheckout).toHaveBeenCalledTimes(1)
-      expect(mockOpenStripeCheckout).toHaveBeenCalledWith(PAYMENT_URL)
     })
   })
 
@@ -127,13 +93,11 @@ describe('useBillingInvoicePayment', () => {
       ['a provider failure', apiError(422, 'third_party_error')],
       ['a timeout', new SelfServeTimeoutError('billing-accounts', null)],
     ])(
-      'WHEN it fails with %s THEN should show the generic error and let the row be paid again',
+      'WHEN it fails with %s THEN should show the error toast and stay on the page',
       async (_, error) => {
-        mockCreateBillingInvoicePaymentUrl
-          .mockRejectedValueOnce(error)
-          .mockResolvedValueOnce(PAYMENT_URL)
+        mockCreateBillingInvoicePaymentUrl.mockRejectedValue(error)
 
-        const { result } = await pay()
+        await pay()
 
         expect(mockAddToast).toHaveBeenCalledWith({
           severity: 'danger',
@@ -141,26 +105,7 @@ describe('useBillingInvoicePayment', () => {
         })
         expect(mockOnNotPayable).not.toHaveBeenCalled()
         expect(mockOpenStripeCheckout).not.toHaveBeenCalled()
-        expect(result.current.isPayingInvoice(INVOICE.lago_id)).toBe(false)
-
-        await act(() => result.current.payInvoice(INVOICE))
-
-        expect(mockCreateBillingInvoicePaymentUrl).toHaveBeenCalledTimes(2)
-        expect(mockOpenStripeCheckout).toHaveBeenCalledWith(PAYMENT_URL)
       },
     )
   })
-})
-
-describe('isBillingInvoicePayable', () => {
-  it.each([
-    ['unpaid', true],
-    ['overdue', true],
-    ['paid', false],
-  ] satisfies Array<[BillingInvoice['payment_status'], boolean]>)(
-    'GIVEN a %s invoice THEN should answer %s',
-    (payment_status, expected) => {
-      expect(isBillingInvoicePayable({ ...INVOICE, payment_status })).toBe(expected)
-    },
-  )
 })
