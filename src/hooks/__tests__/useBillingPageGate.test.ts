@@ -137,10 +137,6 @@ describe('useBillingPageGate', () => {
   describe('GIVEN a user or an organization the page is not for', () => {
     it.each([
       [
-        'self-serve is off',
-        () => setEnv({ selfServeEnabled: false, billingAccountsUrl: 'https://ba.example.com' }),
-      ],
-      [
         'billing-accounts has no URL',
         () => setEnv({ selfServeEnabled: true, billingAccountsUrl: '' }),
       ],

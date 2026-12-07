@@ -55,11 +55,9 @@ const getEligibility = ({
   organization: Pick<MainOrganizationInfosFragment, 'selfServe' | 'environment'> | undefined
   roles: string[] | undefined
 }): Exclude<BillingPageGate, { status: 'allowed' | 'unavailable' }> | 'eligible' => {
-  const { selfServeEnabled, billingAccountsUrl } = envGlobalVar()
+  const { billingAccountsUrl } = envGlobalVar()
 
-  if (!selfServeEnabled || !billingAccountsUrl) {
-    return { status: 'refused', reason: 'organization' }
-  }
+  if (!billingAccountsUrl) return { status: 'refused', reason: 'organization' }
   if (!organization) return { status: 'loading' }
   if (
     !organization.selfServe ||
