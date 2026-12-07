@@ -200,7 +200,7 @@
     }
   },
   "engines": {
-    "node": "24.22.3"
+    "node": "24.23.0"
   },
   "browserslist": [
     "> 1%",
