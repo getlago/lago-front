@@ -1,12 +1,17 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { OPEN_ACTION_BUTTON_TEST_ID } from '~/components/designSystem/Table/Table'
+import { BillingReturnState } from '~/core/utils/billingReturnIntent'
 import { CurrencyEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
 import { BILLING_BLOCK_ERROR_TEST_ID } from '../../common/BillingBlock'
 import { BillingInvoice, BillingInvoicesPage } from '../../common/types'
+import {
+  BILLING_RETURN_POLL_ATTEMPTS,
+  BILLING_RETURN_POLL_INTERVAL_MS,
+} from '../../common/useBillingReturnPoll'
 import {
   BILLING_INVOICE_DOWNLOAD_ACTION_TEST_ID,
   BILLING_INVOICE_PAY_ACTION_TEST_ID,
@@ -16,12 +21,23 @@ import {
   BILLING_INVOICES_LOAD_MORE_TEST_ID,
   BILLING_INVOICES_NO_MATCH_STATE_TEST_ID,
   BILLING_INVOICES_SEARCH_TEST_ID,
+  BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID,
   PlanInvoicesBlock,
 } from '../PlanInvoicesBlock'
 
 const mockGetBillingInvoices = jest.fn()
 
 const mockOrganizationInfos = { organization: { id: 'production-id' } }
+const mockLocation: { pathname: string; strippedPathname: string; state: BillingReturnState } = {
+  pathname: '/',
+  strippedPathname: '/',
+  state: null,
+}
+
+jest.mock('~/core/router', () => ({
+  ...jest.requireActual('~/core/router'),
+  useLocation: () => mockLocation,
+}))
 
 jest.mock('~/hooks/useOrganizationInfos', () => ({
   useOrganizationInfos: () => mockOrganizationInfos,
@@ -85,6 +101,7 @@ const typeSearch = (term: string): void => {
 describe('PlanInvoicesBlock', () => {
   beforeEach(() => {
     jest.resetAllMocks()
+    mockLocation.state = null
   })
 
   describe('GIVEN invoices', () => {
@@ -177,6 +194,81 @@ describe('PlanInvoicesBlock', () => {
 
       expect(await screen.findByTestId(BILLING_INVOICES_NO_MATCH_STATE_TEST_ID)).toBeInTheDocument()
       expect(screen.queryByTestId(BILLING_INVOICES_EMPTY_STATE_TEST_ID)).not.toBeInTheDocument()
+    })
+  })
+  describe('GIVEN the page opens back from Pay invoice', () => {
+    // An invoice beyond the first page of the list.
+    const PAID_NUMBER = 'LAG-202601-001'
+
+    const searchResult = (
+      paymentStatus: BillingInvoice['payment_status'],
+    ): BillingInvoicesPage => ({
+      invoices: [invoice(PAID_NUMBER, paymentStatus, '2026-01-11')],
+      meta: { next_cursor: null },
+    })
+
+    const searchCalls = (): unknown[][] =>
+      mockGetBillingInvoices.mock.calls.filter(([, { searchTerm }]) => searchTerm === PAID_NUMBER)
+
+    const advancePoll = async (attempts: number): Promise<void> => {
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(BILLING_RETURN_POLL_INTERVAL_MS * attempts)
+      })
+    }
+
+    beforeEach(() => {
+      jest.useFakeTimers()
+      mockLocation.state = {
+        billingReturn: {
+          kind: 'payInvoice',
+          organizationId: 'production-id',
+          invoiceId: `id-${PAID_NUMBER}`,
+          invoiceNumber: PAID_NUMBER,
+          leftAt: 0,
+        },
+      }
+    })
+
+    afterEach(() => {
+      jest.useRealTimers()
+    })
+
+    it('THEN should poll the invoice by its number until it shows Paid, then read the list again', async () => {
+      const searchResults = [searchResult('unpaid'), searchResult('paid')]
+
+      mockGetBillingInvoices.mockImplementation((_, { searchTerm }) =>
+        Promise.resolve(searchTerm ? searchResults.shift() : FIRST_PAGE),
+      )
+
+      render(<PlanInvoicesBlock />)
+      await waitFor(() => expect(rows()).toHaveLength(3))
+      await advancePoll(BILLING_RETURN_POLL_ATTEMPTS)
+
+      expect(searchCalls()).toEqual([
+        ['production-id', { searchTerm: PAID_NUMBER }],
+        ['production-id', { searchTerm: PAID_NUMBER }],
+      ])
+      // The first read, then the read once the invoice shows Paid.
+      expect(mockGetBillingInvoices).toHaveBeenLastCalledWith('production-id', {
+        searchTerm: undefined,
+      })
+      expect(mockGetBillingInvoices).toHaveBeenCalledTimes(4)
+      expect(screen.queryByTestId(BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID)).not.toBeInTheDocument()
+    })
+
+    it('WHEN the invoice is still not Paid after 30 seconds THEN should say the payment is being confirmed', async () => {
+      mockGetBillingInvoices.mockImplementation((_, { searchTerm }) =>
+        Promise.resolve(searchTerm ? searchResult('unpaid') : FIRST_PAGE),
+      )
+
+      render(<PlanInvoicesBlock />)
+      await waitFor(() => expect(rows()).toHaveLength(3))
+      await advancePoll(BILLING_RETURN_POLL_ATTEMPTS)
+
+      expect(
+        await screen.findByTestId(BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID),
+      ).toBeInTheDocument()
+      expect(searchCalls()).toHaveLength(BILLING_RETURN_POLL_ATTEMPTS)
     })
   })
 })

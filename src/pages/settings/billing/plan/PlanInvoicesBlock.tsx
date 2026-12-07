@@ -1,6 +1,7 @@
 import debounce from 'lodash/debounce'
 import { ReactNode, useEffect, useMemo, useState } from 'react'
 
+import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
 import { ComposableTableLoadMore } from '~/components/designSystem/ComposableTable/ComposableTableBlocks'
 import { Status, StatusProps, StatusType } from '~/components/designSystem/Status'
@@ -9,18 +10,22 @@ import { ActionItem } from '~/components/designSystem/Table/types'
 import { Typography } from '~/components/designSystem/Typography'
 import { SearchInput } from '~/components/SearchInput'
 import { intlFormatNumber } from '~/core/formats/intlFormatNumber'
+import { useLocation } from '~/core/router'
 import { deserializeAmount } from '~/core/serializers/serializeAmount'
 import { intlFormatDateTime } from '~/core/timezone/utils'
+import { BillingReturnIntent, BillingReturnState } from '~/core/utils/billingReturnIntent'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { DEBOUNCE_SEARCH_MS } from '~/hooks/useDebouncedSearch'
 
 import { useBillingInvoiceDownload } from './useBillingInvoiceDownload'
 import { isBillingInvoicePayable, useBillingInvoicePayment } from './useBillingInvoicePayment'
 
+import { getBillingInvoices } from '../common/billingApi'
 import { BillingBlock } from '../common/BillingBlock'
 import { BillingEmptyState } from '../common/BillingEmptyState'
 import { BillingInvoice, BillingInvoicePaymentStatus } from '../common/types'
 import { useBillingInvoices } from '../common/useBillingInvoices'
+import { useBillingReturnPoll } from '../common/useBillingReturnPoll'
 
 export const BILLING_INVOICES_BLOCK_TEST_ID = 'billing-invoices-block'
 export const BILLING_INVOICES_SEARCH_TEST_ID = 'billing-invoices-search'
@@ -32,6 +37,7 @@ export const BILLING_INVOICE_PAYMENT_STATUS_TEST_ID = 'billing-invoice-payment-s
 export const BILLING_INVOICE_DOWNLOAD_ACTION_TEST_ID = 'billing-invoice-download-action'
 export const BILLING_INVOICE_PAY_ACTION_TEST_ID = 'billing-invoice-pay-action'
 export const BILLING_INVOICE_PENDING_TEST_ID = 'billing-invoice-pending'
+export const BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID = 'billing-payment-still-confirming'
 
 const PAYMENT_STATUS: Record<BillingInvoicePaymentStatus, StatusProps> = {
   paid: { type: StatusType.success, label: 'pay' },
@@ -40,6 +46,21 @@ const PAYMENT_STATUS: Record<BillingInvoicePaymentStatus, StatusProps> = {
 }
 
 type InvoiceRow = BillingInvoice & { id: string }
+
+type PaymentReturn = Extract<BillingReturnIntent, { kind: 'payInvoice' }>
+
+// Searched by number, so an invoice beyond the first page of the list is found too.
+const isInvoicePaid = async (
+  organizationId: string,
+  { invoiceId, invoiceNumber }: PaymentReturn,
+): Promise<boolean> => {
+  const { invoices } = await getBillingInvoices(organizationId, { searchTerm: invoiceNumber })
+
+  return invoices.some(
+    ({ lago_id: lagoId, payment_status: paymentStatus }) =>
+      lagoId === invoiceId && paymentStatus === 'paid',
+  )
+}
 
 type InvoicesTableProps = {
   invoices: BillingInvoice[]
@@ -114,6 +135,9 @@ export const PlanInvoicesBlock = (): JSX.Element => {
   const { payInvoice, isPayingInvoice } = useBillingInvoicePayment({
     onNotPayable: invoices.refetch,
   })
+  const { state } = useLocation<BillingReturnState>()
+  const paymentReturn = state?.billingReturn?.kind === 'payInvoice' ? state.billingReturn : null
+  const paymentPoll = useBillingReturnPoll(paymentReturn, isInvoicePaid, invoices.refetch)
 
   const debouncedSetSearchTerm = useMemo(() => debounce(setSearchTerm, DEBOUNCE_SEARCH_MS), [])
 
@@ -192,12 +216,20 @@ export const PlanInvoicesBlock = (): JSX.Element => {
     <BillingBlock
       title={translate('text_63ac86d797f728a87b2f9f85')}
       toolbar={
-        <SearchInput
-          className="w-full max-w-full"
-          placeholder={translate('text_1728382674210n9qpjbnooi4')}
-          onChange={debouncedSetSearchTerm}
-          data-test={BILLING_INVOICES_SEARCH_TEST_ID}
-        />
+        <>
+          {paymentPoll === 'timedOut' && (
+            <Alert type="info" data-test={BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID}>
+              {translate('text_1796665223702xcaz1bolveb')}
+            </Alert>
+          )}
+
+          <SearchInput
+            className="w-full max-w-full"
+            placeholder={translate('text_1728382674210n9qpjbnooi4')}
+            onChange={debouncedSetSearchTerm}
+            data-test={BILLING_INVOICES_SEARCH_TEST_ID}
+          />
+        </>
       }
       query={invoices}
       empty={{
