@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
-import { getThresholdCodeErrorsFromForm } from '~/components/alerts/utils'
+import { getThresholdFieldErrorsFromForm } from '~/components/alerts/utils'
 import { ComboBoxProps } from '~/components/form/ComboBox/types'
 import { CurrencyEnum, NotifyOnEnum, ThresholdInput } from '~/generated/graphql'
 import { AllTheProviders } from '~/test-utils'
@@ -236,12 +236,13 @@ describe('AlertThresholds Component', () => {
       const callArgs = setThresholds.mock.calls[0][0]
 
       expect(callArgs).toHaveLength(2)
-      expect(callArgs[1]).toEqual({
+      expect(callArgs[0]).toEqual({
         code: '',
         value: '',
         recurring: false,
         notifyOn: [NotifyOnEnum.Triggered],
       })
+      expect(callArgs[1]).toEqual(thresholds[0])
     })
 
     it('should handle empty threshold array', async () => {
@@ -601,7 +602,7 @@ it('renders a new validator rule on its indexed code cell', async () => {
       { code: 'hard', value: '100', recurring: false },
     ],
     {
-      codeErrors: getThresholdCodeErrorsFromForm({
+      codeErrors: getThresholdFieldErrorsFromForm({
         'thresholds[1].code': [{ message: 'fake-refine-rule', path: ['thresholds', 1, 'code'] }],
       }),
     },
@@ -610,4 +611,144 @@ it('renders a new validator rule on its indexed code cell', async () => {
   expect(screen.getAllByTestId(THRESHOLDS_CODE_ERROR_TEST_ID)).toHaveLength(1)
   expect(screen.getByDisplayValue('warn')).toHaveAttribute('aria-invalid', 'false')
   expect(screen.getByDisplayValue('hard')).toHaveAttribute('aria-invalid', 'true')
+})
+
+describe('GIVEN the opt-in props of the thresholds table', () => {
+  const buildRows = (count: number, withRecurring = false): ThresholdInput[] =>
+    Array.from({ length: count }, (_, index) => ({
+      code: '',
+      value: String((index + 1) * 10),
+      recurring: withRecurring && index === count - 1,
+      notifyOn: [NotifyOnEnum.Triggered],
+    }))
+
+  const getSwitchInput = (): HTMLInputElement =>
+    within(screen.getByTestId(THRESHOLDS_RECURRING_SWITCH_TEST_ID)).getByRole('checkbox')
+
+  describe('WHEN maxRows is reached with non-recurring rows only', () => {
+    it('THEN should disable both the add button and the recurring switch', async () => {
+      await renderComponent(buildRows(20), { maxRows: 20 })
+
+      expect(screen.getByTestId(THRESHOLDS_ADD_ROW_TEST_ID)).toBeDisabled()
+      expect(getSwitchInput()).toBeDisabled()
+    })
+  })
+
+  describe('WHEN maxRows is reached with a recurring row', () => {
+    it('THEN should disable the add button but keep the switch enabled to remove it', async () => {
+      await renderComponent(buildRows(20, true), { maxRows: 20 })
+
+      expect(screen.getByTestId(THRESHOLDS_ADD_ROW_TEST_ID)).toBeDisabled()
+      expect(getSwitchInput()).not.toBeDisabled()
+    })
+  })
+
+  describe('WHEN maxRows is not given', () => {
+    it('THEN should keep the add button enabled at any length', async () => {
+      await renderComponent(buildRows(25))
+
+      expect(screen.getByTestId(THRESHOLDS_ADD_ROW_TEST_ID)).not.toBeDisabled()
+      expect(getSwitchInput()).not.toBeDisabled()
+    })
+  })
+
+  describe('WHEN typing a units value', () => {
+    it.each([
+      ['allowDecimalUnits', { allowDecimalUnits: true }, '1.123456', '1.12345'],
+      ['the default units formatter', {}, '1.5', '1'],
+    ])('THEN %s should store the formatted value', async (_, props, typed, expected) => {
+      const setThresholdValue = jest.fn()
+
+      await renderComponent([{ code: '', value: '', recurring: false }], {
+        shouldHandleUnits: true,
+        setThresholdValue,
+        ...props,
+      })
+
+      const input = screen.getByPlaceholderText(
+        'allowDecimalUnits' in props ? '0.00' : '0',
+      ) as HTMLInputElement
+
+      fireEvent.change(input, { target: { value: typed } })
+
+      expect(setThresholdValue).toHaveBeenLastCalledWith(
+        expect.objectContaining({ index: 0, key: 'value', newValue: expected }),
+      )
+    })
+  })
+
+  describe('WHEN a recurring sub-label is given', () => {
+    it('THEN should replace the default recurring sub-label', async () => {
+      await renderComponent(getMockThresholds(), {
+        recurringSwitchSubLabel: 'custom-sub-label',
+      })
+
+      const recurringSwitch = screen.getByTestId(THRESHOLDS_RECURRING_SWITCH_TEST_ID)
+
+      expect(recurringSwitch).toHaveTextContent('custom-sub-label')
+      expect(recurringSwitch).not.toHaveTextContent(/above the last threshold/)
+    })
+  })
+
+  describe('WHEN a code placeholder is given', () => {
+    it('THEN should use it on the threshold code inputs instead of the default', async () => {
+      await renderComponent(getMockThresholds(), { codePlaceholder: 'custom-code-placeholder' })
+
+      expect(screen.getAllByPlaceholderText('custom-code-placeholder').length).toBeGreaterThan(0)
+      expect(screen.queryByPlaceholderText('Type a threshold code')).not.toBeInTheDocument()
+    })
+  })
+})
+
+describe('GIVEN the opt-in value errors of the thresholds table', () => {
+  describe('WHEN no value errors are given', () => {
+    it('THEN should keep every value cell valid', async () => {
+      await renderComponent(getMockThresholdsWithRecurring())
+
+      expect(screen.getByDisplayValue('100')).toHaveAttribute('aria-invalid', 'false')
+      expect(screen.getByDisplayValue('300')).toHaveAttribute('aria-invalid', 'false')
+    })
+  })
+
+  describe('WHEN a value error targets a non-recurring row', () => {
+    it('THEN should flag that row value cell only', async () => {
+      await renderComponent(getMockThresholdsWithRecurring(), { valueErrors: { 1: 'value-error' } })
+
+      expect(screen.getByDisplayValue('100')).toHaveAttribute('aria-invalid', 'false')
+      expect(screen.getByDisplayValue('200')).toHaveAttribute('aria-invalid', 'true')
+      expect(screen.getByDisplayValue('300')).toHaveAttribute('aria-invalid', 'false')
+    })
+  })
+
+  describe('WHEN a value error targets the recurring row', () => {
+    it('THEN should flag the recurring value cell', async () => {
+      await renderComponent(getMockThresholdsWithRecurring(), { valueErrors: { 2: 'value-error' } })
+
+      expect(screen.getByDisplayValue('300')).toHaveAttribute('aria-invalid', 'true')
+      expect(screen.getByDisplayValue('200')).toHaveAttribute('aria-invalid', 'false')
+    })
+  })
+
+  describe('WHEN a row both overlaps the previous one and has a value error', () => {
+    it('THEN should explain the overlap rather than the value error', async () => {
+      await renderComponent(
+        [
+          { code: '', value: '100', recurring: false },
+          { code: '', value: '50', recurring: false },
+        ],
+        { valueErrors: { 1: 'value-error' } },
+      )
+
+      const overlappingInput = screen.getByDisplayValue('50')
+
+      expect(overlappingInput).toHaveAttribute('aria-invalid', 'true')
+
+      await act(async () => {
+        fireEvent.mouseEnter(overlappingInput)
+      })
+
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(/overlaps with previous one/)
+      expect(screen.getByRole('tooltip')).not.toHaveTextContent('value-error')
+    })
+  })
 })

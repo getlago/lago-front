@@ -489,6 +489,7 @@ describe('ApiKeysForm', () => {
         })
 
         ;[
+          ApiKeysPermissionsEnum.Alert,
           ApiKeysPermissionsEnum.ApiLog,
           ApiKeysPermissionsEnum.Coupon,
           ApiKeysPermissionsEnum.PaymentReceipt,
@@ -558,6 +559,7 @@ describe('ApiKeysForm', () => {
         })
 
         ;[
+          ApiKeysPermissionsEnum.Alert,
           ApiKeysPermissionsEnum.Contract,
           ApiKeysPermissionsEnum.ContractRateCard,
           ApiKeysPermissionsEnum.Customer,

@@ -4,12 +4,12 @@ packages:
 
 catalog:
   '@base-ui/react': 1.9.0
-  '@tanstack/react-virtual': 3.14.28
+  '@tanstack/react-virtual': 3.14.29
   '@testing-library/dom': 10.4.2
   '@testing-library/jest-dom': 8.0.0
   '@testing-library/react': 16.3.3
   '@testing-library/user-event': 14.6.13
-  '@trivago/prettier-plugin-sort-imports': 6.0.2
+  '@trivago/prettier-plugin-sort-imports': 6.0.3
   '@types/jest': 30.0.0
   '@types/react': 18.3.32
   '@types/react-dom': 18.3.7
@@ -19,10 +19,10 @@ catalog:
   eslint: 9.39.5
   jest: 30.5.2
   jest-environment-jsdom: 30.5.2
-  lucide-react: 1.78.0
+  lucide-react: 1.81.0
   postcss: 8.5.33
   postcss-preset-env: 11.6.3
-  prettier: 3.9.10
+  prettier: 3.10.1
   prettier-plugin-tailwindcss: 0.8.1
   react: 18.3.1
   react-dom: 18.3.1
@@ -39,6 +39,8 @@ minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   # Renovate security update: sanitize-html@2.18.1
   - sanitize-html@2.18.1
+  # Security fix for OSS release, GHSA-ghv9-86vm-4v8m (CVE-2026-137199)
+  - cross-spawn@7.1.2
 
 # Patch maintenance and removal criteria: patches/README.md
 patchedDependencies:

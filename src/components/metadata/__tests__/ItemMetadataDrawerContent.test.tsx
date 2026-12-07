@@ -21,7 +21,9 @@ type Pair = { key: string; value: string }
 const Wrapper = ({ initialMetadata = [] }: { initialMetadata?: Pair[] }) => {
   const form = useAppForm({ defaultValues: { metadata: initialMetadata } })
 
-  return <ItemMetadataDrawerContent form={form} description="Owner specific copy" />
+  return (
+    <ItemMetadataDrawerContent form={form} title="Metadata" description="Owner specific copy" />
+  )
 }
 
 const getTrashButtons = () => {

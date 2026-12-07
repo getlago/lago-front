@@ -20,7 +20,8 @@
     "schedule": ["before 5am on monday"],
     "commitMessagePrefix": "chore(deps)",
     "automerge": true,
-    "automergeType": "branch"
+    "automergeType": "branch",
+    "addLabels": ["automerge"]
   },
   "packageRules": [
     {
@@ -92,7 +93,8 @@
       "matchUpdateTypes": ["patch", "digest", "bump"],
       "commitMessagePrefix": "chore(deps)",
       "automerge": true,
-      "automergeType": "branch"
+      "automergeType": "branch",
+      "addLabels": ["automerge"]
     },
     {
       "description": "Auto-merge minor updates for trusted dev/build/test tooling and Sentry (major still manual). Apollo excluded: runtime data layer.",
@@ -114,7 +116,8 @@
         "@trivago/prettier-plugin-*"
       ],
       "automerge": true,
-      "automergeType": "branch"
+      "automergeType": "branch",
+      "addLabels": ["automerge"]
     }
   ]
 }

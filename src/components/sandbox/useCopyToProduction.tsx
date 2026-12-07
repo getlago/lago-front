@@ -75,7 +75,9 @@ export const useCopyToProduction: UseCopyToProduction = () => {
   }
 
   const runCopy = async (target: CopyToProductionTarget): Promise<void> => {
-    const { data, errors } = await copyToProductionMutation({ variables: { input: target } })
+    const { data, errors } = await copyToProductionMutation({
+      variables: { input: { itemType: target.itemType, id: target.id } },
+    })
 
     if (isTargetNotFound(target, errors)) return showNotFound()
     if (data?.copyToProduction && !errors?.length) return showSuccess(target.code)

@@ -29,8 +29,11 @@ type TestMembership = {
   organization: Pick<MembershipOrganization, 'id' | 'accessibleByCurrentSession'>
 }
 
-const setOrganization = (organization: Record<string, unknown> | undefined): void => {
-  mockUseOrganizationInfos.mockReturnValue({ organization })
+const setOrganization = (
+  organization: Record<string, unknown> | undefined,
+  loading = false,
+): void => {
+  mockUseOrganizationInfos.mockReturnValue({ organization, loading })
 }
 
 const setMemberships = (memberships: TestMembership[]): void => {
@@ -53,12 +56,34 @@ describe('useSandbox', () => {
 
   describe('GIVEN the organization is not loaded yet', () => {
     it('THEN should not be a sandbox and have no production path', () => {
-      setOrganization(undefined)
+      setOrganization(undefined, true)
       setStrippedPathname('/customers')
 
       const { result } = renderHook(() => useSandbox())
 
-      expect(result.current).toEqual({ isSandbox: false, productionPath: null })
+      expect(result.current).toEqual({ isSandbox: false, isLoading: true, productionPath: null })
+    })
+  })
+
+  describe('GIVEN the organization query is skipped, so not loading but with no organization', () => {
+    it('THEN should report the environment as not known yet', () => {
+      setOrganization(undefined, false)
+      setStrippedPathname('/customers')
+
+      const { result } = renderHook(() => useSandbox())
+
+      expect(result.current.isLoading).toBe(true)
+    })
+  })
+
+  describe('GIVEN a production organization being refetched', () => {
+    it('THEN should keep the environment known', () => {
+      setOrganization({ environment: OrganizationEnvironmentEnum.Production }, true)
+      setStrippedPathname('/customers')
+
+      const { result } = renderHook(() => useSandbox())
+
+      expect(result.current).toEqual({ isSandbox: false, isLoading: false, productionPath: null })
     })
   })
 
@@ -72,7 +97,7 @@ describe('useSandbox', () => {
 
       const { result } = renderHook(() => useSandbox())
 
-      expect(result.current).toEqual({ isSandbox: false, productionPath: null })
+      expect(result.current).toEqual({ isSandbox: false, isLoading: false, productionPath: null })
     })
   })
 
@@ -90,7 +115,7 @@ describe('useSandbox', () => {
 
         const { result } = renderHook(() => useSandbox())
 
-        expect(result.current).toEqual({ isSandbox: true, productionPath: null })
+        expect(result.current).toEqual({ isSandbox: true, isLoading: false, productionPath: null })
       })
     })
 
@@ -108,7 +133,7 @@ describe('useSandbox', () => {
 
         const { result } = renderHook(() => useSandbox())
 
-        expect(result.current).toEqual({ isSandbox: true, productionPath: null })
+        expect(result.current).toEqual({ isSandbox: true, isLoading: false, productionPath: null })
       })
 
       it('THEN should have no production path when the production organization is not in the memberships', () => {
@@ -116,7 +141,7 @@ describe('useSandbox', () => {
 
         const { result } = renderHook(() => useSandbox())
 
-        expect(result.current).toEqual({ isSandbox: true, productionPath: null })
+        expect(result.current).toEqual({ isSandbox: true, isLoading: false, productionPath: null })
       })
     })
 
@@ -141,6 +166,7 @@ describe('useSandbox', () => {
 
         expect(result.current).toEqual({
           isSandbox: true,
+          isLoading: false,
           productionPath: `/${PRODUCTION_SLUG}${strippedPathname}`,
         })
       })
@@ -152,6 +178,7 @@ describe('useSandbox', () => {
 
         expect(result.current).toEqual({
           isSandbox: true,
+          isLoading: false,
           productionPath: `/${PRODUCTION_SLUG}/settings/team-and-security/members?role=admin`,
         })
       })
@@ -166,6 +193,7 @@ describe('useSandbox', () => {
 
         expect(result.current).toEqual({
           isSandbox: true,
+          isLoading: false,
           productionPath: `/${PRODUCTION_SLUG}/`,
         })
       })

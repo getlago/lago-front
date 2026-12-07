@@ -1,6 +1,7 @@
-import { ApolloClient, useApolloClient } from '@apollo/client'
+import { ApolloClient, DefaultOptions, useApolloClient } from '@apollo/client'
 import { act, render as rtlRender, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ComponentProps } from 'react'
 
 import { MainHeader } from '~/components/MainHeader/MainHeader'
 import { useMainHeaderReader } from '~/components/MainHeader/MainHeaderContext'
@@ -16,9 +17,12 @@ import {
   GetCatalogPlanForDetailsDocument,
 } from '~/generated/graphql'
 import { TMembershipPermissions } from '~/hooks/usePermissions'
-import { AllTheProviders, testMockNavigateFn } from '~/test-utils'
+import { AllTheProviders, testMockNavigateFn, TestMocksType } from '~/test-utils'
 
+import CatalogPlanActivityLogs from '../CatalogPlanActivityLogs'
+import type { CatalogPlanContracts } from '../CatalogPlanContracts'
 import CatalogPlanDetails from '../CatalogPlanDetails'
+import type { CatalogPlanDetailsOverview } from '../CatalogPlanDetailsOverview'
 
 const EDIT_PLAN_KEY = 'text_1789030049528hmelti5lsxj'
 const DELETE_PLAN_KEY = 'text_1789030049528pjeaakmg1nc'
@@ -54,13 +58,22 @@ jest.mock('~/pages/catalog/dialogs/useDeleteCatalogPlanDialog', () => ({
 }))
 
 jest.mock('../CatalogPlanDetailsOverview', () => ({
-  CatalogPlanDetailsOverview: () => <div data-test="overview-tab" />,
+  CatalogPlanDetailsOverview: ({
+    metadata,
+    hasError,
+  }: ComponentProps<typeof CatalogPlanDetailsOverview>) => (
+    <div
+      data-test="overview-tab"
+      data-metadata-count={metadata?.length}
+      data-has-error={String(hasError)}
+    />
+  ),
 }))
 
 const mockContractsProps = jest.fn()
 
 jest.mock('../CatalogPlanContracts', () => ({
-  CatalogPlanContracts: (props: Record<string, unknown>) => {
+  CatalogPlanContracts: (props: ComponentProps<typeof CatalogPlanContracts>) => {
     mockContractsProps(props)
     return <div data-test="contracts-tab" />
   },
@@ -70,7 +83,7 @@ const mockActivityLogsProps = jest.fn()
 
 jest.mock('../CatalogPlanActivityLogs', () => ({
   __esModule: true,
-  default: (props: Record<string, unknown>) => {
+  default: (props: ComponentProps<typeof CatalogPlanActivityLogs>) => {
     mockActivityLogsProps(props)
     return <div data-test="activity-logs-tab" />
   },
@@ -98,6 +111,7 @@ const catalogPlanFixture = {
   invoiceDisplayName: 'Premium invoice name',
   appliedRateCardsCount: 2,
   attachedToContracts: false,
+  metadata: [{ __typename: 'ItemMetadata', key: 'region', value: 'eu' }],
 }
 
 const detailsQueryMock = {
@@ -139,6 +153,8 @@ const CatalogPlanDetailsWithHeader = () => (
 const renderPage = (
   tab: CatalogPlanDetailsTabsOptionsEnum = CatalogPlanDetailsTabsOptionsEnum.overview,
   section?: string,
+  mocks: TestMocksType = [detailsQueryMock],
+  defaultOptions?: DefaultOptions,
 ) => {
   const sectionSuffix = section ? `/${section}` : ''
 
@@ -148,7 +164,8 @@ const renderPage = (
     wrapper: ({ children }) => (
       <AllTheProviders
         forceTypenames
-        mocks={[detailsQueryMock]}
+        mocks={mocks}
+        defaultOptions={defaultOptions}
         useParams={
           section ? { catalogPlanId: 'plan-1', tab, section } : { catalogPlanId: 'plan-1', tab }
         }
@@ -296,6 +313,89 @@ describe('CatalogPlanDetails', () => {
         expect.objectContaining({ snapshotKey: expect.stringContaining('premium-v2') }),
       )
     })
+  })
+
+  it('pushes a new header config when the metadata changes', async () => {
+    await act(() => renderPage())
+
+    await waitFor(() => {
+      expect(mainHeaderConfigSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ snapshotKey: expect.stringContaining('region') }),
+      )
+    })
+
+    act(() => {
+      const client = getCapturedApolloClient()
+      const catalogPlanCacheId = client.cache.identify({ __typename: 'CatalogPlan', id: 'plan-1' })
+
+      client.cache.modify({
+        id: catalogPlanCacheId,
+        fields: { metadata: () => [{ __typename: 'ItemMetadata', key: 'tier', value: 'gold' }] },
+      })
+    })
+
+    await waitFor(() => {
+      expect(mainHeaderConfigSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ snapshotKey: expect.stringContaining('tier') }),
+      )
+    })
+  })
+
+  it('passes the loaded metadata and no error to the overview', async () => {
+    await act(() => renderPage())
+
+    await waitFor(() =>
+      expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-metadata-count', '1'),
+    )
+    expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-has-error', 'false')
+  })
+
+  it('keeps the cached metadata and no error on the overview when a reload over the cache fails', async () => {
+    let view: ReturnType<typeof renderPage> | undefined
+
+    await act(async () => {
+      view = renderPage(
+        CatalogPlanDetailsTabsOptionsEnum.overview,
+        undefined,
+        [
+          detailsQueryMock,
+          {
+            request: { query: GetCatalogPlanForDetailsDocument, variables: { id: 'plan-1' } },
+            error: new Error('network down'),
+          },
+        ],
+        { watchQuery: { fetchPolicy: 'cache-and-network', errorPolicy: 'all' } },
+      )
+    })
+    await waitFor(() =>
+      expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-metadata-count', '1'),
+    )
+
+    act(() => {
+      view?.rerender(<CatalogPlanDetailsWithHeader key="remount" />)
+    })
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    })
+
+    expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-has-error', 'false')
+    expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-metadata-count', '1')
+  })
+
+  it('passes hasError and no metadata to the overview when the details query fails', async () => {
+    await act(() =>
+      renderPage(CatalogPlanDetailsTabsOptionsEnum.overview, undefined, [
+        {
+          request: { query: GetCatalogPlanForDetailsDocument, variables: { id: 'plan-1' } },
+          error: new Error('network down'),
+        },
+      ]),
+    )
+
+    await waitFor(() =>
+      expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-has-error', 'true'),
+    )
+    expect(screen.getByTestId('overview-tab')).not.toHaveAttribute('data-metadata-count')
   })
 
   it('opens the edit drawer with the loaded plan from the actions dropdown', async () => {

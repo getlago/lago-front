@@ -11,6 +11,7 @@ import { EXISTING_CODE_ERROR_MESSAGE } from '~/core/form/existingCodeError'
 import {
   AddStripeApiKeyMutation,
   AddStripeProviderDialogFragment,
+  PremiumIntegrationTypeEnum,
   UpdateStripeApiKeyMutation,
 } from '~/generated/graphql'
 import { AllTheProviders, render } from '~/test-utils'
@@ -27,7 +28,6 @@ const mockAddApiKey = jest.fn()
 const mockUpdateApiKey = jest.fn()
 const mockGetProviderByCode = jest.fn()
 const mockGetDeleteStripeProps = jest.fn()
-const mockHasFeatureFlag = jest.fn()
 const mockHasOrganizationPremiumAddon = jest.fn()
 
 const DELETE_DIALOG_PROPS: CentralizedDialogProps = {
@@ -61,7 +61,6 @@ jest.mock('~/components/settings/integrations/DeleteStripeIntegrationDialog', ()
 
 jest.mock('~/hooks/useOrganizationInfos', () => ({
   useOrganizationInfos: () => ({
-    hasFeatureFlag: mockHasFeatureFlag,
     hasOrganizationPremiumAddon: mockHasOrganizationPremiumAddon,
   }),
 }))
@@ -104,8 +103,10 @@ const stripeProvider: AddStripeProviderDialogFragment = {
 }
 
 const enableStorefront = (isEnabled: boolean): void => {
-  mockHasFeatureFlag.mockReturnValue(isEnabled)
-  mockHasOrganizationPremiumAddon.mockReturnValue(isEnabled)
+  mockHasOrganizationPremiumAddon.mockImplementation(
+    (addon: PremiumIntegrationTypeEnum) =>
+      isEnabled && addon === PremiumIntegrationTypeEnum.AgentStorefront,
+  )
 }
 
 describe('useAddStripeDialog', () => {

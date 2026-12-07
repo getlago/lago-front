@@ -335,7 +335,6 @@ const CreatePlan = () => {
                     type="submit"
                     disabled={!canSubmit || (isEdition && !isDirty)}
                     loading={isSubmitting}
-                    onClick={() => handleFormSubmit()}
                     data-test="submit"
                   >
                     {translate(

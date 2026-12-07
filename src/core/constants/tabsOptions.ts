@@ -148,6 +148,7 @@ export enum CatalogPlanDetailsTabsOptionsEnum {
 
 export enum CatalogPlanOverviewSectionsEnum {
   planOverview = 'plan-overview',
+  metadata = 'metadata',
   rateCards = 'rate-cards',
 }
 
@@ -160,4 +161,5 @@ export enum ContractDetailsTabsOptionsEnum {
 export enum ContractOverviewSectionsEnum {
   contractOverview = 'contract-overview',
   rateCards = 'rate-cards',
+  alerts = 'alerts',
 }

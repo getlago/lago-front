@@ -38,6 +38,7 @@ import {
   useSyncIntegrationCreditNoteMutation,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useCanDownloadEinvoiceXml } from '~/hooks/useCanDownloadEinvoiceXml'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { useNotFoundRedirect } from '~/hooks/useNotFoundRedirect'
 import { usePermissions } from '~/hooks/usePermissions'
@@ -101,12 +102,17 @@ gql`
   ${CustomerForCreditNoteDetailsExternalSyncFragmentDoc}
 `
 
+export const CREDIT_NOTE_DETAILS_DOWNLOAD_ITEM_TEST_ID = 'credit-note-details-download'
+export const CREDIT_NOTE_DETAILS_DOWNLOAD_PDF_ITEM_TEST_ID = 'credit-note-details-download-pdf'
+export const CREDIT_NOTE_DETAILS_DOWNLOAD_XML_ITEM_TEST_ID = 'credit-note-details-download-xml'
+
 const CreditNoteDetails = () => {
   const { translate } = useInternationalization()
   const { hasPermissions } = usePermissions()
   const { customerId, invoiceId, creditNoteId } = useParams()
   const { openVoidCreditNoteDialog } = useVoidCreditNoteDialog()
   const { isPremium } = useCurrentUser()
+  const canDownloadEinvoiceXml = useCanDownloadEinvoiceXml()
   const activeTabContent = useMainHeaderTabContent()
 
   const {
@@ -198,9 +204,10 @@ const CreditNoteDetails = () => {
     }
   }, [creditNote, hasPermissions])
 
-  const canDownloadXmlFile = useMemo(() => {
-    return creditNote?.billingEntity.einvoicing || !!creditNote?.xmlUrl
-  }, [creditNote])
+  const canDownloadXmlFile = canDownloadEinvoiceXml({
+    einvoicing: creditNote?.billingEntity.einvoicing,
+    xmlUrl: creditNote?.xmlUrl,
+  })
 
   const resendEmail = () => {
     showResendEmailDialog({
@@ -234,6 +241,7 @@ const CreditNoteDetails = () => {
         },
         {
           label: translate('text_637655cb50f04bf1c8379cea'),
+          dataTest: CREDIT_NOTE_DETAILS_DOWNLOAD_ITEM_TEST_ID,
           hidden: !actions.canDownload || !!canDownloadXmlFile,
           disabled: !!loadingCreditNoteDownload,
           onClick: async (closePopper) => {
@@ -245,6 +253,7 @@ const CreditNoteDetails = () => {
         },
         {
           label: translate('text_17604478530211cbzl70dt83'),
+          dataTest: CREDIT_NOTE_DETAILS_DOWNLOAD_PDF_ITEM_TEST_ID,
           hidden: !actions.canDownload || !canDownloadXmlFile,
           disabled: !!loadingCreditNoteDownload,
           onClick: async (closePopper) => {
@@ -256,6 +265,7 @@ const CreditNoteDetails = () => {
         },
         {
           label: translate('text_1760447853022mkp6gwgqukb'),
+          dataTest: CREDIT_NOTE_DETAILS_DOWNLOAD_XML_ITEM_TEST_ID,
           hidden: !canDownloadXmlFile,
           disabled: !!loadingCreditNoteXmlDownload,
           onClick: async (closePopper) => {
