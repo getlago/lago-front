@@ -33,7 +33,8 @@ export type BillingPlanProduct = {
 }
 
 export type BillingPlanCategory = {
-  name: string
+  // Null for the products outside the listed categories, sent last.
+  name: string | null
   products: BillingPlanProduct[]
 }
 
