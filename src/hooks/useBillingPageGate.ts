@@ -16,9 +16,13 @@ export type BillingPageGate =
 
 type AccountCheckState = 'pending' | 'found' | 'missing' | 'not_admin' | 'failed'
 
-// Module scope, shared by the nav item and the page: one show call per organization per app load.
+// Module scope, shared by the nav item and the page: a found account is checked once per
+// organization per app load, a refusal again on the next mount, as the account may come later.
 const accountChecks = new Map<string, AccountCheckState>()
 const listeners = new Set<() => void>()
+
+const isRecheckable = (check: AccountCheckState | undefined): boolean =>
+  check === undefined || check === 'missing' || check === 'not_admin'
 
 const setAccountCheck = (organizationId: string, check: AccountCheckState): void => {
   accountChecks.set(organizationId, check)
@@ -84,7 +88,8 @@ export const useBillingPageGate = (): BillingPageGate => {
   )
 
   useEffect(() => {
-    if (eligibility !== 'eligible' || !organizationId || accountChecks.has(organizationId)) return
+    if (eligibility !== 'eligible' || !organizationId) return
+    if (!isRecheckable(accountChecks.get(organizationId))) return
 
     startAccountCheck(organizationId)
   }, [eligibility, organizationId])

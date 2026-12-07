@@ -71,7 +71,7 @@ describe('BillingSettings', () => {
       renderAt('/settings/billing')
 
       expect(testMockNavigateFn).toHaveBeenCalledTimes(1)
-      expect(testMockNavigateFn).toHaveBeenCalledWith(FORBIDDEN_ROUTE)
+      expect(testMockNavigateFn).toHaveBeenCalledWith(FORBIDDEN_ROUTE, { replace: true })
       expect(screen.queryByTestId(BILLING_PLAN_TAB_TEST_ID)).not.toBeInTheDocument()
     })
   })
@@ -96,6 +96,6 @@ describe('BillingPlanDetails', () => {
     renderAt('/settings/billing/plan/details', <BillingPlanDetails />)
 
     expect(screen.queryByTestId(BILLING_PLAN_DETAILS_TEST_ID)).not.toBeInTheDocument()
-    expect(testMockNavigateFn).toHaveBeenCalledWith(FORBIDDEN_ROUTE)
+    expect(testMockNavigateFn).toHaveBeenCalledWith(FORBIDDEN_ROUTE, { replace: true })
   })
 })

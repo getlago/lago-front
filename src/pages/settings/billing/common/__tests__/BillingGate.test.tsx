@@ -98,14 +98,14 @@ describe('BillingGate', () => {
   })
 
   describe('GIVEN the gate refuses the page for the role', () => {
-    it('THEN should send the user to the forbidden page', () => {
+    it('THEN should replace the page with the forbidden page', () => {
       mockUseBillingPageGate.mockReturnValue({ status: 'refused', reason: 'role' })
 
       renderGate()
 
       expect(screen.queryByTestId(PAGE_TEST_ID)).not.toBeInTheDocument()
       expect(testMockNavigateFn).toHaveBeenCalledTimes(1)
-      expect(testMockNavigateFn).toHaveBeenCalledWith(FORBIDDEN_ROUTE)
+      expect(testMockNavigateFn).toHaveBeenCalledWith(FORBIDDEN_ROUTE, { replace: true })
     })
   })
 })

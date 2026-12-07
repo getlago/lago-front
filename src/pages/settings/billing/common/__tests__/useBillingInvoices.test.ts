@@ -8,6 +8,12 @@ import { useBillingInvoices } from '../useBillingInvoices'
 
 const mockUseOrganizationInfos = jest.fn()
 const mockGetBillingInvoices = jest.fn()
+const mockAddToast = jest.fn()
+
+jest.mock('~/core/apolloClient', () => ({
+  ...jest.requireActual('~/core/apolloClient'),
+  addToast: (toast: unknown) => mockAddToast(toast),
+}))
 
 jest.mock('~/hooks/useOrganizationInfos', () => ({
   useOrganizationInfos: () => mockUseOrganizationInfos(),
@@ -38,6 +44,33 @@ describe('useBillingInvoices', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockUseOrganizationInfos.mockReturnValue({ organization: { id: ORGANIZATION_ID } })
+  })
+
+  describe('GIVEN Load more fails', () => {
+    it('THEN should keep the invoices already shown and report the error', async () => {
+      mockGetBillingInvoices
+        .mockResolvedValueOnce(FIRST_PAGE)
+        .mockRejectedValueOnce(new Error('network'))
+
+      const { result } = renderHook(() => useBillingInvoices())
+
+      await waitFor(() => expect(result.current.status).toBe('success'))
+
+      act(() => result.current.loadMore())
+
+      await waitFor(() =>
+        expect(mockAddToast).toHaveBeenCalledWith({
+          severity: 'danger',
+          translateKey: 'text_622f7a3dc32ce100c46a5154',
+        }),
+      )
+      expect(result.current).toMatchObject({
+        status: 'success',
+        data: FIRST_PAGE.invoices,
+        hasMore: true,
+        isLoadingMore: false,
+      })
+    })
   })
 
   describe('GIVEN Load more answers that the cursor expired', () => {

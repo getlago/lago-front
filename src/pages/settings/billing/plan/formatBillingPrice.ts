@@ -10,6 +10,7 @@ const PERCENTAGE_PRICE_KEY = 'text_1796403912388gz39f255nv3'
 const FREE_TIER_KEY = 'text_1796403912389xlegkhc4y0e'
 const UNIT_PRICE_KEY = 'text_1796403912389ym3vmjumenf'
 const NEXT_TIER_KEY = 'text_17964039123897zbkmi15f3p'
+const FLAT_FEE_KEY = 'text_17966747142546mr37hyqif9'
 const MONTHLY_KEY = 'text_624453d52e945301380e49aa'
 
 const isZero = (value: string): boolean => Number(value) === 0
@@ -37,17 +38,28 @@ const formatGraduatedTier = (
   { unit, currency }: { unit: BillingUsageUnit | null; currency: CurrencyEnum },
   translate: TranslateFunc,
 ): string => {
-  if (index === 0 && range.to_value !== null && isZero(range.per_unit_amount)) {
+  if (
+    index === 0 &&
+    range.to_value !== null &&
+    isZero(range.per_unit_amount) &&
+    isZero(range.flat_amount)
+  ) {
     return translate(FREE_TIER_KEY, {
       count: Number(range.to_value).toLocaleString('en-US', { notation: 'compact' }),
       unit: formatBillingUnitNoun(unit, Number(range.to_value), translate),
     })
   }
 
-  const price = translate(UNIT_PRICE_KEY, {
+  const unitPrice = translate(UNIT_PRICE_KEY, {
     amount: formatBillingPriceAmount(range.per_unit_amount, currency),
     unit: formatBillingUnitNoun(unit, 1, translate),
   })
+  const price = isZero(range.flat_amount)
+    ? unitPrice
+    : translate(FLAT_FEE_KEY, {
+        price: unitPrice,
+        amount: formatBillingPriceAmount(range.flat_amount, currency),
+      })
 
   return index === 0 ? price : translate(NEXT_TIER_KEY, { price })
 }

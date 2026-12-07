@@ -5857,5 +5857,6 @@
   "text_1796405859947i0xykhxxha1": "Edit billing information",
   "text_17964058599479ps365pxw4v": "Lago uses this information to issue all invoices.",
   "text_1796405859947nz7uufjxjhf": "Information successfully edited",
-  "text_17964058599471b6x0tel8op": "Select a valid country."
+  "text_17964058599471b6x0tel8op": "Select a valid country.",
+  "text_17966747142546mr37hyqif9": "{{price}} + {{amount}} flat fee"
 }

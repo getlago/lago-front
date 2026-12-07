@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { addToast } from '~/core/apolloClient'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
 import { getBillingInvoices, hasBillingAccountsValidationError } from './billingApi'
@@ -96,7 +97,11 @@ export const useBillingInvoices = (searchTerm = ''): BillingInvoicesResult => {
           return
         }
 
-        setState({ status: 'error' })
+        // Keep the invoices already shown: Load more stays available to try again.
+        setState((current) =>
+          current.status === 'success' ? { ...current, isLoadingMore: false } : current,
+        )
+        addToast({ severity: 'danger', translateKey: 'text_622f7a3dc32ce100c46a5154' })
       },
     )
   }, [organizationId, refetch, search, state])

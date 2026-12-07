@@ -105,6 +105,43 @@ describe('useBillingInvoiceDownload', () => {
     })
   })
 
+  describe('GIVEN a poll fails while the PDF is generated', () => {
+    it('THEN should keep polling until it is ready', async () => {
+      mockRequestBillingInvoiceDownload
+        .mockResolvedValueOnce({ status: 'generating' })
+        .mockRejectedValueOnce(new Error('network'))
+        .mockResolvedValueOnce({ status: 'ready', pdfUrl: PDF_URL })
+
+      const { result } = renderHook(() => useBillingInvoiceDownload())
+
+      await act(() => result.current.downloadInvoice(INVOICE))
+      await advancePoll(2)
+
+      expect(mockRequestBillingInvoiceDownload).toHaveBeenCalledTimes(3)
+      expect(mockHandleDownloadFile).not.toHaveBeenCalledWith(null)
+      expect(mockAddToast).toHaveBeenCalledWith({
+        severity: 'info',
+        translateKey: 'text_1796403912388putokjcp85g',
+      })
+    })
+  })
+
+  describe('GIVEN the block unmounts while the PDF is generated', () => {
+    it('THEN should stop polling without a toast or an error', async () => {
+      mockRequestBillingInvoiceDownload.mockResolvedValue({ status: 'generating' })
+
+      const { result, unmount } = renderHook(() => useBillingInvoiceDownload())
+
+      await act(() => result.current.downloadInvoice(INVOICE))
+      unmount()
+      await advancePoll(INVOICE_DOWNLOAD_POLL_ATTEMPTS + 2)
+
+      expect(mockRequestBillingInvoiceDownload).toHaveBeenCalledTimes(1)
+      expect(mockAddToast).not.toHaveBeenCalled()
+      expect(mockHandleDownloadFile).not.toHaveBeenCalled()
+    })
+  })
+
   describe('GIVEN the PDF cannot be downloaded', () => {
     it('WHEN it never arrives THEN should stop at the cap with the download error', async () => {
       mockRequestBillingInvoiceDownload.mockResolvedValue({ status: 'generating' })

@@ -19,7 +19,7 @@ export const BillingGate = ({ children }: PropsWithChildren): JSX.Element | null
   const refusal = gate.status === 'refused' ? gate.reason : undefined
 
   useEffect(() => {
-    if (refusal === 'role') navigate(FORBIDDEN_ROUTE)
+    if (refusal === 'role') navigate(FORBIDDEN_ROUTE, { replace: true })
     if (refusal === 'organization') navigate(HOME_ROUTE, { replace: true })
   }, [refusal, navigate])
 

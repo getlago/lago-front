@@ -74,6 +74,32 @@ describe('useBillingInvoicePayment', () => {
     })
   })
 
+  describe('GIVEN the payment link is being requested', () => {
+    it('THEN should show the invoice as pending and ignore a second click', async () => {
+      let answer: (url: string) => void = () => undefined
+
+      mockCreateBillingInvoicePaymentUrl.mockReturnValue(
+        new Promise<string>((resolve) => {
+          answer = resolve
+        }),
+      )
+
+      const { result } = renderPayment()
+
+      act(() => {
+        void result.current.payInvoice(INVOICE)
+        void result.current.payInvoice(INVOICE)
+      })
+
+      expect(result.current.isPayingInvoice(INVOICE.lago_id)).toBe(true)
+
+      await act(async () => answer(PAYMENT_URL))
+
+      expect(mockCreateBillingInvoicePaymentUrl).toHaveBeenCalledTimes(1)
+      expect(mockOpenStripeCheckout).toHaveBeenCalledTimes(1)
+    })
+  })
+
   describe('GIVEN billing-accounts refuses the payment', () => {
     it('WHEN the invoice is no longer payable THEN should show the error and reload the list', async () => {
       mockCreateBillingInvoicePaymentUrl.mockRejectedValue(

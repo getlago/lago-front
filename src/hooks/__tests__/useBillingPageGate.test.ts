@@ -78,6 +78,24 @@ describe('useBillingPageGate', () => {
       })
     })
 
+    describe('WHEN the billing account is created after a first check', () => {
+      it('THEN should check again on the next mount and allow the page', async () => {
+        mockCheckBillingAccount.mockResolvedValueOnce('missing')
+
+        const firstVisit = renderHook(() => useBillingPageGate())
+
+        await waitFor(() =>
+          expect(firstVisit.result.current).toEqual({ status: 'refused', reason: 'organization' }),
+        )
+        firstVisit.unmount()
+
+        const { result } = renderHook(() => useBillingPageGate())
+
+        await waitFor(() => expect(result.current).toEqual({ status: 'allowed' }))
+        expect(mockCheckBillingAccount).toHaveBeenCalledTimes(2)
+      })
+    })
+
     describe('WHEN billing-accounts answers that the user is not an admin', () => {
       it('THEN should refuse the page for the role', async () => {
         mockCheckBillingAccount.mockResolvedValue('not_admin')

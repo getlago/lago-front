@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { addToast } from '~/core/apolloClient'
 import { pollUntilCondition } from '~/core/utils/pollUntilCondition'
@@ -26,25 +26,32 @@ const withoutInvoice = (
 ): BillingInvoiceDownloads =>
   Object.fromEntries(Object.entries(downloads).filter(([id]) => id !== invoiceId))
 
-const waitForPdf = async (
+// A failed poll counts as one more attempt: the file is still being generated, and the cap ends it.
+const requestPdfOrKeepWaiting = async (
   organizationId: string,
   invoiceId: string,
-): Promise<BillingInvoiceDownload | null> => {
+): Promise<BillingInvoiceDownload> => {
   try {
-    const { data } = await pollUntilCondition(
-      () => requestBillingInvoiceDownload(organizationId, invoiceId),
-      (download) => download.status === 'ready',
-      {
-        maxAttempts: INVOICE_DOWNLOAD_POLL_ATTEMPTS,
-        pollInterval: INVOICE_DOWNLOAD_POLL_INTERVAL_MS,
-      },
-    )
-
-    return data
+    return await requestBillingInvoiceDownload(organizationId, invoiceId)
   } catch {
-    return null
+    return { status: 'generating' }
   }
 }
+
+const waitForPdf = (
+  organizationId: string,
+  invoiceId: string,
+  signal: AbortSignal,
+): Promise<{ data: BillingInvoiceDownload | null; aborted: boolean }> =>
+  pollUntilCondition(
+    () => requestPdfOrKeepWaiting(organizationId, invoiceId),
+    (download) => download.status === 'ready',
+    {
+      maxAttempts: INVOICE_DOWNLOAD_POLL_ATTEMPTS,
+      pollInterval: INVOICE_DOWNLOAD_POLL_INTERVAL_MS,
+      signal,
+    },
+  )
 
 // A tab opened when the poll ends would be blocked as a pop-up: the PDF URL waits on the row for
 // the next click on Download invoice.
@@ -53,6 +60,15 @@ export const useBillingInvoiceDownload = (): UseBillingInvoiceDownload => {
   const organizationId = organization?.id
   const { handleDownloadFile } = useDownloadFile()
   const [downloads, setDownloads] = useState<BillingInvoiceDownloads>({})
+  const pollAbortController = useRef(new AbortController())
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    pollAbortController.current = controller
+
+    return () => controller.abort()
+  }, [])
 
   const showDownloadError = (invoiceId: string): void => {
     setDownloads((current) => withoutInvoice(current, invoiceId))
@@ -60,7 +76,13 @@ export const useBillingInvoiceDownload = (): UseBillingInvoiceDownload => {
   }
 
   const pollForPdf = async (currentOrganizationId: string, invoiceId: string): Promise<void> => {
-    const download = await waitForPdf(currentOrganizationId, invoiceId)
+    const { data: download, aborted } = await waitForPdf(
+      currentOrganizationId,
+      invoiceId,
+      pollAbortController.current.signal,
+    )
+
+    if (aborted) return
 
     if (download?.status !== 'ready') {
       showDownloadError(invoiceId)
