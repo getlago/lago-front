@@ -11,14 +11,7 @@ import {
 import { openStripeCheckout } from '../common/openStripeCheckout'
 import { BillingInvoice } from '../common/types'
 
-const INVOICE_NOT_PAYABLE_TOAST_KEY = 'text_17964039123882dyaof2svhl'
-const PAYMENT_BUSY_TOAST_KEY = 'text_1796403912388e8cx47nxmw8'
 const PAYMENT_FAILED_TOAST_KEY = 'text_17964039123881fdbd3qfuiw'
-
-const RETRYABLE_PAYMENT_CODES: ReadonlyArray<string | null> = [
-  BillingAccountsErrorCode.tooManyProviderRequests,
-  BillingAccountsErrorCode.concurrencyConflict,
-]
 
 export const isBillingInvoicePayable = ({ paymentStatus }: BillingInvoice): boolean =>
   paymentStatus === 'unpaid' || paymentStatus === 'overdue'
@@ -47,21 +40,11 @@ export const useBillingInvoicePayment = ({
     } catch (error) {
       setPayingInvoiceId(null)
 
-      const code = getBillingAccountsErrorCode(error)
+      addToast({ severity: 'danger', translateKey: PAYMENT_FAILED_TOAST_KEY })
 
-      if (code === BillingAccountsErrorCode.invoiceNotPayable) {
-        addToast({ severity: 'danger', translateKey: INVOICE_NOT_PAYABLE_TOAST_KEY })
+      if (getBillingAccountsErrorCode(error) === BillingAccountsErrorCode.invoiceNotPayable) {
         onNotPayable()
-
-        return
       }
-
-      addToast({
-        severity: 'danger',
-        translateKey: RETRYABLE_PAYMENT_CODES.includes(code)
-          ? PAYMENT_BUSY_TOAST_KEY
-          : PAYMENT_FAILED_TOAST_KEY,
-      })
 
       return
     }

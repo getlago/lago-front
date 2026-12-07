@@ -95,14 +95,6 @@ describe('billingApi', () => {
       })
     })
 
-    describe('GIVEN the organization has no contract yet', () => {
-      it('THEN should answer null', async () => {
-        mockGetFromBillingAccounts.mockRejectedValue(apiError(404, 'contract_not_found'))
-
-        await expect(getBillingContract(ORGANIZATION_ID)).resolves.toBeNull()
-      })
-    })
-
     describe('GIVEN billing-accounts fails', () => {
       it('THEN should pass the error on', async () => {
         const error = apiError(422, 'third_party_error')
@@ -218,14 +210,6 @@ describe('billingApi', () => {
           ],
         })
         expect(mockGetFromBillingAccounts).toHaveBeenCalledWith(`${ACCOUNT_PATH}/plan`)
-      })
-    })
-
-    describe('GIVEN the organization has no contract yet', () => {
-      it('THEN should answer null', async () => {
-        mockGetFromBillingAccounts.mockRejectedValue(apiError(404, 'contract_not_found'))
-
-        await expect(getBillingPlan(ORGANIZATION_ID)).resolves.toBeNull()
       })
     })
   })

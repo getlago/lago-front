@@ -21,7 +21,6 @@ import PlanDetails, {
 import {
   BILLING_PRICES_BLOCK_TEST_ID,
   BILLING_PRICES_CATEGORY_TEST_ID,
-  BILLING_PRICES_EMPTY_STATE_TEST_ID,
   BILLING_PRICES_PRODUCT_ROW_TEST_ID,
 } from '../PlanPricesBlock'
 
@@ -133,22 +132,6 @@ describe('PlanDetails', () => {
         'Payments0.7% of your billing volumeMonthly',
       ])
       expect(screen.getByTestId(BILLING_PRICES_BLOCK_TEST_ID)).toHaveTextContent('Prices')
-    })
-  })
-
-  describe('GIVEN no plan yet', () => {
-    it.each([
-      ['no plan', null],
-      ['a plan without product', { categories: [{ name: 'Platform', products: [] }] }],
-    ])('WHEN the endpoint answers %s THEN should show the empty state', async (_, plan) => {
-      mockGetBillingContract.mockResolvedValue(null)
-      mockGetBillingPlan.mockResolvedValue(plan)
-
-      renderPage()
-
-      expect(await screen.findByTestId(BILLING_PRICES_EMPTY_STATE_TEST_ID)).toBeInTheDocument()
-      expect(screen.queryByTestId(BILLING_PRICES_PRODUCT_ROW_TEST_ID)).not.toBeInTheDocument()
-      expect(screen.getByTestId(ENTITY_SECTION_VIEW_NAME_TEST_ID)).toHaveTextContent('Plan')
     })
   })
 

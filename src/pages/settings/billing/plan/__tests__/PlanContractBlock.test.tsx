@@ -12,7 +12,6 @@ import {
 } from '../../common/BillingBlock'
 import { BillingContract } from '../../common/types'
 import {
-  BILLING_PLAN_CONTRACT_EMPTY_STATE_TEST_ID,
   BILLING_PLAN_CONTRACT_ROW_TEST_ID,
   BILLING_PLAN_CONTRACT_STATUS_TEST_ID,
   BILLING_PLAN_VIEW_DETAILS_ACTION_TEST_ID,
@@ -94,19 +93,6 @@ describe('PlanContractBlock', () => {
         'Terminated',
       )
       expect(row).toHaveTextContent('Nov 30, 2026')
-    })
-  })
-
-  describe('GIVEN no contract yet', () => {
-    it('THEN should show the empty state', async () => {
-      mockGetBillingContract.mockResolvedValue(null)
-
-      render(<PlanContractBlock />)
-
-      expect(
-        await screen.findByTestId(BILLING_PLAN_CONTRACT_EMPTY_STATE_TEST_ID),
-      ).toHaveTextContent('No plan yet')
-      expect(screen.queryByTestId(BILLING_PLAN_CONTRACT_ROW_TEST_ID)).not.toBeInTheDocument()
     })
   })
 

@@ -2,10 +2,7 @@ import { debounce } from 'lodash'
 import { ReactNode, useEffect, useMemo, useState } from 'react'
 
 import { Button } from '~/components/designSystem/Button'
-import {
-  ComposableTableInlineError,
-  ComposableTableLoadMore,
-} from '~/components/designSystem/ComposableTable/ComposableTableBlocks'
+import { ComposableTableLoadMore } from '~/components/designSystem/ComposableTable/ComposableTableBlocks'
 import { Status, StatusProps, StatusType } from '~/components/designSystem/Status'
 import { Table } from '~/components/designSystem/Table/Table'
 import { ActionItem } from '~/components/designSystem/Table/types'
@@ -30,7 +27,6 @@ export const BILLING_INVOICES_SEARCH_TEST_ID = 'billing-invoices-search'
 export const BILLING_INVOICES_EMPTY_STATE_TEST_ID = 'billing-invoices-empty-state'
 export const BILLING_INVOICES_NO_MATCH_STATE_TEST_ID = 'billing-invoices-no-match-state'
 export const BILLING_INVOICES_LOAD_MORE_TEST_ID = 'billing-invoices-load-more'
-export const BILLING_INVOICES_LOAD_MORE_ERROR_TEST_ID = 'billing-invoices-load-more-error'
 export const BILLING_INVOICE_ROW_TEST_ID = 'billing-invoice-row'
 export const BILLING_INVOICE_PAYMENT_STATUS_TEST_ID = 'billing-invoice-payment-status'
 export const BILLING_INVOICE_DOWNLOAD_ACTION_TEST_ID = 'billing-invoice-download-action'
@@ -187,20 +183,7 @@ export const PlanInvoicesBlock = (): JSX.Element => {
   }
 
   const renderPagination = (): ReactNode => {
-    if (invoices.status !== 'success') return null
-
-    if (invoices.loadMoreError) {
-      return (
-        <ComposableTableInlineError
-          label={translate('text_1796402696638i0jnwoxrmev')}
-          retryLabel={translate('text_63e27c56dfe64b846474efa3')}
-          onRetry={invoices.loadMore}
-          data-test={BILLING_INVOICES_LOAD_MORE_ERROR_TEST_ID}
-        />
-      )
-    }
-
-    if (!invoices.hasMore) return null
+    if (invoices.status !== 'success' || !invoices.hasMore) return null
 
     return (
       <div>

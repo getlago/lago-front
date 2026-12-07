@@ -6,12 +6,10 @@ import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { formatBillingInterval, formatBillingPrice } from './formatBillingPrice'
 
 import { BillingBlock } from '../common/BillingBlock'
-import { BillingEmptyState } from '../common/BillingEmptyState'
 import { useBillingPlan } from '../common/billingQueries'
 import { BillingPlan, BillingPlanProduct } from '../common/types'
 
 export const BILLING_PRICES_BLOCK_TEST_ID = 'billing-prices-block'
-export const BILLING_PRICES_EMPTY_STATE_TEST_ID = 'billing-prices-empty-state'
 export const BILLING_PRICES_CATEGORY_TEST_ID = 'billing-prices-category'
 export const BILLING_PRICES_PRODUCT_ROW_TEST_ID = 'billing-prices-product-row'
 
@@ -108,18 +106,10 @@ export const PlanPricesBlock = (): JSX.Element => {
       title={translate('text_179640391238885lvcceywb8')}
       description={translate('text_1796403912388922iux4wfm3')}
       query={plan}
-      isEmpty={(data) => !data || toPriceRows(data).length === 0}
-      emptyState={
-        <BillingEmptyState
-          title={translate('text_1796403912388krpp6yc07yd')}
-          subtitle={translate('text_1796403912388fzgmc43syay')}
-          data-test={BILLING_PRICES_EMPTY_STATE_TEST_ID}
-        />
-      }
       loadingState={<PricesTable rows={[]} isLoading />}
       data-test={BILLING_PRICES_BLOCK_TEST_ID}
     >
-      {(data) => <PricesTable rows={data ? toPriceRows(data) : []} isLoading={false} />}
+      {(data) => <PricesTable rows={toPriceRows(data)} isLoading={false} />}
     </BillingBlock>
   )
 }

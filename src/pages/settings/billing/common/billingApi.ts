@@ -36,12 +36,9 @@ import {
 } from './types'
 
 export const BillingAccountsErrorCode = {
-  contractNotFound: 'contract_not_found',
   invalidPaginationCursor: 'invalid_pagination_cursor',
   invoiceNotFound: 'invoice_not_found',
   invoiceNotPayable: 'invoice_not_payable',
-  tooManyProviderRequests: 'too_many_provider_requests',
-  concurrencyConflict: 'concurrency_conflict',
   validationErrors: 'validation_errors',
   thirdPartyError: 'third_party_error',
 } as const
@@ -74,34 +71,20 @@ const parseBody = <T>(schema: z.ZodType<T>, body: unknown, endpoint: string): T 
 export const getBillingAccountsErrorCode = (error: unknown): string | null =>
   error instanceof SelfServeApiError ? error.code : null
 
-const nullWithoutContract = async <T>(read: () => Promise<T>): Promise<T | null> => {
-  try {
-    return await read()
-  } catch (error) {
-    if (getBillingAccountsErrorCode(error) === BillingAccountsErrorCode.contractNotFound) {
-      return null
-    }
-
-    throw error
-  }
-}
-
 const invoicePath = (organizationId: string, invoiceId: string, action: string): string =>
   billingAccountPath(organizationId, `/invoices/${encodeURIComponent(invoiceId)}/${action}`)
 
-export const getBillingContract = (organizationId: string): Promise<BillingContract | null> =>
-  nullWithoutContract(async () => {
-    const body = await getFromBillingAccounts(billingAccountPath(organizationId, '/contract'))
+export const getBillingContract = async (organizationId: string): Promise<BillingContract> => {
+  const body = await getFromBillingAccounts(billingAccountPath(organizationId, '/contract'))
 
-    return parseBody(contractResponseSchema, body, 'contract')
-  })
+  return parseBody(contractResponseSchema, body, 'contract')
+}
 
-export const getBillingPlan = (organizationId: string): Promise<BillingPlan | null> =>
-  nullWithoutContract(async () => {
-    const body = await getFromBillingAccounts(billingAccountPath(organizationId, '/plan'))
+export const getBillingPlan = async (organizationId: string): Promise<BillingPlan> => {
+  const body = await getFromBillingAccounts(billingAccountPath(organizationId, '/plan'))
 
-    return parseBody(planResponseSchema, body, 'plan')
-  })
+  return parseBody(planResponseSchema, body, 'plan')
+}
 
 export const getBillingInvoices = async (
   organizationId: string,

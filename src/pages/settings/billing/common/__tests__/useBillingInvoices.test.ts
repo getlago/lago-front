@@ -143,7 +143,7 @@ describe('useBillingInvoices', () => {
   })
 
   describe('GIVEN Load more fails', () => {
-    it('THEN should keep the loaded invoices and answer the error', async () => {
+    it('THEN should answer the error, for the block to retry', async () => {
       const error = new SelfServeApiError({
         serviceName: 'billing-accounts',
         status: 422,
@@ -159,14 +159,7 @@ describe('useBillingInvoices', () => {
 
       act(() => result.current.loadMore())
 
-      await waitFor(() =>
-        expect(result.current).toMatchObject({
-          isLoadingMore: false,
-          loadMoreError: error,
-          hasMore: true,
-        }),
-      )
-      expect(numbersOf(result.current)).toEqual(['LAG-006', 'LAG-005'])
+      await waitFor(() => expect(result.current).toMatchObject({ status: 'error', error }))
     })
 
     it('WHEN the cursor expired THEN should reload the first page', async () => {
@@ -192,9 +185,7 @@ describe('useBillingInvoices', () => {
       expect(mockGetBillingInvoices).toHaveBeenLastCalledWith(ORGANIZATION_ID, {
         searchTerm: undefined,
       })
-      await waitFor(() =>
-        expect(result.current).toMatchObject({ status: 'success', loadMoreError: null }),
-      )
+      await waitFor(() => expect(result.current.status).toBe('success'))
     })
   })
 })

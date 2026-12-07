@@ -19,8 +19,8 @@ type BillingBlockProps<T> = {
   action?: JSX.Element
   toolbar?: ReactNode
   query: BillingBlockQuery<T>
-  isEmpty: (data: T) => boolean
-  emptyState: ReactNode
+  isEmpty?: (data: T) => boolean
+  emptyState?: ReactNode
   loadingState?: ReactNode
   children: (data: T) => ReactNode
   'data-test'?: string
@@ -68,7 +68,7 @@ export const BillingBlock = <T,>({
       )
     }
 
-    if (isEmpty(query.data)) return emptyState
+    if (isEmpty?.(query.data)) return emptyState
 
     return children(query.data)
   }

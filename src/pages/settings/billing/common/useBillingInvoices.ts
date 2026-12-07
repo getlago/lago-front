@@ -17,7 +17,6 @@ type BillingInvoicesState =
       invoices: BillingInvoice[]
       nextCursor: string | null
       isLoadingMore: boolean
-      loadMoreError: unknown
     }
 
 export type BillingInvoicesResult = (
@@ -28,7 +27,6 @@ export type BillingInvoicesResult = (
       data: BillingInvoice[]
       hasMore: boolean
       isLoadingMore: boolean
-      loadMoreError: unknown
     }
 ) & {
   loadMore: () => void
@@ -60,7 +58,6 @@ export const useBillingInvoices = (searchTerm = ''): BillingInvoicesResult => {
           invoices: page.invoices,
           nextCursor: page.nextCursor,
           isLoadingMore: false,
-          loadMoreError: null,
         })
       },
       (error: unknown) => {
@@ -78,7 +75,7 @@ export const useBillingInvoices = (searchTerm = ''): BillingInvoicesResult => {
 
     const generation = generationRef.current
 
-    setState({ ...state, isLoadingMore: true, loadMoreError: null })
+    setState({ ...state, isLoadingMore: true })
     getBillingInvoices(organizationId, { searchTerm: search, cursor: state.nextCursor }).then(
       (page) => {
         if (generation !== generationRef.current) return
@@ -105,11 +102,7 @@ export const useBillingInvoices = (searchTerm = ''): BillingInvoicesResult => {
           return
         }
 
-        setState((current) => {
-          if (current.status !== 'success') return current
-
-          return { ...current, isLoadingMore: false, loadMoreError: error }
-        })
+        setState({ status: 'error', error })
       },
     )
   }, [organizationId, refetch, search, state])
@@ -121,7 +114,6 @@ export const useBillingInvoices = (searchTerm = ''): BillingInvoicesResult => {
     data: state.invoices,
     hasMore: state.nextCursor !== null,
     isLoadingMore: state.isLoadingMore,
-    loadMoreError: state.loadMoreError,
     loadMore,
     refetch,
   }

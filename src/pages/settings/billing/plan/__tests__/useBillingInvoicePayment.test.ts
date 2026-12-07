@@ -109,32 +109,16 @@ describe('useBillingInvoicePayment', () => {
   })
 
   describe('GIVEN billing-accounts refuses the payment', () => {
-    it('WHEN the invoice is no longer payable THEN should say so and reload the list', async () => {
+    it('WHEN the invoice is no longer payable THEN should show the error and reload the list', async () => {
       mockCreateBillingInvoicePaymentUrl.mockRejectedValue(apiError(422, 'invoice_not_payable'))
 
       await pay()
 
       expect(mockAddToast).toHaveBeenCalledWith({
         severity: 'danger',
-        translateKey: 'text_17964039123882dyaof2svhl',
+        translateKey: 'text_17964039123881fdbd3qfuiw',
       })
       expect(mockOnNotPayable).toHaveBeenCalledTimes(1)
-      expect(mockOpenStripeCheckout).not.toHaveBeenCalled()
-    })
-
-    it.each([
-      [429, 'too_many_provider_requests'],
-      [409, 'concurrency_conflict'],
-    ])('WHEN it answers %s %s THEN should ask to try again in a moment', async (status, code) => {
-      mockCreateBillingInvoicePaymentUrl.mockRejectedValue(apiError(status, code))
-
-      await pay()
-
-      expect(mockAddToast).toHaveBeenCalledWith({
-        severity: 'danger',
-        translateKey: 'text_1796403912388e8cx47nxmw8',
-      })
-      expect(mockOnNotPayable).not.toHaveBeenCalled()
       expect(mockOpenStripeCheckout).not.toHaveBeenCalled()
     })
 

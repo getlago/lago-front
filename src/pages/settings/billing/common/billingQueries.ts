@@ -16,11 +16,10 @@ import {
 } from './types'
 import { BillingQueryResult, useBillingQuery } from './useBillingQuery'
 
-export const useBillingContract = (): BillingQueryResult<BillingContract | null> =>
+export const useBillingContract = (): BillingQueryResult<BillingContract> =>
   useBillingQuery(getBillingContract)
 
-export const useBillingPlan = (): BillingQueryResult<BillingPlan | null> =>
-  useBillingQuery(getBillingPlan)
+export const useBillingPlan = (): BillingQueryResult<BillingPlan> => useBillingQuery(getBillingPlan)
 
 export const useBillingWallets = (): BillingQueryResult<BillingWallet[]> =>
   useBillingQuery(getBillingWallets)
