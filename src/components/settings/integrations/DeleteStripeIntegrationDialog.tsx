@@ -9,7 +9,6 @@ import { addToast, hasDefinedGQLError, onNetworkError } from '~/core/apolloClien
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import {
   DeleteStripeIntegrationDialogFragment,
-  FeatureFlagEnum,
   GetStripeIntegrationsListDocument,
   IntegrationTypeEnum,
   LagoApiError,
@@ -65,12 +64,12 @@ export const useDeleteStripeIntegrationDialog = (): UseDeleteStripeIntegrationDi
   const centralizedDialog = useCentralizedDialog()
   const { translate } = useInternationalization()
   const client = useApolloClient()
-  const { hasFeatureFlag, hasOrganizationPremiumAddon } = useOrganizationInfos()
+  const { hasOrganizationPremiumAddon } = useOrganizationInfos()
   const { hasPermissions } = usePermissions()
 
-  const isStorefrontEnabled =
-    hasFeatureFlag(FeatureFlagEnum.AgentStorefront) &&
-    hasOrganizationPremiumAddon(PremiumIntegrationTypeEnum.AgentStorefront)
+  const isStorefrontEnabled = hasOrganizationPremiumAddon(
+    PremiumIntegrationTypeEnum.AgentStorefront,
+  )
 
   const [deleteStripe] = useDeleteStripeMutation()
 

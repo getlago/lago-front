@@ -70,6 +70,14 @@ export const buildQuickbooksCustomerUrl = (
 
   return `https://${host}/app/customerdetail?nameId=${quickbooksCustomerId}`
 }
+export const buildQuickbooksInvoiceUrl = (
+  quickbooksInvoiceId?: string | null,
+  sandbox?: boolean | null,
+) => {
+  const host = sandbox ? 'app.sandbox.qbo.intuit.com' : 'app.qbo.intuit.com'
+
+  return `https://${host}/app/invoice?txnId=${quickbooksInvoiceId}`
+}
 export const buildXeroInvoiceUrl = (xeroInvoiceId?: string | null) => {
   return `https://go.xero.com/app/invoicing/view/${xeroInvoiceId}`
 }

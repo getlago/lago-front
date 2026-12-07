@@ -109,10 +109,12 @@ const BillableMetricDetails = () => {
         },
         {
           label: translate('text_1748440972215btigjp0mowx'),
-          hidden: !hasPermissions(['billableMetricsDelete']),
+          hidden: !hasPermissions(['billableMetricsDelete']) || !billableMetric,
           onClick: (closePopper) => {
+            if (!billableMetric) return
+
             openDeleteBillableMetricDialog({
-              billableMetricId: billableMetricId as string,
+              billableMetric,
               callback: () => {
                 navigate(generatePath(BILLABLE_METRICS_ROUTE))
               },

@@ -80,7 +80,11 @@ const BillableMetricsList = () => {
   const canDeleteBillableMetrics = hasPermissions(['billableMetricsDelete'])
   const canCreateBillableMetrics = hasPermissions(['billableMetricsCreate'])
 
-  const getActions = (id: string, code: string): ActionItem<{ id: string }>[] => {
+  const getActions = ({
+    id,
+    code,
+    name,
+  }: BillableMetricItemFragment): ActionItem<{ id: string }>[] => {
     const actions: ActionItem<{ id: string }>[] = []
 
     if (canUpdateBillableMetrics) {
@@ -110,7 +114,7 @@ const BillableMetricsList = () => {
         startIcon: 'trash',
         title: translate('text_6256de3bba111e00b3bfa533'),
         onAction: () => {
-          openDeleteBillableMetricDialog({ billableMetricId: id })
+          openDeleteBillableMetricDialog({ billableMetric: { id, name } })
         },
       })
     }
@@ -174,8 +178,8 @@ const BillableMetricsList = () => {
     },
   ]
 
-  const getActionColumnTooltip = ({ id, code }: BillableMetricItemFragment) => {
-    const actions = getActions(id, code)
+  const getActionColumnTooltip = (billableMetric: BillableMetricItemFragment) => {
+    const actions = getActions(billableMetric)
 
     if (!actions.length) return ''
 
@@ -272,7 +276,7 @@ const BillableMetricsList = () => {
           onRowActionLink={getRowLink}
           columns={columns}
           actionColumnTooltip={getActionColumnTooltip}
-          actionColumn={({ id, code }) => getActions(id, code)}
+          actionColumn={getActions}
           placeholder={placeholder}
         />
       </PaginatedContent>
