@@ -133,7 +133,9 @@ export const MainNavMenuSections = ({ isLoading, onItemClick }: MainNavMenuSecti
       link: FEATURES_ROUTE,
       canBeClickedOnActive: true,
       match: [FEATURES_ROUTE, FEATURE_DETAILS_ROUTE],
-      hidden: !hasPermissions(['featuresView']),
+      hidden:
+        !hasPermissions(['featuresView']) ||
+        (isProductCatalogEnabled && !isFeatureFlagActive(FeatureFlags.ENTITLEMENTS_V2)),
     },
     {
       title: translate('text_629728388c4d2300e2d3801a'),
