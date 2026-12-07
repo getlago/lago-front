@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 
 import { addToast } from '~/core/apolloClient'
 import { pollUntilCondition } from '~/core/utils/pollUntilCondition'
@@ -29,7 +29,6 @@ const withoutInvoice = (
 const waitForPdf = async (
   organizationId: string,
   invoiceId: string,
-  signal: AbortSignal | undefined,
 ): Promise<BillingInvoiceDownload | null> => {
   try {
     const { data } = await pollUntilCondition(
@@ -38,7 +37,6 @@ const waitForPdf = async (
       {
         maxAttempts: INVOICE_DOWNLOAD_POLL_ATTEMPTS,
         pollInterval: INVOICE_DOWNLOAD_POLL_INTERVAL_MS,
-        signal,
       },
     )
 
@@ -55,15 +53,6 @@ export const useBillingInvoiceDownload = (): UseBillingInvoiceDownload => {
   const organizationId = organization?.id
   const { handleDownloadFile } = useDownloadFile()
   const [downloads, setDownloads] = useState<BillingInvoiceDownloads>({})
-  const pageRef = useRef<AbortController | null>(null)
-
-  useEffect(() => {
-    const page = new AbortController()
-
-    pageRef.current = page
-
-    return () => page.abort()
-  }, [])
 
   const showDownloadError = (invoiceId: string): void => {
     setDownloads((current) => withoutInvoice(current, invoiceId))
@@ -71,9 +60,7 @@ export const useBillingInvoiceDownload = (): UseBillingInvoiceDownload => {
   }
 
   const pollForPdf = async (currentOrganizationId: string, invoiceId: string): Promise<void> => {
-    const download = await waitForPdf(currentOrganizationId, invoiceId, pageRef.current?.signal)
-
-    if (pageRef.current?.signal.aborted) return
+    const download = await waitForPdf(currentOrganizationId, invoiceId)
 
     if (download?.status !== 'ready') {
       showDownloadError(invoiceId)
@@ -94,7 +81,7 @@ export const useBillingInvoiceDownload = (): UseBillingInvoiceDownload => {
       return
     }
 
-    if (known || !organizationId) return
+    if (!organizationId) return
 
     setDownloads((current) => ({ ...current, [lagoId]: { status: 'generating' } }))
 
