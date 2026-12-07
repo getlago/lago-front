@@ -14,7 +14,7 @@ const MONTHLY_KEY = 'text_624453d52e945301380e49aa'
 
 const isZero = (value: string): boolean => Number(value) === 0
 
-export const formatBillingPriceAmount = (amount: string, currency: CurrencyEnum): string => {
+const formatBillingPriceAmount = (amount: string, currency: CurrencyEnum): string => {
   const decimals = countBillingDecimals(amount)
   const fractionDigits = decimals === 0 ? 0 : Math.max(getCurrencyPrecision(currency), decimals)
 

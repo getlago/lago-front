@@ -7,7 +7,7 @@ import { BillingInvoice } from './types'
 
 type BillingInvoicesState =
   | { status: 'loading' }
-  | { status: 'error'; error: unknown }
+  | { status: 'error' }
   | {
       status: 'success'
       invoices: BillingInvoice[]
@@ -17,7 +17,7 @@ type BillingInvoicesState =
 
 export type BillingInvoicesResult = (
   | { status: 'loading' }
-  | { status: 'error'; error: unknown }
+  | { status: 'error' }
   | {
       status: 'success'
       data: BillingInvoice[]
@@ -56,8 +56,8 @@ export const useBillingInvoices = (searchTerm = ''): BillingInvoicesResult => {
           isLoadingMore: false,
         })
       },
-      (error: unknown) => {
-        if (generation === generationRef.current) setState({ status: 'error', error })
+      () => {
+        if (generation === generationRef.current) setState({ status: 'error' })
       },
     )
   }, [organizationId, search, requestCount])
@@ -87,10 +87,10 @@ export const useBillingInvoices = (searchTerm = ''): BillingInvoicesResult => {
           }
         })
       },
-      (error: unknown) => {
+      () => {
         if (generation !== generationRef.current) return
 
-        setState({ status: 'error', error })
+        setState({ status: 'error' })
       },
     )
   }, [organizationId, search, state])

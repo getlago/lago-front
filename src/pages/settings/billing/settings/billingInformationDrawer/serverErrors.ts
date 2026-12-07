@@ -11,7 +11,7 @@ import { BillingInformationFormValues } from './validationSchema'
 import { BillingAccountsErrorCode } from '../../common/billingApi'
 import { BillingInformation } from '../../common/types'
 
-export const BillingInformationFieldErrorCode = {
+const BillingInformationFieldErrorCode = {
   invalidEmailFormat: 'invalid_email_format',
   notAValidCountryCode: 'not_a_valid_country_code',
   valueIsTooLong: 'value_is_too_long',
@@ -37,7 +37,7 @@ const FORM_FIELDS: Record<keyof BillingInformation, FormField> = {
 
 type FormFieldError = { message: string; path: string[] }
 
-export const getBillingInformationFieldErrorKey = (field: FormField, code: string): string => {
+const getBillingInformationFieldErrorKey = (field: FormField, code: string): string => {
   if (code === BillingInformationFieldErrorCode.invalidEmailFormat) return INVALID_EMAIL_ERROR_KEY
   if (code === BillingInformationFieldErrorCode.notAValidCountryCode) {
     return INVALID_COUNTRY_ERROR_KEY

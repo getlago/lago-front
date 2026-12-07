@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
 type BillingQueryState<T> =
-  { status: 'loading' } | { status: 'error'; error: unknown } | { status: 'success'; data: T }
+  { status: 'loading' } | { status: 'error' } | { status: 'success'; data: T }
 
 export type BillingQueryResult<T> = BillingQueryState<T> & {
   refetch: () => void
@@ -29,8 +29,8 @@ export const useBillingQuery = <T>(
       (data) => {
         if (isCurrent) setState({ status: 'success', data })
       },
-      (error: unknown) => {
-        if (isCurrent) setState({ status: 'error', error })
+      () => {
+        if (isCurrent) setState({ status: 'error' })
       },
     )
 

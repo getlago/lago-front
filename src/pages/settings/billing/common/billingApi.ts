@@ -49,7 +49,7 @@ export const getBillingInvoices = (
   { searchTerm, cursor }: { searchTerm?: string; cursor?: string } = {},
 ): Promise<BillingInvoicesPage> =>
   getFromBillingAccounts<BillingInvoicesPage>(billingAccountPath(organizationId, '/invoices'), {
-    search_term: searchTerm || undefined,
+    search_term: searchTerm,
     cursor,
   })
 
