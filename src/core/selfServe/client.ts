@@ -138,7 +138,10 @@ export const requestSelfServe = async <T = unknown>(
 
   if (!response.ok) throw await buildApiError(service.name, response)
 
-  return { status: response.status, body: await readSuccessBody<T>(response) }
+  return {
+    status: response.status,
+    body: await withTransportErrors(service.name, () => readSuccessBody<T>(response)),
+  }
 }
 
 export const postToSelfServe = async (
