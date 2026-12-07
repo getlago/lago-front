@@ -9,7 +9,6 @@ import {
 import { Status, StatusProps, StatusType } from '~/components/designSystem/Status'
 import { Table } from '~/components/designSystem/Table/Table'
 import { ActionItem } from '~/components/designSystem/Table/types'
-import { Tooltip } from '~/components/designSystem/Tooltip'
 import { Typography } from '~/components/designSystem/Typography'
 import { SearchInput } from '~/components/SearchInput'
 import { intlFormatNumber } from '~/core/formats/intlFormatNumber'
@@ -36,7 +35,6 @@ export const BILLING_INVOICE_ROW_TEST_ID = 'billing-invoice-row'
 export const BILLING_INVOICE_PAYMENT_STATUS_TEST_ID = 'billing-invoice-payment-status'
 export const BILLING_INVOICE_DOWNLOAD_ACTION_TEST_ID = 'billing-invoice-download-action'
 export const BILLING_INVOICE_PAY_ACTION_TEST_ID = 'billing-invoice-pay-action'
-export const BILLING_INVOICE_GENERATING_TEST_ID = 'billing-invoice-generating'
 export const BILLING_INVOICE_PENDING_TEST_ID = 'billing-invoice-pending'
 
 const LOADING_ROW_COUNT = 4
@@ -125,7 +123,7 @@ export const PlanInvoicesBlock = (): JSX.Element => {
   const { translate } = useInternationalization()
   const [searchTerm, setSearchTerm] = useState('')
   const invoices = useBillingInvoices(searchTerm)
-  const { downloadInvoice, isRequestingInvoice, isGeneratingInvoice } = useBillingInvoiceDownload()
+  const { downloadInvoice, isDownloadingInvoice } = useBillingInvoiceDownload()
   const { payInvoice, isPayingInvoice } = useBillingInvoicePayment({
     onNotPayable: invoices.refetch,
   })
@@ -139,20 +137,7 @@ export const PlanInvoicesBlock = (): JSX.Element => {
   const hasSearchTerm = !!searchTerm.trim()
 
   const renderActions = (invoice: InvoiceRow): Array<ActionItem<InvoiceRow> | null> | ReactNode => {
-    if (isGeneratingInvoice(invoice.lagoId)) {
-      return (
-        <Tooltip placement="top-end" title={translate('text_17964039123883lxe9ef4say')}>
-          <Button
-            variant="quaternary"
-            icon="dots-horizontal"
-            loading
-            data-test={BILLING_INVOICE_GENERATING_TEST_ID}
-          />
-        </Tooltip>
-      )
-    }
-
-    if (isRequestingInvoice(invoice.lagoId) || isPayingInvoice(invoice.lagoId)) {
+    if (isDownloadingInvoice(invoice.lagoId) || isPayingInvoice(invoice.lagoId)) {
       return (
         <Button
           variant="quaternary"

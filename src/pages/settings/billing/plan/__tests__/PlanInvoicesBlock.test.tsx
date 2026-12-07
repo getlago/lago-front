@@ -13,7 +13,6 @@ import {
 import { BillingInvoice, BillingInvoicesPage } from '../../common/types'
 import {
   BILLING_INVOICE_DOWNLOAD_ACTION_TEST_ID,
-  BILLING_INVOICE_GENERATING_TEST_ID,
   BILLING_INVOICE_PAY_ACTION_TEST_ID,
   BILLING_INVOICE_PAYMENT_STATUS_TEST_ID,
   BILLING_INVOICE_PENDING_TEST_ID,
@@ -203,9 +202,9 @@ describe('PlanInvoicesBlock', () => {
       await userEvent.click(screen.getByTestId(BILLING_INVOICE_DOWNLOAD_ACTION_TEST_ID))
 
       await waitFor(() =>
-        expect(within(rows()[0]).getByTestId(BILLING_INVOICE_GENERATING_TEST_ID)).toBeVisible(),
+        expect(within(rows()[0]).getByTestId(BILLING_INVOICE_PENDING_TEST_ID)).toBeVisible(),
       )
-      expect(within(rows()[1]).queryByTestId(BILLING_INVOICE_GENERATING_TEST_ID)).toBeNull()
+      expect(within(rows()[1]).queryByTestId(BILLING_INVOICE_PENDING_TEST_ID)).toBeNull()
       expect(mockRequestBillingInvoiceDownload).toHaveBeenCalledWith(
         'production-id',
         'id-LAG-202611-006',

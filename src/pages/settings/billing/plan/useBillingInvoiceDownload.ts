@@ -1,16 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { addToast } from '~/core/apolloClient'
-import {
-  SelfServeApiError,
-  SelfServeNetworkError,
-  SelfServeTimeoutError,
-} from '~/core/selfServe/client'
 import { pollUntilCondition } from '~/core/utils/pollUntilCondition'
 import { useDownloadFile } from '~/hooks/useDownloadFile'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
-import { BillingAccountsErrorCode, requestBillingInvoiceDownload } from '../common/billingApi'
+import { requestBillingInvoiceDownload } from '../common/billingApi'
 import { BillingInvoice, BillingInvoiceDownload } from '../common/types'
 
 export const INVOICE_DOWNLOAD_POLL_INTERVAL_MS = 2_000
@@ -18,12 +13,11 @@ export const INVOICE_DOWNLOAD_POLL_ATTEMPTS = 15
 
 const INVOICE_READY_TOAST_KEY = 'text_1796403912388putokjcp85g'
 
-type BillingInvoiceDownloads = Record<string, BillingInvoiceDownload | { status: 'requesting' }>
+type BillingInvoiceDownloads = Record<string, BillingInvoiceDownload>
 
 export type UseBillingInvoiceDownload = {
   downloadInvoice: (invoice: BillingInvoice) => Promise<void>
-  isRequestingInvoice: (invoiceId: string) => boolean
-  isGeneratingInvoice: (invoiceId: string) => boolean
+  isDownloadingInvoice: (invoiceId: string) => boolean
 }
 
 const withoutInvoice = (
@@ -32,31 +26,15 @@ const withoutInvoice = (
 ): BillingInvoiceDownloads =>
   Object.fromEntries(Object.entries(downloads).filter(([id]) => id !== invoiceId))
 
-const isTransientDownloadError = (error: unknown): boolean => {
-  if (error instanceof SelfServeTimeoutError || error instanceof SelfServeNetworkError) return true
-
-  return (
-    error instanceof SelfServeApiError &&
-    (error.status >= 500 || error.code === BillingAccountsErrorCode.thirdPartyError)
-  )
-}
-
-const retryTransientDownloadError = (error: unknown): null => {
-  if (isTransientDownloadError(error)) return null
-
-  throw error
-}
-
 const waitForPdf = async (
   organizationId: string,
   invoiceId: string,
-  signal: AbortSignal,
+  signal: AbortSignal | undefined,
 ): Promise<BillingInvoiceDownload | null> => {
   try {
     const { data } = await pollUntilCondition(
-      () =>
-        requestBillingInvoiceDownload(organizationId, invoiceId).catch(retryTransientDownloadError),
-      (download) => download?.status === 'ready',
+      () => requestBillingInvoiceDownload(organizationId, invoiceId),
+      (download) => download.status === 'ready',
       {
         maxAttempts: INVOICE_DOWNLOAD_POLL_ATTEMPTS,
         pollInterval: INVOICE_DOWNLOAD_POLL_INTERVAL_MS,
@@ -77,40 +55,34 @@ export const useBillingInvoiceDownload = (): UseBillingInvoiceDownload => {
   const organizationId = organization?.id
   const { handleDownloadFile } = useDownloadFile()
   const [downloads, setDownloads] = useState<BillingInvoiceDownloads>({})
-  const requestsRef = useRef(new Set<AbortController>())
+  const pageRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
-    const requests = requestsRef.current
+    const page = new AbortController()
 
-    return () => requests.forEach((request) => request.abort())
+    pageRef.current = page
+
+    return () => page.abort()
   }, [])
 
-  const showDownloadError = (): void => handleDownloadFile(null)
-
-  const settle = (request: AbortController): boolean => {
-    requestsRef.current.delete(request)
-
-    return !request.signal.aborted
+  const showDownloadError = (invoiceId: string): void => {
+    setDownloads((current) => withoutInvoice(current, invoiceId))
+    handleDownloadFile(null)
   }
 
-  const pollForPdf = async (
-    currentOrganizationId: string,
-    invoiceId: string,
-    request: AbortController,
-  ): Promise<void> => {
-    const download = await waitForPdf(currentOrganizationId, invoiceId, request.signal)
+  const pollForPdf = async (currentOrganizationId: string, invoiceId: string): Promise<void> => {
+    const download = await waitForPdf(currentOrganizationId, invoiceId, pageRef.current?.signal)
 
-    if (!settle(request)) return
+    if (pageRef.current?.signal.aborted) return
 
-    if (download?.status === 'ready') {
-      setDownloads((current) => ({ ...current, [invoiceId]: download }))
-      addToast({ severity: 'info', translateKey: INVOICE_READY_TOAST_KEY })
+    if (download?.status !== 'ready') {
+      showDownloadError(invoiceId)
 
       return
     }
 
-    setDownloads((current) => withoutInvoice(current, invoiceId))
-    showDownloadError()
+    setDownloads((current) => ({ ...current, [invoiceId]: download }))
+    addToast({ severity: 'info', translateKey: INVOICE_READY_TOAST_KEY })
   }
 
   const downloadInvoice = async ({ lagoId }: BillingInvoice): Promise<void> => {
@@ -124,43 +96,30 @@ export const useBillingInvoiceDownload = (): UseBillingInvoiceDownload => {
 
     if (known || !organizationId) return
 
-    const request = new AbortController()
-
-    requestsRef.current.add(request)
-    setDownloads((current) => ({ ...current, [lagoId]: { status: 'requesting' } }))
+    setDownloads((current) => ({ ...current, [lagoId]: { status: 'generating' } }))
 
     let download: BillingInvoiceDownload
 
     try {
       download = await requestBillingInvoiceDownload(organizationId, lagoId)
     } catch {
-      if (!settle(request)) return
-
-      setDownloads((current) => withoutInvoice(current, lagoId))
-      showDownloadError()
+      showDownloadError(lagoId)
 
       return
     }
 
-    if (request.signal.aborted) return
-
-    setDownloads((current) => ({ ...current, [lagoId]: download }))
-
-    if (download.status === 'ready') {
-      settle(request)
-      handleDownloadFile(download.pdfUrl)
+    if (download.status === 'generating') {
+      void pollForPdf(organizationId, lagoId)
 
       return
     }
 
-    void pollForPdf(organizationId, lagoId, request)
+    setDownloads((current) => withoutInvoice(current, lagoId))
+    handleDownloadFile(download.pdfUrl)
   }
 
-  const isRequestingInvoice = (invoiceId: string): boolean =>
-    downloads[invoiceId]?.status === 'requesting'
-
-  const isGeneratingInvoice = (invoiceId: string): boolean =>
+  const isDownloadingInvoice = (invoiceId: string): boolean =>
     downloads[invoiceId]?.status === 'generating'
 
-  return { downloadInvoice, isRequestingInvoice, isGeneratingInvoice }
+  return { downloadInvoice, isDownloadingInvoice }
 }
