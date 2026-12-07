@@ -1,5 +1,3 @@
-import { z } from 'zod'
-
 import {
   CUSTOMER_TEXT_MAX_LENGTH,
   getCustomerConstrainedField,
@@ -37,9 +35,6 @@ const FORM_FIELDS: Record<keyof BillingInformation, FormField> = {
   country: 'country',
 }
 
-// `SelfServeApiError` keeps `error_details` as it came: read it as codes per field.
-const errorDetailsSchema = z.record(z.string(), z.array(z.string()))
-
 type FormFieldError = { message: string; path: string[] }
 
 export const getBillingInformationFieldErrorKey = (field: FormField, code: string): string => {
@@ -66,13 +61,11 @@ export const toBillingInformationFormErrors = (
     return null
   }
 
-  const details = errorDetailsSchema.safeParse(error.errorDetails)
-
-  if (!details.success) return null
+  const details = (error.errorDetails ?? {}) as Partial<Record<string, string[]>>
 
   const formErrors = Object.entries(FORM_FIELDS).flatMap(
     ([wireKey, field]): [string, FormFieldError][] => {
-      const code = details.data[wireKey]?.[0]
+      const code = details[wireKey]?.[0]
 
       if (!code) return []
 
