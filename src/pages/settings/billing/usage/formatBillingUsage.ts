@@ -1,5 +1,6 @@
 import { intlFormatNumber } from '~/core/formats/intlFormatNumber'
 import { intlFormatDateTime } from '~/core/timezone/utils'
+import { TimezoneEnum } from '~/generated/graphql'
 import { TranslateFunc } from '~/hooks/core/useInternationalization'
 
 import { countBillingDecimals, formatBillingUnitNoun } from '../common/formatBillingUnits'
@@ -35,14 +36,15 @@ export const formatBillingUsageQuantity = (
   })
 }
 
-// The UTC date part of each bound: the window is the billing customer's calendar days, so the
-// browser's or the organization's timezone would move a bound by a day.
+// The bounds are the UTC instants of the period's day boundaries: read in the organization's
+// timezone, they give its calendar days, whatever the browser's timezone.
 export const formatBillingUsagePeriod = (
   fromDatetime: string,
   toDatetime: string,
+  timezone: TimezoneEnum | undefined,
   translate: TranslateFunc,
 ): string =>
   translate(PERIOD_KEY, {
-    fromDate: intlFormatDateTime(fromDatetime).date,
-    toDate: intlFormatDateTime(toDatetime).date,
+    fromDate: intlFormatDateTime(fromDatetime, { timezone }).date,
+    toDate: intlFormatDateTime(toDatetime, { timezone }).date,
   })

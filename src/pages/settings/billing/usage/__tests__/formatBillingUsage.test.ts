@@ -39,7 +39,12 @@ describe('formatBillingUsage', () => {
         Settings.defaultZone = zone
 
         expect(
-          formatBillingUsagePeriod('2026-11-11T00:00:00Z', '2026-12-10T23:59:59Z', translate),
+          formatBillingUsagePeriod(
+            '2026-11-11T00:00:00Z',
+            '2026-12-10T23:59:59Z',
+            undefined,
+            translate,
+          ),
         ).toBe('From Nov 11, 2026 to Dec 10, 2026')
       },
     )

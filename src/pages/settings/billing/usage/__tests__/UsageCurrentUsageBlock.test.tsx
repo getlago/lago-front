@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react'
 
 import { initializeTranslations } from '~/core/apolloClient'
-import { CurrencyEnum } from '~/generated/graphql'
+import { CurrencyEnum, TimezoneEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
 import { BILLING_BLOCK_ERROR_TEST_ID } from '../../common/BillingBlock'
@@ -16,7 +16,9 @@ import {
 
 const mockGetBillingCurrentUsage = jest.fn()
 
-const mockOrganizationInfos = { organization: { id: 'production-id' } }
+const mockOrganizationInfos: { organization: { id: string }; timezone?: TimezoneEnum } = {
+  organization: { id: 'production-id' },
+}
 
 jest.mock('~/hooks/useOrganizationInfos', () => ({
   useOrganizationInfos: () => mockOrganizationInfos,
@@ -64,6 +66,7 @@ describe('UsageCurrentUsageBlock', () => {
 
   beforeEach(() => {
     jest.resetAllMocks()
+    mockOrganizationInfos.timezone = undefined
   })
 
   describe('GIVEN usage lines', () => {
@@ -93,6 +96,31 @@ describe('UsageCurrentUsageBlock', () => {
         'VolumeFrom Nov 11, 2026 to Dec 10, 202618,432.55 USD$129.03',
         'RequestsFrom Nov 20, 2026 to Dec 10, 20261,284,311 events$0.00',
       ])
+    })
+  })
+
+  describe('GIVEN an organization in Europe/Paris', () => {
+    it('THEN should show the periods in its calendar days', async () => {
+      const parisPeriod = {
+        from_datetime: '2026-11-30T23:00:00Z',
+        to_datetime: '2026-12-31T22:59:59Z',
+      }
+
+      mockOrganizationInfos.timezone = TimezoneEnum.TzEuropeParis
+      mockGetBillingCurrentUsage.mockResolvedValue({
+        ...USAGE,
+        ...parisPeriod,
+        lines: [{ ...USAGE.lines[0], ...parisPeriod }],
+      })
+
+      render(<UsageCurrentUsageBlock />)
+
+      expect(await screen.findByTestId(BILLING_USAGE_TOTAL_TEST_ID)).toHaveTextContent(
+        'From Dec 1, 2026 to Dec 31, 2026',
+      )
+      expect(screen.getByTestId(BILLING_USAGE_LINE_ROW_TEST_ID)).toHaveTextContent(
+        'SeatsFrom Dec 1, 2026 to Dec 31, 2026',
+      )
     })
   })
 
