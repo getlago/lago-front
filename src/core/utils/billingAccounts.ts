@@ -69,7 +69,7 @@ export const startBillingAccount = async ({
   organizationId: string
   sandboxOrganizationId: string
 }): Promise<{ checkoutUrl: string | null }> => {
-  const body = await postToBillingAccounts(BILLING_ACCOUNTS_PATH, {
+  const body = await postToBillingAccounts('/api/v1/billing_accounts', {
     billing_account: {
       organization_id: organizationId,
       sandbox_organization_id: sandboxOrganizationId,
@@ -89,7 +89,9 @@ export const startBillingAccount = async ({
 export const activateBillingAccount = async (
   organizationId: string,
 ): Promise<{ isActive: boolean }> => {
-  const body = await postToBillingAccounts(billingAccountPath(organizationId, '/activate'))
+  const body = await postToBillingAccounts(
+    `/api/v1/billing_accounts/${encodeURIComponent(organizationId)}/activate`,
+  )
   const isActive =
     typeof body === 'object' &&
     body !== null &&
