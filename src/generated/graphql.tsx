@@ -18655,7 +18655,15 @@ export type AllInvoiceDetailsForCustomerInvoiceDetailsFragment = { __typename?: 
 
 export type FeeAppliedTaxesForInvoiceDetailsFragment = { __typename?: 'Fee', appliedTaxes?: Array<{ __typename?: 'FeeAppliedTax', id: string, taxCode: string, taxRate: number, tax?: { __typename?: 'Tax', id: string, code: string, name: string, rate: number } | null }> | null };
 
-export type CustomerForInvoiceDetailsFragment = { __typename?: 'Customer', id: string, name?: string | null, paymentProvider?: ProviderTypeEnum | null, deletedAt?: any | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, hubspotCustomer?: { __typename?: 'HubspotCustomer', id: string, integrationId?: string | null } | null, salesforceCustomer?: { __typename?: 'SalesforceCustomer', id: string, integrationId?: string | null } | null };
+export type CustomerForInvoiceDetailsFragment = { __typename?: 'Customer', id: string, name?: string | null, paymentProvider?: ProviderTypeEnum | null, deletedAt?: any | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
+    | { __typename?: 'AnrokCustomer' }
+    | { __typename?: 'AvalaraCustomer' }
+    | { __typename?: 'HubspotCustomer' }
+    | { __typename?: 'NetsuiteCustomer' }
+    | { __typename?: 'QuickbooksCustomer', id: string, integrationId?: string | null }
+    | { __typename?: 'SalesforceCustomer' }
+    | { __typename?: 'XeroCustomer' }
+  >, hubspotCustomer?: { __typename?: 'HubspotCustomer', id: string, integrationId?: string | null } | null, salesforceCustomer?: { __typename?: 'SalesforceCustomer', id: string, integrationId?: string | null } | null };
 
 export type GetInvoiceDetailsQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -18683,7 +18691,15 @@ export type GetInvoiceCustomerQueryVariables = Exact<{
 }>;
 
 
-export type GetInvoiceCustomerQuery = { __typename?: 'Query', customer?: { __typename?: 'Customer', id: string, name?: string | null, paymentProvider?: ProviderTypeEnum | null, deletedAt?: any | null, applicableTimezone: TimezoneEnum, accountType: CustomerAccountTypeEnum, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, hubspotCustomer?: { __typename?: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, salesforceCustomer?: { __typename?: 'SalesforceCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, externalAccountId?: string | null } | null } | null };
+export type GetInvoiceCustomerQuery = { __typename?: 'Query', customer?: { __typename?: 'Customer', id: string, name?: string | null, paymentProvider?: ProviderTypeEnum | null, deletedAt?: any | null, applicableTimezone: TimezoneEnum, accountType: CustomerAccountTypeEnum, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, integrationCustomers: Array<
+      | { __typename?: 'AnrokCustomer' }
+      | { __typename?: 'AvalaraCustomer' }
+      | { __typename?: 'HubspotCustomer' }
+      | { __typename?: 'NetsuiteCustomer' }
+      | { __typename?: 'QuickbooksCustomer', id: string, integrationId?: string | null }
+      | { __typename?: 'SalesforceCustomer' }
+      | { __typename?: 'XeroCustomer' }
+    >, hubspotCustomer?: { __typename?: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, salesforceCustomer?: { __typename?: 'SalesforceCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, externalAccountId?: string | null } | null } | null };
 
 export type GetInvoiceNumberQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -18712,7 +18728,7 @@ export type IntegrationsListForCustomerInvoiceDetailsQuery = { __typename?: 'Que
       | { __typename: 'HubspotIntegration', id: string, portalId?: string | null, invoicesObjectTypeId?: string | null }
       | { __typename: 'NetsuiteIntegration', id: string, accountId?: string | null, name: string }
       | { __typename?: 'OktaIntegration' }
-      | { __typename?: 'QuickbooksIntegration' }
+      | { __typename: 'QuickbooksIntegration', id: string, sandbox: boolean }
       | { __typename: 'SalesforceIntegration', id: string, name: string, instanceId: string }
       | { __typename?: 'XeroIntegration' }
     > } | null };
@@ -18918,6 +18934,8 @@ export type FeeDetailsForInvoiceOverviewFragment = { __typename?: 'Fee', id: str
 export type CustomerForInvoiceOverviewFragment = { __typename?: 'Customer', id: string, applicableTimezone: TimezoneEnum, accountType: CustomerAccountTypeEnum, anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, externalCustomerId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', externalCustomerId?: string | null } | null, hubspotCustomer?: { __typename?: 'HubspotCustomer', externalCustomerId?: string | null } | null, salesforceCustomer?: { __typename?: 'SalesforceCustomer', externalCustomerId?: string | null } | null };
 
 export type NetsuiteIntegrationInfosForInvoiceOverviewFragment = { __typename?: 'NetsuiteIntegration', id: string, accountId?: string | null, name: string };
+
+export type QuickbooksIntegrationInfosForInvoiceOverviewFragment = { __typename?: 'QuickbooksIntegration', id: string, sandbox: boolean };
 
 export type HubspotIntegrationInfosForInvoiceOverviewFragment = { __typename?: 'HubspotIntegration', id: string, portalId?: string | null, invoicesObjectTypeId?: string | null };
 
@@ -27171,6 +27189,12 @@ export const CustomerForInvoiceDetailsFragmentDoc = gql`
     id
     integrationId
   }
+  integrationCustomers {
+    ... on QuickbooksCustomer {
+      id
+      integrationId
+    }
+  }
   hubspotCustomer {
     id
     integrationId
@@ -27338,6 +27362,12 @@ export const NetsuiteIntegrationInfosForInvoiceOverviewFragmentDoc = gql`
   id
   accountId
   name
+}
+    `;
+export const QuickbooksIntegrationInfosForInvoiceOverviewFragmentDoc = gql`
+    fragment QuickbooksIntegrationInfosForInvoiceOverview on QuickbooksIntegration {
+  id
+  sandbox
 }
     `;
 export const HubspotIntegrationInfosForInvoiceOverviewFragmentDoc = gql`
@@ -48301,6 +48331,11 @@ export const IntegrationsListForCustomerInvoiceDetailsDocument = gql`
         id
         ...NetsuiteIntegrationInfosForInvoiceOverview
       }
+      ... on QuickbooksIntegration {
+        __typename
+        id
+        ...QuickbooksIntegrationInfosForInvoiceOverview
+      }
       ... on HubspotIntegration {
         __typename
         id
@@ -48320,6 +48355,7 @@ export const IntegrationsListForCustomerInvoiceDetailsDocument = gql`
   }
 }
     ${NetsuiteIntegrationInfosForInvoiceOverviewFragmentDoc}
+${QuickbooksIntegrationInfosForInvoiceOverviewFragmentDoc}
 ${HubspotIntegrationInfosForInvoiceOverviewFragmentDoc}
 ${SalesforceIntegrationInfosForInvoiceOverviewFragmentDoc}
 ${AvalaraIntegrationInfosForInvoiceOverviewFragmentDoc}`;

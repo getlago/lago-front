@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 
 import { INVOICE_DETAILS_TABLE_SUBSCRIPTION_TEST_ID } from '~/components/invoices/details/InvoiceDetailsTable'
 import { INVOICE_PRODUCT_CATALOG_SECTION_TEST_ID } from '~/components/invoices/productCatalog/InvoiceProductCatalogSection'
+import { buildQuickbooksInvoiceUrl } from '~/core/constants/externalUrls'
 import {
   AllInvoiceDetailsForCustomerInvoiceDetailsFragment,
   CurrencyEnum,
@@ -11,6 +12,7 @@ import {
   InvoiceProductCatalogContractFragment,
   InvoiceStatusTypeEnum,
   ProductTypeEnum,
+  QuickbooksIntegrationInfosForInvoiceOverviewFragment,
   TimezoneEnum,
 } from '~/generated/graphql'
 import InvoiceOverview, {
@@ -78,7 +80,9 @@ const buildCustomer = (
     ...overrides,
   }) as CustomerForInvoiceOverviewFragment
 
-const buildVoidedInvoice = (): AllInvoiceDetailsForCustomerInvoiceDetailsFragment =>
+const buildVoidedInvoice = (
+  externalIntegrationId: string | null = null,
+): AllInvoiceDetailsForCustomerInvoiceDetailsFragment =>
   ({
     id: 'invoice-1',
     currency: CurrencyEnum.Usd,
@@ -89,7 +93,7 @@ const buildVoidedInvoice = (): AllInvoiceDetailsForCustomerInvoiceDetailsFragmen
     status: InvoiceStatusTypeEnum.Voided,
     taxProviderVoidable: true,
     taxProviderId: null,
-    externalIntegrationId: null,
+    externalIntegrationId,
   }) as AllInvoiceDetailsForCustomerInvoiceDetailsFragment
 
 const FEES = [{ id: 'fee-1' }] as FeeDetailsForInvoiceOverviewFragment[]
@@ -101,8 +105,12 @@ const renderOverview = ({
   retryTaxProviderVoiding = noop,
   productCatalogContracts = null,
   fees = FEES,
+  externalIntegrationId = null,
+  connectedQuickbooksIntegration,
 }: {
   customer: CustomerForInvoiceOverviewFragment
+  externalIntegrationId?: string | null
+  connectedQuickbooksIntegration?: QuickbooksIntegrationInfosForInvoiceOverviewFragment
   retryTaxProviderVoiding?: jest.Mock
   productCatalogContracts?: InvoiceProductCatalogContractFragment[] | null
   fees?: FeeDetailsForInvoiceOverviewFragment[]
@@ -110,7 +118,7 @@ const renderOverview = ({
   render(
     <InvoiceOverview
       customer={customer}
-      invoice={buildVoidedInvoice()}
+      invoice={buildVoidedInvoice(externalIntegrationId)}
       fees={fees}
       productCatalogContracts={productCatalogContracts}
       hasError={false}
@@ -132,6 +140,7 @@ const renderOverview = ({
       syncHubspotIntegrationInvoice={noop}
       syncSalesforceIntegrationInvoice={noop}
       connectedNetsuiteIntegration={undefined}
+      connectedQuickbooksIntegration={connectedQuickbooksIntegration}
       connectedHubspotIntegration={undefined}
       connectedSalesforceIntegration={undefined}
       connectedAvalaraIntegration={undefined}
@@ -228,6 +237,31 @@ describe('InvoiceOverview', () => {
       })
     })
   })
+  describe('GIVEN an invoice synced to QuickBooks', () => {
+    describe.each([false, true])('WHEN the integration sandbox is %s', (sandbox) => {
+      it('THEN links the QuickBooks invoice on the matching host', () => {
+        renderOverview({
+          customer: buildCustomer({}),
+          externalIntegrationId: '145',
+          connectedQuickbooksIntegration: { id: 'quickbooks-1', sandbox },
+        })
+
+        expect(screen.getByRole('link', { name: /145/ })).toHaveAttribute(
+          'href',
+          buildQuickbooksInvoiceUrl('145', sandbox),
+        )
+      })
+    })
+
+    describe('WHEN the customer has no QuickBooks integration', () => {
+      it('THEN shows no QuickBooks link', () => {
+        renderOverview({ customer: buildCustomer({}), externalIntegrationId: '145' })
+
+        expect(screen.queryByRole('link', { name: /145/ })).not.toBeInTheDocument()
+      })
+    })
+  })
+
   describe('GIVEN a catalog invoice', () => {
     const contracts: InvoiceProductCatalogContractFragment[] = [
       {
