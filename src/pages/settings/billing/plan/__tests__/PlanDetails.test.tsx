@@ -80,7 +80,7 @@ const PLAN: BillingPlan = {
           name: 'Payments',
           unit: 'usd',
           price: { rateModel: 'percentage', currency: CurrencyEnum.Usd, rate: '0.7' },
-          billingInterval: { unit: 'year', count: 1 },
+          billingInterval: { unit: 'month', count: 1 },
         },
       ],
     },
@@ -130,7 +130,7 @@ describe('PlanDetails', () => {
       expect(productRows()).toEqual([
         'Seats$0Monthly',
         'Events5M events for free per month. Then $0.005/eventMonthly',
-        'Payments0.7% of your billing volumeYearly',
+        'Payments0.7% of your billing volumeMonthly',
       ])
       expect(screen.getByTestId(BILLING_PRICES_BLOCK_TEST_ID)).toHaveTextContent('Prices')
     })

@@ -88,9 +88,9 @@ const PricesTable = ({
           title: translate('text_65201b8216455901fe273dc1'),
           textAlign: 'right',
           minWidth: 120,
-          content: ({ billingInterval }) => (
+          content: (product) => (
             <Typography variant="body" color="grey600" noWrap>
-              {formatBillingInterval(billingInterval, translate)}
+              {formatBillingInterval(product, translate)}
             </Typography>
           ),
         },

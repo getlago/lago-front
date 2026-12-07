@@ -3,42 +3,14 @@ import { getCurrencyPrecision } from '~/core/serializers/serializeAmount'
 import { CurrencyEnum } from '~/generated/graphql'
 import { TranslateFunc } from '~/hooks/core/useInternationalization'
 
-import {
-  countBillingDecimals,
-  formatBillingUnitNoun,
-  MAX_BILLING_FRACTION_DIGITS,
-} from '../common/formatBillingUnits'
-import {
-  BillingGraduatedRange,
-  BillingIntervalUnit,
-  BillingPlanProduct,
-  BillingUsageUnit,
-} from '../common/types'
+import { countBillingDecimals, formatBillingUnitNoun } from '../common/formatBillingUnits'
+import { BillingGraduatedRange, BillingPlanProduct, BillingUsageUnit } from '../common/types'
 
 const PERCENTAGE_PRICE_KEY = 'text_1796403912388gz39f255nv3'
-const FREE_TIER_PER_INTERVAL_KEY = 'text_1796403912389xlegkhc4y0e'
-const FREE_TIER_KEY = 'text_1796403912389gai3haumz89'
+const FREE_TIER_KEY = 'text_1796403912389xlegkhc4y0e'
 const UNIT_PRICE_KEY = 'text_1796403912389ym3vmjumenf'
-const UP_TO_KEY = 'text_1796403912389qsbrb8esafb'
-const FLAT_AMOUNT_KEY = 'text_17964039123894ruyw8kthe7'
 const NEXT_TIER_KEY = 'text_17964039123897zbkmi15f3p'
-const EVERY_DURATION_KEY = 'text_17918384599832tqq2f0ezu9'
-
-const INTERVAL_NOUN_KEY: Record<BillingIntervalUnit, string> = {
-  day: 'text_179640391238993a1vecwm8l',
-  week: 'text_1796403912389qafh86qfoxs',
-  month: 'text_1796403912389iaycdp771b7',
-  year: 'text_1796403912389jlrsibo0n0b',
-}
-
-const SINGLE_INTERVAL_KEY: Record<BillingIntervalUnit, string> = {
-  day: 'text_1796403912389jypcwie1l9x',
-  week: 'text_62b32ec6b0434070791c2d4c',
-  month: 'text_624453d52e945301380e49aa',
-  year: 'text_624453d52e945301380e49ac',
-}
-
-type BillingInterval = BillingPlanProduct['billingInterval']
+const MONTHLY_KEY = 'text_624453d52e945301380e49aa'
 
 const isZero = (value: string): boolean => Number(value) === 0
 
@@ -59,66 +31,29 @@ const formatDecimal = (value: string): string =>
     maximumFractionDigits: countBillingDecimals(value),
   })
 
-const formatTierBound = (value: string): string =>
-  Number(value).toLocaleString('en-US', {
-    notation: 'compact',
-    maximumFractionDigits: MAX_BILLING_FRACTION_DIGITS,
-  })
-
-const formatFreeTier = (
-  toValue: string,
-  unit: BillingUsageUnit | null,
-  billingInterval: BillingInterval,
-  translate: TranslateFunc,
-): string => {
-  const data = {
-    count: formatTierBound(toValue),
-    unit: formatBillingUnitNoun(unit, Number(toValue), translate),
-  }
-
-  if (!billingInterval) return translate(FREE_TIER_KEY, data)
-
-  return translate(FREE_TIER_PER_INTERVAL_KEY, {
-    ...data,
-    interval: translate(
-      INTERVAL_NOUN_KEY[billingInterval.unit],
-      { count: billingInterval.count },
-      billingInterval.count,
-    ),
-  })
-}
-
 const formatGraduatedTier = (
   range: BillingGraduatedRange,
-  isFirstTier: boolean,
+  index: number,
   { unit, currency }: { unit: BillingUsageUnit | null; currency: CurrencyEnum },
   translate: TranslateFunc,
 ): string => {
-  let text = translate(UNIT_PRICE_KEY, {
-    amount: formatBillingPriceAmount(range.perUnitAmount, currency),
-    unit: formatBillingUnitNoun(unit, 1, translate),
-  })
-
-  if (range.toValue !== null) {
-    text = translate(UP_TO_KEY, {
-      price: text,
-      count: formatTierBound(range.toValue),
+  if (index === 0 && range.toValue !== null && isZero(range.perUnitAmount)) {
+    return translate(FREE_TIER_KEY, {
+      count: Number(range.toValue).toLocaleString('en-US', { notation: 'compact' }),
       unit: formatBillingUnitNoun(unit, Number(range.toValue), translate),
     })
   }
 
-  if (!isZero(range.flatAmount)) {
-    text = translate(FLAT_AMOUNT_KEY, {
-      price: text,
-      amount: formatBillingPriceAmount(range.flatAmount, currency),
-    })
-  }
+  const price = translate(UNIT_PRICE_KEY, {
+    amount: formatBillingPriceAmount(range.perUnitAmount, currency),
+    unit: formatBillingUnitNoun(unit, 1, translate),
+  })
 
-  return isFirstTier ? text : translate(NEXT_TIER_KEY, { price: text })
+  return index === 0 ? price : translate(NEXT_TIER_KEY, { price })
 }
 
 export const formatBillingPrice = (
-  { price, unit, billingInterval }: Pick<BillingPlanProduct, 'price' | 'unit' | 'billingInterval'>,
+  { price, unit }: Pick<BillingPlanProduct, 'price' | 'unit'>,
   translate: TranslateFunc,
 ): string => {
   if (!price) return ''
@@ -130,36 +65,14 @@ export const formatBillingPrice = (
   }
 
   return price.graduatedRanges
-    .map((range, index) => {
-      const isFirstTier = index === 0
-
-      if (
-        isFirstTier &&
-        range.toValue !== null &&
-        isZero(range.perUnitAmount) &&
-        isZero(range.flatAmount)
-      ) {
-        return formatFreeTier(range.toValue, unit, billingInterval, translate)
-      }
-
-      return formatGraduatedTier(range, isFirstTier, { unit, currency: price.currency }, translate)
-    })
+    .map((range, index) =>
+      formatGraduatedTier(range, index, { unit, currency: price.currency }, translate),
+    )
     .join('. ')
 }
 
 export const formatBillingInterval = (
-  billingInterval: BillingInterval,
+  { billingInterval }: Pick<BillingPlanProduct, 'billingInterval'>,
   translate: TranslateFunc,
-): string => {
-  if (!billingInterval) return ''
-
-  if (billingInterval.count === 1) return translate(SINGLE_INTERVAL_KEY[billingInterval.unit])
-
-  return translate(EVERY_DURATION_KEY, {
-    duration: translate(
-      INTERVAL_NOUN_KEY[billingInterval.unit],
-      { count: billingInterval.count },
-      billingInterval.count,
-    ),
-  })
-}
+): string =>
+  billingInterval?.unit === 'month' && billingInterval.count === 1 ? translate(MONTHLY_KEY) : ''
