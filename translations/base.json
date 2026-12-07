@@ -5792,6 +5792,7 @@
   "text_1796042438705taphnbz2au9": "This payment provider isn't available in sandboxes yet. Connect it in your production account.",
   "text_1796044871206q3kd8zmw1xa": "Sandboxes only accept the Adyen test environment. Delete this connection and connect it again without a live prefix.",
   "text_1796796054697nsq6hfbn9zx": "Sandboxes only accept Flutterwave test keys (FLWSECK_TEST…). Use your live key in your production account.",
+  "text_1796231282142p4b1gofpc2u": "QuickBooks invoice url",
   "text_17961382103185ykhpl079gc": "A sandbox runs on test networks only. Real payments run in production",
   "text_1796047506370tgiinbudj9w": "Test mode:",
   "text_1796047506370z66jvkajfhj": "this portal shows sandbox data only. Invoices and payments here are not valid or compliant.",
