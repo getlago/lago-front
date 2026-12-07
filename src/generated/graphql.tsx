@@ -15092,6 +15092,13 @@ export type UpdateContractAlertMutationVariables = Exact<{
 
 export type UpdateContractAlertMutation = { __typename?: 'Mutation', updateContractAlert?: { __typename?: 'ContractAlert', id: string, name?: string | null, code: string, alertType: ContractAlertTypeEnum, scope: Array<{ __typename?: 'ContractAlertScope', type: ContractAlertScopeTypeEnum, withProductFilters?: boolean | null, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, productFilters?: Array<{ __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null }> | null }>, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }> } | null };
 
+export type PublishContractMutationVariables = Exact<{
+  input: PublishContractInput;
+}>;
+
+
+export type PublishContractMutation = { __typename?: 'Mutation', publishContract?: { __typename?: 'Contract', id: string, status: ContractStatusEnum } | null };
+
 export type TerminateContractMutationVariables = Exact<{
   input: TerminateContractInput;
 }>;
@@ -32674,6 +32681,40 @@ export function useUpdateContractAlertMutation(baseOptions?: Apollo.MutationHook
 export type UpdateContractAlertMutationHookResult = ReturnType<typeof useUpdateContractAlertMutation>;
 export type UpdateContractAlertMutationResult = Apollo.MutationResult<UpdateContractAlertMutation>;
 export type UpdateContractAlertMutationOptions = Apollo.BaseMutationOptions<UpdateContractAlertMutation, UpdateContractAlertMutationVariables>;
+export const PublishContractDocument = gql`
+    mutation publishContract($input: PublishContractInput!) {
+  publishContract(input: $input) {
+    id
+    status
+  }
+}
+    `;
+export type PublishContractMutationFn = Apollo.MutationFunction<PublishContractMutation, PublishContractMutationVariables>;
+
+/**
+ * __usePublishContractMutation__
+ *
+ * To run a mutation, you first call `usePublishContractMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `usePublishContractMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [publishContractMutation, { data, loading, error }] = usePublishContractMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function usePublishContractMutation(baseOptions?: Apollo.MutationHookOptions<PublishContractMutation, PublishContractMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<PublishContractMutation, PublishContractMutationVariables>(PublishContractDocument, options);
+      }
+export type PublishContractMutationHookResult = ReturnType<typeof usePublishContractMutation>;
+export type PublishContractMutationResult = Apollo.MutationResult<PublishContractMutation>;
+export type PublishContractMutationOptions = Apollo.BaseMutationOptions<PublishContractMutation, PublishContractMutationVariables>;
 export const TerminateContractDocument = gql`
     mutation terminateContract($input: TerminateContractInput!) {
   terminateContract(input: $input) {
