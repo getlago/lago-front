@@ -31,12 +31,12 @@ type UsageLinesTableProps = {
   lines: BillingUsageLine[]
 }
 
-const UsageLinesTable = ({ planName, currency, lines }: UsageLinesTableProps): JSX.Element => {
+const UsageLinesTable = (props: UsageLinesTableProps): JSX.Element => {
   const { translate } = useInternationalization()
-  const rows: UsageLineRow[] = lines.map((line, index) => ({
+  const rows: UsageLineRow[] = props.lines.map((line, index) => ({
     ...line,
     id: `usage-line-${index}`,
-    currency,
+    currency: props.currency,
   }))
 
   return (
@@ -51,7 +51,7 @@ const UsageLinesTable = ({ planName, currency, lines }: UsageLinesTableProps): J
         columns={[
           {
             key: 'name',
-            title: planName || translate('text_1783020794400si0ioidu0m5'),
+            title: props.planName || translate('text_1783020794400si0ioidu0m5'),
             maxSpace: true,
             content: ({ name, from_datetime: fromDatetime, to_datetime: toDatetime }) => (
               <div className="flex flex-col">
