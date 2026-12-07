@@ -45,8 +45,8 @@ describe('useBillingInvoices', () => {
       const expired = new SelfServeApiError({
         serviceName: 'billing-accounts',
         status: 422,
-        code: 'invalid_pagination_cursor',
-        errorDetails: null,
+        code: 'validation_errors',
+        errorDetails: { cursor: ['invalid_cursor'] },
       })
 
       mockGetBillingInvoices

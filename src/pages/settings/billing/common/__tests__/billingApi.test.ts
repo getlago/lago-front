@@ -51,7 +51,6 @@ describe('billingApi', () => {
 
   describe.each([
     ['getBillingContract', getBillingContract, '/contract', 'contract'],
-    ['getBillingPlan', getBillingPlan, '/plan', 'plan'],
     ['getBillingWallets', getBillingWallets, '/wallets', 'wallets'],
     ['getBillingCurrentUsage', getBillingCurrentUsage, '/current_usage', 'current_usage'],
     ['getBillingInformation', getBillingInformation, '/billing_information', 'billing_information'],
@@ -64,6 +63,17 @@ describe('billingApi', () => {
 
       await expect(read(ORGANIZATION_ID)).resolves.toBe(data)
       expect(mockGetFromBillingAccounts).toHaveBeenCalledWith(`${ACCOUNT_PATH}${path}`)
+    })
+  })
+
+  describe('getBillingPlan', () => {
+    it('THEN should read its endpoint and answer the body, which has no root', async () => {
+      const plan = { categories: [] }
+
+      mockGetFromBillingAccounts.mockResolvedValue(plan)
+
+      await expect(getBillingPlan(ORGANIZATION_ID)).resolves.toBe(plan)
+      expect(mockGetFromBillingAccounts).toHaveBeenCalledWith(`${ACCOUNT_PATH}/plan`)
     })
   })
 

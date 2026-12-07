@@ -43,8 +43,8 @@ const INVOICE: BillingInvoice = {
   payment_status: 'overdue',
 }
 
-const apiError = (status: number, code: string): SelfServeApiError =>
-  new SelfServeApiError({ serviceName: 'billing-accounts', status, code, errorDetails: null })
+const apiError = (status: number, code: string, errorDetails: unknown = null): SelfServeApiError =>
+  new SelfServeApiError({ serviceName: 'billing-accounts', status, code, errorDetails })
 
 type PaymentHook = RenderHookResult<ReturnType<typeof useBillingInvoicePayment>, unknown>
 
@@ -76,7 +76,9 @@ describe('useBillingInvoicePayment', () => {
 
   describe('GIVEN billing-accounts refuses the payment', () => {
     it('WHEN the invoice is no longer payable THEN should show the error and reload the list', async () => {
-      mockCreateBillingInvoicePaymentUrl.mockRejectedValue(apiError(422, 'invoice_not_payable'))
+      mockCreateBillingInvoicePaymentUrl.mockRejectedValue(
+        apiError(422, 'validation_errors', { base: ['invoice_not_payable'] }),
+      )
 
       await pay()
 

@@ -2,11 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
-import {
-  BillingAccountsErrorCode,
-  getBillingAccountsErrorCode,
-  getBillingInvoices,
-} from './billingApi'
+import { getBillingInvoices, hasBillingAccountsValidationError } from './billingApi'
 import { BillingInvoice } from './types'
 
 type BillingInvoicesState =
@@ -94,9 +90,7 @@ export const useBillingInvoices = (searchTerm = ''): BillingInvoicesResult => {
       (error: unknown) => {
         if (generation !== generationRef.current) return
 
-        if (
-          getBillingAccountsErrorCode(error) === BillingAccountsErrorCode.invalidPaginationCursor
-        ) {
+        if (hasBillingAccountsValidationError(error, 'cursor', 'invalid_cursor')) {
           refetch()
 
           return

@@ -18,13 +18,22 @@ import {
 } from './types'
 
 export const BillingAccountsErrorCode = {
-  invalidPaginationCursor: 'invalid_pagination_cursor',
-  invoiceNotPayable: 'invoice_not_payable',
   validationErrors: 'validation_errors',
 } as const
 
-export const getBillingAccountsErrorCode = (error: unknown): string | null =>
-  error instanceof SelfServeApiError ? error.code : null
+// billing-accounts refuses a request with 422 validation_errors and the reasons by field.
+export const hasBillingAccountsValidationError = (
+  error: unknown,
+  field: string,
+  reason: string,
+): boolean => {
+  if (!(error instanceof SelfServeApiError)) return false
+  if (error.code !== BillingAccountsErrorCode.validationErrors) return false
+
+  const reasons = (error.errorDetails as Record<string, unknown> | null)?.[field]
+
+  return Array.isArray(reasons) && reasons.includes(reason)
+}
 
 const invoicePath = (organizationId: string, invoiceId: string, action: string): string =>
   billingAccountPath(organizationId, `/invoices/${encodeURIComponent(invoiceId)}/${action}`)
@@ -38,11 +47,7 @@ export const getBillingContract = async (organizationId: string): Promise<Billin
 }
 
 export const getBillingPlan = async (organizationId: string): Promise<BillingPlan> => {
-  const { plan } = await getFromBillingAccounts<{ plan: BillingPlan }>(
-    billingAccountPath(organizationId, '/plan'),
-  )
-
-  return plan
+  return getFromBillingAccounts<BillingPlan>(billingAccountPath(organizationId, '/plan'))
 }
 
 export const getBillingInvoices = (

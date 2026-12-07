@@ -2,9 +2,8 @@ import { addToast } from '~/core/apolloClient'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
 import {
-  BillingAccountsErrorCode,
   createBillingInvoicePaymentUrl,
-  getBillingAccountsErrorCode,
+  hasBillingAccountsValidationError,
 } from '../common/billingApi'
 import { openStripeCheckout } from '../common/openStripeCheckout'
 import { BillingInvoice } from '../common/types'
@@ -35,7 +34,7 @@ export const useBillingInvoicePayment = ({
     } catch (error) {
       addToast({ severity: 'danger', translateKey: PAYMENT_FAILED_TOAST_KEY })
 
-      if (getBillingAccountsErrorCode(error) === BillingAccountsErrorCode.invoiceNotPayable) {
+      if (hasBillingAccountsValidationError(error, 'base', 'invoice_not_payable')) {
         onNotPayable()
       }
 
