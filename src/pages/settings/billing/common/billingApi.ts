@@ -18,6 +18,7 @@ import {
 } from './types'
 
 export const BillingAccountsErrorCode = {
+  invalidPaginationCursor: 'invalid_pagination_cursor',
   invoiceNotPayable: 'invoice_not_payable',
   validationErrors: 'validation_errors',
 } as const
