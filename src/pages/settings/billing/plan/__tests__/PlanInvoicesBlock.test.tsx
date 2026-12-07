@@ -63,15 +63,15 @@ jest.mock('../../common/openStripeCheckout', () => ({
 
 const invoice = (
   number: string,
-  paymentStatus: BillingInvoice['paymentStatus'],
-  issuingDate = '2026-11-11',
+  payment_status: BillingInvoice['payment_status'],
+  issuing_date = '2026-11-11',
 ): BillingInvoice => ({
-  lagoId: `id-${number}`,
+  lago_id: `id-${number}`,
   number,
-  issuingDate,
-  totalAmountCents: 14392,
+  issuing_date,
+  total_amount_cents: 14392,
   currency: CurrencyEnum.Usd,
-  paymentStatus,
+  payment_status,
 })
 
 const FIRST_PAGE: BillingInvoicesPage = {
@@ -80,15 +80,15 @@ const FIRST_PAGE: BillingInvoicesPage = {
     invoice('LAG-202610-005', 'overdue', '2026-10-11'),
     invoice('LAG-202609-004', 'paid', '2026-09-11'),
   ],
-  nextCursor: 'page-2',
+  meta: { next_cursor: 'page-2' },
 }
 
 const SECOND_PAGE: BillingInvoicesPage = {
   invoices: [invoice('LAG-202608-003', 'paid', '2026-08-11')],
-  nextCursor: null,
+  meta: { next_cursor: null },
 }
 
-const EMPTY_PAGE: BillingInvoicesPage = { invoices: [], nextCursor: null }
+const EMPTY_PAGE: BillingInvoicesPage = { invoices: [], meta: { next_cursor: null } }
 
 const PAYMENT_URL = 'https://checkout.stripe.com/c/pay/cs_test_123'
 
@@ -176,7 +176,7 @@ describe('PlanInvoicesBlock', () => {
     it('WHEN searching after Load more THEN should list the first page of the search only', async () => {
       mockGetBillingInvoices.mockResolvedValueOnce({
         invoices: [invoice('LAG-202610-005', 'overdue', '2026-10-11')],
-        nextCursor: null,
+        meta: { next_cursor: null },
       })
 
       render(<PlanInvoicesBlock />)

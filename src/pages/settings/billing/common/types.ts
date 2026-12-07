@@ -1,10 +1,12 @@
 import { ContractStatusEnum, CountryCode, CurrencyEnum } from '~/generated/graphql'
 
+// The bodies billing-accounts answers, keyed as it sends them.
+
 export type BillingContract = {
   status: ContractStatusEnum
-  planName: string
-  startedAt: string
-  endedAt: string | null
+  plan_name: string
+  started_at: string
+  ended_at: string | null
 }
 
 export type BillingUsageUnit = 'unit' | 'usd' | 'event'
@@ -12,21 +14,22 @@ export type BillingUsageUnit = 'unit' | 'usd' | 'event'
 export type BillingIntervalUnit = 'day' | 'week' | 'month' | 'year'
 
 export type BillingGraduatedRange = {
-  toValue: string | null
-  perUnitAmount: string
-  flatAmount: string
+  to_value: string | null
+  per_unit_amount: string
+  flat_amount: string
 }
 
 export type BillingPrice =
-  | { rateModel: 'standard'; currency: CurrencyEnum; amount: string }
-  | { rateModel: 'percentage'; currency: CurrencyEnum; rate: string }
-  | { rateModel: 'graduated'; currency: CurrencyEnum; graduatedRanges: BillingGraduatedRange[] }
+  | { rate_model: 'standard'; currency: CurrencyEnum; amount: string }
+  | { rate_model: 'percentage'; currency: CurrencyEnum; rate: string }
+  | { rate_model: 'graduated'; currency: CurrencyEnum; graduated_ranges: BillingGraduatedRange[] }
 
 export type BillingPlanProduct = {
   name: string
   unit: BillingUsageUnit | null
   price: BillingPrice | null
-  billingInterval: { unit: BillingIntervalUnit; count: number } | null
+  billing_interval_unit: BillingIntervalUnit | null
+  billing_interval_count: number | null
 }
 
 export type BillingPlanCategory = {
@@ -41,17 +44,17 @@ export type BillingPlan = {
 export type BillingInvoicePaymentStatus = 'paid' | 'unpaid' | 'overdue'
 
 export type BillingInvoice = {
-  lagoId: string
+  lago_id: string
   number: string
-  issuingDate: string
-  totalAmountCents: number
+  issuing_date: string
+  total_amount_cents: number
   currency: CurrencyEnum
-  paymentStatus: BillingInvoicePaymentStatus
+  payment_status: BillingInvoicePaymentStatus
 }
 
 export type BillingInvoicesPage = {
   invoices: BillingInvoice[]
-  nextCursor: string | null
+  meta: { next_cursor: string | null }
 }
 
 export type BillingInvoiceDownload = { status: 'ready'; pdfUrl: string } | { status: 'generating' }
@@ -59,7 +62,7 @@ export type BillingInvoiceDownload = { status: 'ready'; pdfUrl: string } | { sta
 export type BillingWallet = {
   name: string
   status: 'active' | 'terminated'
-  balanceCents: number
+  balance_cents: number
   currency: CurrencyEnum
 }
 
@@ -67,36 +70,34 @@ export type BillingUsageLine = {
   name: string
   unit: BillingUsageUnit | null
   units: string
-  amountCents: number
-  fromDatetime: string
-  toDatetime: string
+  amount_cents: number
+  from_datetime: string
+  to_datetime: string
 }
 
 export type BillingCurrentUsage = {
-  planName: string | null
+  plan_name: string | null
   currency: CurrencyEnum | null
-  amountCents: number
-  fromDatetime: string | null
-  toDatetime: string | null
+  amount_cents: number
+  from_datetime: string | null
+  to_datetime: string | null
   lines: BillingUsageLine[]
 }
 
 export type BillingInformation = {
   name: string | null
-  legalName: string | null
-  taxIdentificationNumber: string | null
+  legal_name: string | null
+  tax_identification_number: string | null
   email: string | null
-  addressLine1: string | null
-  addressLine2: string | null
+  address_line1: string | null
+  address_line2: string | null
   zipcode: string | null
   city: string | null
   state: string | null
   country: CountryCode | null
 }
 
-export type BillingInformationFieldErrors = Partial<Record<keyof BillingInformation, string[]>>
-
 export type BillingPaymentMethod = {
-  lagoId: string
-  isDefault: boolean
+  lago_id: string
+  is_default: boolean
 }

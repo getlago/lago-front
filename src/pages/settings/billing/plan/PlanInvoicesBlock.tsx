@@ -55,7 +55,7 @@ const InvoicesTable = (props: InvoicesTableProps): JSX.Element => {
   const { translate } = useInternationalization()
   const rows = props.isLoading
     ? []
-    : props.invoices.map((invoice) => ({ ...invoice, id: invoice.lagoId }))
+    : props.invoices.map((invoice) => ({ ...invoice, id: invoice.lago_id }))
 
   return (
     <Table
@@ -68,10 +68,10 @@ const InvoicesTable = (props: InvoicesTableProps): JSX.Element => {
       rowDataTestId={() => BILLING_INVOICE_ROW_TEST_ID}
       columns={[
         {
-          key: 'issuingDate',
+          key: 'issuing_date',
           title: translate('text_6419c64eace749372fc72b39'),
           minWidth: 136,
-          content: ({ issuingDate }) => (
+          content: ({ issuing_date: issuingDate }) => (
             <Typography variant="body" color="grey600" noWrap>
               {intlFormatDateTime(issuingDate).date}
             </Typography>
@@ -88,21 +88,21 @@ const InvoicesTable = (props: InvoicesTableProps): JSX.Element => {
           ),
         },
         {
-          key: 'totalAmountCents',
+          key: 'total_amount_cents',
           title: translate('text_6419c64eace749372fc72b3e'),
           textAlign: 'right',
           minWidth: 136,
-          content: ({ totalAmountCents, currency }) => (
+          content: ({ total_amount_cents: totalAmountCents, currency }) => (
             <Typography variant="bodyHl" color="grey700" noWrap>
               {intlFormatNumber(deserializeAmount(totalAmountCents, currency), { currency })}
             </Typography>
           ),
         },
         {
-          key: 'paymentStatus',
+          key: 'payment_status',
           title: translate('text_6419c64eace749372fc72b40'),
           minWidth: 104,
-          content: ({ paymentStatus }) => (
+          content: ({ payment_status: paymentStatus }) => (
             <Status
               {...PAYMENT_STATUS[paymentStatus]}
               data-test={BILLING_INVOICE_PAYMENT_STATUS_TEST_ID}
@@ -133,7 +133,7 @@ export const PlanInvoicesBlock = (): JSX.Element => {
   const hasSearchTerm = !!searchTerm.trim()
 
   const renderActions = (invoice: InvoiceRow): Array<ActionItem<InvoiceRow> | null> | ReactNode => {
-    if (isDownloadingInvoice(invoice.lagoId) || isPayingInvoice(invoice.lagoId)) {
+    if (isDownloadingInvoice(invoice.lago_id) || isPayingInvoice(invoice.lago_id)) {
       return (
         <Button
           variant="quaternary"

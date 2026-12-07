@@ -16,7 +16,7 @@ import {
   billingInformationValidationSchema,
 } from './validationSchema'
 
-import { getBillingInformationFieldErrors, updateBillingInformation } from '../../common/billingApi'
+import { updateBillingInformation } from '../../common/billingApi'
 import { BillingInformation } from '../../common/types'
 
 export const BILLING_INFORMATION_FORM_ID = 'billing-information-drawer-form'
@@ -51,7 +51,7 @@ export const useBillingInformationDrawer = ({
       try {
         saved = await updateBillingInformation(organizationId, mapFromFormToApi(value))
       } catch (error) {
-        const fieldErrors = toBillingInformationFormErrors(getBillingInformationFieldErrors(error))
+        const fieldErrors = toBillingInformationFormErrors(error)
 
         if (fieldErrors) {
           formApi.setErrorMap({ onDynamic: { fields: fieldErrors } })

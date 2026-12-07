@@ -21,20 +21,23 @@ jest.mock('../billingApi', () => ({
 const ORGANIZATION_ID = 'production-id'
 
 const invoice = (number: string): BillingInvoice => ({
-  lagoId: `id-${number}`,
+  lago_id: `id-${number}`,
   number,
-  issuingDate: '2026-11-11',
-  totalAmountCents: 14392,
+  issuing_date: '2026-11-11',
+  total_amount_cents: 14392,
   currency: CurrencyEnum.Usd,
-  paymentStatus: 'unpaid',
+  payment_status: 'unpaid',
 })
 
 const FIRST_PAGE: BillingInvoicesPage = {
   invoices: [invoice('LAG-006'), invoice('LAG-005')],
-  nextCursor: 'page-2',
+  meta: { next_cursor: 'page-2' },
 }
 
-const SECOND_PAGE: BillingInvoicesPage = { invoices: [invoice('LAG-004')], nextCursor: null }
+const SECOND_PAGE: BillingInvoicesPage = {
+  invoices: [invoice('LAG-004')],
+  meta: { next_cursor: null },
+}
 
 const deferred = <T>(): { promise: Promise<T>; resolve: (value: T) => void } => {
   let resolve: (value: T) => void = () => undefined

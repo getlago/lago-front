@@ -48,32 +48,32 @@ const ContractTable = ({
           ),
         },
         {
-          key: 'planName',
+          key: 'plan_name',
           title: translate('text_6419c64eace749372fc72b0f'),
           maxSpace: true,
-          content: ({ planName }) => (
+          content: ({ plan_name: planName }) => (
             <Typography variant="bodyHl" color="grey700" noWrap>
               {planName}
             </Typography>
           ),
         },
         {
-          key: 'startedAt',
+          key: 'started_at',
           title: translate('text_65201c5a175a4b0238abf29e'),
           textAlign: 'right',
           minWidth: 136,
-          content: ({ startedAt }) => (
+          content: ({ started_at: startedAt }) => (
             <Typography variant="body" color="grey600" noWrap>
               {intlFormatDateTime(startedAt).date}
             </Typography>
           ),
         },
         {
-          key: 'endedAt',
+          key: 'ended_at',
           title: translate('text_65201c5a175a4b0238abf2a0'),
           textAlign: 'right',
           minWidth: 136,
-          content: ({ endedAt }) => (
+          content: ({ ended_at: endedAt }) => (
             <Typography variant="body" color="grey600" noWrap>
               {endedAt ? intlFormatDateTime(endedAt).date : ''}
             </Typography>

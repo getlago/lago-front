@@ -35,7 +35,7 @@ const PlanDetails = (): JSX.Element => {
           { label: translate('text_63d3a658c6d84a5843032145') },
         ]}
         entity={{
-          viewName: contractData?.planName ?? translate('text_63d3a658c6d84a5843032145'),
+          viewName: contractData?.plan_name ?? translate('text_63d3a658c6d84a5843032145'),
           viewNameLoading: contract.status === 'loading',
           badges: contractData ? [contractStatusMapping(contractData.status)] : undefined,
         }}

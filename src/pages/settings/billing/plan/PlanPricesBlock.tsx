@@ -82,7 +82,7 @@ const PricesTable = ({
           ),
         },
         {
-          key: 'billingInterval',
+          key: 'billing_interval_unit',
           title: translate('text_65201b8216455901fe273dc1'),
           textAlign: 'right',
           minWidth: 120,

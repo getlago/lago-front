@@ -37,15 +37,15 @@ const formatGraduatedTier = (
   { unit, currency }: { unit: BillingUsageUnit | null; currency: CurrencyEnum },
   translate: TranslateFunc,
 ): string => {
-  if (index === 0 && range.toValue !== null && isZero(range.perUnitAmount)) {
+  if (index === 0 && range.to_value !== null && isZero(range.per_unit_amount)) {
     return translate(FREE_TIER_KEY, {
-      count: Number(range.toValue).toLocaleString('en-US', { notation: 'compact' }),
-      unit: formatBillingUnitNoun(unit, Number(range.toValue), translate),
+      count: Number(range.to_value).toLocaleString('en-US', { notation: 'compact' }),
+      unit: formatBillingUnitNoun(unit, Number(range.to_value), translate),
     })
   }
 
   const price = translate(UNIT_PRICE_KEY, {
-    amount: formatBillingPriceAmount(range.perUnitAmount, currency),
+    amount: formatBillingPriceAmount(range.per_unit_amount, currency),
     unit: formatBillingUnitNoun(unit, 1, translate),
   })
 
@@ -58,13 +58,13 @@ export const formatBillingPrice = (
 ): string => {
   if (!price) return ''
 
-  if (price.rateModel === 'standard') return formatBillingPriceAmount(price.amount, price.currency)
+  if (price.rate_model === 'standard') return formatBillingPriceAmount(price.amount, price.currency)
 
-  if (price.rateModel === 'percentage') {
+  if (price.rate_model === 'percentage') {
     return translate(PERCENTAGE_PRICE_KEY, { rate: formatDecimal(price.rate) })
   }
 
-  return price.graduatedRanges
+  return price.graduated_ranges
     .map((range, index) =>
       formatGraduatedTier(range, index, { unit, currency: price.currency }, translate),
     )
@@ -72,7 +72,9 @@ export const formatBillingPrice = (
 }
 
 export const formatBillingInterval = (
-  { billingInterval }: Pick<BillingPlanProduct, 'billingInterval'>,
+  {
+    billing_interval_unit: unit,
+    billing_interval_count: count,
+  }: Pick<BillingPlanProduct, 'billing_interval_unit' | 'billing_interval_count'>,
   translate: TranslateFunc,
-): string =>
-  billingInterval?.unit === 'month' && billingInterval.count === 1 ? translate(MONTHLY_KEY) : ''
+): string => (unit === 'month' && count === 1 ? translate(MONTHLY_KEY) : '')

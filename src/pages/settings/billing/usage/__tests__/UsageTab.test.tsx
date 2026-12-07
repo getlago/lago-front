@@ -49,19 +49,19 @@ const WALLETS: BillingWallet[] = [
   {
     name: 'Billing Volume Credits',
     status: 'active',
-    balanceCents: 70000,
+    balance_cents: 70000,
     currency: CurrencyEnum.Usd,
   },
 ]
 
-const PERIOD = { fromDatetime: '2026-11-11T00:00:00Z', toDatetime: '2026-12-10T23:59:59Z' }
+const PERIOD = { from_datetime: '2026-11-11T00:00:00Z', to_datetime: '2026-12-10T23:59:59Z' }
 
 const USAGE: BillingCurrentUsage = {
-  planName: 'Lago Cloud',
+  plan_name: 'Lago Cloud',
   currency: CurrencyEnum.Usd,
-  amountCents: 0,
+  amount_cents: 0,
   ...PERIOD,
-  lines: [{ name: 'Seats', unit: 'unit', units: '1.0', amountCents: 0, ...PERIOD }],
+  lines: [{ name: 'Seats', unit: 'unit', units: '1.0', amount_cents: 0, ...PERIOD }],
 }
 
 const block = (testId: string): HTMLElement => screen.getByTestId(testId)

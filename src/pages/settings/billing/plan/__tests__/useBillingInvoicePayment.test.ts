@@ -35,12 +35,12 @@ jest.mock('../../common/openStripeCheckout', () => ({
 const PAYMENT_URL = 'https://checkout.stripe.com/c/pay/cs_test_123'
 
 const INVOICE: BillingInvoice = {
-  lagoId: 'invoice-id',
+  lago_id: 'invoice-id',
   number: 'LAG-005',
-  issuingDate: '2026-10-11',
-  totalAmountCents: 12635,
+  issuing_date: '2026-10-11',
+  total_amount_cents: 12635,
   currency: CurrencyEnum.Usd,
-  paymentStatus: 'overdue',
+  payment_status: 'overdue',
 }
 
 const apiError = (status: number, code: string): SelfServeApiError =>
@@ -73,7 +73,7 @@ describe('useBillingInvoicePayment', () => {
       expect(mockCreateBillingInvoicePaymentUrl).toHaveBeenCalledWith('production-id', 'invoice-id')
       expect(mockOpenStripeCheckout).toHaveBeenCalledWith(PAYMENT_URL)
       expect(mockAddToast).not.toHaveBeenCalled()
-      expect(result.current.isPayingInvoice(INVOICE.lagoId)).toBe(true)
+      expect(result.current.isPayingInvoice(INVOICE.lago_id)).toBe(true)
       expect(result.current.isPayingInvoice('other-invoice-id')).toBe(false)
     })
 
@@ -93,10 +93,10 @@ describe('useBillingInvoicePayment', () => {
         firstClick = result.current.payInvoice(INVOICE)
       })
 
-      expect(result.current.isPayingInvoice(INVOICE.lagoId)).toBe(true)
+      expect(result.current.isPayingInvoice(INVOICE.lago_id)).toBe(true)
 
       await act(() => result.current.payInvoice(INVOICE))
-      await act(() => result.current.payInvoice({ ...INVOICE, lagoId: 'other-invoice-id' }))
+      await act(() => result.current.payInvoice({ ...INVOICE, lago_id: 'other-invoice-id' }))
       await act(async () => {
         answer(PAYMENT_URL)
         await firstClick
@@ -141,7 +141,7 @@ describe('useBillingInvoicePayment', () => {
         })
         expect(mockOnNotPayable).not.toHaveBeenCalled()
         expect(mockOpenStripeCheckout).not.toHaveBeenCalled()
-        expect(result.current.isPayingInvoice(INVOICE.lagoId)).toBe(false)
+        expect(result.current.isPayingInvoice(INVOICE.lago_id)).toBe(false)
 
         await act(() => result.current.payInvoice(INVOICE))
 
@@ -157,10 +157,10 @@ describe('isBillingInvoicePayable', () => {
     ['unpaid', true],
     ['overdue', true],
     ['paid', false],
-  ] satisfies Array<[BillingInvoice['paymentStatus'], boolean]>)(
+  ] satisfies Array<[BillingInvoice['payment_status'], boolean]>)(
     'GIVEN a %s invoice THEN should answer %s',
-    (paymentStatus, expected) => {
-      expect(isBillingInvoicePayable({ ...INVOICE, paymentStatus })).toBe(expected)
+    (payment_status, expected) => {
+      expect(isBillingInvoicePayable({ ...INVOICE, payment_status })).toBe(expected)
     },
   )
 })

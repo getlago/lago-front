@@ -85,7 +85,7 @@ export const useBillingInvoiceDownload = (): UseBillingInvoiceDownload => {
     addToast({ severity: 'info', translateKey: INVOICE_READY_TOAST_KEY })
   }
 
-  const downloadInvoice = async ({ lagoId }: BillingInvoice): Promise<void> => {
+  const downloadInvoice = async ({ lago_id: lagoId }: BillingInvoice): Promise<void> => {
     const known = downloads[lagoId]
 
     if (known?.status === 'ready') {

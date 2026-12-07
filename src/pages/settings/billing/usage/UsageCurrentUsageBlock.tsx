@@ -12,7 +12,7 @@ import { formatBillingUsagePeriod, formatBillingUsageQuantity } from './formatBi
 import { BillingBlock } from '../common/BillingBlock'
 import { BillingEmptyState } from '../common/BillingEmptyState'
 import { useBillingCurrentUsage } from '../common/billingQueries'
-import { BillingCurrentUsage, BillingUsageLine } from '../common/types'
+import { BillingUsageLine } from '../common/types'
 
 export const BILLING_USAGE_BLOCK_TEST_ID = 'billing-usage-block'
 export const BILLING_USAGE_REFRESH_BUTTON_TEST_ID = 'billing-usage-refresh-button'
@@ -59,7 +59,7 @@ const UsageLinesTable = (props: UsageLinesTableProps): JSX.Element => {
             title:
               (!props.isLoading && props.planName) || translate('text_1783020794400si0ioidu0m5'),
             maxSpace: true,
-            content: ({ name, fromDatetime, toDatetime }) => (
+            content: ({ name, from_datetime: fromDatetime, to_datetime: toDatetime }) => (
               <div className="flex flex-col">
                 <Typography variant="bodyHl" color="grey700" noWrap>
                   {name}
@@ -82,11 +82,11 @@ const UsageLinesTable = (props: UsageLinesTableProps): JSX.Element => {
             ),
           },
           {
-            key: 'amountCents',
+            key: 'amount_cents',
             title: translate('text_6419c64eace749372fc72b3e'),
             textAlign: 'right',
             minWidth: 136,
-            content: ({ amountCents, currency }) => (
+            content: ({ amount_cents: amountCents, currency }) => (
               <Typography variant="body" color="grey700" noWrap>
                 {formatAmount(amountCents, currency)}
               </Typography>
@@ -103,8 +103,11 @@ const UsageTotal = ({
   currency,
   fromDatetime,
   toDatetime,
-}: Pick<BillingCurrentUsage, 'amountCents' | 'fromDatetime' | 'toDatetime'> & {
+}: {
+  amountCents: number
   currency: CurrencyEnum
+  fromDatetime: string | null
+  toDatetime: string | null
 }): JSX.Element => {
   const { translate } = useInternationalization()
 
@@ -177,7 +180,14 @@ export const UsageCurrentUsageBlock = (): JSX.Element => {
       loadingState={<UsageLoadingState />}
       data-test={BILLING_USAGE_BLOCK_TEST_ID}
     >
-      {({ planName, currency, amountCents, fromDatetime, toDatetime, lines }) => {
+      {({
+        plan_name: planName,
+        currency,
+        amount_cents: amountCents,
+        from_datetime: fromDatetime,
+        to_datetime: toDatetime,
+        lines,
+      }) => {
         if (!currency) return null
 
         return (

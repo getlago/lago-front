@@ -1,6 +1,3 @@
-import { captureException } from '@sentry/react'
-import { z } from 'zod'
-
 import { SelfServeApiError } from '~/core/selfServe/client'
 import {
   billingAccountPath,
@@ -10,24 +7,9 @@ import {
 } from '~/core/utils/billingAccounts'
 
 import {
-  billingInformationResponseSchema,
-  checkoutUrlResponseSchema,
-  contractResponseSchema,
-  currentUsageResponseSchema,
-  invoiceDownloadResponseSchema,
-  invoicePaymentUrlResponseSchema,
-  invoicesResponseSchema,
-  paymentMethodsResponseSchema,
-  planResponseSchema,
-  toBillingInformationFieldErrors,
-  toBillingInformationRequestBody,
-  walletsResponseSchema,
-} from './billingApiSchemas'
-import {
   BillingContract,
   BillingCurrentUsage,
   BillingInformation,
-  BillingInformationFieldErrors,
   BillingInvoiceDownload,
   BillingInvoicesPage,
   BillingPaymentMethod,
@@ -37,36 +19,9 @@ import {
 
 export const BillingAccountsErrorCode = {
   invalidPaginationCursor: 'invalid_pagination_cursor',
-  invoiceNotFound: 'invoice_not_found',
   invoiceNotPayable: 'invoice_not_payable',
   validationErrors: 'validation_errors',
-  thirdPartyError: 'third_party_error',
 } as const
-
-export class BillingAccountsResponseError extends Error {
-  constructor(endpoint: string) {
-    super(`billing-accounts answered an unexpected ${endpoint} body`)
-    this.name = 'BillingAccountsResponseError'
-  }
-}
-
-const reportedEndpoints = new Set<string>()
-
-const parseBody = <T>(schema: z.ZodType<T>, body: unknown, endpoint: string): T => {
-  const parsed = schema.safeParse(body)
-
-  if (parsed.success) return parsed.data
-
-  if (!reportedEndpoints.has(endpoint)) {
-    reportedEndpoints.add(endpoint)
-    captureException(new BillingAccountsResponseError(endpoint), {
-      tags: { feature: 'billing_page', endpoint },
-      extra: { zodIssues: parsed.error.issues },
-    })
-  }
-
-  throw new BillingAccountsResponseError(endpoint)
-}
 
 export const getBillingAccountsErrorCode = (error: unknown): string | null =>
   error instanceof SelfServeApiError ? error.code : null
@@ -75,119 +30,114 @@ const invoicePath = (organizationId: string, invoiceId: string, action: string):
   billingAccountPath(organizationId, `/invoices/${encodeURIComponent(invoiceId)}/${action}`)
 
 export const getBillingContract = async (organizationId: string): Promise<BillingContract> => {
-  const body = await getFromBillingAccounts(billingAccountPath(organizationId, '/contract'))
+  const { contract } = await getFromBillingAccounts<{ contract: BillingContract }>(
+    billingAccountPath(organizationId, '/contract'),
+  )
 
-  return parseBody(contractResponseSchema, body, 'contract')
+  return contract
 }
 
 export const getBillingPlan = async (organizationId: string): Promise<BillingPlan> => {
-  const body = await getFromBillingAccounts(billingAccountPath(organizationId, '/plan'))
+  const { plan } = await getFromBillingAccounts<{ plan: BillingPlan }>(
+    billingAccountPath(organizationId, '/plan'),
+  )
 
-  return parseBody(planResponseSchema, body, 'plan')
+  return plan
 }
 
-export const getBillingInvoices = async (
+export const getBillingInvoices = (
   organizationId: string,
   { searchTerm, cursor }: { searchTerm?: string; cursor?: string } = {},
-): Promise<BillingInvoicesPage> => {
-  const body = await getFromBillingAccounts(billingAccountPath(organizationId, '/invoices'), {
+): Promise<BillingInvoicesPage> =>
+  getFromBillingAccounts<BillingInvoicesPage>(billingAccountPath(organizationId, '/invoices'), {
     search_term: searchTerm || undefined,
     cursor,
   })
-
-  return parseBody(invoicesResponseSchema, body, 'invoices')
-}
 
 export const requestBillingInvoiceDownload = async (
   organizationId: string,
   invoiceId: string,
 ): Promise<BillingInvoiceDownload> => {
-  const response = await requestBillingAccounts({
+  const response = await requestBillingAccounts<{ pdf_url: string }>({
     method: 'POST',
     path: invoicePath(organizationId, invoiceId, 'download'),
   })
 
   if (response.status === 202) return { status: 'generating' }
 
-  return parseBody(invoiceDownloadResponseSchema, response.body, 'invoice download')
+  return { status: 'ready', pdfUrl: response.body.pdf_url }
 }
 
 export const createBillingInvoicePaymentUrl = async (
   organizationId: string,
   invoiceId: string,
 ): Promise<string> => {
-  const response = await requestBillingAccounts({
+  const response = await requestBillingAccounts<{ payment_url: string }>({
     method: 'POST',
     path: invoicePath(organizationId, invoiceId, 'payment_url'),
   })
 
-  return parseBody(invoicePaymentUrlResponseSchema, response.body, 'invoice payment url')
+  return response.body.payment_url
 }
 
 export const getBillingWallets = async (organizationId: string): Promise<BillingWallet[]> => {
-  const body = await getFromBillingAccounts(billingAccountPath(organizationId, '/wallets'))
+  const { wallets } = await getFromBillingAccounts<{ wallets: BillingWallet[] }>(
+    billingAccountPath(organizationId, '/wallets'),
+  )
 
-  return parseBody(walletsResponseSchema, body, 'wallets')
+  return wallets
 }
 
 export const getBillingCurrentUsage = async (
   organizationId: string,
 ): Promise<BillingCurrentUsage> => {
-  const body = await getFromBillingAccounts(billingAccountPath(organizationId, '/current_usage'))
+  const { current_usage: currentUsage } = await getFromBillingAccounts<{
+    current_usage: BillingCurrentUsage
+  }>(billingAccountPath(organizationId, '/current_usage'))
 
-  return parseBody(currentUsageResponseSchema, body, 'current usage')
+  return currentUsage
 }
 
 export const getBillingInformation = async (
   organizationId: string,
 ): Promise<BillingInformation> => {
-  const body = await getFromBillingAccounts(
-    billingAccountPath(organizationId, '/billing_information'),
-  )
+  const { billing_information: information } = await getFromBillingAccounts<{
+    billing_information: BillingInformation
+  }>(billingAccountPath(organizationId, '/billing_information'))
 
-  return parseBody(billingInformationResponseSchema, body, 'billing information')
+  return information
 }
 
 export const updateBillingInformation = async (
   organizationId: string,
   information: BillingInformation,
 ): Promise<BillingInformation> => {
-  const body = await putToBillingAccounts(
-    billingAccountPath(organizationId, '/billing_information'),
-    toBillingInformationRequestBody(information),
-  )
+  const { billing_information: saved } = await putToBillingAccounts<{
+    billing_information: BillingInformation
+  }>(billingAccountPath(organizationId, '/billing_information'), {
+    billing_information: information,
+  })
 
-  return parseBody(billingInformationResponseSchema, body, 'billing information')
-}
-
-export const getBillingInformationFieldErrors = (
-  error: unknown,
-): BillingInformationFieldErrors | null => {
-  if (
-    !(error instanceof SelfServeApiError) ||
-    error.code !== BillingAccountsErrorCode.validationErrors
-  ) {
-    return null
-  }
-
-  return toBillingInformationFieldErrors(error.errorDetails)
+  return saved
 }
 
 export const getBillingPaymentMethods = async (
   organizationId: string,
 ): Promise<BillingPaymentMethod[]> => {
-  const body = await getFromBillingAccounts(billingAccountPath(organizationId, '/payment_methods'))
+  const { payment_methods: paymentMethods } = await getFromBillingAccounts<{
+    payment_methods: BillingPaymentMethod[]
+  }>(billingAccountPath(organizationId, '/payment_methods'))
 
-  return parseBody(paymentMethodsResponseSchema, body, 'payment methods')
+  return paymentMethods
 }
 
 export const createBillingPaymentMethodCheckoutUrl = async (
   organizationId: string,
 ): Promise<string> => {
-  const response = await requestBillingAccounts({
+  const response = await requestBillingAccounts<{ checkout_url: string }>({
     method: 'POST',
     path: billingAccountPath(organizationId, '/payment_methods/checkout_url'),
   })
 
-  return parseBody(checkoutUrlResponseSchema, response.body, 'payment method checkout url')
+  return response.body.checkout_url
 }

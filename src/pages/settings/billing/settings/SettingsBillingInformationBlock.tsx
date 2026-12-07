@@ -27,15 +27,15 @@ const getInformationRows = (
   {
     key: 'taxIdentificationNumber',
     label: translate('text_648053ee819b60364c675d05'),
-    value: information.taxIdentificationNumber,
+    value: information.tax_identification_number,
   },
   { key: 'email', label: translate('text_6419c64eace749372fc72b27'), value: information.email },
   {
     key: 'billingAddress',
     label: translate('text_626c0c301a16a600ea06148d'),
     value: formatAddress({
-      addressLine1: information.addressLine1,
-      addressLine2: information.addressLine2,
+      addressLine1: information.address_line1,
+      addressLine2: information.address_line2,
       zipcode: information.zipcode,
       city: information.city,
       state: information.state,
@@ -98,8 +98,6 @@ export const SettingsBillingInformationBlock = (): JSX.Element => {
         </Button>
       }
       query={information}
-      isEmpty={() => false}
-      emptyState={null}
       loadingState={<InformationRowsSkeleton />}
       data-test={BILLING_INFORMATION_BLOCK_TEST_ID}
     >

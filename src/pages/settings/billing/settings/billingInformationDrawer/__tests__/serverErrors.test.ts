@@ -1,3 +1,4 @@
+import { SelfServeApiError } from '~/core/selfServe/client'
 import { DEFAULT_ZOD_ERROR_MESSAGE } from '~/formValidation/initializeZod'
 
 import {
@@ -10,6 +11,9 @@ const INVALID_EMAIL_ERROR_KEY = 'text_620bc4d4269a55014d493fc3'
 const INVALID_COUNTRY_ERROR_KEY = 'text_17964058599471b6x0tel8op'
 const TOO_LONG_TEXT_ERROR_KEY = 'text_1793265036704cnkqwk0atap'
 const TOO_LONG_ADDRESS_LINE_ERROR_KEY = 'text_17932959847757c9xwcz2ltv'
+
+const apiError = (code: string, errorDetails: unknown): SelfServeApiError =>
+  new SelfServeApiError({ serviceName: 'billing-accounts', status: 422, code, errorDetails })
 
 describe('getBillingInformationFieldErrorKey', () => {
   describe('GIVEN a code billing-accounts documents', () => {
@@ -52,10 +56,12 @@ describe('toBillingInformationFormErrors', () => {
   describe('GIVEN refused fields', () => {
     it('THEN should give each field its first code as a form error on its own path', () => {
       expect(
-        toBillingInformationFormErrors({
-          email: ['invalid_email_format', 'value_is_too_long'],
-          addressLine2: ['value_is_too_long'],
-        }),
+        toBillingInformationFormErrors(
+          apiError('validation_errors', {
+            email: ['invalid_email_format', 'value_is_too_long'],
+            address_line2: ['value_is_too_long'],
+          }),
+        ),
       ).toEqual({
         email: { message: INVALID_EMAIL_ERROR_KEY, path: ['email'] },
         addressLine2: { message: TOO_LONG_ADDRESS_LINE_ERROR_KEY, path: ['addressLine2'] },
@@ -65,11 +71,11 @@ describe('toBillingInformationFormErrors', () => {
 
   describe('GIVEN no refused field of the drawer', () => {
     it.each([
-      ['a failure that is not a validation error', null],
-      ['a validation error without field', {}],
-      ['a field without code', { city: [] }],
-    ])('THEN should answer null for %s', (_, fieldErrors) => {
-      expect(toBillingInformationFormErrors(fieldErrors)).toBeNull()
+      ['a failure that is not a validation error', apiError('third_party_error', null)],
+      ['a validation error without field', apiError('validation_errors', {})],
+      ['a field without code', apiError('validation_errors', { city: [] })],
+    ])('THEN should answer null for %s', (_, error) => {
+      expect(toBillingInformationFormErrors(error)).toBeNull()
     })
   })
 })

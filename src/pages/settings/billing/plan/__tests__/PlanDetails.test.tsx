@@ -41,9 +41,9 @@ jest.mock('../../common/billingApi', () => ({
 
 const CONTRACT: BillingContract = {
   status: ContractStatusEnum.Active,
-  planName: 'Lago Cloud',
-  startedAt: '2026-09-11T00:00:00Z',
-  endedAt: null,
+  plan_name: 'Lago Cloud',
+  started_at: '2026-09-11T00:00:00Z',
+  ended_at: null,
 }
 
 const PLAN: BillingPlan = {
@@ -54,8 +54,9 @@ const PLAN: BillingPlan = {
         {
           name: 'Seats',
           unit: 'unit',
-          price: { rateModel: 'standard', currency: CurrencyEnum.Usd, amount: '0' },
-          billingInterval: { unit: 'month', count: 1 },
+          price: { rate_model: 'standard', currency: CurrencyEnum.Usd, amount: '0' },
+          billing_interval_unit: 'month',
+          billing_interval_count: 1,
         },
       ],
     },
@@ -66,20 +67,22 @@ const PLAN: BillingPlan = {
           name: 'Events',
           unit: 'event',
           price: {
-            rateModel: 'graduated',
+            rate_model: 'graduated',
             currency: CurrencyEnum.Usd,
-            graduatedRanges: [
-              { toValue: '5000000', perUnitAmount: '0', flatAmount: '0' },
-              { toValue: null, perUnitAmount: '0.005', flatAmount: '0' },
+            graduated_ranges: [
+              { to_value: '5000000', per_unit_amount: '0', flat_amount: '0' },
+              { to_value: null, per_unit_amount: '0.005', flat_amount: '0' },
             ],
           },
-          billingInterval: { unit: 'month', count: 1 },
+          billing_interval_unit: 'month',
+          billing_interval_count: 1,
         },
         {
           name: 'Payments',
           unit: 'usd',
-          price: { rateModel: 'percentage', currency: CurrencyEnum.Usd, rate: '0.7' },
-          billingInterval: { unit: 'month', count: 1 },
+          price: { rate_model: 'percentage', currency: CurrencyEnum.Usd, rate: '0.7' },
+          billing_interval_unit: 'month',
+          billing_interval_count: 1,
         },
       ],
     },

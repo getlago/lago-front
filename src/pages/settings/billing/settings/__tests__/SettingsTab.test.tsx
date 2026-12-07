@@ -40,15 +40,15 @@ jest.mock('../../common/billingApi', () => ({
   getBillingInformation: (...args: unknown[]) => mockGetBillingInformation(...args),
 }))
 
-const PAYMENT_METHODS: BillingPaymentMethod[] = [{ lagoId: 'default-card-id', isDefault: true }]
+const PAYMENT_METHODS: BillingPaymentMethod[] = [{ lago_id: 'default-card-id', is_default: true }]
 
 const INFORMATION: BillingInformation = {
   name: 'Acme Analytics',
-  legalName: null,
-  taxIdentificationNumber: null,
+  legal_name: null,
+  tax_identification_number: null,
   email: 'billing@acme.example',
-  addressLine1: null,
-  addressLine2: null,
+  address_line1: null,
+  address_line2: null,
   zipcode: null,
   city: null,
   state: null,

@@ -1,11 +1,17 @@
+import { z } from 'zod'
+
 import {
   CUSTOMER_TEXT_MAX_LENGTH,
   getCustomerConstrainedField,
   getCustomerTooLongErrorKey,
 } from '~/components/customers/fieldConstraints'
+import { SelfServeApiError } from '~/core/selfServe/client'
 import { DEFAULT_ZOD_ERROR_MESSAGE } from '~/formValidation/initializeZod'
 
-import { BillingInformation, BillingInformationFieldErrors } from '../../common/types'
+import { BillingInformationFormValues } from './validationSchema'
+
+import { BillingAccountsErrorCode } from '../../common/billingApi'
+import { BillingInformation } from '../../common/types'
 
 export const BillingInformationFieldErrorCode = {
   invalidEmailFormat: 'invalid_email_format',
@@ -16,25 +22,27 @@ export const BillingInformationFieldErrorCode = {
 const INVALID_EMAIL_ERROR_KEY = 'text_620bc4d4269a55014d493fc3'
 const INVALID_COUNTRY_ERROR_KEY = 'text_17964058599471b6x0tel8op'
 
-const BILLING_INFORMATION_FIELDS: ReadonlyArray<keyof BillingInformation> = [
-  'name',
-  'legalName',
-  'taxIdentificationNumber',
-  'email',
-  'addressLine1',
-  'addressLine2',
-  'zipcode',
-  'city',
-  'state',
-  'country',
-]
+type FormField = keyof BillingInformationFormValues
+
+const FORM_FIELDS: Record<keyof BillingInformation, FormField> = {
+  name: 'name',
+  legal_name: 'legalName',
+  tax_identification_number: 'taxIdentificationNumber',
+  email: 'email',
+  address_line1: 'addressLine1',
+  address_line2: 'addressLine2',
+  zipcode: 'zipcode',
+  city: 'city',
+  state: 'state',
+  country: 'country',
+}
+
+// `SelfServeApiError` keeps `error_details` as it came: read it as codes per field.
+const errorDetailsSchema = z.record(z.string(), z.array(z.string()))
 
 type FormFieldError = { message: string; path: string[] }
 
-export const getBillingInformationFieldErrorKey = (
-  field: keyof BillingInformation,
-  code: string,
-): string => {
+export const getBillingInformationFieldErrorKey = (field: FormField, code: string): string => {
   if (code === BillingInformationFieldErrorCode.invalidEmailFormat) return INVALID_EMAIL_ERROR_KEY
   if (code === BillingInformationFieldErrorCode.notAValidCountryCode) {
     return INVALID_COUNTRY_ERROR_KEY
@@ -49,17 +57,28 @@ export const getBillingInformationFieldErrorKey = (
 }
 
 export const toBillingInformationFormErrors = (
-  fieldErrors: BillingInformationFieldErrors | null,
+  error: unknown,
 ): Record<string, FormFieldError> | null => {
-  if (!fieldErrors) return null
+  if (
+    !(error instanceof SelfServeApiError) ||
+    error.code !== BillingAccountsErrorCode.validationErrors
+  ) {
+    return null
+  }
 
-  const formErrors = BILLING_INFORMATION_FIELDS.flatMap((field): [string, FormFieldError][] => {
-    const code = fieldErrors[field]?.[0]
+  const details = errorDetailsSchema.safeParse(error.errorDetails)
 
-    if (!code) return []
+  if (!details.success) return null
 
-    return [[field, { message: getBillingInformationFieldErrorKey(field, code), path: [field] }]]
-  })
+  const formErrors = Object.entries(FORM_FIELDS).flatMap(
+    ([wireKey, field]): [string, FormFieldError][] => {
+      const code = details.data[wireKey]?.[0]
+
+      if (!code) return []
+
+      return [[field, { message: getBillingInformationFieldErrorKey(field, code), path: [field] }]]
+    },
+  )
 
   if (!formErrors.length) return null
 

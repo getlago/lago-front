@@ -21,20 +21,24 @@ const postToBillingAccounts = (path: string, body?: unknown): Promise<unknown> =
 export const billingAccountPath = (organizationId: string, subPath = ''): string =>
   `${BILLING_ACCOUNTS_PATH}/${encodeURIComponent(organizationId)}${subPath}`
 
-export const requestBillingAccounts = (request: SelfServeRequest): Promise<SelfServeResponse> =>
-  requestSelfServe(billingAccountsService(), request)
+export const requestBillingAccounts = <T = unknown>(
+  request: SelfServeRequest,
+): Promise<SelfServeResponse<T>> => requestSelfServe<T>(billingAccountsService(), request)
 
-export const getFromBillingAccounts = async (
+export const getFromBillingAccounts = async <T = unknown>(
   path: string,
   query?: Record<string, string | undefined>,
-): Promise<unknown> => {
-  const response = await requestBillingAccounts({ method: 'GET', path, query })
+): Promise<T> => {
+  const response = await requestBillingAccounts<T>({ method: 'GET', path, query })
 
   return response.body
 }
 
-export const putToBillingAccounts = async (path: string, body: unknown): Promise<unknown> => {
-  const response = await requestBillingAccounts({ method: 'PUT', path, body })
+export const putToBillingAccounts = async <T = unknown>(
+  path: string,
+  body: unknown,
+): Promise<T> => {
+  const response = await requestBillingAccounts<T>({ method: 'PUT', path, body })
 
   return response.body
 }

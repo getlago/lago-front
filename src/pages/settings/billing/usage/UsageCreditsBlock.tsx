@@ -65,11 +65,11 @@ const WalletsTable = ({
           ),
         },
         {
-          key: 'balanceCents',
+          key: 'balance_cents',
           title: translate('text_1796405031454ehccld1scxj'),
           textAlign: 'right',
           minWidth: 200,
-          content: ({ balanceCents, currency }) => (
+          content: ({ balance_cents: balanceCents, currency }) => (
             <Typography variant="body" color="grey700" noWrap>
               {intlFormatNumber(deserializeAmount(balanceCents, currency), { currency })}
             </Typography>

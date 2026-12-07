@@ -33,9 +33,9 @@ jest.mock('../../common/billingApi', () => ({
 
 const ACTIVE_CONTRACT: BillingContract = {
   status: ContractStatusEnum.Active,
-  planName: 'Lago Cloud',
-  startedAt: '2026-09-11T00:00:00Z',
-  endedAt: null,
+  plan_name: 'Lago Cloud',
+  started_at: '2026-09-11T00:00:00Z',
+  ended_at: null,
 }
 
 const contractRow = async (): Promise<HTMLElement> =>
@@ -82,7 +82,7 @@ describe('PlanContractBlock', () => {
       mockGetBillingContract.mockResolvedValue({
         ...ACTIVE_CONTRACT,
         status: ContractStatusEnum.Terminated,
-        endedAt: '2026-11-30T00:00:00Z',
+        ended_at: '2026-11-30T00:00:00Z',
       })
 
       render(<PlanContractBlock />)

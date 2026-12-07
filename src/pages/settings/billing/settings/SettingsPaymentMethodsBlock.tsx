@@ -33,7 +33,7 @@ const PaymentMethodsTable = ({
   const { translate } = useInternationalization()
   const rows: PaymentMethodRow[] = paymentMethods.map((method) => ({
     ...method,
-    id: method.lagoId,
+    id: method.lago_id,
   }))
 
   return (
@@ -48,10 +48,10 @@ const PaymentMethodsTable = ({
       rowDataTestId={() => BILLING_PAYMENT_METHOD_ROW_TEST_ID}
       columns={[
         {
-          key: 'lagoId',
+          key: 'lago_id',
           title: translate('text_17440371192353kif37ol194'),
           maxSpace: true,
-          content: ({ isDefault }) => (
+          content: ({ is_default: isDefault }) => (
             <div className="flex items-center gap-3">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-grey-100">
                 <Icon name="coin-dollar" color="dark" />

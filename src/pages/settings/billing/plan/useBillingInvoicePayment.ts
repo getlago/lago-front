@@ -13,8 +13,9 @@ import { BillingInvoice } from '../common/types'
 
 const PAYMENT_FAILED_TOAST_KEY = 'text_17964039123881fdbd3qfuiw'
 
-export const isBillingInvoicePayable = ({ paymentStatus }: BillingInvoice): boolean =>
-  paymentStatus === 'unpaid' || paymentStatus === 'overdue'
+export const isBillingInvoicePayable = ({
+  payment_status: paymentStatus,
+}: BillingInvoice): boolean => paymentStatus === 'unpaid' || paymentStatus === 'overdue'
 
 export const useBillingInvoicePayment = ({
   onNotPayable,
@@ -28,7 +29,7 @@ export const useBillingInvoicePayment = ({
   const organizationId = organization?.id
   const [payingInvoiceId, setPayingInvoiceId] = useState<string | null>(null)
 
-  const payInvoice = async ({ lagoId }: BillingInvoice): Promise<void> => {
+  const payInvoice = async ({ lago_id: lagoId }: BillingInvoice): Promise<void> => {
     if (payingInvoiceId || !organizationId) return
 
     setPayingInvoiceId(lagoId)

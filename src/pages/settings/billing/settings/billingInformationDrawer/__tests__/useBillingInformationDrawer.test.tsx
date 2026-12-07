@@ -63,11 +63,11 @@ jest.mock('../../../common/billingApi', () => ({
 
 const INFORMATION: BillingInformation = {
   name: 'Acme Analytics',
-  legalName: 'Acme Analytics, Inc.',
-  taxIdentificationNumber: '12-3456789',
+  legal_name: 'Acme Analytics, Inc.',
+  tax_identification_number: '12-3456789',
   email: 'billing@acme.example',
-  addressLine1: '500 Market Street',
-  addressLine2: 'Suite 400',
+  address_line1: '500 Market Street',
+  address_line2: 'Suite 400',
   zipcode: '94105',
   city: 'San Francisco',
   state: 'CA',
@@ -76,11 +76,11 @@ const INFORMATION: BillingInformation = {
 
 const EMAIL_ONLY: BillingInformation = {
   name: null,
-  legalName: null,
-  taxIdentificationNumber: null,
+  legal_name: null,
+  tax_identification_number: null,
   email: 'billing@acme.example',
-  addressLine1: null,
-  addressLine2: null,
+  address_line1: null,
+  address_line2: null,
   zipcode: null,
   city: null,
   state: null,
@@ -206,7 +206,7 @@ describe('useBillingInformationDrawer', () => {
       })
     })
 
-    it('WHEN the fields were empty and a country is picked THEN should send it with the blanks', async () => {
+    it('WHEN the fields were empty and a country is picked THEN should send it with the blanks as null', async () => {
       mockUpdateBillingInformation.mockResolvedValue({ ...EMAIL_ONLY, country: CountryCode.Fr })
       openDrawer(EMAIL_ONLY)
 
@@ -214,15 +214,7 @@ describe('useBillingInformationDrawer', () => {
       await submit()
 
       expect(mockUpdateBillingInformation).toHaveBeenCalledWith('production-id', {
-        name: '',
-        legalName: '',
-        taxIdentificationNumber: '',
-        email: 'billing@acme.example',
-        addressLine1: '',
-        addressLine2: '',
-        zipcode: '',
-        city: '',
-        state: '',
+        ...EMAIL_ONLY,
         country: CountryCode.Fr,
       })
       expect(mockClose).toHaveBeenCalledTimes(1)

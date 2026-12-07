@@ -11,9 +11,9 @@ export type SelfServeRequest =
   | { method: 'GET'; path: string; query?: SelfServeQuery }
   | { method: 'POST' | 'PUT'; path: string; query?: SelfServeQuery; body?: unknown }
 
-export type SelfServeResponse = {
+export type SelfServeResponse<T = unknown> = {
   status: number
-  body: unknown
+  body: T
 }
 
 export class SelfServeApiError extends Error {
@@ -77,15 +77,12 @@ const buildApiError = async (
   return new SelfServeApiError({ serviceName, status: response.status, code, errorDetails })
 }
 
-const readSuccessBody = async (response: Response): Promise<unknown> => {
-  try {
-    return await response.json()
-  } catch (error) {
+const readSuccessBody = <T>(response: Response): Promise<T> =>
+  response.json().catch((error: unknown) => {
     if (error instanceof SyntaxError) return undefined
 
     throw error
-  }
-}
+  })
 
 // `AbortSignal.timeout` aborts with a DOMException named `TimeoutError`, not `AbortError`.
 const isTimeoutAbort = (error: unknown): boolean =>
@@ -128,10 +125,10 @@ const buildInit = (request: SelfServeRequest, token: string | undefined): Reques
   }
 }
 
-export const requestSelfServe = async (
+export const requestSelfServe = async <T = unknown>(
   service: SelfServeService,
   request: SelfServeRequest,
-): Promise<SelfServeResponse> => {
+): Promise<SelfServeResponse<T>> => {
   if (!service.baseUrl) throw new Error(`${service.name} URL is not configured`)
 
   const token = getItemFromLS(AUTH_TOKEN_LS_KEY)
@@ -141,7 +138,7 @@ export const requestSelfServe = async (
 
   if (!response.ok) throw await buildApiError(service.name, response)
 
-  return { status: response.status, body: await readSuccessBody(response) }
+  return { status: response.status, body: await readSuccessBody<T>(response) }
 }
 
 export const postToSelfServe = async (

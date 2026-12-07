@@ -32,33 +32,33 @@ jest.mock('../../common/billingApi', () => ({
   getBillingCurrentUsage: (...args: unknown[]) => mockGetBillingCurrentUsage(...args),
 }))
 
-const PERIOD = { fromDatetime: '2026-11-11T00:00:00Z', toDatetime: '2026-12-10T23:59:59Z' }
+const PERIOD = { from_datetime: '2026-11-11T00:00:00Z', to_datetime: '2026-12-10T23:59:59Z' }
 
 const USAGE: BillingCurrentUsage = {
-  planName: 'Lago Cloud',
+  plan_name: 'Lago Cloud',
   currency: CurrencyEnum.Usd,
-  amountCents: 12903,
+  amount_cents: 12903,
   ...PERIOD,
   lines: [
-    { name: 'Seats', unit: 'unit', units: '1.0', amountCents: 0, ...PERIOD },
-    { name: 'Volume', unit: 'usd', units: '18432.55', amountCents: 12903, ...PERIOD },
+    { name: 'Seats', unit: 'unit', units: '1.0', amount_cents: 0, ...PERIOD },
+    { name: 'Volume', unit: 'usd', units: '18432.55', amount_cents: 12903, ...PERIOD },
     {
       name: 'Requests',
       unit: 'event',
       units: '1284311.0',
-      amountCents: 0,
-      fromDatetime: '2026-11-20T00:00:00Z',
-      toDatetime: '2026-12-10T23:59:59Z',
+      amount_cents: 0,
+      from_datetime: '2026-11-20T00:00:00Z',
+      to_datetime: '2026-12-10T23:59:59Z',
     },
   ],
 }
 
 const NO_CONTRACT_USAGE: BillingCurrentUsage = {
-  planName: null,
+  plan_name: null,
   currency: null,
-  amountCents: 0,
-  fromDatetime: null,
-  toDatetime: null,
+  amount_cents: 0,
+  from_datetime: null,
+  to_datetime: null,
   lines: [],
 }
 
@@ -104,7 +104,7 @@ describe('UsageCurrentUsageBlock', () => {
       render(<UsageCurrentUsageBlock />)
 
       await screen.findByTestId(BILLING_USAGE_TOTAL_TEST_ID)
-      mockGetBillingCurrentUsage.mockResolvedValue({ ...USAGE, amountCents: 13000 })
+      mockGetBillingCurrentUsage.mockResolvedValue({ ...USAGE, amount_cents: 13000 })
 
       await userEvent.click(screen.getByTestId(BILLING_USAGE_REFRESH_BUTTON_TEST_ID))
 
@@ -119,8 +119,8 @@ describe('UsageCurrentUsageBlock', () => {
     it('THEN should show the lines, not the empty state', async () => {
       mockGetBillingCurrentUsage.mockResolvedValue({
         ...USAGE,
-        amountCents: 0,
-        lines: USAGE.lines.map((line) => ({ ...line, units: '0.0', amountCents: 0 })),
+        amount_cents: 0,
+        lines: USAGE.lines.map((line) => ({ ...line, units: '0.0', amount_cents: 0 })),
       })
 
       render(<UsageCurrentUsageBlock />)

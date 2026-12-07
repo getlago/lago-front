@@ -56,7 +56,7 @@ export const useBillingInvoices = (searchTerm = ''): BillingInvoicesResult => {
         setState({
           status: 'success',
           invoices: page.invoices,
-          nextCursor: page.nextCursor,
+          nextCursor: page.meta.next_cursor,
           isLoadingMore: false,
         })
       },
@@ -86,7 +86,7 @@ export const useBillingInvoices = (searchTerm = ''): BillingInvoicesResult => {
           return {
             ...current,
             invoices: [...current.invoices, ...page.invoices],
-            nextCursor: page.nextCursor,
+            nextCursor: page.meta.next_cursor,
             isLoadingMore: false,
           }
         })

@@ -47,8 +47,8 @@ jest.mock('../../common/openStripeCheckout', () => ({
 }))
 
 const PAYMENT_METHODS: BillingPaymentMethod[] = [
-  { lagoId: 'default-card-id', isDefault: true },
-  { lagoId: 'other-card-id', isDefault: false },
+  { lago_id: 'default-card-id', is_default: true },
+  { lago_id: 'other-card-id', is_default: false },
 ]
 
 const CHECKOUT_URL = 'https://checkout.stripe.com/c/pay/cs_test_setup'

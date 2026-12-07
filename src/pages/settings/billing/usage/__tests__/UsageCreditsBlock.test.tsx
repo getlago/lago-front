@@ -36,13 +36,13 @@ const WALLETS: BillingWallet[] = [
   {
     name: 'Billing Volume Credits',
     status: 'active',
-    balanceCents: 70000,
+    balance_cents: 70000,
     currency: CurrencyEnum.Usd,
   },
   {
     name: 'Usage Events Credits',
     status: 'terminated',
-    balanceCents: 10030,
+    balance_cents: 10030,
     currency: CurrencyEnum.Eur,
   },
 ]

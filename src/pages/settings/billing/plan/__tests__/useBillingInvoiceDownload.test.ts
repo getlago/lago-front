@@ -38,12 +38,12 @@ jest.mock('../../common/billingApi', () => ({
 const PDF_URL = 'https://api.example.com/invoice.pdf'
 
 const INVOICE: BillingInvoice = {
-  lagoId: 'invoice-id',
+  lago_id: 'invoice-id',
   number: 'LAG-006',
-  issuingDate: '2026-11-11',
-  totalAmountCents: 14392,
+  issuing_date: '2026-11-11',
+  total_amount_cents: 14392,
   currency: CurrencyEnum.Usd,
-  paymentStatus: 'unpaid',
+  payment_status: 'unpaid',
 }
 
 const advancePoll = async (attempts = 1): Promise<void> => {
@@ -86,12 +86,12 @@ describe('useBillingInvoiceDownload', () => {
 
       await act(() => result.current.downloadInvoice(INVOICE))
 
-      expect(result.current.isDownloadingInvoice(INVOICE.lagoId)).toBe(true)
+      expect(result.current.isDownloadingInvoice(INVOICE.lago_id)).toBe(true)
 
       await advancePoll(2)
 
       expect(mockRequestBillingInvoiceDownload).toHaveBeenCalledTimes(3)
-      expect(result.current.isDownloadingInvoice(INVOICE.lagoId)).toBe(false)
+      expect(result.current.isDownloadingInvoice(INVOICE.lago_id)).toBe(false)
       expect(mockAddToast).toHaveBeenCalledWith({
         severity: 'info',
         translateKey: 'text_1796403912388putokjcp85g',
@@ -135,7 +135,7 @@ describe('useBillingInvoiceDownload', () => {
       await act(() => result.current.downloadInvoice(INVOICE))
 
       expect(mockHandleDownloadFile).toHaveBeenCalledWith(null)
-      expect(result.current.isDownloadingInvoice(INVOICE.lagoId)).toBe(false)
+      expect(result.current.isDownloadingInvoice(INVOICE.lago_id)).toBe(false)
     })
   })
 })
