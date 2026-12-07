@@ -16,6 +16,7 @@ import {
   BILLING_INVOICE_DOWNLOAD_ACTION_TEST_ID,
   BILLING_INVOICE_PAY_ACTION_TEST_ID,
   BILLING_INVOICE_PAYMENT_STATUS_TEST_ID,
+  BILLING_INVOICE_PENDING_TEST_ID,
   BILLING_INVOICE_ROW_TEST_ID,
   BILLING_INVOICES_EMPTY_STATE_TEST_ID,
   BILLING_INVOICES_LOAD_MORE_TEST_ID,
@@ -255,6 +256,28 @@ describe('PlanInvoicesBlock', () => {
       })
       expect(mockGetBillingInvoices).toHaveBeenCalledTimes(4)
       expect(screen.queryByTestId(BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID)).not.toBeInTheDocument()
+    })
+
+    it('WHEN the invoice is listed while its payment is being confirmed THEN should show it pending, without Pay', async () => {
+      const UNPAID_NUMBER = 'LAG-202611-006'
+
+      mockLocation.state = {
+        billingReturn: {
+          kind: 'payInvoice',
+          organizationId: 'production-id',
+          invoiceId: `id-${UNPAID_NUMBER}`,
+          invoiceNumber: UNPAID_NUMBER,
+          leftAt: 0,
+        },
+      }
+      mockGetBillingInvoices.mockResolvedValue(FIRST_PAGE)
+
+      render(<PlanInvoicesBlock />)
+      await waitFor(() => expect(rows()).toHaveLength(3))
+
+      expect(within(rows()[0]).getByTestId(BILLING_INVOICE_PENDING_TEST_ID)).toBeInTheDocument()
+      expect(within(rows()[0]).queryByTestId(OPEN_ACTION_BUTTON_TEST_ID)).not.toBeInTheDocument()
+      expect(within(rows()[1]).getByTestId(OPEN_ACTION_BUTTON_TEST_ID)).toBeInTheDocument()
     })
 
     it('WHEN the invoice is still not Paid after 30 seconds THEN should say the payment is being confirmed', async () => {

@@ -21,16 +21,36 @@ const getLocationImpl = (): Location => {
 }
 
 describe('openStripeCheckout', () => {
-  it('should store the return intent and go to Stripe Checkout', () => {
-    const mockAssign = jest.spyOn(getLocationImpl(), 'assign').mockImplementation(() => undefined)
-    const dateNow = jest.spyOn(Date, 'now').mockReturnValue(LEFT_AT)
+  let mockAssign: jest.SpyInstance
+  let addEventListener: jest.SpyInstance
 
+  beforeEach(() => {
+    mockAssign = jest.spyOn(getLocationImpl(), 'assign').mockImplementation(() => undefined)
+    jest.spyOn(Date, 'now').mockReturnValue(LEFT_AT)
+    addEventListener = jest.spyOn(window, 'addEventListener')
+  })
+
+  afterEach(() => {
+    addEventListener.mock.calls.forEach(([type, listener]) =>
+      window.removeEventListener(type, listener),
+    )
+    jest.restoreAllMocks()
+    sessionStorage.clear()
+  })
+
+  it('should store the return intent and go to Stripe Checkout', () => {
     openStripeCheckout(CHECKOUT_URL, ADD_CARD)
 
     expect(takeBillingReturnIntent()).toEqual({ ...ADD_CARD, leftAt: LEFT_AT })
     expect(mockAssign).toHaveBeenCalledWith(CHECKOUT_URL)
+  })
 
-    mockAssign.mockRestore()
-    dateNow.mockRestore()
+  it('should reload the page when it is restored from the back-forward cache', () => {
+    const mockReload = jest.spyOn(getLocationImpl(), 'reload').mockImplementation(() => undefined)
+
+    openStripeCheckout(CHECKOUT_URL, ADD_CARD)
+    window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }))
+
+    expect(mockReload).toHaveBeenCalledTimes(1)
   })
 })

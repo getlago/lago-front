@@ -147,7 +147,15 @@ export const PlanInvoicesBlock = (): JSX.Element => {
   const hasSearchTerm = !!searchTerm.trim()
 
   const renderActions = (invoice: InvoiceRow): Array<ActionItem<InvoiceRow> | null> | ReactNode => {
-    if (isDownloadingInvoice(invoice.lago_id) || isPayingInvoice(invoice.lago_id)) {
+    // While its payment is being confirmed, a second Pay would charge the invoice again.
+    const isConfirmingPayment =
+      paymentPoll === 'polling' && paymentReturn?.invoiceId === invoice.lago_id
+
+    if (
+      isDownloadingInvoice(invoice.lago_id) ||
+      isPayingInvoice(invoice.lago_id) ||
+      isConfirmingPayment
+    ) {
       return (
         <Button
           variant="quaternary"

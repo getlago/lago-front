@@ -10,7 +10,7 @@ export const BILLING_RETURN_POLL_ATTEMPTS = 15
 export type BillingReturnPollStatus = 'idle' | 'polling' | 'arrived' | 'timedOut'
 
 // `hasArrived` and `onEnd` must be stable references: a new one restarts the poll.
-export const useBillingReturnPoll = <Intent>(
+export const useBillingReturnPoll = <Intent extends { organizationId: string }>(
   intent: Intent | null,
   hasArrived: (organizationId: string, intent: Intent) => Promise<boolean>,
   onEnd: () => void,
@@ -18,14 +18,17 @@ export const useBillingReturnPoll = <Intent>(
   const { organization } = useOrganizationInfos()
   const organizationId = organization?.id
   const [status, setStatus] = useState<BillingReturnPollStatus>(intent ? 'polling' : 'idle')
+  // The intent belongs to the organization it was left from, not to one switched to since.
+  const currentIntent =
+    intent && (!organizationId || intent.organizationId === organizationId) ? intent : null
 
   useEffect(() => {
-    if (!intent || !organizationId) return
+    if (!currentIntent) return
 
     const controller = new AbortController()
 
     pollUntilCondition(
-      () => hasArrived(organizationId, intent).catch(() => false),
+      () => hasArrived(currentIntent.organizationId, currentIntent).catch(() => false),
       (arrived) => arrived,
       {
         maxAttempts: BILLING_RETURN_POLL_ATTEMPTS,
@@ -40,7 +43,7 @@ export const useBillingReturnPoll = <Intent>(
     })
 
     return () => controller.abort()
-  }, [intent, organizationId, hasArrived, onEnd])
+  }, [currentIntent, hasArrived, onEnd])
 
-  return status
+  return currentIntent ? status : 'idle'
 }

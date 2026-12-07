@@ -158,13 +158,53 @@ describe('ActivateProduction', () => {
       expect(sessionStorage).toHaveLength(0)
     })
 
+    it('WHEN the stored intent is malformed THEN should run the activation flow as with no intent', async () => {
+      sessionStorage.setItem('billingReturnIntent', '{bad')
+
+      render(<ActivateProduction />)
+
+      await waitFor(() => expect(mockActivateBillingAccount).toHaveBeenCalledWith(PRODUCTION_ID))
+      expect(sessionStorage).toHaveLength(0)
+    })
+
     it('WHEN the intent names an organization the user is not a member of THEN should go home', async () => {
+      mockRefetchedMemberships([activeProductionMembership, sandboxMembership])
       storeBillingReturnIntent({ ...ADD_CARD, organizationId: 'other-organization-id' })
 
       render(<ActivateProduction />)
 
       await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/', { replace: true }))
       expect(mockActivateBillingAccount).not.toHaveBeenCalled()
+    })
+
+    it('WHEN the session cannot open the organization of the intent THEN should go home', async () => {
+      mockRefetchedMemberships([
+        buildMembership({
+          ...activeProductionMembership.organization,
+          accessibleByCurrentSession: false,
+        }),
+      ])
+      storeBillingReturnIntent(ADD_CARD)
+
+      render(<ActivateProduction />)
+
+      await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/', { replace: true }))
+      expect(mockNavigate).toHaveBeenCalledTimes(1)
+    })
+
+    it('WHEN a production organization waits for a card THEN should activate it instead and clear the intent', async () => {
+      storeBillingReturnIntent({ ...ADD_CARD, organizationId: SANDBOX_ID })
+
+      render(<ActivateProduction />)
+
+      await waitFor(() =>
+        expect(mockNavigate).toHaveBeenCalledWith('/acme', {
+          replace: true,
+          skipSlugPrepend: true,
+        }),
+      )
+      expect(mockActivateBillingAccount).toHaveBeenCalledWith(PRODUCTION_ID)
+      expect(sessionStorage).toHaveLength(0)
     })
   })
 

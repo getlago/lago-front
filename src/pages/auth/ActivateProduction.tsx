@@ -34,22 +34,7 @@ const ActivateProduction = (): JSX.Element => {
 
     hasStartedRef.current = true
 
-    const openBilling = async (intent: BillingReturnIntent): Promise<void> => {
-      const slug = await refetchCurrentUserInfos()
-        .then(
-          ({ data }) =>
-            data.currentUser.memberships.find(
-              ({ organization }) => organization.id === intent.organizationId,
-            )?.organization.slug,
-        )
-        .catch(() => undefined)
-
-      if (!slug) {
-        navigate(HOME_ROUTE, { replace: true })
-
-        return
-      }
-
+    const openBilling = (intent: BillingReturnIntent, slug: string): void => {
       const billingPath = generatePath(BILLING_SETTINGS_TAB_ROUTE, {
         tab: BILLING_RETURN_TABS[intent.kind],
       })
@@ -61,7 +46,7 @@ const ActivateProduction = (): JSX.Element => {
       })
     }
 
-    const activate = async (): Promise<void> => {
+    const activate = async (billingReturn: BillingReturnIntent | null): Promise<void> => {
       let memberships: MembershipOrganization[]
 
       try {
@@ -82,8 +67,22 @@ const ActivateProduction = (): JSX.Element => {
           organization.activationStatus === OrganizationActivationStatusEnum.PendingPaymentMethod,
       )
 
+      // A Billing intent can be left over from a checkout the user backed out of: a production
+      // organization waiting for a card means this return is its card checkout.
       if (!productionOrganization) {
-        navigate(HOME_ROUTE, { replace: true })
+        const billingSlug =
+          billingReturn &&
+          memberships.find(
+            (organization) =>
+              organization.id === billingReturn.organizationId &&
+              organization.accessibleByCurrentSession,
+          )?.slug
+
+        if (billingReturn && billingSlug) {
+          openBilling(billingReturn, billingSlug)
+        } else {
+          navigate(HOME_ROUTE, { replace: true })
+        }
 
         return
       }
@@ -120,15 +119,7 @@ const ActivateProduction = (): JSX.Element => {
       navigate(`/${productionOrganization.slug}`, { replace: true, skipSlugPrepend: true })
     }
 
-    const billingReturn = takeBillingReturnIntent()
-
-    if (billingReturn) {
-      void openBilling(billingReturn)
-
-      return
-    }
-
-    void activate()
+    void activate(takeBillingReturnIntent())
   }, [navigate, refetchCurrentUserInfos])
 
   if (activatingOrganization) {

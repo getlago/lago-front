@@ -154,6 +154,28 @@ describe('SettingsPaymentMethodsBlock', () => {
     })
   })
 
+  describe('GIVEN the cards failed to load', () => {
+    it('THEN should still let the user add a card, with no listed card in the intent', async () => {
+      mockGetBillingPaymentMethods.mockRejectedValue(
+        new SelfServeTimeoutError('billing-accounts', null),
+      )
+      mockCreateBillingPaymentMethodCheckoutUrl.mockResolvedValue(CHECKOUT_URL)
+
+      render(<SettingsPaymentMethodsBlock />)
+      await screen.findByTestId(BILLING_BLOCK_ERROR_TEST_ID)
+
+      await userEvent.click(screen.getByTestId(BILLING_PAYMENT_METHODS_ADD_BUTTON_TEST_ID))
+
+      await waitFor(() =>
+        expect(mockOpenStripeCheckout).toHaveBeenCalledWith(CHECKOUT_URL, {
+          kind: 'addCard',
+          organizationId: 'production-id',
+          paymentMethodIds: [],
+        }),
+      )
+    })
+  })
+
   describe('GIVEN Add a payment method is clicked', () => {
     beforeEach(() => {
       mockGetBillingPaymentMethods.mockResolvedValue(PAYMENT_METHODS)
@@ -318,6 +340,25 @@ describe('SettingsPaymentMethodsBlock', () => {
         // The first read, every poll read, then the read when the budget ends.
         expect(mockGetBillingPaymentMethods).toHaveBeenCalledTimes(BILLING_RETURN_POLL_ATTEMPTS + 2)
       })
+    })
+
+    it('WHEN another organization is open THEN should ignore the return and start no poll', async () => {
+      mockLocation.state = {
+        billingReturn: {
+          kind: 'addCard',
+          organizationId: 'other-organization-id',
+          paymentMethodIds: ['old-card-id'],
+          leftAt: 0,
+        },
+      }
+      mockGetBillingPaymentMethods.mockResolvedValue(NEW_CARDS)
+
+      render(<SettingsPaymentMethodsBlock />)
+      await paymentMethodRows()
+      await advancePoll(BILLING_RETURN_POLL_ATTEMPTS)
+
+      expect(screen.queryByTestId(BILLING_CARD_BEING_ADDED_TEST_ID)).not.toBeInTheDocument()
+      expect(mockGetBillingPaymentMethods).toHaveBeenCalledTimes(1)
     })
 
     it('WHEN the page is left THEN should stop the poll', async () => {

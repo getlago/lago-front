@@ -1,4 +1,4 @@
-import { ReactNode } from 'react'
+import { ReactNode, useRef } from 'react'
 
 import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
@@ -90,10 +90,12 @@ export const SettingsPaymentMethodsBlock = (): JSX.Element => {
   const cardReturn = useBillingReturn('addCard')
   const cardPoll = useBillingReturnPoll(cardReturn, hasNewCard, paymentMethods.refetch)
 
-  const listedPaymentMethodIds =
-    paymentMethods.status === 'success'
-      ? paymentMethods.data.map(({ lago_id: lagoId }) => lagoId)
-      : []
+  // The last cards read, kept through a refetch; none when the first read failed.
+  const listedPaymentMethodIds = useRef<string[] | null>(null)
+
+  if (paymentMethods.status === 'success') {
+    listedPaymentMethodIds.current = paymentMethods.data.map(({ lago_id: lagoId }) => lagoId)
+  }
 
   const renderCardReturn = (): ReactNode => {
     if (cardPoll === 'polling') {
@@ -123,9 +125,9 @@ export const SettingsPaymentMethodsBlock = (): JSX.Element => {
         <Button
           variant="inline"
           loading={isOpeningCheckout}
-          // The return poll compares against the listed cards, so they must be read first.
-          disabled={paymentMethods.status !== 'success'}
-          onClick={() => addPaymentMethod(listedPaymentMethodIds)}
+          // The return poll compares against the listed cards, so the first read must end first.
+          disabled={paymentMethods.status === 'loading' && !listedPaymentMethodIds.current}
+          onClick={() => addPaymentMethod(listedPaymentMethodIds.current ?? [])}
           data-test={BILLING_PAYMENT_METHODS_ADD_BUTTON_TEST_ID}
         >
           {translate('text_1761914802986ww4ima0w9w9')}

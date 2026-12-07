@@ -26,7 +26,15 @@ export const takeBillingReturnIntent = (): BillingReturnIntent | null => {
 
   if (!stored) return null
 
-  const intent: BillingReturnIntent = JSON.parse(stored)
+  let intent: BillingReturnIntent | null
+
+  try {
+    intent = JSON.parse(stored)
+  } catch {
+    return null
+  }
+
+  if (typeof intent?.leftAt !== 'number') return null
 
   return Date.now() - intent.leftAt < BILLING_RETURN_INTENT_TTL_MS ? intent : null
 }
