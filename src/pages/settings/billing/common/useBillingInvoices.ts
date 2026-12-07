@@ -2,11 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
-import {
-  BillingAccountsErrorCode,
-  getBillingAccountsErrorCode,
-  getBillingInvoices,
-} from './billingApi'
+import { getBillingInvoices } from './billingApi'
 import { BillingInvoice } from './types'
 
 type BillingInvoicesState =
@@ -94,18 +90,10 @@ export const useBillingInvoices = (searchTerm = ''): BillingInvoicesResult => {
       (error: unknown) => {
         if (generation !== generationRef.current) return
 
-        if (
-          getBillingAccountsErrorCode(error) === BillingAccountsErrorCode.invalidPaginationCursor
-        ) {
-          refetch()
-
-          return
-        }
-
         setState({ status: 'error', error })
       },
     )
-  }, [organizationId, refetch, search, state])
+  }, [organizationId, search, state])
 
   if (state.status !== 'success') return { ...state, loadMore, refetch }
 
