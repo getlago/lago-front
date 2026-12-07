@@ -84,6 +84,14 @@ export const buildXeroInvoiceUrl = (xeroInvoiceId?: string | null) => {
 export const buildXeroCreditNoteUrl = (xeroCreditNoteId?: string | null) => {
   return `https://go.xero.com/AccountsReceivable/ViewCreditNote.aspx?creditNoteID=${xeroCreditNoteId}`
 }
+export const buildQuickbooksCreditMemoUrl = (
+  quickbooksCreditMemoId?: string | null,
+  sandbox?: boolean | null,
+) => {
+  const host = sandbox ? 'app.sandbox.qbo.intuit.com' : 'app.qbo.intuit.com'
+
+  return `https://${host}/app/creditmemo?txnId=${quickbooksCreditMemoId}`
+}
 export const buildHubspotObjectUrl = ({
   portalId,
   objectId,

@@ -122,18 +122,30 @@ const mockCreditNoteData = {
       xeroCustomer: null,
       anrokCustomer: null,
       avalaraCustomer: null,
+      integrationCustomers: [],
     },
   },
+}
+
+const QUICKBOOKS_LINK = {
+  __typename: 'QuickbooksCustomer',
+  id: 'quickbooks-customer-123',
+  integrationId: 'quickbooks-123',
 }
 
 const mockUseGetCreditNoteForDetailsQuery = jest.fn()
 const mockSyncFn = jest.fn()
 const mockRetryFn = jest.fn()
+let mockSyncOptions: { onCompleted?: (data: unknown) => void } | undefined
 
 jest.mock('~/generated/graphql', () => ({
   ...jest.requireActual('~/generated/graphql'),
   useGetCreditNoteForDetailsQuery: () => mockUseGetCreditNoteForDetailsQuery(),
-  useSyncIntegrationCreditNoteMutation: () => [mockSyncFn, { loading: false }],
+  useSyncIntegrationCreditNoteMutation: (options: { onCompleted?: (data: unknown) => void }) => {
+    mockSyncOptions = options
+
+    return [mockSyncFn, { loading: false }]
+  },
   useRetryTaxReportingMutation: () => [mockRetryFn],
 }))
 
@@ -563,6 +575,66 @@ describe('CreditNoteDetails', () => {
       })
     })
 
+    describe.each([
+      {
+        name: 'QuickBooks only',
+        customer: { integrationCustomers: [QUICKBOOKS_LINK] },
+        label: 'text_1796316868189vaijkrb3rnv',
+        toast: 'text_1796316868189vdudsh9mp53',
+      },
+      {
+        name: 'Xero only',
+        customer: { xeroCustomer: { integrationId: 'xero-123' } },
+        label: 'text_66911d4b4b3c3e005c62ab49',
+        toast: 'text_17268445285571pwim3q27vl',
+      },
+      {
+        name: 'QuickBooks and Xero',
+        customer: {
+          xeroCustomer: { integrationId: 'xero-123' },
+          integrationCustomers: [QUICKBOOKS_LINK],
+        },
+        label: 'text_66911d4b4b3c3e005c62ab49',
+        toast: 'text_17268445285571pwim3q27vl',
+      },
+    ])('WHEN the customer is connected to $name', ({ customer, label, toast }) => {
+      beforeEach(() => {
+        mockUseGetCreditNoteForDetailsQuery.mockReturnValue({
+          data: {
+            creditNote: {
+              ...mockCreditNoteData.creditNote,
+              integrationSyncable: true,
+              customer: { ...mockCreditNoteData.creditNote.customer, ...customer },
+            },
+          },
+          loading: false,
+          error: null,
+        })
+      })
+
+      it('THEN should name that provider on the sync item', () => {
+        render(<CreditNoteDetails />)
+
+        const dropdownAction = capturedConfig?.actions?.items[0]
+        const visibleLabels =
+          dropdownAction?.type === 'dropdown'
+            ? dropdownAction.items.filter((item) => !item.hidden).map((item) => item.label)
+            : []
+
+        expect(visibleLabels).toContain(label)
+      })
+
+      it('THEN should name that provider in the sync toast', () => {
+        render(<CreditNoteDetails />)
+
+        mockSyncOptions?.onCompleted?.({
+          syncIntegrationCreditNote: { creditNoteId: 'credit-note-123' },
+        })
+
+        expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ translateKey: toast }))
+      })
+    })
+
     describe('WHEN tax provider sync is available (Anrok)', () => {
       it('THEN should show retry tax sync item', () => {
         mockUseGetCreditNoteForDetailsQuery.mockReturnValue({
@@ -655,6 +727,17 @@ describe('CreditNoteDetails', () => {
         },
       },
       {
+        name: 'QuickBooks',
+        data: {
+          integrationSyncable: true,
+          externalIntegrationId: 'ext-123',
+          customer: {
+            ...mockCreditNoteData.creditNote.customer,
+            integrationCustomers: [QUICKBOOKS_LINK],
+          },
+        },
+      },
+      {
         name: 'Anrok',
         data: {
           taxProviderSyncable: true,
@@ -690,11 +773,9 @@ describe('CreditNoteDetails', () => {
 
       render(<CreditNoteDetails />)
 
-      const externalSyncTab = capturedConfig?.tabs?.find(
-        (tab) => !tab.hidden && tab !== capturedConfig?.tabs?.[0],
-      )
+      const externalSyncTab = capturedConfig?.tabs?.[1]
 
-      expect(externalSyncTab).toBeDefined()
+      expect(externalSyncTab?.hidden).toBe(false)
     })
 
     it('WHEN no integrations are present THEN should hide external sync tab', () => {
