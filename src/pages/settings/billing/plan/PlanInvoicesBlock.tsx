@@ -10,10 +10,9 @@ import { ActionItem } from '~/components/designSystem/Table/types'
 import { Typography } from '~/components/designSystem/Typography'
 import { SearchInput } from '~/components/SearchInput'
 import { intlFormatNumber } from '~/core/formats/intlFormatNumber'
-import { useLocation } from '~/core/router'
 import { deserializeAmount } from '~/core/serializers/serializeAmount'
 import { intlFormatDateTime } from '~/core/timezone/utils'
-import { BillingReturnIntent, BillingReturnState } from '~/core/utils/billingReturnIntent'
+import { BillingReturnIntent } from '~/core/utils/billingReturnIntent'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { DEBOUNCE_SEARCH_MS } from '~/hooks/useDebouncedSearch'
 
@@ -25,6 +24,7 @@ import { BillingBlock } from '../common/BillingBlock'
 import { BillingEmptyState } from '../common/BillingEmptyState'
 import { BillingInvoice, BillingInvoicePaymentStatus } from '../common/types'
 import { useBillingInvoices } from '../common/useBillingInvoices'
+import { useBillingReturn } from '../common/useBillingReturn'
 import { useBillingReturnPoll } from '../common/useBillingReturnPoll'
 
 export const BILLING_INVOICES_BLOCK_TEST_ID = 'billing-invoices-block'
@@ -135,8 +135,7 @@ export const PlanInvoicesBlock = (): JSX.Element => {
   const { payInvoice, isPayingInvoice } = useBillingInvoicePayment({
     onNotPayable: invoices.refetch,
   })
-  const { state } = useLocation<BillingReturnState>()
-  const paymentReturn = state?.billingReturn?.kind === 'payInvoice' ? state.billingReturn : null
+  const paymentReturn = useBillingReturn('payInvoice')
   const paymentPoll = useBillingReturnPoll(paymentReturn, isInvoicePaid, invoices.refetch)
 
   const debouncedSetSearchTerm = useMemo(() => debounce(setSearchTerm, DEBOUNCE_SEARCH_MS), [])

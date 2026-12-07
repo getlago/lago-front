@@ -5,8 +5,7 @@ import { Button } from '~/components/designSystem/Button'
 import { Icon } from '~/components/designSystem/Icon'
 import { Table } from '~/components/designSystem/Table/Table'
 import { PaymentMethodDetails } from '~/components/paymentMethodSelection/PaymentMethodDetails'
-import { useLocation } from '~/core/router'
-import { BillingReturnIntent, BillingReturnState } from '~/core/utils/billingReturnIntent'
+import { BillingReturnIntent } from '~/core/utils/billingReturnIntent'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
 import { useAddBillingPaymentMethod } from './useAddBillingPaymentMethod'
@@ -16,6 +15,7 @@ import { BillingBlock } from '../common/BillingBlock'
 import { BillingEmptyState } from '../common/BillingEmptyState'
 import { useBillingPaymentMethods } from '../common/billingQueries'
 import { BillingPaymentMethod } from '../common/types'
+import { useBillingReturn } from '../common/useBillingReturn'
 import { useBillingReturnPoll } from '../common/useBillingReturnPoll'
 
 export const BILLING_PAYMENT_METHODS_BLOCK_TEST_ID = 'billing-payment-methods-block'
@@ -87,8 +87,7 @@ export const SettingsPaymentMethodsBlock = (): JSX.Element => {
   const { translate } = useInternationalization()
   const paymentMethods = useBillingPaymentMethods()
   const { isOpeningCheckout, addPaymentMethod } = useAddBillingPaymentMethod()
-  const { state } = useLocation<BillingReturnState>()
-  const cardReturn = state?.billingReturn?.kind === 'addCard' ? state.billingReturn : null
+  const cardReturn = useBillingReturn('addCard')
   const cardPoll = useBillingReturnPoll(cardReturn, hasNewCard, paymentMethods.refetch)
 
   const listedPaymentMethodIds =
@@ -124,6 +123,8 @@ export const SettingsPaymentMethodsBlock = (): JSX.Element => {
         <Button
           variant="inline"
           loading={isOpeningCheckout}
+          // The return poll compares against the listed cards, so they must be read first.
+          disabled={paymentMethods.status !== 'success'}
           onClick={() => addPaymentMethod(listedPaymentMethodIds)}
           data-test={BILLING_PAYMENT_METHODS_ADD_BUTTON_TEST_ID}
         >

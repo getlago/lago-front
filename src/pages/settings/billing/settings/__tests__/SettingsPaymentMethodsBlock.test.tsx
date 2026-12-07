@@ -30,6 +30,7 @@ const mockGetBillingPaymentMethods = jest.fn()
 const mockCreateBillingPaymentMethodCheckoutUrl = jest.fn()
 const mockOpenStripeCheckout = jest.fn()
 const mockAddToast = jest.fn()
+const mockNavigate = jest.fn()
 
 const mockOrganizationInfos = { organization: { id: 'production-id' } }
 const mockLocation: { pathname: string; strippedPathname: string; state: BillingReturnState } = {
@@ -41,6 +42,7 @@ const mockLocation: { pathname: string; strippedPathname: string; state: Billing
 jest.mock('~/core/router', () => ({
   ...jest.requireActual('~/core/router'),
   useLocation: () => mockLocation,
+  useNavigate: () => mockNavigate,
 }))
 
 jest.mock('~/hooks/useOrganizationInfos', () => ({
@@ -142,6 +144,16 @@ describe('SettingsPaymentMethodsBlock', () => {
     })
   })
 
+  describe('GIVEN the cards are still loading', () => {
+    it('THEN should keep Add a payment method disabled', () => {
+      mockGetBillingPaymentMethods.mockReturnValue(new Promise(() => undefined))
+
+      render(<SettingsPaymentMethodsBlock />)
+
+      expect(screen.getByTestId(BILLING_PAYMENT_METHODS_ADD_BUTTON_TEST_ID)).toBeDisabled()
+    })
+  })
+
   describe('GIVEN Add a payment method is clicked', () => {
     beforeEach(() => {
       mockGetBillingPaymentMethods.mockResolvedValue(PAYMENT_METHODS)
@@ -232,6 +244,19 @@ describe('SettingsPaymentMethodsBlock', () => {
       )
       expect(screen.queryByTestId(BILLING_CARD_BEING_ADDED_TEST_ID)).not.toBeInTheDocument()
       expect(screen.queryByTestId(BILLING_CARD_STILL_CONFIRMING_TEST_ID)).not.toBeInTheDocument()
+    })
+
+    it('THEN should drop the return from the history entry, so Back does not poll again', async () => {
+      mockGetBillingPaymentMethods.mockResolvedValue([OLD_CARD])
+
+      render(<SettingsPaymentMethodsBlock />)
+      await paymentMethodRows()
+
+      expect(mockNavigate).toHaveBeenCalledWith(expect.objectContaining({ pathname: '/' }), {
+        replace: true,
+        state: null,
+      })
+      expect(screen.getByTestId(BILLING_CARD_BEING_ADDED_TEST_ID)).toBeInTheDocument()
     })
 
     it('THEN should read the cards again once the new card arrives', async () => {
