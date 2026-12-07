@@ -7,10 +7,6 @@ import {
   SelfServeResponse,
   SelfServeService,
 } from '~/core/selfServe/client'
-import {
-  answerFromBillingAccountsFixtures,
-  getBillingAccountsFixturesMode,
-} from '~/core/utils/billingAccountsFixtures'
 
 const BILLING_ACCOUNTS_PATH = '/api/v1/billing_accounts'
 
@@ -25,21 +21,8 @@ const postToBillingAccounts = (path: string, body?: unknown): Promise<unknown> =
 export const billingAccountPath = (organizationId: string, subPath = ''): string =>
   `${BILLING_ACCOUNTS_PATH}/${encodeURIComponent(organizationId)}${subPath}`
 
-// The literal NODE_ENV tests below are false in a production build, which drops the fixtures module.
-export const requestBillingAccounts = async (
-  request: SelfServeRequest,
-): Promise<SelfServeResponse> => {
-  if (process.env.NODE_ENV === 'development') {
-    const fixturesMode = getBillingAccountsFixturesMode()
-
-    if (fixturesMode) return answerFromBillingAccountsFixtures(fixturesMode, request)
-  }
-
-  return requestSelfServe(billingAccountsService(), request)
-}
-
-export const isBillingAccountsFixturesModeOn = (): boolean =>
-  process.env.NODE_ENV === 'development' && getBillingAccountsFixturesMode() !== null
+export const requestBillingAccounts = (request: SelfServeRequest): Promise<SelfServeResponse> =>
+  requestSelfServe(billingAccountsService(), request)
 
 export const getFromBillingAccounts = async (
   path: string,

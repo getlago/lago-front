@@ -5,7 +5,6 @@ import { __resetBillingAccountChecksForTests, useBillingPageGate } from '~/hooks
 
 const mockEnvGlobalVar = jest.fn()
 const mockCheckBillingAccount = jest.fn()
-const mockIsBillingAccountsFixturesModeOn = jest.fn()
 const mockUseOrganizationInfos = jest.fn()
 const mockUseCurrentUser = jest.fn()
 
@@ -15,7 +14,6 @@ jest.mock('~/core/apolloClient', () => ({
 
 jest.mock('~/core/utils/billingAccounts', () => ({
   checkBillingAccount: (organizationId: string) => mockCheckBillingAccount(organizationId),
-  isBillingAccountsFixturesModeOn: () => mockIsBillingAccountsFixturesModeOn(),
 }))
 
 jest.mock('~/hooks/useOrganizationInfos', () => ({
@@ -50,7 +48,6 @@ describe('useBillingPageGate', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     __resetBillingAccountChecksForTests()
-    mockIsBillingAccountsFixturesModeOn.mockReturnValue(false)
     mockCheckBillingAccount.mockResolvedValue('found')
     setEnv({ selfServeEnabled: true, billingAccountsUrl: 'https://billing-accounts.example.com' })
     setOrganization(SELF_SERVE_PRODUCTION)
@@ -170,33 +167,6 @@ describe('useBillingPageGate', () => {
 
     it('WHEN the user is not an admin THEN should refuse for the role without checking', () => {
       setRoles(['Finance', 'Manager'])
-
-      const { result } = renderHook(() => useBillingPageGate())
-
-      expect(result.current).toEqual({ status: 'refused', reason: 'role' })
-      expect(mockCheckBillingAccount).not.toHaveBeenCalled()
-    })
-  })
-
-  describe('GIVEN the fixtures mode', () => {
-    beforeEach(() => {
-      mockIsBillingAccountsFixturesModeOn.mockReturnValue(true)
-      setEnv({ selfServeEnabled: false, billingAccountsUrl: '' })
-      setOrganization({
-        ...SELF_SERVE_PRODUCTION,
-        selfServe: false,
-        environment: OrganizationEnvironmentEnum.Sandbox,
-      })
-    })
-
-    it('WHEN the user is an admin THEN should allow the page whatever the organization', async () => {
-      const { result } = renderHook(() => useBillingPageGate())
-
-      await waitFor(() => expect(result.current).toEqual({ status: 'allowed' }))
-    })
-
-    it('WHEN the user is not an admin THEN should still refuse the page', () => {
-      setRoles(['Finance'])
 
       const { result } = renderHook(() => useBillingPageGate())
 

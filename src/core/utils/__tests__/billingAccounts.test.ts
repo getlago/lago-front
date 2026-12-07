@@ -4,12 +4,9 @@ import {
   activateBillingAccount,
   checkBillingAccount,
   getFromBillingAccounts,
-  isBillingAccountsFixturesModeOn,
   putToBillingAccounts,
-  requestBillingAccounts,
   startBillingAccount,
 } from '../billingAccounts'
-import { BILLING_ACCOUNTS_FIXTURES_LS_KEY } from '../billingAccountsFixtures'
 
 const mockEnvGlobalVar = jest.fn()
 const mockGetItemFromLS = jest.fn()
@@ -243,51 +240,6 @@ describe('billingAccounts', () => {
 
         expect(error).toBeInstanceOf(SelfServeApiError)
         expect(error).toMatchObject({ status: 422, code: 'third_party_error' })
-      })
-    })
-  })
-
-  describe('requestBillingAccounts', () => {
-    const originalNodeEnv = process.env.NODE_ENV
-
-    afterEach(() => {
-      process.env.NODE_ENV = originalNodeEnv
-      jest.useRealTimers()
-    })
-
-    describe('GIVEN the fixtures key is set outside the dev server', () => {
-      it('THEN should call billing-accounts', async () => {
-        process.env.NODE_ENV = 'production'
-        mockFetch.mockResolvedValue(buildResponse(200, billingAccountBody('active')))
-        mockGetItemFromLS.mockImplementation((key: string) =>
-          key === BILLING_ACCOUNTS_FIXTURES_LS_KEY ? 'filled' : TOKEN,
-        )
-
-        await requestBillingAccounts({ method: 'GET', path: '/api/v1/billing_accounts/org' })
-
-        expect(isBillingAccountsFixturesModeOn()).toBe(false)
-        expect(mockFetch).toHaveBeenCalled()
-      })
-    })
-
-    describe('GIVEN the fixtures key is set on the dev server', () => {
-      it('THEN should answer from the fixtures without calling billing-accounts', async () => {
-        process.env.NODE_ENV = 'development'
-        jest.useFakeTimers()
-        mockGetItemFromLS.mockImplementation((key: string) =>
-          key === BILLING_ACCOUNTS_FIXTURES_LS_KEY ? 'filled' : TOKEN,
-        )
-
-        const result = requestBillingAccounts({
-          method: 'GET',
-          path: '/api/v1/billing_accounts/org/wallets',
-        })
-
-        await jest.runAllTimersAsync()
-
-        expect(isBillingAccountsFixturesModeOn()).toBe(true)
-        expect(await result).toMatchObject({ status: 200, body: { wallets: expect.any(Array) } })
-        expect(mockFetch).not.toHaveBeenCalled()
       })
     })
   })

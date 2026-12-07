@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 
 import { envGlobalVar } from '~/core/apolloClient'
-import { checkBillingAccount, isBillingAccountsFixturesModeOn } from '~/core/utils/billingAccounts'
+import { checkBillingAccount } from '~/core/utils/billingAccounts'
 import { MainOrganizationInfosFragment, OrganizationEnvironmentEnum } from '~/generated/graphql'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
@@ -49,23 +49,21 @@ export const __resetBillingAccountChecksForTests = (): void => {
 const isAdmin = (roles: string[]): boolean => roles.some((role) => role.toLowerCase() === 'admin')
 
 const getEligibility = ({
-  isFixturesMode,
   organization,
   roles,
 }: {
-  isFixturesMode: boolean
   organization: Pick<MainOrganizationInfosFragment, 'selfServe' | 'environment'> | undefined
   roles: string[] | undefined
 }): Exclude<BillingPageGate, { status: 'allowed' | 'unavailable' }> | 'eligible' => {
   const { selfServeEnabled, billingAccountsUrl } = envGlobalVar()
 
-  if (!isFixturesMode && (!selfServeEnabled || !billingAccountsUrl)) {
+  if (!selfServeEnabled || !billingAccountsUrl) {
     return { status: 'refused', reason: 'organization' }
   }
   if (!organization) return { status: 'loading' }
   if (
-    !isFixturesMode &&
-    (!organization.selfServe || organization.environment !== OrganizationEnvironmentEnum.Production)
+    !organization.selfServe ||
+    organization.environment !== OrganizationEnvironmentEnum.Production
   ) {
     return { status: 'refused', reason: 'organization' }
   }
@@ -80,7 +78,6 @@ export const useBillingPageGate = (): BillingPageGate => {
   const { currentMembership } = useCurrentUser()
   const organizationId = organization?.id
   const eligibility = getEligibility({
-    isFixturesMode: isBillingAccountsFixturesModeOn(),
     organization,
     roles: currentMembership?.roles,
   })
