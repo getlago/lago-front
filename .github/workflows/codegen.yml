@@ -27,7 +27,7 @@ jobs:
           path: api
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4.0.0
+        uses: docker/setup-buildx-action@v4.4.1
 
       - name: Build API local image
         uses: docker/build-push-action@v7.4.0
