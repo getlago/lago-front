@@ -15,6 +15,7 @@ import {
 import { stringifyOptionValue } from '~/pages/settings/integrations/common/stringifyOptionValue'
 import { submitIntegrationMapItemMappings } from '~/pages/settings/integrations/IntegrationMapItemDrawer'
 
+import { getQuickbooksTaxCodeFieldErrors } from './getQuickbooksTaxCodeFieldErrors'
 import { QuickbooksIntegrationMapItemDrawerContent } from './QuickbooksIntegrationMapItemDrawerContent'
 import { QuickbooksIntegrationMapItemDrawerProps } from './types'
 import { useQuickbooksIntegrationMappingCRUD } from './useQuickbooksIntegrationMappingCRUD'
@@ -80,23 +81,45 @@ export const useQuickbooksIntegrationMapItemDrawer =
       validators: {
         onDynamic: quickbooksMappingValidationSchema,
       },
-      onSubmit: async ({ value }) => {
-        const { success, itemMappings } = await submitIntegrationMapItemMappings({
-          values: Object.fromEntries(
-            Object.entries(value).map(([billingEntityKey, { selectedElementValue }]) => [
-              billingEntityKey,
-              { selectedElementValue: selectedElementValue ?? '' },
-            ]),
-          ),
-          drawerData: localData,
-          mappingFunctions,
-          provider: IntegrationTypeEnum.Quickbooks,
-        })
+      onSubmit: async ({ value, formApi }) => {
+        const { success, itemMappings, errorsPerBillingEntity } =
+          await submitIntegrationMapItemMappings({
+            values: Object.fromEntries(
+              Object.entries(value).map(([billingEntityKey, { selectedElementValue }]) => [
+                billingEntityKey,
+                { selectedElementValue: selectedElementValue ?? '' },
+              ]),
+            ),
+            drawerData: localData,
+            mappingFunctions,
+            provider: IntegrationTypeEnum.Quickbooks,
+          })
 
         if (!success) {
           setLocalData((previous) =>
             previous && previous === localData ? { ...previous, itemMappings } : previous,
           )
+
+          const fieldErrors = getQuickbooksTaxCodeFieldErrors(errorsPerBillingEntity)
+
+          // `setErrorMap` marks the errors as form-owned, so the next validation clears them.
+          if (Object.keys(fieldErrors).length) {
+            formApi.setErrorMap({ onDynamic: { fields: fieldErrors } })
+            scrollToFirstInputError(QUICKBOOKS_INTEGRATION_MAP_ITEM_FORM_ID, fieldErrors)
+
+            // `setErrorMap` only reaches mounted fields: a billing entity whose tab is not on screen would
+            // fail silently, so its refusal is shown as a toast instead.
+            const mountedFields = Object.entries(formApi.fieldInfo)
+              .filter(([, info]) => info?.instance)
+              .map(([name]) => name)
+            const hiddenError = Object.entries(fieldErrors).find(
+              ([name]) => !mountedFields.includes(name),
+            )
+
+            if (hiddenError) {
+              addToast({ message: translate(hiddenError[1].message), severity: 'danger' })
+            }
+          }
 
           return
         }
