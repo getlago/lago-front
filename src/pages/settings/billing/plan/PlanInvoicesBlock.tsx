@@ -120,7 +120,7 @@ export const PlanInvoicesBlock = (): JSX.Element => {
   const [searchTerm, setSearchTerm] = useState('')
   const invoices = useBillingInvoices(searchTerm)
   const { downloadInvoice, isDownloadingInvoice } = useBillingInvoiceDownload()
-  const { payInvoice, isPayingInvoice } = useBillingInvoicePayment({
+  const { payInvoice } = useBillingInvoicePayment({
     onNotPayable: invoices.refetch,
   })
 
@@ -133,7 +133,7 @@ export const PlanInvoicesBlock = (): JSX.Element => {
   const hasSearchTerm = !!searchTerm.trim()
 
   const renderActions = (invoice: InvoiceRow): Array<ActionItem<InvoiceRow> | null> | ReactNode => {
-    if (isDownloadingInvoice(invoice.lago_id) || isPayingInvoice(invoice.lago_id)) {
+    if (isDownloadingInvoice(invoice.lago_id)) {
       return (
         <Button
           variant="quaternary"

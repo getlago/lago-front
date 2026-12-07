@@ -1,5 +1,3 @@
-import { useState } from 'react'
-
 import { addToast } from '~/core/apolloClient'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
@@ -23,24 +21,18 @@ export const useBillingInvoicePayment = ({
   onNotPayable: () => void
 }): {
   payInvoice: (invoice: BillingInvoice) => Promise<void>
-  isPayingInvoice: (invoiceId: string) => boolean
 } => {
   const { organization } = useOrganizationInfos()
   const organizationId = organization?.id
-  const [payingInvoiceId, setPayingInvoiceId] = useState<string | null>(null)
 
   const payInvoice = async ({ lago_id: lagoId }: BillingInvoice): Promise<void> => {
-    if (payingInvoiceId || !organizationId) return
-
-    setPayingInvoiceId(lagoId)
+    if (!organizationId) return
 
     let paymentUrl: string
 
     try {
       paymentUrl = await createBillingInvoicePaymentUrl(organizationId, lagoId)
     } catch (error) {
-      setPayingInvoiceId(null)
-
       addToast({ severity: 'danger', translateKey: PAYMENT_FAILED_TOAST_KEY })
 
       if (getBillingAccountsErrorCode(error) === BillingAccountsErrorCode.invoiceNotPayable) {
@@ -53,7 +45,5 @@ export const useBillingInvoicePayment = ({
     openStripeCheckout(paymentUrl)
   }
 
-  const isPayingInvoice = (invoiceId: string): boolean => payingInvoiceId === invoiceId
-
-  return { payInvoice, isPayingInvoice }
+  return { payInvoice }
 }
