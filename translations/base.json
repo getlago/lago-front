@@ -1134,6 +1134,9 @@
   "text_6690ef918777230093114d90": "Sync invoice to Xero",
   "text_66911ce41415f40090d053ce": "Xero credit note url",
   "text_66911d4b4b3c3e005c62ab49": "Sync credit note to Xero",
+  "text_1796316868189t3y4hdwme03": "QuickBooks credit memo url",
+  "text_1796316868189vaijkrb3rnv": "Sync credit note to QuickBooks",
+  "text_1796316868189vdudsh9mp53": "QuickBooks synchronisation successfully triggered.",
   "text_6691221aa754dc00d250d4c0": "Xero invoice url",
   "text_6543ca0fdebf76a18e159294": "Edit default currency",
   "text_6543ca0fdebf76a18e159298": "Used for all objects, the analytics display, and as the default for customers if not specified.",
@@ -5796,8 +5799,5 @@
   "text_17961382103185ykhpl079gc": "A sandbox runs on test networks only. Real payments run in production",
   "text_1796047506370tgiinbudj9w": "Test mode:",
   "text_1796047506370z66jvkajfhj": "this portal shows sandbox data only. Invoices and payments here are not valid or compliant.",
-  "text_17963047370204u72f66oa7w": "Sandboxes don't generate e-invoices, so e-invoicing can't be turned on. Turn it on in your production account.",
-  "text_1796316868189t3y4hdwme03": "QuickBooks credit memo url",
-  "text_1796316868189vaijkrb3rnv": "Sync credit note to QuickBooks",
-  "text_1796316868189vdudsh9mp53": "QuickBooks synchronisation successfully triggered."
+  "text_17963047370204u72f66oa7w": "Sandboxes don't generate e-invoices, so e-invoicing can't be turned on. Turn it on in your production account."
 }
