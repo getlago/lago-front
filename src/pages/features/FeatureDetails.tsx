@@ -162,7 +162,7 @@ const FeatureDetails = () => {
               tab: FeatureDetailsTabsOptionsEnum.overview,
             }),
             content: (
-              <DetailsPage.Container>
+              <DetailsPage.Container className={isFeaturesV2Enabled ? 'pb-0 pt-6' : undefined}>
                 {isFeaturesV2Enabled ? <FeatureOverviewSectionV2 /> : <FeatureDetailsOverview />}
               </DetailsPage.Container>
             ),
