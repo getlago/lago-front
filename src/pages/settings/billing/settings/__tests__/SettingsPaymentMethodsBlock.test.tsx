@@ -40,7 +40,7 @@ jest.mock('../../common/billingApi', () => ({
 }))
 
 jest.mock('../../common/openStripeCheckout', () => ({
-  openStripeCheckout: (url: string) => mockOpenStripeCheckout(url),
+  openStripeCheckout: (...args: unknown[]) => mockOpenStripeCheckout(...args),
 }))
 
 const PAYMENT_METHODS: BillingPaymentMethod[] = [
@@ -115,7 +115,7 @@ describe('SettingsPaymentMethodsBlock', () => {
     })
 
     describe('WHEN billing-accounts answers a checkout link', () => {
-      it('THEN should send the browser to Stripe Checkout and keep the button loading', async () => {
+      it('THEN should store the listed cards in the intent, send the browser to Stripe Checkout and keep the button loading', async () => {
         mockCreateBillingPaymentMethodCheckoutUrl.mockResolvedValue(CHECKOUT_URL)
 
         render(<SettingsPaymentMethodsBlock />)
@@ -123,7 +123,13 @@ describe('SettingsPaymentMethodsBlock', () => {
 
         await userEvent.click(screen.getByTestId(BILLING_PAYMENT_METHODS_ADD_BUTTON_TEST_ID))
 
-        await waitFor(() => expect(mockOpenStripeCheckout).toHaveBeenCalledWith(CHECKOUT_URL))
+        await waitFor(() =>
+          expect(mockOpenStripeCheckout).toHaveBeenCalledWith(CHECKOUT_URL, {
+            kind: 'addCard',
+            organizationId: 'production-id',
+            paymentMethodIds: ['default-card-id', 'other-card-id'],
+          }),
+        )
         expect(mockCreateBillingPaymentMethodCheckoutUrl).toHaveBeenCalledWith('production-id')
         expect(mockAddToast).not.toHaveBeenCalled()
         expect(

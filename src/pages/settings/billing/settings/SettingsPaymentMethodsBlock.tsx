@@ -68,6 +68,11 @@ export const SettingsPaymentMethodsBlock = (): JSX.Element => {
   const paymentMethods = useBillingPaymentMethods()
   const { isOpeningCheckout, addPaymentMethod } = useAddBillingPaymentMethod()
 
+  const listedPaymentMethodIds =
+    paymentMethods.status === 'success'
+      ? paymentMethods.data.map(({ lago_id: lagoId }) => lagoId)
+      : []
+
   return (
     <BillingBlock
       title={translate('text_64aeb7b998c4322918c84204')}
@@ -76,7 +81,7 @@ export const SettingsPaymentMethodsBlock = (): JSX.Element => {
         <Button
           variant="inline"
           loading={isOpeningCheckout}
-          onClick={addPaymentMethod}
+          onClick={() => addPaymentMethod(listedPaymentMethodIds)}
           data-test={BILLING_PAYMENT_METHODS_ADD_BUTTON_TEST_ID}
         >
           {translate('text_1761914802986ww4ima0w9w9')}

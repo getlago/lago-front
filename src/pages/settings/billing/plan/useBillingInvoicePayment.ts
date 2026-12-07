@@ -30,7 +30,7 @@ export const useBillingInvoicePayment = ({
   // The state updates on the next render: a second click before it must not ask for a second link.
   const isPaying = useRef(false)
 
-  const payInvoice = async ({ lago_id: lagoId }: BillingInvoice): Promise<void> => {
+  const payInvoice = async ({ lago_id: lagoId, number }: BillingInvoice): Promise<void> => {
     if (!organizationId || isPaying.current) return
 
     isPaying.current = true
@@ -53,7 +53,12 @@ export const useBillingInvoicePayment = ({
     }
 
     // The row stays loading while the browser leaves for Stripe Checkout.
-    openStripeCheckout(paymentUrl)
+    openStripeCheckout(paymentUrl, {
+      kind: 'payInvoice',
+      organizationId,
+      invoiceId: lagoId,
+      invoiceNumber: number,
+    })
   }
 
   const isPayingInvoice = (invoiceId: string): boolean => payingInvoiceId === invoiceId

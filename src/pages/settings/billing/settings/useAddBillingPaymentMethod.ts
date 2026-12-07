@@ -10,7 +10,7 @@ const CHECKOUT_FAILED_TOAST_KEY = 'text_1796405859947dbe2udb8rkg'
 
 export const useAddBillingPaymentMethod = (): {
   isOpeningCheckout: boolean
-  addPaymentMethod: () => Promise<void>
+  addPaymentMethod: (paymentMethodIds: string[]) => Promise<void>
 } => {
   const { organization } = useOrganizationInfos()
   const organizationId = organization?.id
@@ -18,7 +18,7 @@ export const useAddBillingPaymentMethod = (): {
   // State updates too late to stop a fast double click from asking for two checkouts.
   const isOpening = useRef(false)
 
-  const addPaymentMethod = async (): Promise<void> => {
+  const addPaymentMethod = async (paymentMethodIds: string[]): Promise<void> => {
     if (!organizationId || isOpening.current) return
 
     isOpening.current = true
@@ -36,7 +36,7 @@ export const useAddBillingPaymentMethod = (): {
       return
     }
 
-    openStripeCheckout(checkoutUrl)
+    openStripeCheckout(checkoutUrl, { kind: 'addCard', organizationId, paymentMethodIds })
   }
 
   return { isOpeningCheckout, addPaymentMethod }
