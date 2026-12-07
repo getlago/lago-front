@@ -196,6 +196,7 @@ describe('PlanInvoicesBlock', () => {
       expect(screen.queryByTestId(BILLING_INVOICES_EMPTY_STATE_TEST_ID)).not.toBeInTheDocument()
     })
   })
+
   describe('GIVEN the page opens back from Pay invoice', () => {
     // An invoice beyond the first page of the list.
     const PAID_NUMBER = 'LAG-202601-001'

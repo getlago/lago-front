@@ -35,13 +35,14 @@ const ActivateProduction = (): JSX.Element => {
     hasStartedRef.current = true
 
     const openBilling = async (intent: BillingReturnIntent): Promise<void> => {
-      const slug = await refetchCurrentUserInfos().then(
-        ({ data }) =>
-          data.currentUser.memberships.find(
-            ({ organization }) => organization.id === intent.organizationId,
-          )?.organization.slug,
-        () => undefined,
-      )
+      const slug = await refetchCurrentUserInfos()
+        .then(
+          ({ data }) =>
+            data.currentUser.memberships.find(
+              ({ organization }) => organization.id === intent.organizationId,
+            )?.organization.slug,
+        )
+        .catch(() => undefined)
 
       if (!slug) {
         navigate(HOME_ROUTE, { replace: true })

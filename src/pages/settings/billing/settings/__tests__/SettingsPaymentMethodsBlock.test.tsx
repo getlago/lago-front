@@ -196,6 +196,7 @@ describe('SettingsPaymentMethodsBlock', () => {
       })
     })
   })
+
   describe('GIVEN the page opens back from Add card', () => {
     beforeEach(() => {
       jest.useFakeTimers()
