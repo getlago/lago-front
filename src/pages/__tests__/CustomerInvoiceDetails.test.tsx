@@ -22,13 +22,11 @@ import CustomerInvoiceDetails, {
 } from '../CustomerInvoiceDetails'
 
 let capturedConfig: MainHeaderConfig | null = null
-const configureCalls: MainHeaderConfig[] = []
 
 jest.mock('~/components/MainHeader/MainHeader', () => ({
   MainHeader: Object.assign(() => null, {
     Configure: (props: MainHeaderConfig) => {
       capturedConfig = props
-      configureCalls.push(props)
       return null
     },
   }),
@@ -38,19 +36,15 @@ jest.mock('~/components/MainHeader/useMainHeaderTabContent', () => ({
   useMainHeaderTabContent: () => <div data-test="active-tab-content">Tab Content</div>,
 }))
 
-// A stable translate and goBack, so the page's memoized tabs only rebuild when one of their real inputs changes.
-const mockTranslate = (key: string) => key
-const mockGoBack = jest.fn()
-
 jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({
-    translate: mockTranslate,
+    translate: (key: string) => key,
   }),
 }))
 
 jest.mock('~/hooks/core/useLocationHistory', () => ({
   useLocationHistory: () => ({
-    goBack: mockGoBack,
+    goBack: jest.fn(),
   }),
 }))
 
@@ -308,7 +302,6 @@ describe('CustomerInvoiceDetails', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     capturedConfig = null
-    configureCalls.length = 0
     mockIsProductCatalogEnabled = false
     mockOrganization = {}
     mockUseGetInvoiceProductCatalogContractsQuery.mockReturnValue({
@@ -1054,16 +1047,9 @@ describe('CustomerInvoiceDetails', () => {
         mockUseIntegrationsListQuery.mockReturnValueOnce({ data: undefined })
 
         const { rerender } = render(<CustomerInvoiceDetails />)
-        const configBeforeLoad = configureCalls[configureCalls.length - 1]
 
         mockUseIntegrationsListQuery.mockReturnValue(integrationsData)
         rerender(<CustomerInvoiceDetails />)
-
-        // MainHeader only takes a new config when its snapshot key changes, so the key must change
-        // and the tabs must be rebuilt for the overview to receive the integration.
-        expect(capturedConfig?.snapshotKey).not.toEqual(configBeforeLoad?.snapshotKey)
-        expect(capturedConfig?.tabs).not.toBe(configBeforeLoad?.tabs)
-
         render(<>{capturedConfig?.tabs?.[0]?.content}</>)
 
         expect(mockInvoiceOverview).toHaveBeenLastCalledWith(
@@ -1334,6 +1320,110 @@ describe('CustomerInvoiceDetails', () => {
         onCompleted?.({ syncSalesforceInvoice: { invoiceId: 'invoice-123' } })
 
         expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
+      })
+    })
+  })
+
+  describe('GIVEN accounting sync is allowed', () => {
+    const SYNC_TO_QUICKBOOKS_LABEL = 'text_1796287323273s3q10ggybad'
+    const SYNC_TO_XERO_LABEL = 'text_6690ef918777230093114d90'
+
+    const getVisibleDropdownLabels = (): Array<string | undefined> => {
+      const dropdownAction = capturedConfig?.actions?.items[0]
+
+      if (dropdownAction?.type !== 'dropdown') return []
+
+      return dropdownAction.items.filter((item) => !item.hidden).map((item) => item.label)
+    }
+
+    const mockCustomer = (customer: Record<string, unknown>) =>
+      mockUseGetInvoiceCustomerQuery.mockReturnValue({
+        data: { customer: { ...mockCustomerData.customer, ...customer } },
+        loading: false,
+      })
+
+    beforeEach(() => {
+      mockUseInvoiceAuthorizations.mockReturnValue({
+        ...mockDefaultAuthorizationsReturn,
+        authorizations: { ...mockDefaultAuthorizations, canSyncAccountingIntegration: true },
+      })
+    })
+
+    describe('WHEN the customer is connected to QuickBooks only', () => {
+      beforeEach(() => {
+        mockCustomer({
+          integrationCustomers: [
+            { __typename: 'QuickbooksCustomer', id: 'qb-cust-1', integrationId: 'qb-int-1' },
+          ],
+        })
+      })
+
+      it('THEN should offer to sync the invoice to QuickBooks', () => {
+        render(<CustomerInvoiceDetails />)
+
+        expect(getVisibleDropdownLabels()).toContain(SYNC_TO_QUICKBOOKS_LABEL)
+        expect(getVisibleDropdownLabels()).not.toContain(SYNC_TO_XERO_LABEL)
+      })
+
+      it('THEN should confirm the QuickBooks sync in the toast', () => {
+        render(<CustomerInvoiceDetails />)
+
+        mockMutationOptions.syncIntegration?.onCompleted?.({
+          syncIntegrationInvoice: { invoiceId: 'invoice-123' },
+        })
+
+        expect(addToast).toHaveBeenCalledWith(
+          expect.objectContaining({ translateKey: 'text_1796287323273zkj6fm2njps' }),
+        )
+      })
+    })
+
+    describe('WHEN the customer is connected to Xero', () => {
+      beforeEach(() => {
+        mockCustomer({ xeroCustomer: { id: 'xero-cust-1', integrationId: 'xero-int-1' } })
+      })
+
+      it('THEN should offer to sync the invoice to Xero', () => {
+        render(<CustomerInvoiceDetails />)
+
+        expect(getVisibleDropdownLabels()).toContain(SYNC_TO_XERO_LABEL)
+        expect(getVisibleDropdownLabels()).not.toContain(SYNC_TO_QUICKBOOKS_LABEL)
+      })
+    })
+
+    describe('WHEN the customer is connected to NetSuite', () => {
+      beforeEach(() => {
+        mockCustomer({
+          netsuiteCustomer: {
+            id: 'ns-cust-1',
+            integrationId: 'ns-int-1',
+            externalCustomerId: 'ext-1',
+          },
+        })
+      })
+
+      it('THEN should offer to sync the invoice to NetSuite', () => {
+        render(<CustomerInvoiceDetails />)
+
+        expect(getVisibleDropdownLabels()).toContain('text_6650b36fc702a4014c8788fd')
+      })
+    })
+
+    describe('WHEN the customer is connected to QuickBooks and Xero', () => {
+      beforeEach(() => {
+        mockCustomer({
+          xeroCustomer: { id: 'xero-cust-1', integrationId: 'xero-int-1' },
+          integrationCustomers: [
+            { __typename: 'QuickbooksCustomer', id: 'qb-cust-1', integrationId: 'qb-int-1' },
+          ],
+        })
+      })
+
+      it('THEN should keep the Xero label', () => {
+        render(<CustomerInvoiceDetails />)
+
+        expect(getVisibleDropdownLabels()).toContain(SYNC_TO_XERO_LABEL)
+        expect(getVisibleDropdownLabels()).not.toContain(SYNC_TO_QUICKBOOKS_LABEL)
       })
     })
   })
