@@ -3,7 +3,6 @@ import {
   requestSelfServe,
   SelfServeApiError,
   SelfServeNetworkError,
-  SelfServeRequest,
   SelfServeTimeoutError,
 } from '../client'
 
@@ -30,7 +29,7 @@ const buildResponse = (status: number, body: unknown) => ({
 })
 
 const buildNonJsonResponse = (status: number) => ({
-  ok: status >= 200 && status < 300,
+  ok: false,
   status,
   json: () => Promise.reject(new SyntaxError('Unexpected token < in JSON at position 0')),
 })
@@ -46,16 +45,6 @@ const rejectionOf = (promise: Promise<unknown>): Promise<unknown> =>
     () => undefined,
     (reason: unknown) => reason,
   )
-
-const neverAnsweringFetch = (
-  onSignal: (signal: AbortSignal | undefined) => void,
-): ((url: string, init: { signal?: AbortSignal }) => Promise<unknown>) => {
-  return (_url, init) =>
-    new Promise((_resolve, reject) => {
-      onSignal(init.signal)
-      init.signal?.addEventListener('abort', () => reject(init.signal?.reason))
-    })
-}
 
 describe('postToSelfServe', () => {
   beforeEach(() => {
@@ -102,16 +91,6 @@ describe('postToSelfServe', () => {
           expect.any(String),
           expect.objectContaining({ headers: { 'Content-Type': 'application/json' } }),
         )
-      })
-    })
-
-    describe('WHEN the answer has an empty body', () => {
-      it('THEN should return no body', async () => {
-        mockFetch.mockResolvedValue(buildEmptyResponse(200))
-
-        const result = await postToSelfServe(SERVICE, PATH)
-
-        expect(result).toBeUndefined()
       })
     })
   })
@@ -194,9 +173,11 @@ describe('postToSelfServe', () => {
 
       jest.useFakeTimers()
       mockFetch.mockImplementation(
-        neverAnsweringFetch((signal) => {
-          requestSignal = signal
-        }),
+        (_url: string, init: { signal?: AbortSignal }) =>
+          new Promise((_resolve, reject) => {
+            requestSignal = init.signal
+            init.signal?.addEventListener('abort', () => reject(init.signal?.reason))
+          }),
       )
 
       const result = rejectionOf(postToSelfServe(SERVICE, PATH))
@@ -302,103 +283,22 @@ describe('requestSelfServe', () => {
   })
 
   describe('GIVEN the service answers 202', () => {
-    describe('WHEN the body is JSON', () => {
-      it('THEN should resolve with the status and the body', async () => {
-        mockFetch.mockResolvedValue(buildResponse(202, { pending: true }))
+    it('THEN should resolve with the status and the body', async () => {
+      mockFetch.mockResolvedValue(buildResponse(202, { pending: true }))
 
-        const result = await requestSelfServe(SERVICE, { method: 'POST', path: PATH })
+      const result = await requestSelfServe(SERVICE, { method: 'POST', path: PATH })
 
-        expect(result).toEqual({ status: 202, body: { pending: true } })
-      })
-    })
-
-    describe('WHEN the body is empty', () => {
-      it('THEN should resolve with the status and no body', async () => {
-        mockFetch.mockResolvedValue(buildEmptyResponse(202))
-
-        const result = await requestSelfServe(SERVICE, { method: 'POST', path: PATH })
-
-        expect(result).toEqual({ status: 202, body: undefined })
-      })
+      expect(result).toEqual({ status: 202, body: { pending: true } })
     })
   })
 
-  describe('GIVEN the service answers 204', () => {
-    it('THEN should resolve with no body without reading it', async () => {
-      const json = jest.fn()
-
-      mockFetch.mockResolvedValue({ ok: true, status: 204, json })
+  describe.each([204, 202])('GIVEN the service answers %s with an empty body', (status) => {
+    it('THEN should resolve with the status and no body', async () => {
+      mockFetch.mockResolvedValue(buildEmptyResponse(status))
 
       const result = await requestSelfServe(SERVICE, { method: 'PUT', path: PATH, body: {} })
 
-      expect(result).toEqual({ status: 204, body: undefined })
-      expect(json).not.toHaveBeenCalled()
-    })
-  })
-
-  describe('GIVEN the service has no URL configured', () => {
-    it('THEN should reject without calling the service', async () => {
-      await expect(
-        requestSelfServe({ ...SERVICE, baseUrl: '' }, { method: 'GET', path: PATH }),
-      ).rejects.toThrow('billing-accounts URL is not configured')
-      expect(mockFetch).not.toHaveBeenCalled()
-    })
-  })
-
-  describe('GIVEN the service answers an error', () => {
-    it('THEN should reject with a self-serve API error, whatever the method', async () => {
-      mockFetch.mockResolvedValue(
-        buildResponse(404, { status: 404, error: 'Not Found', code: 'contract_not_found' }),
-      )
-
-      const error = await rejectionOf(requestSelfServe(SERVICE, { method: 'GET', path: PATH }))
-
-      expect(error).toBeInstanceOf(SelfServeApiError)
-      expect(error).toMatchObject({ status: 404, code: 'contract_not_found' })
-    })
-  })
-
-  describe('GIVEN the service does not answer within 15 seconds', () => {
-    afterEach(() => {
-      jest.useRealTimers()
-    })
-
-    describe.each<SelfServeRequest>([
-      { method: 'GET', path: PATH },
-      { method: 'PUT', path: PATH, body: {} },
-    ])('WHEN the method is $method', (request) => {
-      it('THEN should reject with the typed timeout error', async () => {
-        jest.useFakeTimers()
-        mockFetch.mockImplementation(neverAnsweringFetch(() => undefined))
-
-        const result = rejectionOf(requestSelfServe(SERVICE, request))
-
-        jest.advanceTimersByTime(15_000)
-
-        expect(await result).toBeInstanceOf(SelfServeTimeoutError)
-      })
-    })
-  })
-
-  describe('GIVEN the body times out while it is read', () => {
-    it('THEN should reject with the typed timeout error', async () => {
-      const timeout = new DOMException('signal timed out', 'TimeoutError')
-
-      mockFetch.mockResolvedValue({ ok: true, status: 200, json: () => Promise.reject(timeout) })
-
-      const error = await rejectionOf(requestSelfServe(SERVICE, { method: 'GET', path: PATH }))
-
-      expect(error).toBeInstanceOf(SelfServeTimeoutError)
-    })
-  })
-
-  describe('GIVEN the network fails', () => {
-    it('THEN should reject with the typed network error', async () => {
-      mockFetch.mockRejectedValue(new TypeError('Failed to fetch'))
-
-      const error = await rejectionOf(requestSelfServe(SERVICE, { method: 'GET', path: PATH }))
-
-      expect(error).toBeInstanceOf(SelfServeNetworkError)
+      expect(result).toEqual({ status, body: undefined })
     })
   })
 

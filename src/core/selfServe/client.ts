@@ -2,7 +2,6 @@ import { AUTH_TOKEN_LS_KEY } from '~/core/apolloClient/reactiveVars'
 import { getItemFromLS } from '~/core/utils/localStorage'
 
 const SELF_SERVE_TIMEOUT_MS = 15_000
-const EMPTY_BODY_STATUSES = new Set([204, 205])
 
 export type SelfServeService = { name: string; baseUrl: string }
 
@@ -79,8 +78,6 @@ const buildApiError = async (
 }
 
 const readSuccessBody = async (response: Response): Promise<unknown> => {
-  if (EMPTY_BODY_STATUSES.has(response.status)) return undefined
-
   try {
     return await response.json()
   } catch (error) {
@@ -117,9 +114,8 @@ const buildUrl = (baseUrl: string, path: string, query: SelfServeQuery = {}): st
   return search ? `${baseUrl}${path}?${search}` : `${baseUrl}${path}`
 }
 
-const buildInit = (request: SelfServeRequest, token: unknown): RequestInit => {
-  const authorization: Record<string, string> =
-    typeof token === 'string' && token ? { Authorization: `Bearer ${token}` } : {}
+const buildInit = (request: SelfServeRequest, token: string | undefined): RequestInit => {
+  const authorization: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {}
   const signal = AbortSignal.timeout(SELF_SERVE_TIMEOUT_MS)
 
   if (request.method === 'GET') return { method: 'GET', headers: authorization, signal }
@@ -145,9 +141,7 @@ export const requestSelfServe = async (
 
   if (!response.ok) throw await buildApiError(service.name, response)
 
-  const body = await withTransportErrors(service.name, () => readSuccessBody(response))
-
-  return { status: response.status, body }
+  return { status: response.status, body: await readSuccessBody(response) }
 }
 
 export const postToSelfServe = async (
