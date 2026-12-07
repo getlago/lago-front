@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { generatePath } from 'react-router'
 
 import { Spinner } from '~/components/designSystem/Spinner'
 import { addToast } from '~/core/apolloClient'
-import { HOME_ROUTE, useNavigate } from '~/core/router'
+import { BillingSettingsTabsOptionsEnum } from '~/core/constants/tabsOptions'
+import { BILLING_SETTINGS_TAB_ROUTE, HOME_ROUTE, useNavigate } from '~/core/router'
 import { activateBillingAccount } from '~/core/utils/billingAccounts'
+import { BillingReturnIntent, takeBillingReturnIntent } from '~/core/utils/billingReturnIntent'
 import {
   CurrentUserInfosFragment,
   OrganizationActivationStatusEnum,
@@ -15,6 +18,11 @@ import { markProductionActivationAttempted } from '~/layouts/useActivatePendingP
 
 type MembershipOrganization = CurrentUserInfosFragment['memberships'][number]['organization']
 
+const BILLING_RETURN_TABS: Record<BillingReturnIntent['kind'], BillingSettingsTabsOptionsEnum> = {
+  addCard: BillingSettingsTabsOptionsEnum.settings,
+  payInvoice: BillingSettingsTabsOptionsEnum.plan,
+}
+
 const ActivateProduction = (): JSX.Element => {
   const navigate = useNavigate()
   const { refetchCurrentUserInfos } = useCurrentUser()
@@ -25,6 +33,32 @@ const ActivateProduction = (): JSX.Element => {
     if (hasStartedRef.current) return
 
     hasStartedRef.current = true
+
+    const openBilling = async (intent: BillingReturnIntent): Promise<void> => {
+      const slug = await refetchCurrentUserInfos().then(
+        ({ data }) =>
+          data.currentUser.memberships.find(
+            ({ organization }) => organization.id === intent.organizationId,
+          )?.organization.slug,
+        () => undefined,
+      )
+
+      if (!slug) {
+        navigate(HOME_ROUTE, { replace: true })
+
+        return
+      }
+
+      const billingPath = generatePath(BILLING_SETTINGS_TAB_ROUTE, {
+        tab: BILLING_RETURN_TABS[intent.kind],
+      })
+
+      navigate(`/${slug}${billingPath}`, {
+        replace: true,
+        skipSlugPrepend: true,
+        state: { billingReturn: intent },
+      })
+    }
 
     const activate = async (): Promise<void> => {
       let memberships: MembershipOrganization[]
@@ -83,6 +117,14 @@ const ActivateProduction = (): JSX.Element => {
       await refetchCurrentUserInfos().catch(() => undefined)
       addToast({ severity: 'success', translateKey: 'text_1795423996044mbp29b5w9nn' })
       navigate(`/${productionOrganization.slug}`, { replace: true, skipSlugPrepend: true })
+    }
+
+    const billingReturn = takeBillingReturnIntent()
+
+    if (billingReturn) {
+      void openBilling(billingReturn)
+
+      return
     }
 
     void activate()
