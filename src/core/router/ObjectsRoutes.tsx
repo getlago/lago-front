@@ -238,7 +238,6 @@ export const objectListRoutes: CustomRouteObject[] = [
     private: true,
     element: <FeaturesList />,
     permissions: ['featuresView'],
-    hiddenWithFeatureFlag: FeatureFlagEnum.ProductCatalog,
   },
   {
     path: [WALLET_DETAILS_ROUTE],
@@ -377,7 +376,6 @@ export const objectCreationRoutes: CustomRouteObject[] = [
     private: true,
     element: <FeatureForm />,
     permissionsOr: ['featuresCreate', 'featuresUpdate'],
-    hiddenWithFeatureFlag: FeatureFlagEnum.ProductCatalog,
   },
   {
     path: [CREATE_ALERT_WALLET_ROUTE, UPDATE_ALERT_WALLET_ROUTE],
@@ -462,6 +460,5 @@ export const objectDetailsRoutes: CustomRouteObject[] = [
     private: true,
     element: <FeatureDetails />,
     permissions: ['featuresView'],
-    hiddenWithFeatureFlag: FeatureFlagEnum.ProductCatalog,
   },
 ]
