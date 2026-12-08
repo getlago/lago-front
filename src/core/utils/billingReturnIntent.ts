@@ -6,7 +6,7 @@ const BILLING_RETURN_INTENT_TTL_MS = 24 * 60 * 60 * 1000
 
 export type BillingCheckout =
   | { kind: 'addCard'; organizationId: string; paymentMethodIds: string[] }
-  | { kind: 'payInvoice'; organizationId: string; invoiceId: string; invoiceNumber: string }
+  | { kind: 'payInvoice'; organizationId: string; invoiceId: string }
 
 export type BillingReturnIntent = BillingCheckout & { leftAt: number }
 

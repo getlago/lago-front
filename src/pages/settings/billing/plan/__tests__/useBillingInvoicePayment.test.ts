@@ -73,7 +73,6 @@ describe('useBillingInvoicePayment', () => {
         kind: 'payInvoice',
         organizationId: 'production-id',
         invoiceId: 'invoice-id',
-        invoiceNumber: 'LAG-005',
       })
       expect(mockAddToast).not.toHaveBeenCalled()
     })

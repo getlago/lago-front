@@ -93,7 +93,6 @@ const PAY_INVOICE: BillingCheckout = {
   kind: 'payInvoice',
   organizationId: PRODUCTION_ID,
   invoiceId: 'invoice-id',
-  invoiceNumber: 'LAG-005',
 }
 
 const refetchedUser = (memberships: Membership[]) => ({ data: { currentUser: { memberships } } })

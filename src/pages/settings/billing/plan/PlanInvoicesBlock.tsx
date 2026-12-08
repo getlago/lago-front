@@ -12,20 +12,18 @@ import { SearchInput } from '~/components/SearchInput'
 import { intlFormatNumber } from '~/core/formats/intlFormatNumber'
 import { deserializeAmount } from '~/core/serializers/serializeAmount'
 import { intlFormatDateTime } from '~/core/timezone/utils'
-import { BillingReturnIntent } from '~/core/utils/billingReturnIntent'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { DEBOUNCE_SEARCH_MS } from '~/hooks/useDebouncedSearch'
+import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
 import { useBillingInvoiceDownload } from './useBillingInvoiceDownload'
 import { isBillingInvoicePayable, useBillingInvoicePayment } from './useBillingInvoicePayment'
 
-import { getBillingInvoices } from '../common/billingApi'
 import { BillingBlock } from '../common/BillingBlock'
 import { BillingEmptyState } from '../common/BillingEmptyState'
 import { BillingInvoice, BillingInvoicePaymentStatus } from '../common/types'
 import { useBillingInvoices } from '../common/useBillingInvoices'
 import { useBillingReturn } from '../common/useBillingReturn'
-import { useBillingReturnPoll } from '../common/useBillingReturnPoll'
 
 export const BILLING_INVOICES_BLOCK_TEST_ID = 'billing-invoices-block'
 export const BILLING_INVOICES_SEARCH_TEST_ID = 'billing-invoices-search'
@@ -46,21 +44,6 @@ const PAYMENT_STATUS: Record<BillingInvoicePaymentStatus, StatusProps> = {
 }
 
 type InvoiceRow = BillingInvoice & { id: string }
-
-type PaymentReturn = Extract<BillingReturnIntent, { kind: 'payInvoice' }>
-
-// Searched by number, so an invoice beyond the first page of the list is found too.
-const isInvoicePaid = async (
-  organizationId: string,
-  { invoiceId, invoiceNumber }: PaymentReturn,
-): Promise<boolean> => {
-  const { invoices } = await getBillingInvoices(organizationId, { searchTerm: invoiceNumber })
-
-  return invoices.some(
-    ({ lago_id: lagoId, payment_status: paymentStatus }) =>
-      lagoId === invoiceId && paymentStatus === 'paid',
-  )
-}
 
 type InvoicesTableProps = {
   invoices: BillingInvoice[]
@@ -135,8 +118,20 @@ export const PlanInvoicesBlock = (): JSX.Element => {
   const { payInvoice, isPayingInvoice } = useBillingInvoicePayment({
     onNotPayable: invoices.refetch,
   })
-  const paymentReturn = useBillingReturn('payInvoice')
-  const paymentPoll = useBillingReturnPoll(paymentReturn, isInvoicePaid, invoices.refetch)
+  const { organization } = useOrganizationInfos()
+  const billingReturn = useBillingReturn('payInvoice')
+  // The return belongs to the organization it was left from, not to one switched to since.
+  const paymentReturn =
+    billingReturn && (!organization?.id || billingReturn.organizationId === organization.id)
+      ? billingReturn
+      : null
+  const { refetch } = invoices
+
+  // Stripe's webhook confirms the payment in a background job: one more read may already show it
+  // Paid, and the alert tells the user it can take a moment.
+  useEffect(() => {
+    if (paymentReturn) refetch()
+  }, [paymentReturn, refetch])
 
   const debouncedSetSearchTerm = useMemo(() => debounce(setSearchTerm, DEBOUNCE_SEARCH_MS), [])
 
@@ -147,12 +142,10 @@ export const PlanInvoicesBlock = (): JSX.Element => {
   const hasSearchTerm = !!searchTerm.trim()
 
   const renderActions = (invoice: InvoiceRow): Array<ActionItem<InvoiceRow> | null> | ReactNode => {
-    // While its payment is being confirmed, a second Pay would charge the invoice again. Past the
-    // poll, it stays held until a read shows it Paid.
+    // While its payment is being confirmed, a second Pay would charge the invoice again: it stays
+    // held until a read shows it Paid.
     const isConfirmingPayment =
-      paymentReturn?.invoiceId === invoice.lago_id &&
-      (paymentPoll === 'polling' ||
-        (paymentPoll === 'timedOut' && invoice.payment_status !== 'paid'))
+      paymentReturn?.invoiceId === invoice.lago_id && invoice.payment_status !== 'paid'
 
     if (
       isDownloadingInvoice(invoice.lago_id) ||
@@ -227,7 +220,7 @@ export const PlanInvoicesBlock = (): JSX.Element => {
       title={translate('text_63ac86d797f728a87b2f9f85')}
       toolbar={
         <>
-          {paymentPoll === 'timedOut' && (
+          {!!paymentReturn && (
             <Alert type="info" data-test={BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID}>
               {translate('text_1796665223702xcaz1bolveb')}
             </Alert>
