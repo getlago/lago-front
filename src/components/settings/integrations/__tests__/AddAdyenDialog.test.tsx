@@ -360,6 +360,18 @@ describe('useAddAdyenDialog', () => {
     })
   })
 
+  describe('GIVEN a sandbox provider without a live prefix', () => {
+    describe('WHEN opening it for edition', () => {
+      it('THEN hides the live prefix the backend would refuse', async () => {
+        mockIsSandbox.mockReturnValue(true)
+
+        await openEditDialog({ ...adyenProvider, livePrefix: null })
+
+        expect(document.querySelector(LIVE_PREFIX_INPUT_SELECTOR)).not.toBeInTheDocument()
+      })
+    })
+  })
+
   describe('GIVEN a sandbox provider that already holds a live prefix', () => {
     describe('WHEN opening it for edition', () => {
       it('THEN still shows the live prefix', async () => {

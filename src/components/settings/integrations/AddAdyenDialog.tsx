@@ -245,7 +245,8 @@ export const useAddAdyenDialog = () => {
     dataRef.current = data ?? null
     const adyenProvider = data?.provider
     const isEdition = !!adyenProvider
-    const showLivePrefix = isEdition || !isSandbox
+    // A sandbox refuses a live prefix: the field only shows there to clear one already stored.
+    const showLivePrefix = isSandbox ? !!adyenProvider?.livePrefix : true
 
     form.reset()
     if (adyenProvider) {
