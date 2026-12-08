@@ -71,8 +71,8 @@ export type BillingUsageLine = {
   unit: BillingUsageUnit | null
   units: string
   amount_cents: number
-  from_datetime: string
-  to_datetime: string
+  from_datetime: string | null
+  to_datetime: string | null
 }
 
 export type BillingCurrentUsage = {

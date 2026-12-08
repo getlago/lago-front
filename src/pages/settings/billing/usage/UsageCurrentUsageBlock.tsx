@@ -5,7 +5,6 @@ import { intlFormatNumber } from '~/core/formats/intlFormatNumber'
 import { deserializeAmount } from '~/core/serializers/serializeAmount'
 import { CurrencyEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
-import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
 import { formatBillingUsagePeriod, formatBillingUsageQuantity } from './formatBillingUsage'
 
@@ -34,7 +33,6 @@ type UsageLinesTableProps = {
 
 const UsageLinesTable = (props: UsageLinesTableProps): JSX.Element => {
   const { translate } = useInternationalization()
-  const { timezone } = useOrganizationInfos()
   const rows: UsageLineRow[] = props.lines.map((line, index) => ({
     ...line,
     id: `usage-line-${index}`,
@@ -60,9 +58,11 @@ const UsageLinesTable = (props: UsageLinesTableProps): JSX.Element => {
                 <Typography variant="bodyHl" color="grey700" noWrap>
                   {name}
                 </Typography>
-                <Typography variant="caption" color="grey600" noWrap>
-                  {formatBillingUsagePeriod(fromDatetime, toDatetime, timezone, translate)}
-                </Typography>
+                {!!fromDatetime && !!toDatetime && (
+                  <Typography variant="caption" color="grey600" noWrap>
+                    {formatBillingUsagePeriod(fromDatetime, toDatetime, translate)}
+                  </Typography>
+                )}
               </div>
             ),
           },
@@ -106,7 +106,6 @@ const UsageTotal = ({
   toDatetime: string | null
 }): JSX.Element => {
   const { translate } = useInternationalization()
-  const { timezone } = useOrganizationInfos()
 
   return (
     <div
@@ -119,7 +118,7 @@ const UsageTotal = ({
         </Typography>
         {!!fromDatetime && !!toDatetime && (
           <Typography variant="caption" color="grey600" noWrap>
-            {formatBillingUsagePeriod(fromDatetime, toDatetime, timezone, translate)}
+            {formatBillingUsagePeriod(fromDatetime, toDatetime, translate)}
           </Typography>
         )}
       </div>

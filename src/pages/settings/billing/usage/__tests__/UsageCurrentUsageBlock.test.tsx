@@ -66,7 +66,6 @@ describe('UsageCurrentUsageBlock', () => {
 
   beforeEach(() => {
     jest.resetAllMocks()
-    mockOrganizationInfos.timezone = undefined
   })
 
   describe('GIVEN usage lines', () => {
@@ -99,27 +98,38 @@ describe('UsageCurrentUsageBlock', () => {
     })
   })
 
+  // The billing customer's windows are UTC days: billing-accounts sets no timezone on it.
   describe('GIVEN an organization in Europe/Paris', () => {
-    it('THEN should show the periods in its calendar days', async () => {
-      const parisPeriod = {
-        from_datetime: '2026-11-30T23:00:00Z',
-        to_datetime: '2026-12-31T22:59:59Z',
-      }
+    afterEach(() => {
+      mockOrganizationInfos.timezone = undefined
+    })
 
+    it('THEN should show the UTC days of the periods, not its own', async () => {
       mockOrganizationInfos.timezone = TimezoneEnum.TzEuropeParis
-      mockGetBillingCurrentUsage.mockResolvedValue({
-        ...USAGE,
-        ...parisPeriod,
-        lines: [{ ...USAGE.lines[0], ...parisPeriod }],
-      })
+      mockGetBillingCurrentUsage.mockResolvedValue({ ...USAGE, lines: [USAGE.lines[0]] })
 
       render(<UsageCurrentUsageBlock />)
 
       expect(await screen.findByTestId(BILLING_USAGE_TOTAL_TEST_ID)).toHaveTextContent(
-        'From Dec 1, 2026 to Dec 31, 2026',
+        'From Nov 11, 2026 to Dec 10, 2026',
       )
       expect(screen.getByTestId(BILLING_USAGE_LINE_ROW_TEST_ID)).toHaveTextContent(
-        'SeatsFrom Dec 1, 2026 to Dec 31, 2026',
+        'SeatsFrom Nov 11, 2026 to Dec 10, 2026',
+      )
+    })
+  })
+
+  describe('GIVEN a usage line without a period', () => {
+    it('THEN should show the line without a period', async () => {
+      mockGetBillingCurrentUsage.mockResolvedValue({
+        ...USAGE,
+        lines: [{ ...USAGE.lines[0], from_datetime: null, to_datetime: null }],
+      })
+
+      render(<UsageCurrentUsageBlock />)
+
+      expect(await screen.findByTestId(BILLING_USAGE_LINE_ROW_TEST_ID)).toHaveTextContent(
+        /^Seats1\.00 unit/,
       )
     })
   })
