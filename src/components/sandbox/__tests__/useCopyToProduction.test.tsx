@@ -53,7 +53,6 @@ const TITLE_KEY = 'text_1795431906433rcppnbh5k88'
 const DESCRIPTION_KEY = 'text_1795431906433hmboas9jg4e'
 const ACTION_KEY = 'text_17957683665190k45li34638'
 const SUCCESS_KEY = 'text_1795431906433hn8hins2pus'
-const SUCCESS_WITH_LINK_KEY = 'text_1795768366519ycewco9f1qj'
 const ERROR_KEY = 'text_17954319064335ads00pkxh8'
 const NOT_FOUND_KEY = 'text_1795539325659cdyvy8085m1'
 const ALREADY_EXISTS_KEY = 'text_1795431906433xcd1rme3cdx'
@@ -169,12 +168,12 @@ describe('useCopyToProduction', () => {
         })
       })
 
-      it('GIVEN the user can open production THEN the confirmation links to it', async () => {
+      it('GIVEN the user can open production THEN the confirmation has no link', async () => {
         mockUseSandbox.mockReturnValue({ isSandbox: true, productionPath: '/acme/products' })
 
         await confirm()
 
-        expect(toastMessage()).toBe(`${SUCCESS_WITH_LINK_KEY}|storage|/acme/products`)
+        expect(toastMessage()).toBe(`${SUCCESS_KEY}|storage`)
       })
 
       it('GIVEN a second confirmation while the first runs THEN it copies once', async () => {

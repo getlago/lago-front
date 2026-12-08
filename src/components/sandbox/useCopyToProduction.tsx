@@ -32,7 +32,6 @@ const TITLE_TRANSLATION_KEY = 'text_1795431906433rcppnbh5k88'
 const DESCRIPTION_TRANSLATION_KEY = 'text_1795431906433hmboas9jg4e'
 const ACTION_TRANSLATION_KEY = 'text_17957683665190k45li34638'
 const SUCCESS_TRANSLATION_KEY = 'text_1795431906433hn8hins2pus'
-const SUCCESS_WITH_LINK_TRANSLATION_KEY = 'text_1795768366519ycewco9f1qj'
 const ERROR_TRANSLATION_KEY = 'text_17954319064335ads00pkxh8'
 const NOT_FOUND_TRANSLATION_KEY = 'text_1795539325659cdyvy8085m1'
 
@@ -43,7 +42,7 @@ type UseCopyToProduction = () => {
 
 export const useCopyToProduction: UseCopyToProduction = () => {
   const { translate } = useInternationalization()
-  const { isSandbox, productionPath } = useSandbox()
+  const { isSandbox } = useSandbox()
   const { hasPermissions } = usePermissions()
   const centralizedDialog = useCentralizedDialog()
   const client = useApolloClient()
@@ -68,9 +67,7 @@ export const useCopyToProduction: UseCopyToProduction = () => {
   const showSuccess = (code: string): void => {
     addToast({
       severity: 'success',
-      message: productionPath
-        ? translate(SUCCESS_WITH_LINK_TRANSLATION_KEY, { code, href: productionPath })
-        : translate(SUCCESS_TRANSLATION_KEY, { code }),
+      message: translate(SUCCESS_TRANSLATION_KEY, { code }),
     })
   }
 
