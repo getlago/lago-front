@@ -7,7 +7,6 @@ import { z } from 'zod'
 import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeningDialog'
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
-import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
 import { useDeleteStripeIntegrationDialog } from '~/components/settings/integrations/DeleteStripeIntegrationDialog'
 import {
   applySandboxCredentialsError,
@@ -31,6 +30,8 @@ import {
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
+
+import { IntegrationConnectionHeader } from './IntegrationConnectionHeader'
 
 gql`
   fragment AddStripeProviderDialog on StripeProvider {
@@ -188,6 +189,7 @@ export const useAddStripeDialog = () => {
 
       const { secretKey, sellerProfile, ...values } = value
       const rest = isStorefrontEnabled ? { ...values, sellerProfile } : values
+      const credentialInput = secretKey === (stripeProvider?.secretKey || '') ? {} : { secretKey }
 
       await applySandboxCredentialsError({
         formApi,
@@ -199,6 +201,7 @@ export const useAddStripeDialog = () => {
                 variables: {
                   input: {
                     ...rest,
+                    ...credentialInput,
                     id: stripeProvider?.id || '',
                   },
                 },
@@ -254,25 +257,15 @@ export const useAddStripeDialog = () => {
         ),
         children: (
           <div className="flex flex-col gap-6 p-8">
-            <NameAndCodeGroup
+            <IntegrationConnectionHeader
               form={form}
               fields={{ name: 'name', code: 'code' }}
-              disableAutoGenerateCode={isEdition}
-              nameProps={{
-                label: translate('text_6584550dc4cec7adf861504d'),
-                placeholder: translate('text_6584550dc4cec7adf861504f'),
-              }}
-              codeProps={{
-                label: translate('text_6584550dc4cec7adf8615051'),
-                placeholder: translate('text_6584550dc4cec7adf8615053'),
-              }}
+              isEdition={isEdition}
             />
 
             <form.AppField name="secretKey">
               {(field) => (
                 <field.TextInputField
-                  disabled={isEdition}
-                  description={isEdition ? translate('text_637f813d31381b1ed90ab30e') : undefined}
                   label={translate('text_62b1edddbf5f461ab9712748')}
                   placeholder={translate('text_62b1edddbf5f461ab9712756')}
                 />

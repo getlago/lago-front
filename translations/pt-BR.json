@@ -1230,7 +1230,6 @@
   "text_66b4f00bd67ccc185ea75c70": "Uma solicitação de pagamento foi enviada {{relativeDay}} às {{time}}",
   "text_66b9e095a7dc6c6d3dabeed4": "Pagamento solicitado com sucesso",
   "text_637f813d31381b1ed90ab315": "Token de API",
-  "text_637f813d31381b1ed90ab30e": "Esta chave secreta de API é usada para conectar o Stripe ao Lago, edite-a para fazer uma nova conexão",
   "text_637f813d31381b1ed90ab2f6": "Chaves de API e ID",
   "text_637f813d31381b1ed90ab300": "Encontre e gerencie todas as chaves e IDs para conectar o Lago.",
   "text_637f813d31381b1ed90ab30a": "Copiar chave",
