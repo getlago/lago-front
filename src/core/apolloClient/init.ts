@@ -2,7 +2,7 @@ import { ApolloClient, ApolloLink, Operation, split } from '@apollo/client'
 import { onError } from '@apollo/client/link/error'
 import { RetryLink } from '@apollo/client/link/retry'
 import { getMainDefinition } from '@apollo/client/utilities'
-import { captureException, captureMessage } from '@sentry/react'
+import { captureException } from '@sentry/react'
 import ApolloLinkTimeout from 'apollo-link-timeout'
 import { createUploadLink } from 'apollo-upload-client'
 
@@ -11,7 +11,6 @@ import {
   addToast,
   AUTH_TOKEN_LS_KEY,
   envGlobalVar,
-  getCurrentOrganizationId,
   updateAuthTokenVar,
 } from '~/core/apolloClient/reactiveVars'
 import { buildWebSocketUrl } from '~/core/apolloClient/websocketUrl'
@@ -25,21 +24,17 @@ import { cache } from './cache'
 import { setupCachePersistor } from './cachePersistor'
 import { omitDeep } from './cacheUtils'
 import {
+  AUTH_ERRORS,
   buildGraphQLErrorFingerprint,
+  ERROR_LINK_SILENCED_CODES,
   getGraphQLErrorCode,
   isSilencedGQLError,
   redactSensitiveVariables,
 } from './errorUtils'
 import { resolvers, typeDefs } from './graphqlResolvers'
-
-const AUTH_ERRORS = [
-  LagoApiError.ExpiredJwtToken,
-  LagoApiError.TokenEncodingError,
-  LagoApiError.Unauthorized,
-]
+import { attemptCountLink, slowQueryLink } from './slowQueryLink'
 
 const TIMEOUT = 300000 // 5 minutes timeout
-const SLOW_QUERY_THRESHOLD_MS = 8000 // threshold for considering a query as "slow" and logging it in Sentry
 
 const { apiUrl, appVersion } = envGlobalVar()
 
@@ -102,51 +97,6 @@ export const initializeApolloClient = async () => {
     return forward(operation)
   })
 
-  // Sits before retryLink in the chain, so durationMs is the total wall-clock
-  // time the user waited — retries included. Intentional: a query that took 7s
-  // because of 2 retries is still bad UX, even if each attempt was "fast".
-  const slowQueryLink = new ApolloLink((operation, forward) => {
-    const definition = getMainDefinition(operation.query)
-    const operationType =
-      definition.kind === 'OperationDefinition' ? definition.operation : 'unknown'
-
-    // Subscriptions are long-lived WebSocket streams — duration is not meaningful.
-    if (operationType === 'subscription') return forward(operation)
-
-    const { disableSlowQueryTracking = false } = operation.getContext()
-
-    if (disableSlowQueryTracking) return forward(operation)
-
-    const startTime = performance.now()
-
-    return forward(operation).map((response) => {
-      const durationMs = performance.now() - startTime
-
-      if (durationMs > SLOW_QUERY_THRESHOLD_MS) {
-        captureMessage(
-          `Slow GraphQL operation: ${operation.operationName || 'unknown'} (${(durationMs / 1000).toFixed(2)}s)`,
-          {
-            level: 'warning',
-            tags: {
-              slowQuery: true,
-              operation: operationType,
-              operationName: operation.operationName || 'unknown',
-              organizationId: getCurrentOrganizationId() || 'unknown',
-            },
-            extra: {
-              durationMs: Math.round(durationMs),
-              thresholdMs: SLOW_QUERY_THRESHOLD_MS,
-              variables: redactSensitiveVariables(operation.variables),
-            },
-            fingerprint: ['slow-graphql', operation.operationName || 'unknown'],
-          },
-        )
-      }
-
-      return response
-    })
-  })
-
   const timeoutLink = new ApolloLinkTimeout(TIMEOUT)
 
   const retryLink = new RetryLink({
@@ -191,7 +141,7 @@ export const initializeApolloClient = async () => {
     } = operation.getContext()
 
     // Silent auth and permissions related errors by default
-    silentErrorCodes.push(...AUTH_ERRORS, LagoApiError.Forbidden, LagoApiError.OrganizationInactive)
+    const silencedCodes = [...silentErrorCodes, ...AUTH_ERRORS, ...ERROR_LINK_SILENCED_CODES]
 
     // Get operation type (query/mutation/subscription) for better grouping in Sentry
     const definition = getMainDefinition(operation.query)
@@ -221,7 +171,7 @@ export const initializeApolloClient = async () => {
           !silentError &&
           !isSilencedGQLError({
             extensions,
-            silentErrorCodes,
+            silentErrorCodes: silencedCodes,
             silentErrorDetails,
             silentErrorDetailsAllMatch,
           }) &&
@@ -303,6 +253,7 @@ export const initializeApolloClient = async () => {
     cleanupLink,
     slowQueryLink,
     retryLink,
+    attemptCountLink,
     timeoutLink,
     errorLink,
     splitLink,

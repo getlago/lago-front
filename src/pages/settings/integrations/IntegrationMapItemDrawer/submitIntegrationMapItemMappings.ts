@@ -1,3 +1,5 @@
+import { GraphQLFormattedError } from 'graphql'
+
 import {
   CreateUpdateDeleteFunctions,
   CreateUpdateDeleteSuccessAnswer,
@@ -24,8 +26,10 @@ export const submitIntegrationMapItemMappings = async <Entry>({
 }: SubmitIntegrationMapItemMappingsArgs<Entry>): Promise<{
   success: boolean
   itemMappings: ItemMappingPerBillingEntity
+  errorsPerBillingEntity: Record<string, readonly GraphQLFormattedError[]>
 }> => {
   const itemMappingsAfterSave = { ...drawerData?.itemMappings }
+  const errorsPerBillingEntity: Record<string, readonly GraphQLFormattedError[]> = {}
 
   const promises = (drawerData?.billingEntities || []).map(
     async (billingEntity): Promise<CreateUpdateDeleteSuccessAnswer> => {
@@ -67,6 +71,10 @@ export const submitIntegrationMapItemMappings = async <Entry>({
         itemMappingsAfterSave[billingEntityKey] = answer.appliedMapping
       }
 
+      if (!answer.success && 'errors' in answer) {
+        errorsPerBillingEntity[billingEntityKey] = answer.errors
+      }
+
       return answer
     },
   )
@@ -76,5 +84,6 @@ export const submitIntegrationMapItemMappings = async <Entry>({
   return {
     success: answers.every((answer) => answer.success),
     itemMappings: itemMappingsAfterSave,
+    errorsPerBillingEntity,
   }
 }

@@ -69,6 +69,7 @@ import {
   LagoApiError,
   NetsuiteIntegration,
   NetsuiteIntegrationInfosForInvoiceOverviewFragmentDoc,
+  QuickbooksIntegrationInfosForInvoiceOverviewFragmentDoc,
   SalesforceIntegration,
   SalesforceIntegrationInfosForInvoiceOverviewFragmentDoc,
   useGetInvoiceCustomerQuery,
@@ -169,6 +170,12 @@ gql`
       id
       integrationId
     }
+    integrationCustomers {
+      ... on QuickbooksCustomer {
+        id
+        integrationId
+      }
+    }
     hubspotCustomer {
       id
       integrationId
@@ -242,6 +249,12 @@ gql`
           ...NetsuiteIntegrationInfosForInvoiceOverview
         }
 
+        ... on QuickbooksIntegration {
+          __typename
+          id
+          ...QuickbooksIntegrationInfosForInvoiceOverview
+        }
+
         ... on HubspotIntegration {
           __typename
           id
@@ -311,6 +324,7 @@ gql`
   ${InvoiceForUpdateInvoicePaymentStatusFragmentDoc}
   ${InvoiceForDeleteInvoiceFragmentDoc}
   ${NetsuiteIntegrationInfosForInvoiceOverviewFragmentDoc}
+  ${QuickbooksIntegrationInfosForInvoiceOverviewFragmentDoc}
   ${HubspotIntegrationInfosForInvoiceOverviewFragmentDoc}
   ${SalesforceIntegrationInfosForInvoiceOverviewFragmentDoc}
   ${AvalaraIntegrationInfosForInvoiceOverviewFragmentDoc}
@@ -502,6 +516,23 @@ const CustomerInvoiceDetails = () => {
       },
     })
 
+  // The invoice's external id comes from one accounting connection without saying which, so a
+  // QuickBooks link is only built when QuickBooks is the customer's only accounting connection.
+  const hasOtherAccountingConnection = !!customer?.netsuiteCustomer || !!customer?.xeroCustomer
+  const quickbooksLink = customer?.integrationCustomers?.find((link) => 'integrationId' in link)
+  const quickbooksIntegrationId =
+    !hasOtherAccountingConnection && quickbooksLink && 'integrationId' in quickbooksLink
+      ? quickbooksLink.integrationId
+      : undefined
+
+  // A customer linked to QuickBooks and another accounting provider keeps that provider's label.
+  const getAccountingSyncKey = (netsuiteKey: string, quickbooksKey: string, xeroKey: string) => {
+    if (customer?.netsuiteCustomer) return netsuiteKey
+    if (quickbooksIntegrationId) return quickbooksKey
+
+    return xeroKey
+  }
+
   const [syncIntegrationInvoice, { loading: loadingSyncIntegrationInvoice }] =
     useSyncIntegrationInvoiceMutation({
       variables: { input: { invoiceId: invoiceId || '' } },
@@ -509,9 +540,11 @@ const CustomerInvoiceDetails = () => {
         if (syncIntegrationInvoiceResult?.invoiceId) {
           addToast({
             severity: 'success',
-            translateKey: !!customer?.netsuiteCustomer
-              ? 'text_6655a88569eed300ee8c4d44'
-              : 'text_17268445285571pwim3q27vl',
+            translateKey: getAccountingSyncKey(
+              'text_6655a88569eed300ee8c4d44',
+              'text_1796287323273zkj6fm2njps',
+              'text_17268445285571pwim3q27vl',
+            ),
           })
         }
       },
@@ -550,6 +583,7 @@ const CustomerInvoiceDetails = () => {
     variables: { limit: 1000 },
     skip:
       !customer?.netsuiteCustomer?.integrationId &&
+      !quickbooksIntegrationId &&
       !customer?.xeroCustomer?.integrationId &&
       !customer?.hubspotCustomer?.integrationId &&
       !customer?.salesforceCustomer?.integrationId &&
@@ -575,6 +609,12 @@ const CustomerInvoiceDetails = () => {
   const connectedNetsuiteIntegration = allNetsuiteIntegrations?.find(
     (integration) => integration?.id === customer?.netsuiteCustomer?.integrationId,
   ) as NetsuiteIntegration
+
+  const connectedQuickbooksIntegration = integrationsData?.integrations?.collection.find(
+    (integration) =>
+      integration.__typename === 'QuickbooksIntegration' &&
+      integration.id === quickbooksIntegrationId,
+  )
 
   const connectedHubspotIntegration = allHubspotIntegrations?.find(
     (integration) => integration?.id === customer?.hubspotCustomer?.integrationId,
@@ -675,6 +715,11 @@ const CustomerInvoiceDetails = () => {
             retryInvoice={retryInvoice}
             retryTaxProviderVoiding={retryTaxProviderVoiding}
             connectedNetsuiteIntegration={connectedNetsuiteIntegration}
+            connectedQuickbooksIntegration={
+              connectedQuickbooksIntegration?.__typename === 'QuickbooksIntegration'
+                ? connectedQuickbooksIntegration
+                : undefined
+            }
             connectedHubspotIntegration={connectedHubspotIntegration}
             connectedSalesforceIntegration={connectedSalesforceIntegration}
             connectedAvalaraIntegration={connectedAvalaraIntegration}
@@ -796,6 +841,7 @@ const CustomerInvoiceDetails = () => {
     retryInvoice,
     retryTaxProviderVoiding,
     connectedNetsuiteIntegration,
+    connectedQuickbooksIntegration,
     connectedHubspotIntegration,
     connectedSalesforceIntegration,
     connectedAvalaraIntegration,
@@ -1009,9 +1055,11 @@ const CustomerInvoiceDetails = () => {
         },
         {
           label: translate(
-            customer?.netsuiteCustomer
-              ? 'text_6650b36fc702a4014c8788fd'
-              : 'text_6690ef918777230093114d90',
+            getAccountingSyncKey(
+              'text_6650b36fc702a4014c8788fd',
+              'text_1796287323273s3q10ggybad',
+              'text_6690ef918777230093114d90',
+            ),
           ),
           hidden: !authorizations.canSyncAccountingIntegration,
           disabled: loadingSyncIntegrationInvoice,
@@ -1139,6 +1187,7 @@ const CustomerInvoiceDetails = () => {
           loadingSyncHubspotIntegrationInvoice,
           loadingSyncSalesforceIntegrationInvoice,
           connectedNetsuiteIntegration,
+          connectedQuickbooksIntegration,
           connectedHubspotIntegration,
           connectedSalesforceIntegration,
           connectedAvalaraIntegration,

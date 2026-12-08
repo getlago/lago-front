@@ -25,6 +25,7 @@ import {
   buildAvalaraObjectId,
   buildHubspotInvoiceUrl,
   buildNetsuiteInvoiceUrl,
+  buildQuickbooksInvoiceUrl,
   buildSalesforceUrl,
   buildXeroInvoiceUrl,
 } from '~/core/constants/externalUrls'
@@ -48,6 +49,7 @@ import {
   InvoiceStatusTypeEnum,
   LagoApiError,
   NetsuiteIntegrationInfosForInvoiceOverviewFragment,
+  QuickbooksIntegrationInfosForInvoiceOverviewFragment,
   RefreshInvoiceMutationFn,
   RetryInvoiceMutationFn,
   RetryTaxProviderVoidingMutationFn,
@@ -179,6 +181,11 @@ gql`
     name
   }
 
+  fragment QuickbooksIntegrationInfosForInvoiceOverview on QuickbooksIntegration {
+    id
+    sandbox
+  }
+
   fragment HubspotIntegrationInfosForInvoiceOverview on HubspotIntegration {
     id
     portalId
@@ -221,6 +228,7 @@ interface InvoiceOverviewProps {
   retryInvoice: RetryInvoiceMutationFn
   retryTaxProviderVoiding: RetryTaxProviderVoidingMutationFn
   connectedNetsuiteIntegration: NetsuiteIntegrationInfosForInvoiceOverviewFragment | undefined
+  connectedQuickbooksIntegration: QuickbooksIntegrationInfosForInvoiceOverviewFragment | undefined
   connectedHubspotIntegration: HubspotIntegrationInfosForInvoiceOverviewFragment | undefined
   connectedSalesforceIntegration: SalesforceIntegrationInfosForInvoiceOverviewFragment | undefined
   connectedAvalaraIntegration: AvalaraIntegrationInfosForInvoiceOverviewFragment | undefined
@@ -389,6 +397,7 @@ const InvoiceOverview = memo(
     retryInvoice,
     retryTaxProviderVoiding,
     connectedNetsuiteIntegration,
+    connectedQuickbooksIntegration,
     connectedHubspotIntegration,
     connectedSalesforceIntegration,
     connectedAvalaraIntegration,
@@ -430,6 +439,9 @@ const InvoiceOverview = memo(
 
     const showNetsuiteSection =
       !!connectedNetsuiteIntegration?.accountId && !!invoice?.externalIntegrationId
+
+    const showQuickbooksSection =
+      !!connectedQuickbooksIntegration && !!invoice?.externalIntegrationId
 
     // `taxProviderVoidable` is tax-provider-agnostic, so each re-sync row must be scoped to the
     // tax provider the customer is actually connected to.
@@ -477,6 +489,7 @@ const InvoiceOverview = memo(
     const showExternalAppsSection =
       showAvalaraSection ||
       showXeroSection ||
+      showQuickbooksSection ||
       showNetsuiteSection ||
       showAnrokSection ||
       showHubspotSection ||
@@ -767,6 +780,32 @@ const InvoiceOverview = memo(
                           target="_blank"
                           rel="noopener noreferrer"
                           to={buildXeroInvoiceUrl(invoice?.externalIntegrationId)}
+                        >
+                          <Typography
+                            className="flex items-center gap-1"
+                            variant="body"
+                            color="info600"
+                          >
+                            {invoice?.externalIntegrationId} <Icon name="outside" />
+                          </Typography>
+                        </InlineLink>
+                      </InfoLine>
+                    </div>
+                  )}
+
+                  {showQuickbooksSection && (
+                    <div>
+                      <InfoLine>
+                        <Typography variant="caption" color="grey600" noWrap>
+                          {translate('text_1796231282142p4b1gofpc2u')}
+                        </Typography>
+                        <InlineLink
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          to={buildQuickbooksInvoiceUrl(
+                            invoice?.externalIntegrationId,
+                            connectedQuickbooksIntegration?.sandbox,
+                          )}
                         >
                           <Typography
                             className="flex items-center gap-1"

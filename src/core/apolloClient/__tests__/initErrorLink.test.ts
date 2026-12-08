@@ -152,6 +152,15 @@ describe('initializeApolloClient error link', () => {
         expect(addToast).not.toHaveBeenCalled()
         expect(captureException).not.toHaveBeenCalled()
       })
+
+      // Callers pass module constants here and read them back after the error.
+      it('THEN should leave the operation array unchanged', () => {
+        const silentErrorCodes = [LagoApiError.SandboxManagedByProduction]
+
+        triggerGraphQLError(LagoApiError.Forbidden, { silentErrorCodes })
+
+        expect(silentErrorCodes).toEqual([LagoApiError.SandboxManagedByProduction])
+      })
     })
   })
 

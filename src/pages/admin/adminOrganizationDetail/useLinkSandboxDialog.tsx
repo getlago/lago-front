@@ -10,7 +10,13 @@ import { ReasonModalProps } from '~/components/admin/ReasonModal'
 import { dialogFormProps } from '~/components/dialogs/dialogFormProps'
 import { useFormDialog } from '~/components/dialogs/FormDialog'
 import { DialogResult } from '~/components/dialogs/types'
-import { addToast, getGraphQLErrorCode, hasDefinedGQLError } from '~/core/apolloClient'
+import {
+  addToast,
+  AUTH_ERRORS,
+  ERROR_LINK_SILENCED_CODES,
+  getGraphQLErrorCode,
+  hasDefinedGQLError,
+} from '~/core/apolloClient'
 import {
   LagoApiError,
   useAdminLinkSandboxOrganizationMutation,
@@ -89,6 +95,7 @@ type LinkRefusalCode =
   | LagoApiError.SandboxHasSsoIntegration
   | LagoApiError.SandboxHasExtraPremiumIntegrations
   | LagoApiError.SandboxHasExtraFeatureFlags
+  | LagoApiError.SandboxHasMainnetX402Connection
   | LagoApiError.SandboxHasStricterAuthentication
   | LagoApiError.SandboxHasPendingInvites
   | LagoApiError.SandboxHasOtherMembers
@@ -114,6 +121,8 @@ const LINK_REFUSAL_MESSAGES: Record<LinkRefusalCode, string> = {
     'This organization has premium integrations the production organization lacks. Linking would remove them: align them first.',
   [LagoApiError.SandboxHasExtraFeatureFlags]:
     'This organization has feature flags the production organization lacks. Linking would remove them: align them first.',
+  [LagoApiError.SandboxHasMainnetX402Connection]:
+    'This organization has an x402 connection on mainnet, and a sandbox runs x402 on testnet only. Delete that connection first.',
   [LagoApiError.SandboxHasStricterAuthentication]:
     'The production organization allows login methods this organization refuses. Align its login methods first.',
   [LagoApiError.SandboxHasPendingInvites]:
@@ -136,6 +145,12 @@ const LINK_SILENT_ERROR_CODES: LagoApiError[] = [
   ...Object.values(LagoApiError).filter(isLinkRefusalCode),
   LagoApiError.NotFound,
   LagoApiError.UnprocessableEntity,
+]
+
+const SILENCED_LINK_ERROR_CODES: LagoApiError[] = [
+  ...LINK_SILENT_ERROR_CODES,
+  ...AUTH_ERRORS,
+  ...ERROR_LINK_SILENCED_CODES,
 ]
 
 const GENERIC_LINK_ERROR_MESSAGE = 'Failed to link the organizations. Please try again.'
@@ -162,7 +177,7 @@ const getLinkErrorMessage = (errors: readonly GraphQLFormattedError[]): string |
   if (isLinkRefusalCode(code)) return LINK_REFUSAL_MESSAGES[code]
 
   // Unsilenced codes already get the global error toast
-  if (!LINK_SILENT_ERROR_CODES.some((silentCode) => silentCode === code)) return null
+  if (!SILENCED_LINK_ERROR_CODES.some((silentCode) => silentCode === code)) return null
 
   return GENERIC_LINK_ERROR_MESSAGE
 }

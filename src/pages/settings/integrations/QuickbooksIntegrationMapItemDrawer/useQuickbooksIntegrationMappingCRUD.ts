@@ -74,6 +74,9 @@ gql`
   }
 `
 
+// The drawer shows these on the tax code field instead of the generic error toast.
+export const QUICKBOOKS_TAX_CODE_ERROR_DETAILS = ['tax_code_not_found', 'tax_rate_must_be_zero']
+
 const MAPPING_CACHE_FRAGMENT = gql`
   fragment QuickbooksMappingCacheFields on Mapping {
     id
@@ -96,6 +99,7 @@ export const useQuickbooksIntegrationMappingCRUD = (
 
   // Mapping Creation
   const [createCollectionMapping] = useCreateQuickbooksIntegrationCollectionMappingMutation({
+    context: { silentErrorDetails: QUICKBOOKS_TAX_CODE_ERROR_DETAILS },
     refetchQueries: ['getQuickbooksIntegrationCollectionMappings'],
   })
   const [createMapping] = useCreateQuickbooksIntegrationMappingMutation(
@@ -136,6 +140,7 @@ export const useQuickbooksIntegrationMappingCRUD = (
 
   // Mapping edition
   const [updateCollectionMapping] = useUpdateQuickbooksIntegrationCollectionMappingMutation({
+    context: { silentErrorDetails: QUICKBOOKS_TAX_CODE_ERROR_DETAILS },
     refetchQueries: ['getQuickbooksIntegrationCollectionMappings'],
   })
   const [updateMapping] = useUpdateQuickbooksIntegrationMappingMutation(

@@ -15,7 +15,7 @@ describe('useContractPermissionsActions', () => {
     mockHasPermissions.mockReturnValue(true)
   })
 
-  it.each([ContractStatusEnum.Active, ContractStatusEnum.Pending])(
+  it.each([ContractStatusEnum.Active, ContractStatusEnum.Pending, ContractStatusEnum.Draft])(
     'allows terminating a %s contract',
     (status) => {
       const { result } = renderHook(() => useContractPermissionsActions())
@@ -44,7 +44,7 @@ describe('useContractPermissionsActions', () => {
     expect(mockHasPermissions).toHaveBeenCalledWith(['contractsTerminate'])
   })
 
-  it.each([ContractStatusEnum.Active, ContractStatusEnum.Pending])(
+  it.each([ContractStatusEnum.Active, ContractStatusEnum.Pending, ContractStatusEnum.Draft])(
     'allows editing a %s contract with contractsUpdate',
     (status) => {
       const { result } = renderHook(() => useContractPermissionsActions())

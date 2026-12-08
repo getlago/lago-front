@@ -1,6 +1,7 @@
 import { ReactNode } from 'react'
 
 import { ButtonVariant } from '~/components/designSystem/Button'
+import { DropdownActionButtonItem } from '~/components/designSystem/DropdownActionButton'
 import { IconName } from '~/components/designSystem/Icon'
 import { StatusProps, StatusType } from '~/components/designSystem/Status'
 
@@ -34,17 +35,7 @@ export interface MainHeaderDropdownAction {
   dataTest?: string
 }
 
-export interface MainHeaderDropdownItem {
-  label: string
-  onClick: (closePopper: () => void) => void | Promise<void>
-  disabled?: boolean
-  hidden?: boolean
-  danger?: boolean
-  dataTest?: string
-  startIcon?: IconName
-  endIcon?: IconName
-  tooltip?: string
-}
+export type MainHeaderDropdownItem = DropdownActionButtonItem
 
 /** Grey/inline button that performs an action in the current view */
 export interface MainHeaderInPageAction {

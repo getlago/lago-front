@@ -37,7 +37,7 @@ export const toContractAppliedRateCardDetailsData = (
     parent: {
       id: contract.id,
       name: contract.name || contract.plan?.name || contract.externalId,
-      isLocked: contract.status !== ContractStatusEnum.Pending,
+      isLocked: ![ContractStatusEnum.Pending, ContractStatusEnum.Draft].includes(contract.status),
     },
     appliedRateCard,
   }

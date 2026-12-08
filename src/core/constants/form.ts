@@ -16,6 +16,7 @@ import {
 export enum FORM_ERRORS_ENUM {
   existingCode = 'existingCode',
   invalidGroupValue = 'invalidGroupValue',
+  unavailableInSandbox = 'unavailableInSandbox',
 }
 export const dateErrorCodes = {
   wrongFormat: 'wrongFormat',

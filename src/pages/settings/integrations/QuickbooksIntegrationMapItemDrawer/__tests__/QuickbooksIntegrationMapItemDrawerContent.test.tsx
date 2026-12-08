@@ -16,8 +16,10 @@ import { quickbooksMappingDefaultValues } from '../validationSchema'
 const mockRenderedOptions = jest.fn()
 
 // Identity translate so the field label is asserted by its message key.
+const mockTranslate = (key: string) => key
+
 jest.mock('~/hooks/core/useInternationalization', () => ({
-  useInternationalization: () => ({ translate: (key: string) => key }),
+  useInternationalization: () => ({ translate: mockTranslate }),
 }))
 
 // The real ComboBox virtualizes its options (0px in jsdom) and two open dropdowns probe flakily,
@@ -69,6 +71,7 @@ const toApiItem = (item: typeof ITEM_A) => ({
   externalName: item.externalName,
   externalAccountCode: null,
   itemType: 'standard',
+  taxRate: null,
 })
 
 const buildResponse = (items: Array<Record<string, unknown>>) => ({

@@ -28,6 +28,7 @@ import {
 } from '~/core/router'
 import { deserializeAmount } from '~/core/serializers/serializeAmount'
 import { copyToClipboard } from '~/core/utils/copyToClipboard'
+import { getQuickbooksOnlyIntegrationId } from '~/core/utils/integrations'
 import {
   BillingEntityEmailSettingsEnum,
   CurrencyEnum,
@@ -38,6 +39,7 @@ import {
   useSyncIntegrationCreditNoteMutation,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useCanDownloadEinvoiceXml } from '~/hooks/useCanDownloadEinvoiceXml'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { useNotFoundRedirect } from '~/hooks/useNotFoundRedirect'
 import { usePermissions } from '~/hooks/usePermissions'
@@ -101,12 +103,17 @@ gql`
   ${CustomerForCreditNoteDetailsExternalSyncFragmentDoc}
 `
 
+export const CREDIT_NOTE_DETAILS_DOWNLOAD_ITEM_TEST_ID = 'credit-note-details-download'
+export const CREDIT_NOTE_DETAILS_DOWNLOAD_PDF_ITEM_TEST_ID = 'credit-note-details-download-pdf'
+export const CREDIT_NOTE_DETAILS_DOWNLOAD_XML_ITEM_TEST_ID = 'credit-note-details-download-xml'
+
 const CreditNoteDetails = () => {
   const { translate } = useInternationalization()
   const { hasPermissions } = usePermissions()
   const { customerId, invoiceId, creditNoteId } = useParams()
   const { openVoidCreditNoteDialog } = useVoidCreditNoteDialog()
   const { isPremium } = useCurrentUser()
+  const canDownloadEinvoiceXml = useCanDownloadEinvoiceXml()
   const activeTabContent = useMainHeaderTabContent()
 
   const {
@@ -131,6 +138,16 @@ const CreditNoteDetails = () => {
 
   const { showResendEmailDialog } = useResendEmailDialog()
 
+  const quickbooksIntegrationId = getQuickbooksOnlyIntegrationId(data?.creditNote?.customer)
+
+  // A customer linked to QuickBooks and another accounting provider keeps that provider's label.
+  const getAccountingSyncKey = (netsuiteKey: string, quickbooksKey: string, xeroKey: string) => {
+    if (data?.creditNote?.customer.netsuiteCustomer) return netsuiteKey
+    if (quickbooksIntegrationId) return quickbooksKey
+
+    return xeroKey
+  }
+
   const [syncIntegrationCreditNote, { loading: loadingSyncIntegrationCreditNote }] =
     useSyncIntegrationCreditNoteMutation({
       variables: { input: { creditNoteId: creditNoteId || '' } },
@@ -138,9 +155,11 @@ const CreditNoteDetails = () => {
         if (syncIntegrationCreditNoteResult?.creditNoteId) {
           addToast({
             severity: 'success',
-            translateKey: data?.creditNote?.customer.netsuiteCustomer
-              ? 'text_6655a88569eed300ee8c4d44'
-              : 'text_17268445285571pwim3q27vl',
+            translateKey: getAccountingSyncKey(
+              'text_6655a88569eed300ee8c4d44',
+              'text_1796316868189vdudsh9mp53',
+              'text_17268445285571pwim3q27vl',
+            ),
           })
         }
       },
@@ -173,6 +192,7 @@ const CreditNoteDetails = () => {
     netsuite:
       !!creditNote?.customer.netsuiteCustomer?.integrationId && creditNote?.externalIntegrationId,
     xero: !!creditNote?.customer.xeroCustomer?.integrationId && creditNote?.externalIntegrationId,
+    quickbooks: !!quickbooksIntegrationId && creditNote?.externalIntegrationId,
     anrok:
       !!creditNote?.customer.anrokCustomer?.integrationId &&
       (!!creditNote?.taxProviderId || !!creditNote?.taxProviderSyncable),
@@ -198,9 +218,10 @@ const CreditNoteDetails = () => {
     }
   }, [creditNote, hasPermissions])
 
-  const canDownloadXmlFile = useMemo(() => {
-    return creditNote?.billingEntity.einvoicing || !!creditNote?.xmlUrl
-  }, [creditNote])
+  const canDownloadXmlFile = canDownloadEinvoiceXml({
+    einvoicing: creditNote?.billingEntity.einvoicing,
+    xmlUrl: creditNote?.xmlUrl,
+  })
 
   const resendEmail = () => {
     showResendEmailDialog({
@@ -234,6 +255,7 @@ const CreditNoteDetails = () => {
         },
         {
           label: translate('text_637655cb50f04bf1c8379cea'),
+          dataTest: CREDIT_NOTE_DETAILS_DOWNLOAD_ITEM_TEST_ID,
           hidden: !actions.canDownload || !!canDownloadXmlFile,
           disabled: !!loadingCreditNoteDownload,
           onClick: async (closePopper) => {
@@ -245,6 +267,7 @@ const CreditNoteDetails = () => {
         },
         {
           label: translate('text_17604478530211cbzl70dt83'),
+          dataTest: CREDIT_NOTE_DETAILS_DOWNLOAD_PDF_ITEM_TEST_ID,
           hidden: !actions.canDownload || !canDownloadXmlFile,
           disabled: !!loadingCreditNoteDownload,
           onClick: async (closePopper) => {
@@ -256,6 +279,7 @@ const CreditNoteDetails = () => {
         },
         {
           label: translate('text_1760447853022mkp6gwgqukb'),
+          dataTest: CREDIT_NOTE_DETAILS_DOWNLOAD_XML_ITEM_TEST_ID,
           hidden: !canDownloadXmlFile,
           disabled: !!loadingCreditNoteXmlDownload,
           onClick: async (closePopper) => {
@@ -289,9 +313,11 @@ const CreditNoteDetails = () => {
         },
         {
           label: translate(
-            creditNote?.customer.netsuiteCustomer
-              ? 'text_665d742ee9853200e3a6be7f'
-              : 'text_66911d4b4b3c3e005c62ab49',
+            getAccountingSyncKey(
+              'text_665d742ee9853200e3a6be7f',
+              'text_1796316868189vaijkrb3rnv',
+              'text_66911d4b4b3c3e005c62ab49',
+            ),
           ),
           hidden: !actions.canSync,
           disabled: loadingSyncIntegrationCreditNote,

@@ -1,4 +1,5 @@
 import { StatusType } from '~/components/designSystem/Status'
+import { IntegrationTypeEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import {
   getMappingInfos,
@@ -8,6 +9,11 @@ import {
 
 import { isNetsuiteIntegrationAdditionalItemsListFragment } from './isNetsuiteIntegrationAdditionalItemsListFragment'
 import { IntegrationItemData } from './types'
+
+const TAX_CODE_ERROR_LABEL_KEYS: Record<string, string> = {
+  tax_code_not_found: 'text_1796058854764sum57ccqhri',
+  tax_rate_must_be_zero: 'text_1796058854764rfvxk0w5n55',
+}
 
 export const useGetStatusDetails = () => {
   const { translate } = useInternationalization()
@@ -47,6 +53,25 @@ export const useGetStatusDetails = () => {
 
       // No default mapping
       return { type: StatusType.warning, label: translate('text_6630e3210c13c500cd398e9a') }
+    }
+
+    // QuickBooks re-checks a saved tax code against the last sync: it may have gained a rate or
+    // been removed since, and invoices then fail to sync until the mapping is fixed.
+    const taxCodeErrorKey =
+      provider === IntegrationTypeEnum.Quickbooks &&
+      !!itemMapping &&
+      'taxCodeError' in itemMapping &&
+      typeof itemMapping.taxCodeError === 'string'
+        ? TAX_CODE_ERROR_LABEL_KEYS[itemMapping.taxCodeError]
+        : undefined
+
+    if (taxCodeErrorKey) {
+      return {
+        type: StatusType.warning,
+        label: translate(taxCodeErrorKey, {
+          taxCodeName: mappingInfos.name || mappingInfos.id,
+        }),
+      }
     }
 
     if (!!mappingInfos && !mappingInfos.name) {

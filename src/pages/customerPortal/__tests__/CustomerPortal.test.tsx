@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react'
 
+import { OrganizationEnvironmentEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
 import CustomerPortal, {
@@ -81,6 +82,7 @@ const setupDefaultMocks = () => {
         name: 'Test Org',
         logoUrl: null,
         premiumIntegrations: [],
+        environment: OrganizationEnvironmentEnum.Production,
       },
     },
     loading: false,
@@ -193,6 +195,86 @@ describe('CustomerPortal', () => {
         render(<CustomerPortal />)
 
         expect(screen.getByTestId(CUSTOMER_PORTAL_CONTENT_STATE_TEST_ID)).toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN the portal organization environment', () => {
+    const mockPortalData = ({
+      environment,
+      loading,
+    }: {
+      environment: OrganizationEnvironmentEnum
+      loading: boolean
+    }) => {
+      mockUseCustomerPortalData.mockReturnValue({
+        data: {
+          customerPortalOrganization: {
+            id: 'org-1',
+            name: 'Test Org',
+            logoUrl: null,
+            premiumIntegrations: [],
+            environment,
+          },
+        },
+        loading,
+        error: undefined,
+      })
+    }
+
+    describe('WHEN the organization is a sandbox', () => {
+      it('THEN should render the test-mode banner above the page content', () => {
+        mockPortalData({ environment: OrganizationEnvironmentEnum.Sandbox, loading: false })
+
+        render(<CustomerPortal />)
+
+        const banner = screen.getByTestId('alert-type-warning')
+        const outlet = screen.getByTestId('mock-outlet')
+
+        expect(banner).toHaveTextContent(
+          'text_1796047506370tgiinbudj9w text_1796047506370z66jvkajfhj',
+        )
+        expect(banner.compareDocumentPosition(outlet)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+      })
+    })
+
+    describe('WHEN the organization is a production one', () => {
+      it('THEN should not render the test-mode banner', () => {
+        mockPortalData({ environment: OrganizationEnvironmentEnum.Production, loading: false })
+
+        render(<CustomerPortal />)
+
+        expect(screen.getByTestId('mock-outlet')).toBeInTheDocument()
+        expect(screen.queryByTestId('alert-type-warning')).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the portal data is still loading', () => {
+      it('THEN should not render the test-mode banner', () => {
+        mockPortalData({ environment: OrganizationEnvironmentEnum.Sandbox, loading: true })
+
+        render(<CustomerPortal />)
+
+        expect(screen.getByTestId('mock-portal-loading')).toBeInTheDocument()
+        expect(screen.queryByTestId('alert-type-warning')).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the portal is in error state', () => {
+      it('THEN should not render the test-mode banner', () => {
+        mockPortalData({ environment: OrganizationEnvironmentEnum.Sandbox, loading: false })
+        mockUseCustomerPortalTranslate.mockReturnValue({
+          translate: jest.fn((key: string) => key),
+          documentLocale: 'en',
+          error: undefined,
+          loading: false,
+          isUnauthenticated: true,
+        })
+
+        render(<CustomerPortal />)
+
+        expect(screen.getByTestId(CUSTOMER_PORTAL_ERROR_STATE_TEST_ID)).toBeInTheDocument()
+        expect(screen.queryByTestId('alert-type-warning')).not.toBeInTheDocument()
       })
     })
   })

@@ -70,11 +70,27 @@ export const buildQuickbooksCustomerUrl = (
 
   return `https://${host}/app/customerdetail?nameId=${quickbooksCustomerId}`
 }
+export const buildQuickbooksInvoiceUrl = (
+  quickbooksInvoiceId?: string | null,
+  sandbox?: boolean | null,
+) => {
+  const host = sandbox ? 'app.sandbox.qbo.intuit.com' : 'app.qbo.intuit.com'
+
+  return `https://${host}/app/invoice?txnId=${quickbooksInvoiceId}`
+}
 export const buildXeroInvoiceUrl = (xeroInvoiceId?: string | null) => {
   return `https://go.xero.com/app/invoicing/view/${xeroInvoiceId}`
 }
 export const buildXeroCreditNoteUrl = (xeroCreditNoteId?: string | null) => {
   return `https://go.xero.com/AccountsReceivable/ViewCreditNote.aspx?creditNoteID=${xeroCreditNoteId}`
+}
+export const buildQuickbooksCreditMemoUrl = (
+  quickbooksCreditMemoId?: string | null,
+  sandbox?: boolean | null,
+) => {
+  const host = sandbox ? 'app.sandbox.qbo.intuit.com' : 'app.qbo.intuit.com'
+
+  return `https://${host}/app/creditmemo?txnId=${quickbooksCreditMemoId}`
 }
 export const buildHubspotObjectUrl = ({
   portalId,
