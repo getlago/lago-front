@@ -1,22 +1,20 @@
 import { gql, useApolloClient } from '@apollo/client'
-import { revalidateLogic } from '@tanstack/react-form'
+import { AnyFormApi, revalidateLogic } from '@tanstack/react-form'
 import { GraphQLFormattedError } from 'graphql'
-import { useId, useRef, useState } from 'react'
+import { useId, useRef } from 'react'
 import { generatePath } from 'react-router'
 import { z } from 'zod'
 
-import { Alert } from '~/components/designSystem/Alert'
 import { Chip } from '~/components/designSystem/Chip'
 import { Typography } from '~/components/designSystem/Typography'
 import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeningDialog'
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import { Checkbox } from '~/components/form'
-import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
 import { addToast, envGlobalVar, hasDefinedGQLError } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
-import { applyExistingCodeError } from '~/core/form/existingCodeError'
+import { EXISTING_CODE_FIELD_ERRORS } from '~/core/form/existingCodeError'
 import { NETSUITE_INTEGRATION_DETAILS_ROUTE, useNavigate } from '~/core/router'
 import { zodOptionalUrl } from '~/formValidation/zodCustoms'
 import {
@@ -29,6 +27,14 @@ import {
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { NetsuiteIntegrationDetailsTabs } from '~/pages/settings/NetsuiteIntegrationDetails'
+
+import { IntegrationConnectionHeader } from './IntegrationConnectionHeader'
+import {
+  getIntegrationConnectionFieldErrors,
+  INTEGRATION_CONNECTION_REQUIRED_ERROR,
+  INTEGRATION_CONNECTION_SILENT_ERROR_CODES,
+  shouldShowIntegrationConnectionGlobalError,
+} from './integrationConnectionSubmitErrors'
 
 gql`
   fragment NetsuiteForCreateDialogDialog on NetsuiteIntegration {
@@ -73,6 +79,7 @@ type AddNetsuiteFormValues = {
   syncCreditNotes: boolean
   syncInvoices: boolean
   syncPayments: boolean
+  showGlobalError: boolean
 }
 
 const defaultFormValues: AddNetsuiteFormValues = {
@@ -87,6 +94,7 @@ const defaultFormValues: AddNetsuiteFormValues = {
   syncCreditNotes: false,
   syncInvoices: false,
   syncPayments: false,
+  showGlobalError: false,
 }
 
 const validationSchema = z.object({
@@ -104,7 +112,93 @@ const validationSchema = z.object({
   syncCreditNotes: z.boolean(),
   syncInvoices: z.boolean(),
   syncPayments: z.boolean(),
+  showGlobalError: z.boolean(),
 })
+
+const NETSUITE_SERVER_ERROR_FIELDS = [
+  'name',
+  'code',
+  'accountId',
+  'clientId',
+  'clientSecret',
+  'tokenId',
+  'tokenSecret',
+  'scriptEndpointUrl',
+] as const
+
+type NetsuiteFieldError = { message: string; path: string[] }
+
+const NETSUITE_CREDENTIAL_FIELDS = [
+  'accountId',
+  'clientId',
+  'clientSecret',
+  'tokenId',
+  'tokenSecret',
+] as const
+
+type NetsuiteCredentials = Pick<AddNetsuiteFormValues, (typeof NETSUITE_CREDENTIAL_FIELDS)[number]>
+
+// A new id is only valid with its new secret: the API refuses the id alone.
+const NETSUITE_CREDENTIAL_PAIRS = [
+  ['clientId', 'clientSecret'],
+  ['tokenId', 'tokenSecret'],
+] as const
+
+const getNetsuiteSettings = (value: AddNetsuiteFormValues) => ({
+  name: value.name,
+  code: value.code,
+  scriptEndpointUrl: value.scriptEndpointUrl,
+  syncCreditNotes: value.syncCreditNotes,
+  syncInvoices: value.syncInvoices,
+  syncPayments: value.syncPayments,
+})
+
+// Credentials are prefilled with their stored (masked) values: only the ones the user changed are sent.
+const getChangedNetsuiteCredentials = (
+  value: AddNetsuiteFormValues,
+  provider: NetsuiteForCreateDialogDialogFragment,
+): Partial<NetsuiteCredentials> =>
+  Object.fromEntries(
+    NETSUITE_CREDENTIAL_FIELDS.filter((field) => value[field] !== (provider[field] || '')).map(
+      (field) => [field, value[field]],
+    ),
+  )
+
+const getNetsuiteCredentialPairErrors = (changed: Partial<NetsuiteCredentials>) =>
+  NETSUITE_CREDENTIAL_PAIRS.reduce<Record<string, NetsuiteFieldError>>(
+    (errors, [idField, secretField]) => {
+      if (idField in changed && !(secretField in changed)) {
+        errors[secretField] = {
+          message: INTEGRATION_CONNECTION_REQUIRED_ERROR,
+          path: [secretField],
+        }
+      }
+
+      return errors
+    },
+    {},
+  )
+
+const applyNetsuiteSubmitErrors = (
+  formApi: AnyFormApi,
+  errors: readonly GraphQLFormattedError[],
+) => {
+  const fieldErrors = getIntegrationConnectionFieldErrors(errors, NETSUITE_SERVER_ERROR_FIELDS)
+  const hasExistingCodeError = hasDefinedGQLError('ValueAlreadyExist', errors, 'code')
+
+  if (hasExistingCodeError) {
+    Object.assign(fieldErrors, EXISTING_CODE_FIELD_ERRORS)
+    document.getElementsByClassName('MuiDialog-container')[0]?.scrollTo({ top: 0 })
+  }
+
+  if (Object.keys(fieldErrors).length) {
+    formApi.setErrorMap({ onDynamic: { fields: fieldErrors } })
+  }
+
+  if (shouldShowIntegrationConnectionGlobalError(errors, fieldErrors)) {
+    formApi.setFieldValue('showGlobalError', true)
+  }
+}
 
 type OpenAddNetsuiteDialogData = {
   provider?: NetsuiteForCreateDialogDialogFragment
@@ -122,8 +216,6 @@ export const useAddNetsuiteDialog = () => {
 
   const dataRef = useRef<OpenAddNetsuiteDialogData | null>(null)
   const successRef = useRef(false)
-
-  const [showGlobalError, setShowGlobalError] = useState(false)
 
   const [createIntegration] = useCreateNetsuiteIntegrationMutation({
     onCompleted({ createNetsuiteIntegration }) {
@@ -160,6 +252,76 @@ export const useAddNetsuiteDialog = () => {
 
   const [deleteNetsuite] = useDestroyNangoIntegrationMutation()
 
+  const updateNetsuite = async (
+    value: AddNetsuiteFormValues,
+    provider: NetsuiteForCreateDialogDialogFragment,
+    formApi: AnyFormApi,
+  ) => {
+    const changedCredentials = getChangedNetsuiteCredentials(value, provider)
+    const pairErrors = getNetsuiteCredentialPairErrors(changedCredentials)
+
+    if (Object.keys(pairErrors).length) {
+      formApi.setErrorMap({ onDynamic: { fields: pairErrors } })
+      return
+    }
+
+    try {
+      const res = await updateIntegration({
+        variables: {
+          input: { ...getNetsuiteSettings(value), id: provider.id, ...changedCredentials },
+        },
+        context: { silentErrorCodes: INTEGRATION_CONNECTION_SILENT_ERROR_CODES },
+      })
+
+      if (res.errors) {
+        applyNetsuiteSubmitErrors(formApi, res.errors)
+      }
+    } catch {
+      formApi.setFieldValue('showGlobalError', true)
+    }
+  }
+
+  const createNetsuite = async (value: AddNetsuiteFormValues, formApi: AnyFormApi) => {
+    const { accountId, clientId, clientSecret, tokenId, tokenSecret } = value
+    const connectionId = `netsuite-tba-${componentId.replaceAll(':', '')}-${Date.now()}`
+    const Nango = (await import('@nangohq/frontend')).default
+    const nango = new Nango({ publicKey: nangoPublicKey })
+
+    try {
+      const nangoAuthResult = await nango.auth('netsuite-tba', connectionId, {
+        params: { accountId },
+        credentials: {
+          token_id: tokenId,
+          token_secret: tokenSecret,
+          oauth_client_id_override: clientId,
+          oauth_client_secret_override: clientSecret,
+        },
+      })
+
+      if (!nangoAuthResult) return
+
+      const res = await createIntegration({
+        variables: {
+          input: {
+            ...getNetsuiteSettings(value),
+            accountId,
+            clientId,
+            clientSecret,
+            tokenId,
+            tokenSecret,
+            connectionId,
+          },
+        },
+      })
+
+      if (res.errors) {
+        applyNetsuiteSubmitErrors(formApi, res.errors)
+      }
+    } catch {
+      formApi.setFieldValue('showGlobalError', true)
+    }
+  }
+
   const form = useAppForm({
     defaultValues: defaultFormValues,
     validationLogic: revalidateLogic(),
@@ -167,66 +329,14 @@ export const useAddNetsuiteDialog = () => {
       onDynamic: validationSchema,
     },
     onSubmit: async ({ value, formApi }) => {
-      setShowGlobalError(false)
+      formApi.setFieldValue('showGlobalError', false)
 
       const netsuiteProvider = dataRef.current?.provider
-      const isEdition = !!netsuiteProvider
 
-      const handleError = (errors: readonly GraphQLFormattedError[]) => {
-        if (hasDefinedGQLError('ValueAlreadyExist', errors, 'code')) {
-          applyExistingCodeError(formApi)
-
-          const modalContainer = document.getElementsByClassName('MuiDialog-container')[0]
-
-          if (modalContainer) {
-            modalContainer.scrollTo({ top: 0 })
-          }
-        }
-      }
-
-      if (isEdition) {
-        const res = await updateIntegration({
-          variables: {
-            input: {
-              ...value,
-              id: netsuiteProvider?.id || '',
-            },
-          },
-        })
-
-        if (res.errors) {
-          handleError(res.errors)
-        }
+      if (netsuiteProvider) {
+        await updateNetsuite(value, netsuiteProvider, formApi)
       } else {
-        const connectionId = `netsuite-tba-${componentId.replaceAll(':', '')}-${Date.now()}`
-        const Nango = (await import('@nangohq/frontend')).default
-        const nango = new Nango({ publicKey: nangoPublicKey })
-
-        try {
-          const nangoAuthResult = await nango.auth('netsuite-tba', connectionId, {
-            params: { accountId: value.accountId },
-            credentials: {
-              token_id: value.tokenId,
-              token_secret: value.tokenSecret,
-              oauth_client_id_override: value.clientId,
-              oauth_client_secret_override: value.clientSecret,
-            },
-          })
-
-          if (!!nangoAuthResult) {
-            const res = await createIntegration({
-              variables: {
-                input: { ...value, connectionId },
-              },
-            })
-
-            if (res.errors) {
-              handleError(res.errors)
-            }
-          }
-        } catch {
-          setShowGlobalError(true)
-        }
+        await createNetsuite(value, formApi)
       }
     },
   })
@@ -243,7 +353,6 @@ export const useAddNetsuiteDialog = () => {
   }
 
   const openAddNetsuiteDialog = (data?: OpenAddNetsuiteDialogData) => {
-    setShowGlobalError(false)
     dataRef.current = data ?? null
     const netsuiteProvider = data?.provider
     const isEdition = !!netsuiteProvider
@@ -276,30 +385,22 @@ export const useAddNetsuiteDialog = () => {
         ),
         children: (
           <div className="flex flex-col gap-8 p-8">
-            {showGlobalError && (
-              <Alert type="danger">{translate('text_1749562792335fy21gc3sxn0')}</Alert>
-            )}
-
             <div className="flex flex-col gap-6">
-              <NameAndCodeGroup
-                form={form}
-                fields={{ name: 'name', code: 'code' }}
-                disableAutoGenerateCode={isEdition}
-                nameProps={{
-                  label: translate('text_6419c64eace749372fc72b0f'),
-                  placeholder: translate('text_6584550dc4cec7adf861504f'),
-                }}
-                codeProps={{
-                  label: translate('text_62876e85e32e0300e1803127'),
-                  placeholder: translate('text_6584550dc4cec7adf8615053'),
-                }}
-              />
+              <form.Subscribe selector={(state) => state.values.showGlobalError}>
+                {(showGlobalError) => (
+                  <IntegrationConnectionHeader
+                    form={form}
+                    fields={{ name: 'name', code: 'code' }}
+                    isEdition={isEdition}
+                    showGlobalError={showGlobalError}
+                  />
+                )}
+              </form.Subscribe>
 
               <form.AppField name="accountId">
                 {(field) => (
                   <field.TextInputField
                     beforeChangeFormatter={['lowercase', 'trim', 'dashSeparator']}
-                    disabled={isEdition}
                     label={translate('text_661ff6e56ef7e1b7c542b216')}
                     placeholder={translate('text_661ff6e56ef7e1b7c542b224')}
                   />
@@ -308,7 +409,6 @@ export const useAddNetsuiteDialog = () => {
               <form.AppField name="clientId">
                 {(field) => (
                   <field.TextInputField
-                    disabled={isEdition}
                     label={translate('text_661ff6e56ef7e1b7c542b230')}
                     placeholder={translate('text_661ff6e56ef7e1b7c542b23b')}
                   />
@@ -317,7 +417,6 @@ export const useAddNetsuiteDialog = () => {
               <form.AppField name="clientSecret">
                 {(field) => (
                   <field.TextInputField
-                    disabled={isEdition}
                     label={translate('text_661ff6e56ef7e1b7c542b247')}
                     placeholder={translate('text_661ff6e56ef7e1b7c542b251')}
                   />
@@ -326,7 +425,6 @@ export const useAddNetsuiteDialog = () => {
               <form.AppField name="tokenId">
                 {(field) => (
                   <field.TextInputField
-                    disabled={isEdition}
                     label={translate('text_6683cd0bab4ac0007e913af7')}
                     placeholder={translate('text_6683cd1bb93b060070e9a596')}
                   />
@@ -335,7 +433,6 @@ export const useAddNetsuiteDialog = () => {
               <form.AppField name="tokenSecret">
                 {(field) => (
                   <field.TextInputField
-                    disabled={isEdition}
                     label={translate('text_6683cd29cfb79500e588ee47')}
                     placeholder={translate('text_6683cd3f33ac8f005b67345c')}
                   />
@@ -479,7 +576,6 @@ export const useAddNetsuiteDialog = () => {
         if (response.reason === 'close' || response.reason === 'open-other-dialog') {
           form.reset()
           dataRef.current = null
-          setShowGlobalError(false)
         }
       })
   }
