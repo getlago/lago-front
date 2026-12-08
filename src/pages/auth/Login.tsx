@@ -144,10 +144,10 @@ const Login = () => {
               </Alert>
             )}
 
-            <DataRegionSelect route={LOGIN_ROUTE} dataTest={LOGIN_DATA_REGION_TEST_ID} />
-
             {!isRunningInSalesForceIframe && !isRunningInIframeContext && (
               <>
+                <DataRegionSelect route={LOGIN_ROUTE} dataTest={LOGIN_DATA_REGION_TEST_ID} />
+
                 <Stack spacing={4}>
                   <GoogleAuthButton
                     mode="login"

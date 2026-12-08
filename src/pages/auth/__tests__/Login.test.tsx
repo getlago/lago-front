@@ -314,6 +314,17 @@ describe('Login', () => {
       expect(getRegionInput()).toHaveValue(UNITED_STATES_KEY)
     })
 
+    it.each(['/login?sfdc=true', '/login?ifrm=true'])(
+      'THEN should hide the data region select when embedded in an iframe (%s)',
+      async (path) => {
+        mockRegionFrontUrls({ usFrontUrl: PAGE_ORIGIN, euFrontUrl: EU_FRONT_URL })
+
+        await renderLogin([path])
+
+        expect(getByDataTest(LOGIN_DATA_REGION_TEST_ID)).not.toBeInTheDocument()
+      },
+    )
+
     it('THEN should open the other region login page when the user picks it', async () => {
       const assignSpy = spyOnLocationAssign()
       const user = userEvent.setup()
