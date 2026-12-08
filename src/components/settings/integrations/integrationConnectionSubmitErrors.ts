@@ -37,3 +37,19 @@ export const hasIntegrationConnectionGlobalError = (
   errors: readonly GraphQLFormattedError[] | undefined,
 ): boolean =>
   errors?.some((error) => error.extensions?.code === PspErrorCode.ThirdPartyError) || false
+
+const SILENT_ERROR_CODES: readonly string[] = INTEGRATION_CONNECTION_SILENT_ERROR_CODES
+
+// The update silences these codes, so one that maps to no field would otherwise leave the dialog
+// open with no feedback: it falls back to the global error.
+export const shouldShowIntegrationConnectionGlobalError = (
+  errors: readonly GraphQLFormattedError[] | undefined,
+  fieldErrors: Record<string, unknown>,
+): boolean => {
+  if (hasIntegrationConnectionGlobalError(errors)) return true
+  if (Object.keys(fieldErrors).length) return false
+
+  return (
+    errors?.some((error) => SILENT_ERROR_CODES.includes(String(error.extensions?.code))) || false
+  )
+}

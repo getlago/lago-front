@@ -293,6 +293,29 @@ describe('useAddNetsuiteDialog', () => {
       )
     })
 
+    it('THEN an unprocessable error matching no field shows the global error', async () => {
+      mockUpdate.mockResolvedValue({
+        errors: [
+          {
+            extensions: {
+              code: 'unprocessable_entity',
+              details: { unknownField: ['invalid_value'] },
+            },
+          },
+        ],
+      })
+      const dialogProps = await openEditDialog()
+
+      await act(async () => {
+        await dialogProps.form.submit().catch(() => undefined)
+      })
+
+      expect(dialogProps.closeOnError).toBe(false)
+      expect(screen.getByTestId('alert-type-danger')).toHaveTextContent(
+        'text_1749562792335fy21gc3sxn0',
+      )
+    })
+
     it('THEN a network error stays open, preserves values, and shows the global error', async () => {
       mockUpdate.mockRejectedValue(new Error('Network error'))
       const dialogProps = await openEditDialog()

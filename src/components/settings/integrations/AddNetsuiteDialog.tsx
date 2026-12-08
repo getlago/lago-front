@@ -31,9 +31,9 @@ import { NetsuiteIntegrationDetailsTabs } from '~/pages/settings/NetsuiteIntegra
 import { IntegrationConnectionHeader } from './IntegrationConnectionHeader'
 import {
   getIntegrationConnectionFieldErrors,
-  hasIntegrationConnectionGlobalError,
   INTEGRATION_CONNECTION_REQUIRED_ERROR,
   INTEGRATION_CONNECTION_SILENT_ERROR_CODES,
+  shouldShowIntegrationConnectionGlobalError,
 } from './integrationConnectionSubmitErrors'
 
 gql`
@@ -195,7 +195,7 @@ const applyNetsuiteSubmitErrors = (
     formApi.setErrorMap({ onDynamic: { fields: fieldErrors } })
   }
 
-  if (hasIntegrationConnectionGlobalError(errors)) {
+  if (shouldShowIntegrationConnectionGlobalError(errors, fieldErrors)) {
     formApi.setFieldValue('showGlobalError', true)
   }
 }

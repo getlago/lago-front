@@ -30,8 +30,8 @@ import { AnrokIntegrationDetailsTabs } from '~/pages/settings/AnrokIntegrationDe
 import { IntegrationConnectionHeader } from './IntegrationConnectionHeader'
 import {
   getIntegrationConnectionFieldErrors,
-  hasIntegrationConnectionGlobalError,
   INTEGRATION_CONNECTION_SILENT_ERROR_CODES,
+  shouldShowIntegrationConnectionGlobalError,
 } from './integrationConnectionSubmitErrors'
 
 gql`
@@ -205,12 +205,10 @@ export const useAddAnrokDialog = () => {
         formApi.setErrorMap({ onDynamic: { fields: fieldErrors } })
       }
 
-      if (hasIntegrationConnectionGlobalError(res.errors)) {
-        formApi.setFieldValue('showGlobalError', true)
-      }
-
       if (hasDefinedGQLError('ValueAlreadyExist', res.errors) && !hasExistingCodeError) {
         addToast({ severity: 'danger', translateKey: 'text_622f7a3dc32ce100c46a5154' })
+      } else if (shouldShowIntegrationConnectionGlobalError(res.errors, fieldErrors)) {
+        formApi.setFieldValue('showGlobalError', true)
       }
     },
   })
