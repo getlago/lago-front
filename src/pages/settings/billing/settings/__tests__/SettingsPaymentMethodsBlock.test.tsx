@@ -315,7 +315,6 @@ describe('SettingsPaymentMethodsBlock', () => {
       await paymentMethodRows()
       await advancePoll(2)
 
-      // The first read, two poll reads, then the read once the card arrived.
       await waitFor(() => expect(mockGetBillingPaymentMethods).toHaveBeenCalledTimes(4))
       await advancePoll(BILLING_RETURN_POLL_ATTEMPTS)
       expect(mockGetBillingPaymentMethods).toHaveBeenCalledTimes(4)
@@ -361,7 +360,6 @@ describe('SettingsPaymentMethodsBlock', () => {
 
         expect(await screen.findByTestId(BILLING_BLOCK_ERROR_TEST_ID)).toBeInTheDocument()
         expect(screen.getByTestId(BILLING_BLOCK_RETRY_BUTTON_TEST_ID)).toBeInTheDocument()
-        // The first read, every poll read, then the read when the budget ends.
         expect(mockGetBillingPaymentMethods).toHaveBeenCalledTimes(BILLING_RETURN_POLL_ATTEMPTS + 2)
       })
     })

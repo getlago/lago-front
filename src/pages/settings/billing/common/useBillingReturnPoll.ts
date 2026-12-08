@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { pollUntilCondition } from '~/core/utils/pollUntilCondition'
-import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
-// The billing org learns about a new card or a payment from Stripe's webhook, in a background job.
 export const BILLING_RETURN_POLL_INTERVAL_MS = 2_000
 export const BILLING_RETURN_POLL_ATTEMPTS = 15
 
@@ -15,20 +13,15 @@ export const useBillingReturnPoll = <Intent extends { organizationId: string }>(
   hasArrived: (organizationId: string, intent: Intent) => Promise<boolean>,
   onEnd: () => void,
 ): BillingReturnPollStatus => {
-  const { organization } = useOrganizationInfos()
-  const organizationId = organization?.id
   const [status, setStatus] = useState<BillingReturnPollStatus>(intent ? 'polling' : 'idle')
-  // The intent belongs to the organization it was left from, not to one switched to since.
-  const currentIntent =
-    intent && (!organizationId || intent.organizationId === organizationId) ? intent : null
 
   useEffect(() => {
-    if (!currentIntent) return
+    if (!intent) return
 
     const controller = new AbortController()
 
     pollUntilCondition(
-      () => hasArrived(currentIntent.organizationId, currentIntent).catch(() => false),
+      () => hasArrived(intent.organizationId, intent).catch(() => false),
       (arrived) => arrived,
       {
         maxAttempts: BILLING_RETURN_POLL_ATTEMPTS,
@@ -43,7 +36,7 @@ export const useBillingReturnPoll = <Intent extends { organizationId: string }>(
     })
 
     return () => controller.abort()
-  }, [currentIntent, hasArrived, onEnd])
+  }, [intent, hasArrived, onEnd])
 
-  return currentIntent ? status : 'idle'
+  return intent ? status : 'idle'
 }

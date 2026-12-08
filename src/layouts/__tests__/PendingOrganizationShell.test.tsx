@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { DIALOG_BODY_TEST_ID, DIALOG_TITLE_TEST_ID } from '~/components/dialogs/const'
+import { takeBillingReturnIntent } from '~/core/utils/billingReturnIntent'
 import { OrganizationActivationStatusEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
@@ -201,6 +202,26 @@ describe('PendingOrganizationShell', () => {
         )
         expect(mockNavigate).not.toHaveBeenCalled()
         expect(mockAddToast).not.toHaveBeenCalled()
+      })
+
+      it('THEN should drop a Billing return intent left by an abandoned checkout', async () => {
+        const user = userEvent.setup()
+
+        sessionStorage.setItem(
+          'billingReturnIntent',
+          JSON.stringify({
+            kind: 'payInvoice',
+            organizationId: 'other-organization',
+            invoiceId: 'invoice-1',
+            leftAt: Date.now(),
+          }),
+        )
+        renderShell()
+
+        await user.click(screen.getByTestId(PENDING_ORGANIZATION_ADD_PAYMENT_METHOD_BUTTON_TEST_ID))
+        await waitFor(() => expect(mockAssign).toHaveBeenCalled())
+
+        expect(takeBillingReturnIntent()).toBeNull()
       })
 
       it('THEN should reload the page when the browser restores it from the back-forward cache', async () => {

@@ -14,7 +14,6 @@ import { deserializeAmount } from '~/core/serializers/serializeAmount'
 import { intlFormatDateTime } from '~/core/timezone/utils'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { DEBOUNCE_SEARCH_MS } from '~/hooks/useDebouncedSearch'
-import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
 import { useBillingInvoiceDownload } from './useBillingInvoiceDownload'
 import { isBillingInvoicePayable, useBillingInvoicePayment } from './useBillingInvoicePayment'
@@ -118,20 +117,13 @@ export const PlanInvoicesBlock = (): JSX.Element => {
   const { payInvoice, isPayingInvoice } = useBillingInvoicePayment({
     onNotPayable: invoices.refetch,
   })
-  const { organization } = useOrganizationInfos()
-  const billingReturn = useBillingReturn('payInvoice')
-  // The return belongs to the organization it was left from, not to one switched to since.
-  const paymentReturn =
-    billingReturn && (!organization?.id || billingReturn.organizationId === organization.id)
-      ? billingReturn
-      : null
-  const { refetch } = invoices
-
-  // Stripe's webhook confirms the payment in a background job: one more read may already show it
-  // Paid, and the alert tells the user it can take a moment.
-  useEffect(() => {
-    if (paymentReturn) refetch()
-  }, [paymentReturn, refetch])
+  const paymentReturn = useBillingReturn('payInvoice')
+  const isReturnedInvoicePaid =
+    invoices.status === 'success' &&
+    invoices.data.some(
+      ({ lago_id: lagoId, payment_status: paymentStatus }) =>
+        lagoId === paymentReturn?.invoiceId && paymentStatus === 'paid',
+    )
 
   const debouncedSetSearchTerm = useMemo(() => debounce(setSearchTerm, DEBOUNCE_SEARCH_MS), [])
 
@@ -142,8 +134,7 @@ export const PlanInvoicesBlock = (): JSX.Element => {
   const hasSearchTerm = !!searchTerm.trim()
 
   const renderActions = (invoice: InvoiceRow): Array<ActionItem<InvoiceRow> | null> | ReactNode => {
-    // While its payment is being confirmed, a second Pay would charge the invoice again: it stays
-    // held until a read shows it Paid.
+    // A second Pay would charge it again: held until a read shows it Paid.
     const isConfirmingPayment =
       paymentReturn?.invoiceId === invoice.lago_id && invoice.payment_status !== 'paid'
 
@@ -220,7 +211,7 @@ export const PlanInvoicesBlock = (): JSX.Element => {
       title={translate('text_63ac86d797f728a87b2f9f85')}
       toolbar={
         <>
-          {!!paymentReturn && (
+          {!!paymentReturn && !isReturnedInvoicePaid && (
             <Alert type="info" data-test={BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID}>
               {translate('text_1796665223702xcaz1bolveb')}
             </Alert>

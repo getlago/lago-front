@@ -99,6 +99,7 @@ describe('PlanInvoicesBlock', () => {
   beforeEach(() => {
     jest.resetAllMocks()
     mockLocation.state = null
+    mockOrganizationInfos.organization.id = 'production-id'
   })
 
   describe('GIVEN invoices', () => {
@@ -209,18 +210,12 @@ describe('PlanInvoicesBlock', () => {
       mockGetBillingInvoices.mockResolvedValue(FIRST_PAGE)
     })
 
-    it('THEN should read the list once more and say the payment is being confirmed', async () => {
+    it('THEN should say the payment is being confirmed', async () => {
       render(<PlanInvoicesBlock />)
 
       expect(
         await screen.findByTestId(BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID),
       ).toBeInTheDocument()
-      await waitFor(() => expect(rows()).toHaveLength(3))
-      // The first read, then the one after the return.
-      expect(mockGetBillingInvoices).toHaveBeenCalledTimes(2)
-      expect(mockGetBillingInvoices).toHaveBeenLastCalledWith('production-id', {
-        searchTerm: undefined,
-      })
     })
 
     it('WHEN the invoice is listed while its payment is being confirmed THEN should show it pending, without Pay', async () => {
@@ -230,6 +225,29 @@ describe('PlanInvoicesBlock', () => {
       expect(within(rows()[0]).getByTestId(BILLING_INVOICE_PENDING_TEST_ID)).toBeInTheDocument()
       expect(within(rows()[0]).queryByTestId(OPEN_ACTION_BUTTON_TEST_ID)).not.toBeInTheDocument()
       expect(within(rows()[1]).getByTestId(OPEN_ACTION_BUTTON_TEST_ID)).toBeInTheDocument()
+    })
+
+    it('WHEN a read shows the invoice Paid THEN should drop the alert and the hold', async () => {
+      mockGetBillingInvoices.mockResolvedValue({
+        ...FIRST_PAGE,
+        invoices: [invoice(UNPAID_NUMBER, 'paid'), ...FIRST_PAGE.invoices.slice(1)],
+      })
+
+      render(<PlanInvoicesBlock />)
+      await waitFor(() => expect(rows()).toHaveLength(3))
+
+      expect(within(rows()[0]).getByTestId(OPEN_ACTION_BUTTON_TEST_ID)).toBeInTheDocument()
+      expect(screen.queryByTestId(BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID)).not.toBeInTheDocument()
+    })
+
+    it('WHEN another organization is open THEN should neither say a payment is being confirmed nor hold Pay', async () => {
+      mockOrganizationInfos.organization.id = 'other-id'
+
+      render(<PlanInvoicesBlock />)
+      await waitFor(() => expect(rows()).toHaveLength(3))
+
+      expect(within(rows()[0]).getByTestId(OPEN_ACTION_BUTTON_TEST_ID)).toBeInTheDocument()
+      expect(screen.queryByTestId(BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID)).not.toBeInTheDocument()
     })
   })
 })
