@@ -1,4 +1,4 @@
-import { act, cleanup, renderHook, screen } from '@testing-library/react'
+import { act, cleanup, renderHook, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ReactNode } from 'react'
 
@@ -17,6 +17,7 @@ import {
 import { AllTheProviders, render } from '~/test-utils'
 
 import { useAddStripeDialog } from '../AddStripeDialog'
+import { EDIT_CONNECTION_WARNING_KEY } from '../EditConnectionWarning'
 
 const NAME_INPUT_PLACEHOLDER_KEY = 'text_6584550dc4cec7adf861504f'
 const SECRET_KEY_INPUT_PLACEHOLDER_KEY = 'text_62b1edddbf5f461ab9712756'
@@ -107,6 +108,21 @@ const enableStorefront = (isEnabled: boolean): void => {
     (addon: PremiumIntegrationTypeEnum) =>
       isEnabled && addon === PremiumIntegrationTypeEnum.AgentStorefront,
   )
+}
+
+const openEditDialog = async () => {
+  const { result } = renderHook(() => useAddStripeDialog(), { wrapper })
+
+  act(() => {
+    result.current.openAddStripeDialog({ provider: stripeProvider })
+  })
+
+  const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+  await act(() => render(<>{dialogProps.children}</>))
+  render(<>{dialogProps.mainAction}</>)
+
+  return dialogProps
 }
 
 describe('useAddStripeDialog', () => {
@@ -205,6 +221,18 @@ describe('useAddStripeDialog', () => {
   })
 
   describe('GIVEN the dialog is opened in edition mode', () => {
+    it('THEN shows the warning and editable masked secret key', async () => {
+      await openEditDialog()
+
+      expect(screen.getByTestId('alert-type-warning')).toHaveTextContent(
+        EDIT_CONNECTION_WARNING_KEY,
+      )
+      expect(screen.getByPlaceholderText(SECRET_KEY_INPUT_PLACEHOLDER_KEY)).toHaveValue(
+        stripeProvider.secretKey,
+      )
+      expect(screen.getByPlaceholderText(SECRET_KEY_INPUT_PLACEHOLDER_KEY)).toBeEnabled()
+    })
+
     describe('WHEN the provider has consent collection enabled', () => {
       it('THEN renders the consent collection switch checked', async () => {
         const { result } = renderHook(() => useAddStripeDialog(), { wrapper })
@@ -221,13 +249,12 @@ describe('useAddStripeDialog', () => {
       })
 
       it('THEN calls the update mutation with requireTermsOfServiceConsent true', async () => {
-        const { result } = renderHook(() => useAddStripeDialog(), { wrapper })
+        const user = userEvent.setup()
+        const dialogProps = await openEditDialog()
+        const codeInput = screen.getByPlaceholderText('text_6584550dc4cec7adf8615053')
 
-        act(() => {
-          result.current.openAddStripeDialog({ provider: stripeProvider })
-        })
-
-        const dialogProps = mockDialogOpen.mock.calls[0][0]
+        await user.clear(codeInput)
+        await user.type(codeInput, 'edited_code')
 
         await act(async () => {
           await dialogProps.form.submit()
@@ -238,7 +265,7 @@ describe('useAddStripeDialog', () => {
             input: {
               id: 'stripe-provider-id',
               name: 'Test Integration',
-              code: 'test_integration',
+              code: 'edited_code',
               supports3ds: false,
               requireTermsOfServiceConsent: true,
             },
@@ -273,6 +300,114 @@ describe('useAddStripeDialog', () => {
               requireTermsOfServiceConsent: false,
             },
           },
+        })
+      })
+    })
+
+    describe('WHEN changing the secret key', () => {
+      it('THEN includes only the new secret value with the editable connection fields', async () => {
+        const user = userEvent.setup()
+        const dialogProps = await openEditDialog()
+        const secretKeyInput = screen.getByPlaceholderText(SECRET_KEY_INPUT_PLACEHOLDER_KEY)
+
+        await user.clear(secretKeyInput)
+        await user.type(secretKeyInput, 'sk_test_rotated')
+
+        await act(async () => {
+          await dialogProps.form.submit()
+        })
+
+        expect(mockUpdateApiKey).toHaveBeenCalledWith({
+          variables: {
+            input: {
+              id: stripeProvider.id,
+              name: stripeProvider.name,
+              code: stripeProvider.code,
+              secretKey: 'sk_test_rotated',
+              supports3ds: false,
+              requireTermsOfServiceConsent: true,
+            },
+          },
+        })
+      })
+    })
+
+    describe('WHEN clearing the required secret key', () => {
+      it('THEN shows a validation error and sends no update', async () => {
+        const user = userEvent.setup()
+        const dialogProps = await openEditDialog()
+
+        await user.clear(screen.getByPlaceholderText(SECRET_KEY_INPUT_PLACEHOLDER_KEY))
+
+        await act(async () => {
+          await expect(dialogProps.form.submit()).rejects.toThrow()
+        })
+
+        expect(await screen.findByText('text_624ea7c29103fd010732ab7d')).toBeInTheDocument()
+        expect(mockUpdateApiKey).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN dismissing the dialog', () => {
+      it('THEN sends no update', async () => {
+        mockDialogOpen.mockResolvedValueOnce({ reason: 'close' })
+        const { result } = renderHook(() => useAddStripeDialog(), { wrapper })
+
+        act(() => {
+          result.current.openAddStripeDialog({ provider: stripeProvider })
+        })
+
+        await waitFor(() => expect(mockDialogOpen).toHaveBeenCalledTimes(1))
+        expect(mockUpdateApiKey).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN an update fails', () => {
+      it('THEN keeps the entered value in the open dialog', async () => {
+        const user = userEvent.setup()
+
+        mockUpdateApiKey.mockRejectedValue(new Error('Network error'))
+        const dialogProps = await openEditDialog()
+        const secretKeyInput = screen.getByPlaceholderText(SECRET_KEY_INPUT_PLACEHOLDER_KEY)
+
+        await user.clear(secretKeyInput)
+        await user.type(secretKeyInput, 'sk_test_still_editing')
+
+        await act(async () => {
+          await dialogProps.form.submit().catch(() => undefined)
+        })
+
+        expect(dialogProps.closeOnError).toBe(false)
+        expect(secretKeyInput).toHaveValue('sk_test_still_editing')
+      })
+    })
+
+    describe('WHEN an update is pending', () => {
+      it('THEN disables save to prevent a duplicate submission', async () => {
+        let resolveUpdate: (value: unknown) => void = () => undefined
+
+        mockUpdateApiKey.mockReturnValue(
+          new Promise((resolve) => {
+            resolveUpdate = resolve
+          }),
+        )
+
+        const dialogProps = await openEditDialog()
+        const saveButton = screen.getByRole('button', {
+          name: 'text_62b1edddbf5f461ab9712769',
+        })
+        let submitPromise: Promise<unknown> = Promise.resolve()
+
+        act(() => {
+          submitPromise = dialogProps.form.submit()
+        })
+
+        await waitFor(() => expect(saveButton).toBeDisabled())
+        await waitFor(() => expect(mockUpdateApiKey).toHaveBeenCalledTimes(1))
+
+        resolveUpdate({ data: { updateStripePaymentProvider: null } })
+        await act(async () => {
+          await submitPromise.catch(() => undefined)
         })
       })
     })

@@ -7,7 +7,6 @@ import { z } from 'zod'
 import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeningDialog'
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
-import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
 import {
   applySandboxCredentialsError,
   SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE,
@@ -32,6 +31,8 @@ import {
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { useSandbox } from '~/hooks/useSandbox'
+
+import { IntegrationConnectionHeader } from './IntegrationConnectionHeader'
 
 gql`
   fragment AddAdyenProviderDialog on AdyenProvider {
@@ -194,6 +195,16 @@ export const useAddAdyenDialog = () => {
       }
 
       const { apiKey, merchantAccount, hmacKey, livePrefix, ...rest } = value
+      const credentialInput = isEdition
+        ? {
+            ...(apiKey === (adyenProvider?.apiKey || '') ? {} : { apiKey }),
+            ...(merchantAccount === (adyenProvider?.merchantAccount || '')
+              ? {}
+              : { merchantAccount }),
+            ...(hmacKey === (adyenProvider?.hmacKey || '') ? {} : { hmacKey }),
+            ...(livePrefix === (adyenProvider?.livePrefix || '') ? {} : { livePrefix }),
+          }
+        : { apiKey, merchantAccount, hmacKey, livePrefix }
 
       await applySandboxCredentialsError({
         formApi,
@@ -205,6 +216,7 @@ export const useAddAdyenDialog = () => {
                 variables: {
                   input: {
                     ...rest,
+                    ...credentialInput,
                     id: adyenProvider?.id || '',
                   },
                 },
@@ -233,7 +245,8 @@ export const useAddAdyenDialog = () => {
     dataRef.current = data ?? null
     const adyenProvider = data?.provider
     const isEdition = !!adyenProvider
-    const showLivePrefix = isEdition ? !!adyenProvider.livePrefix : !isSandbox
+    // A sandbox refuses a live prefix: the field only shows there to clear one already stored.
+    const showLivePrefix = isSandbox ? !!adyenProvider?.livePrefix : true
 
     form.reset()
     if (adyenProvider) {
@@ -258,24 +271,15 @@ export const useAddAdyenDialog = () => {
         ),
         children: (
           <div className="flex flex-col gap-6 p-6">
-            <NameAndCodeGroup
+            <IntegrationConnectionHeader
               form={form}
               fields={{ name: 'name', code: 'code' }}
-              disableAutoGenerateCode={isEdition}
-              nameProps={{
-                label: translate('text_6584550dc4cec7adf861504d'),
-                placeholder: translate('text_6584550dc4cec7adf861504f'),
-              }}
-              codeProps={{
-                label: translate('text_6584550dc4cec7adf8615051'),
-                placeholder: translate('text_6584550dc4cec7adf8615053'),
-              }}
+              isEdition={isEdition}
             />
 
             <form.AppField name="apiKey">
               {(field) => (
                 <field.TextInputField
-                  disabled={isEdition}
                   label={translate('text_645d071272418a14c1c76a77')}
                   placeholder={translate('text_645d071272418a14c1c76a83')}
                 />
@@ -284,7 +288,6 @@ export const useAddAdyenDialog = () => {
             <form.AppField name="merchantAccount">
               {(field) => (
                 <field.TextInputField
-                  disabled={isEdition}
                   label={translate('text_645d071272418a14c1c76a8f')}
                   placeholder={translate('text_645d071272418a14c1c76a9c')}
                 />
@@ -294,24 +297,20 @@ export const useAddAdyenDialog = () => {
               <form.AppField name="livePrefix">
                 {(field) => (
                   <field.TextInputField
-                    disabled={isEdition}
                     label={translate('text_645d071272418a14c1c76aa6')}
                     placeholder={translate('text_645d071272418a14c1c76ab0')}
                   />
                 )}
               </form.AppField>
             )}
-            {(!isEdition || !!adyenProvider.hmacKey) && (
-              <form.AppField name="hmacKey">
-                {(field) => (
-                  <field.TextInputField
-                    disabled={isEdition}
-                    label={translate('text_645d071272418a14c1c76aba')}
-                    placeholder={translate('text_645d071272418a14c1c76ac4')}
-                  />
-                )}
-              </form.AppField>
-            )}
+            <form.AppField name="hmacKey">
+              {(field) => (
+                <field.TextInputField
+                  label={translate('text_645d071272418a14c1c76aba')}
+                  placeholder={translate('text_645d071272418a14c1c76ac4')}
+                />
+              )}
+            </form.AppField>
           </div>
         ),
         closeOnError: false,
