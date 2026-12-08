@@ -1,5 +1,5 @@
 import { gql, useApolloClient } from '@apollo/client'
-import { revalidateLogic } from '@tanstack/react-form'
+import { AnyFormApi, revalidateLogic } from '@tanstack/react-form'
 import { GraphQLFormattedError } from 'graphql'
 import { useId, useRef } from 'react'
 import { generatePath } from 'react-router'
@@ -126,6 +126,80 @@ const NETSUITE_SERVER_ERROR_FIELDS = [
   'scriptEndpointUrl',
 ] as const
 
+type NetsuiteFieldError = { message: string; path: string[] }
+
+const NETSUITE_CREDENTIAL_FIELDS = [
+  'accountId',
+  'clientId',
+  'clientSecret',
+  'tokenId',
+  'tokenSecret',
+] as const
+
+type NetsuiteCredentials = Pick<AddNetsuiteFormValues, (typeof NETSUITE_CREDENTIAL_FIELDS)[number]>
+
+// A new id is only valid with its new secret: the API refuses the id alone.
+const NETSUITE_CREDENTIAL_PAIRS = [
+  ['clientId', 'clientSecret'],
+  ['tokenId', 'tokenSecret'],
+] as const
+
+const getNetsuiteSettings = (value: AddNetsuiteFormValues) => ({
+  name: value.name,
+  code: value.code,
+  scriptEndpointUrl: value.scriptEndpointUrl,
+  syncCreditNotes: value.syncCreditNotes,
+  syncInvoices: value.syncInvoices,
+  syncPayments: value.syncPayments,
+})
+
+// Credentials are prefilled with their stored (masked) values: only the ones the user changed are sent.
+const getChangedNetsuiteCredentials = (
+  value: AddNetsuiteFormValues,
+  provider: NetsuiteForCreateDialogDialogFragment,
+): Partial<NetsuiteCredentials> =>
+  Object.fromEntries(
+    NETSUITE_CREDENTIAL_FIELDS.filter((field) => value[field] !== (provider[field] || '')).map(
+      (field) => [field, value[field]],
+    ),
+  )
+
+const getNetsuiteCredentialPairErrors = (changed: Partial<NetsuiteCredentials>) =>
+  NETSUITE_CREDENTIAL_PAIRS.reduce<Record<string, NetsuiteFieldError>>(
+    (errors, [idField, secretField]) => {
+      if (idField in changed && !(secretField in changed)) {
+        errors[secretField] = {
+          message: INTEGRATION_CONNECTION_REQUIRED_ERROR,
+          path: [secretField],
+        }
+      }
+
+      return errors
+    },
+    {},
+  )
+
+const applyNetsuiteSubmitErrors = (
+  formApi: AnyFormApi,
+  errors: readonly GraphQLFormattedError[],
+) => {
+  const fieldErrors = getIntegrationConnectionFieldErrors(errors, NETSUITE_SERVER_ERROR_FIELDS)
+  const hasExistingCodeError = hasDefinedGQLError('ValueAlreadyExist', errors, 'code')
+
+  if (hasExistingCodeError) {
+    Object.assign(fieldErrors, EXISTING_CODE_FIELD_ERRORS)
+    document.getElementsByClassName('MuiDialog-container')[0]?.scrollTo({ top: 0 })
+  }
+
+  if (Object.keys(fieldErrors).length) {
+    formApi.setErrorMap({ onDynamic: { fields: fieldErrors } })
+  }
+
+  if (hasIntegrationConnectionGlobalError(errors)) {
+    formApi.setFieldValue('showGlobalError', true)
+  }
+}
+
 type OpenAddNetsuiteDialogData = {
   provider?: NetsuiteForCreateDialogDialogFragment
   deleteDialogCallback?: () => void
@@ -178,6 +252,76 @@ export const useAddNetsuiteDialog = () => {
 
   const [deleteNetsuite] = useDestroyNangoIntegrationMutation()
 
+  const updateNetsuite = async (
+    value: AddNetsuiteFormValues,
+    provider: NetsuiteForCreateDialogDialogFragment,
+    formApi: AnyFormApi,
+  ) => {
+    const changedCredentials = getChangedNetsuiteCredentials(value, provider)
+    const pairErrors = getNetsuiteCredentialPairErrors(changedCredentials)
+
+    if (Object.keys(pairErrors).length) {
+      formApi.setErrorMap({ onDynamic: { fields: pairErrors } })
+      return
+    }
+
+    try {
+      const res = await updateIntegration({
+        variables: {
+          input: { ...getNetsuiteSettings(value), id: provider.id, ...changedCredentials },
+        },
+        context: { silentErrorCodes: INTEGRATION_CONNECTION_SILENT_ERROR_CODES },
+      })
+
+      if (res.errors) {
+        applyNetsuiteSubmitErrors(formApi, res.errors)
+      }
+    } catch {
+      formApi.setFieldValue('showGlobalError', true)
+    }
+  }
+
+  const createNetsuite = async (value: AddNetsuiteFormValues, formApi: AnyFormApi) => {
+    const { accountId, clientId, clientSecret, tokenId, tokenSecret } = value
+    const connectionId = `netsuite-tba-${componentId.replaceAll(':', '')}-${Date.now()}`
+    const Nango = (await import('@nangohq/frontend')).default
+    const nango = new Nango({ publicKey: nangoPublicKey })
+
+    try {
+      const nangoAuthResult = await nango.auth('netsuite-tba', connectionId, {
+        params: { accountId },
+        credentials: {
+          token_id: tokenId,
+          token_secret: tokenSecret,
+          oauth_client_id_override: clientId,
+          oauth_client_secret_override: clientSecret,
+        },
+      })
+
+      if (!nangoAuthResult) return
+
+      const res = await createIntegration({
+        variables: {
+          input: {
+            ...getNetsuiteSettings(value),
+            accountId,
+            clientId,
+            clientSecret,
+            tokenId,
+            tokenSecret,
+            connectionId,
+          },
+        },
+      })
+
+      if (res.errors) {
+        applyNetsuiteSubmitErrors(formApi, res.errors)
+      }
+    } catch {
+      formApi.setFieldValue('showGlobalError', true)
+    }
+  }
+
   const form = useAppForm({
     defaultValues: defaultFormValues,
     validationLogic: revalidateLogic(),
@@ -188,136 +332,11 @@ export const useAddNetsuiteDialog = () => {
       formApi.setFieldValue('showGlobalError', false)
 
       const netsuiteProvider = dataRef.current?.provider
-      const isEdition = !!netsuiteProvider
 
-      const handleError = (errors: readonly GraphQLFormattedError[]) => {
-        const fieldErrors = getIntegrationConnectionFieldErrors(
-          errors,
-          NETSUITE_SERVER_ERROR_FIELDS,
-        )
-        const hasExistingCodeError = hasDefinedGQLError('ValueAlreadyExist', errors, 'code')
-
-        if (hasExistingCodeError) {
-          Object.assign(fieldErrors, EXISTING_CODE_FIELD_ERRORS)
-        }
-
-        if (Object.keys(fieldErrors).length) {
-          formApi.setErrorMap({ onDynamic: { fields: fieldErrors } })
-        }
-
-        if (hasIntegrationConnectionGlobalError(errors)) {
-          formApi.setFieldValue('showGlobalError', true)
-        }
-
-        if (hasExistingCodeError) {
-          const modalContainer = document.getElementsByClassName('MuiDialog-container')[0]
-
-          if (modalContainer) {
-            modalContainer.scrollTo({ top: 0 })
-          }
-        }
-      }
-
-      if (isEdition) {
-        const { accountId, clientId, clientSecret, tokenId, tokenSecret } = value
-        const connectionValues = {
-          name: value.name,
-          code: value.code,
-          scriptEndpointUrl: value.scriptEndpointUrl,
-          syncCreditNotes: value.syncCreditNotes,
-          syncInvoices: value.syncInvoices,
-          syncPayments: value.syncPayments,
-        }
-        const clientIdChanged = clientId !== (netsuiteProvider.clientId || '')
-        const clientSecretChanged = clientSecret !== (netsuiteProvider.clientSecret || '')
-        const tokenIdChanged = tokenId !== (netsuiteProvider.tokenId || '')
-        const tokenSecretChanged = tokenSecret !== (netsuiteProvider.tokenSecret || '')
-        const credentialPairErrors: Record<string, { message: string; path: string[] }> = {}
-
-        if (clientIdChanged && !clientSecretChanged) {
-          credentialPairErrors.clientSecret = {
-            message: INTEGRATION_CONNECTION_REQUIRED_ERROR,
-            path: ['clientSecret'],
-          }
-        }
-
-        if (tokenIdChanged && !tokenSecretChanged) {
-          credentialPairErrors.tokenSecret = {
-            message: INTEGRATION_CONNECTION_REQUIRED_ERROR,
-            path: ['tokenSecret'],
-          }
-        }
-
-        if (Object.keys(credentialPairErrors).length) {
-          formApi.setErrorMap({ onDynamic: { fields: credentialPairErrors } })
-          return
-        }
-
-        try {
-          const res = await updateIntegration({
-            variables: {
-              input: {
-                ...connectionValues,
-                id: netsuiteProvider?.id || '',
-                ...(accountId !== (netsuiteProvider.accountId || '') && { accountId }),
-                ...(clientIdChanged && { clientId }),
-                ...(clientSecretChanged && { clientSecret }),
-                ...(tokenIdChanged && { tokenId }),
-                ...(tokenSecretChanged && { tokenSecret }),
-              },
-            },
-            context: { silentErrorCodes: INTEGRATION_CONNECTION_SILENT_ERROR_CODES },
-          })
-
-          if (res.errors) {
-            handleError(res.errors)
-          }
-        } catch {
-          formApi.setFieldValue('showGlobalError', true)
-        }
+      if (netsuiteProvider) {
+        await updateNetsuite(value, netsuiteProvider, formApi)
       } else {
-        const createValues = {
-          name: value.name,
-          code: value.code,
-          accountId: value.accountId,
-          clientId: value.clientId,
-          clientSecret: value.clientSecret,
-          tokenId: value.tokenId,
-          tokenSecret: value.tokenSecret,
-          scriptEndpointUrl: value.scriptEndpointUrl,
-          syncCreditNotes: value.syncCreditNotes,
-          syncInvoices: value.syncInvoices,
-          syncPayments: value.syncPayments,
-        }
-        const connectionId = `netsuite-tba-${componentId.replaceAll(':', '')}-${Date.now()}`
-        const Nango = (await import('@nangohq/frontend')).default
-        const nango = new Nango({ publicKey: nangoPublicKey })
-
-        try {
-          const nangoAuthResult = await nango.auth('netsuite-tba', connectionId, {
-            params: { accountId: createValues.accountId },
-            credentials: {
-              token_id: createValues.tokenId,
-              token_secret: createValues.tokenSecret,
-              oauth_client_id_override: createValues.clientId,
-              oauth_client_secret_override: createValues.clientSecret,
-            },
-          })
-
-          if (!!nangoAuthResult) {
-            const res = await createIntegration({
-              variables: {
-                input: { ...createValues, connectionId },
-              },
-            })
-
-            if (res.errors) {
-              handleError(res.errors)
-            }
-          }
-        } catch {
-          formApi.setFieldValue('showGlobalError', true)
-        }
+        await createNetsuite(value, formApi)
       }
     },
   })
