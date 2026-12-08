@@ -9,7 +9,6 @@ import {
   CreateSelfServeOrganizationMutation,
   CreateSelfServeOrganizationMutationVariables,
   LagoApiError,
-  OrganizationActivationStatusEnum,
   SignupRoleEnum,
   SignupSourceEnum,
 } from '~/generated/graphql'
@@ -77,7 +76,6 @@ jest.mock('@tanstack/react-virtual', () => ({
 const EMAIL = 'raffi@hooli.com'
 const PREFILLED_NAME = 'Hooli'
 const LANDING_SLUG = 'hooli-sandbox'
-const PRODUCTION_SLUG = 'hooli'
 const BILLING_ACCOUNTS_URL = 'https://billing-accounts.example.com'
 
 const ROLE_LABELS = [
@@ -113,27 +111,10 @@ const SUCCESS_RESULT: MutationResult = {
   data: {
     createSelfServeOrganization: {
       landingOrganization: { id: 'org-sandbox', slug: LANDING_SLUG },
-      productionOrganization: {
-        id: 'org-production',
-        slug: PRODUCTION_SLUG,
-        activationStatus: OrganizationActivationStatusEnum.Active,
-      },
       user: { id: 'user-1', email: EMAIL, premium: false, csAdmin: false, memberships: [] },
     },
   },
 }
-
-const buildSuccessResult = (
-  activationStatus: OrganizationActivationStatusEnum | null,
-): MutationResult => ({
-  data: {
-    createSelfServeOrganization: {
-      landingOrganization: { id: 'org-sandbox', slug: LANDING_SLUG },
-      productionOrganization: { id: 'org-production', slug: PRODUCTION_SLUG, activationStatus },
-      user: { id: 'user-1', email: EMAIL, premium: false, csAdmin: false, memberships: [] },
-    },
-  },
-})
 
 const mockedEnvGlobalVar = jest.mocked(envGlobalVar)
 
@@ -437,47 +418,11 @@ describe('CreateOrganizationForm', () => {
       })
     })
 
-    describe('WHEN billing-accounts is configured and the production organization waits for a card', () => {
-      it('THEN should open the production organization to start the checkout, without the sandbox', async () => {
+    describe('WHEN billing-accounts is configured', () => {
+      it('THEN should land in the landing organization without starting a checkout', async () => {
         const user = userEvent.setup()
 
         mockBillingAccountsUrl(BILLING_ACCOUNTS_URL)
-        mockCreateOrganization.mockResolvedValue(
-          buildSuccessResult(OrganizationActivationStatusEnum.PendingPaymentMethod),
-        )
-
-        await submitValidForm(user)
-
-        await waitFor(() => {
-          expect(mockNavigate).toHaveBeenCalledWith(`/${PRODUCTION_SLUG}`, {
-            replace: true,
-            skipSlugPrepend: true,
-            state: { startCheckout: true },
-          })
-        })
-        expect(mockNavigate).toHaveBeenCalledTimes(1)
-        expect(mockNavigate).not.toHaveBeenCalledWith(`/${LANDING_SLUG}`, expect.anything())
-      })
-    })
-
-    describe.each([
-      [
-        'billing-accounts is not configured',
-        '',
-        OrganizationActivationStatusEnum.PendingPaymentMethod,
-      ],
-      [
-        'the production organization is already active',
-        BILLING_ACCOUNTS_URL,
-        OrganizationActivationStatusEnum.Active,
-      ],
-      ['the production organization has no activation status', BILLING_ACCOUNTS_URL, null],
-    ])('WHEN %s', (_, billingAccountsUrl, activationStatus) => {
-      it('THEN should land in the landing organization as before', async () => {
-        const user = userEvent.setup()
-
-        mockBillingAccountsUrl(billingAccountsUrl)
-        mockCreateOrganization.mockResolvedValue(buildSuccessResult(activationStatus))
 
         await submitValidForm(user)
 
@@ -487,7 +432,7 @@ describe('CreateOrganizationForm', () => {
             skipSlugPrepend: true,
           })
         })
-        expect(mockNavigate).not.toHaveBeenCalledWith(`/${PRODUCTION_SLUG}`, expect.anything())
+        expect(mockNavigate).toHaveBeenCalledTimes(1)
       })
     })
 

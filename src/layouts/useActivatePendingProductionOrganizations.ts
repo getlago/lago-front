@@ -1,8 +1,6 @@
 import { useEffect } from 'react'
-import { useParams } from 'react-router'
 
 import { addToast, envGlobalVar } from '~/core/apolloClient'
-import { useLocation } from '~/core/router'
 import { activateBillingAccount } from '~/core/utils/billingAccounts'
 import { OrganizationActivationStatusEnum, OrganizationEnvironmentEnum } from '~/generated/graphql'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
@@ -15,10 +13,7 @@ export const markProductionActivationAttempted = (organizationId: string): void 
 }
 
 export const useActivatePendingProductionOrganizations = (): void => {
-  const { organizationSlug } = useParams<{ organizationSlug: string }>()
-  const { state } = useLocation<{ startCheckout?: boolean } | null>()
   const { currentUser, refetchCurrentUserInfos } = useCurrentUser()
-  const isStartingCheckout = !!state?.startCheckout
 
   useEffect(() => {
     if (!currentUser || !envGlobalVar().billingAccountsUrl) return
@@ -33,9 +28,6 @@ export const useActivatePendingProductionOrganizations = (): void => {
 
       markProductionActivationAttempted(organization.id)
 
-      // PendingOrganizationShell is calling Start for this organization and leaves for Stripe.
-      if (isStartingCheckout && organization.slug === organizationSlug) return
-
       activateBillingAccount(organization.id).then(
         async ({ isActive }) => {
           if (!isActive) return
@@ -46,5 +38,5 @@ export const useActivatePendingProductionOrganizations = (): void => {
         () => undefined,
       )
     })
-  }, [currentUser, isStartingCheckout, organizationSlug, refetchCurrentUserInfos])
+  }, [currentUser, refetchCurrentUserInfos])
 }

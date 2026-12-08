@@ -16,17 +16,6 @@ const mockRefetchCurrentUserInfos = jest.fn()
 const mockAddToast = jest.fn()
 const mockEnvGlobalVar = jest.fn()
 const mockUseCurrentUser = jest.fn()
-const mockUseLocation = jest.fn()
-const mockUseParams = jest.fn()
-
-jest.mock('react-router', () => ({
-  ...jest.requireActual('react-router'),
-  useParams: () => mockUseParams(),
-}))
-
-jest.mock('~/core/router', () => ({
-  useLocation: () => mockUseLocation(),
-}))
 
 jest.mock('~/core/apolloClient', () => ({
   addToast: (toast: unknown) => mockAddToast(toast),
@@ -86,8 +75,6 @@ describe('useActivatePendingProductionOrganizations', () => {
     jest.clearAllMocks()
     productionId = nextOrganizationId()
     mockEnvGlobalVar.mockReturnValue({ billingAccountsUrl: 'https://billing.example.com' })
-    mockUseLocation.mockReturnValue({ state: null })
-    mockUseParams.mockReturnValue({ organizationSlug: 'acme-sandbox' })
     mockActivateBillingAccount.mockResolvedValue({ isActive: false })
     mockRefetchCurrentUserInfos.mockResolvedValue({})
     mockCurrentUser([
@@ -194,24 +181,6 @@ describe('useActivatePendingProductionOrganizations', () => {
       })
     })
 
-    describe('WHEN the pending shell is starting the checkout of that organization', () => {
-      beforeEach(() => {
-        mockUseParams.mockReturnValue({ organizationSlug: 'acme' })
-        mockUseLocation.mockReturnValue({ state: { startCheckout: true } })
-      })
-
-      it('THEN should not call Activate, even once the checkout state is gone', async () => {
-        const { rerender } = renderHook(() => useActivatePendingProductionOrganizations())
-
-        mockUseParams.mockReturnValue({ organizationSlug: 'acme-sandbox' })
-        mockUseLocation.mockReturnValue({ state: null })
-        rerender()
-        await flushPromises()
-
-        expect(mockActivateBillingAccount).not.toHaveBeenCalled()
-      })
-    })
-
     describe('WHEN the return page already called Activate for that organization', () => {
       it('THEN should not call Activate again', async () => {
         markProductionActivationAttempted(productionId)
@@ -220,16 +189,6 @@ describe('useActivatePendingProductionOrganizations', () => {
         await flushPromises()
 
         expect(mockActivateBillingAccount).not.toHaveBeenCalled()
-      })
-    })
-
-    describe('WHEN the checkout state is set while the user views another organization', () => {
-      it('THEN should still call Activate for the pending organization', async () => {
-        mockUseLocation.mockReturnValue({ state: { startCheckout: true } })
-
-        renderHook(() => useActivatePendingProductionOrganizations())
-
-        await waitFor(() => expect(mockActivateBillingAccount).toHaveBeenCalledWith(productionId))
       })
     })
   })

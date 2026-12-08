@@ -19,7 +19,6 @@ const mockNavigate = jest.fn()
 const mockUseCurrentUser = jest.fn()
 const mockGetCounterpartPath = jest.fn()
 const mockRefetchCurrentUserInfos = jest.fn()
-const mockLocationState = jest.fn()
 const mockStartBillingAccount = jest.fn()
 const mockAddToast = jest.fn()
 
@@ -29,7 +28,6 @@ jest.mock('~/core/router', () => ({
   useLocation: () => ({
     strippedPathname: '/customers',
     search: '?page=2',
-    state: mockLocationState(),
   }),
 }))
 
@@ -99,7 +97,6 @@ describe('PendingOrganizationShell', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockGetCounterpartPath.mockReturnValue(SANDBOX_PATH)
-    mockLocationState.mockReturnValue(null)
     mockStartBillingAccount.mockResolvedValue({ checkoutUrl: CHECKOUT_URL })
     mockUseCurrentUser.mockReturnValue({
       currentUser: { memberships: [sandboxMembership()] },
@@ -306,25 +303,6 @@ describe('PendingOrganizationShell', () => {
           expect(mockNavigate).toHaveBeenCalledWith('/', { replace: true, skipSlugPrepend: true }),
         )
         expect(mockStartBillingAccount).not.toHaveBeenCalled()
-      })
-    })
-
-    describe('WHEN it is opened right after signup to start the checkout', () => {
-      beforeEach(() => {
-        mockLocationState.mockReturnValue({ startCheckout: true })
-      })
-
-      it('THEN should show the loader without the dialog and start the checkout once', async () => {
-        const { rerender } = renderShell()
-
-        expect(screen.getByTestId(PRODUCTION_ACTIVATION_LOADER_TEST_ID)).toBeInTheDocument()
-        expect(screen.queryByTestId(PENDING_ORGANIZATION_DIALOG_TEST_ID)).not.toBeInTheDocument()
-
-        rerender(<PendingOrganizationShell organization={pendingOrganization} />)
-
-        await waitFor(() => expect(mockAssign).toHaveBeenCalledWith(CHECKOUT_URL))
-        expect(mockReplaceState).toHaveBeenCalledWith(null, '', SANDBOX_PATH)
-        expect(mockStartBillingAccount).toHaveBeenCalledTimes(1)
       })
     })
 
