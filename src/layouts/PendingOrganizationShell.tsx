@@ -1,4 +1,4 @@
-import { PropsWithChildren, useEffect, useRef, useState } from 'react'
+import { PropsWithChildren, useEffect, useState } from 'react'
 
 import { Avatar } from '~/components/designSystem/Avatar'
 import { Button } from '~/components/designSystem/Button'
@@ -115,11 +115,9 @@ export const PendingOrganizationShell = ({
 }: PendingOrganizationShellProps): JSX.Element => {
   const { translate } = useInternationalization()
   const navigate = useNavigate()
-  const { strippedPathname, search, state } = useLocation<{ startCheckout?: boolean } | null>()
+  const { strippedPathname, search } = useLocation()
   const { currentUser, refetchCurrentUserInfos } = useCurrentUser()
-  const shouldStartCheckoutOnMount = !!state?.startCheckout
-  const [isStartingCheckout, setIsStartingCheckout] = useState(shouldStartCheckoutOnMount)
-  const hasStartedCheckoutRef = useRef(false)
+  const [isStartingCheckout, setIsStartingCheckout] = useState(false)
 
   // The cached `currentUser` is persisted, so an organization activated since keeps its pending
   // status until a network read.
@@ -192,14 +190,6 @@ export const PendingOrganizationShell = ({
       leaveCheckout()
     }
   }
-
-  useEffect(() => {
-    if (!shouldStartCheckoutOnMount || hasStartedCheckoutRef.current) return
-
-    hasStartedCheckoutRef.current = true
-    void startCheckout()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shouldStartCheckoutOnMount])
 
   if (isStartingCheckout) return <ProductionActivationLoader organization={organization} />
 
