@@ -55,6 +55,7 @@ import {
   BILLABLE_METRIC_SUBMIT_TEST_ID,
   FILTER_VALUE_WARNING_ALERT_TEST_ID,
   getBillableMetricFilterTestId,
+  LOCKED_FIELDS_ALERT_TEST_ID,
 } from '~/pages/createBillableMetric/billableMetricTestIds'
 import { mapFromApiToForm, mapFromFormToApi } from '~/pages/createBillableMetric/mappers'
 import {
@@ -78,6 +79,7 @@ gql`
     fieldName
     hasSubscriptions
     hasPlans
+    hasProducts
     recurring
     roundingFunction
     roundingPrecision
@@ -99,11 +101,13 @@ const CreateBillableMetric = () => {
   })
 
   const centralizedDialog = useCentralizedDialog()
-  const canBeEdited =
-    isDuplicate || (!billableMetric?.hasSubscriptions && !billableMetric?.hasPlans)
-  // A non-duplicate edit of a metric already attached to plans/subscriptions:
-  // removing filter values here can collapse existing plan charge filters.
+  const isUsedByPlans = !!billableMetric?.hasSubscriptions || !!billableMetric?.hasPlans
+  // The API locks everything but the name, description and filters once a plan or a product,
+  // even a deleted one, uses the metric.
+  const canBeEdited = isDuplicate || (!isUsedByPlans && !billableMetric?.hasProducts)
   const isInUse = isEdition && !canBeEdited
+  // Removing filter values of a metric used by plans can collapse their charge filters.
+  const canCollapsePlanFilters = isInUse && isUsedByPlans
   const defaultValues = mapFromApiToForm(billableMetric, isDuplicate)
 
   const form = useAppForm({
@@ -120,7 +124,10 @@ const CreateBillableMetric = () => {
 
       // Warn before saving when the metric is in use and filter values were removed:
       // the backend collapses affected plan charge filters, which may need manual review.
-      if (isInUse && hasRemovedFilterValues(billableMetric?.filters, input.filters)) {
+      if (
+        canCollapsePlanFilters &&
+        hasRemovedFilterValues(billableMetric?.filters, input.filters)
+      ) {
         centralizedDialog.open({
           title: translate('text_1785937424540rcpk2gtmvcw'),
           description: translate('text_17859374245407eq5b0eujux'),
@@ -235,6 +242,11 @@ const CreateBillableMetric = () => {
                     )}
                   </Subtitle>
                 </div>
+                {isInUse && (
+                  <Alert type="info" data-test={LOCKED_FIELDS_ALERT_TEST_ID}>
+                    {translate('text_1796735843898dobkcb0iv6q')}
+                  </Alert>
+                )}
                 <Card>
                   <Typography variant="subhead1">
                     {translate('text_623b42ff8ee4e000ba87d0b8')}
@@ -582,7 +594,7 @@ const CreateBillableMetric = () => {
                       </Typography>
                     </div>
 
-                    {isInUse && (
+                    {canCollapsePlanFilters && (
                       <Alert type="warning" data-test={FILTER_VALUE_WARNING_ALERT_TEST_ID}>
                         {translate('text_1785937424540jyldwaxzp6s')}
                       </Alert>

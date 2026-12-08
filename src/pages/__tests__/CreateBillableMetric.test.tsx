@@ -20,6 +20,7 @@ import {
   BILLABLE_METRIC_SUBMIT_TEST_ID,
   FILTER_VALUE_WARNING_ALERT_TEST_ID,
   getBillableMetricFilterTestId,
+  LOCKED_FIELDS_ALERT_TEST_ID,
 } from '../createBillableMetric/billableMetricTestIds'
 
 // jsdom does not implement scrollIntoView (used when the form scrolls to its first error)
@@ -75,6 +76,7 @@ const buildMetric = (overrides = {}) => ({
   filters: [{ key: 'model', values: ['name-1', 'name-2'] }],
   hasPlans: true,
   hasSubscriptions: false,
+  hasProducts: false,
   ...overrides,
 })
 
@@ -124,6 +126,78 @@ describe('CreateBillableMetric', () => {
         render(<CreateBillableMetric />)
 
         expect(screen.queryByTestId(FILTER_VALUE_WARNING_ALERT_TEST_ID)).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN the locked fields of a metric in use', () => {
+    describe('WHEN a plan uses the metric', () => {
+      it('THEN should explain the lock and disable the code and aggregation type', () => {
+        render(<CreateBillableMetric />)
+
+        expect(screen.getByTestId(LOCKED_FIELDS_ALERT_TEST_ID)).toBeInTheDocument()
+        expect(inputIn(BILLABLE_METRIC_CODE_INPUT_TEST_ID)).toBeDisabled()
+        expect(inputIn(BILLABLE_METRIC_AGGREGATION_TYPE_TEST_ID)).toBeDisabled()
+      })
+    })
+
+    describe('WHEN only a product uses the metric', () => {
+      beforeEach(() => {
+        setHook({
+          billableMetric: buildMetric({
+            hasPlans: false,
+            hasSubscriptions: false,
+            hasProducts: true,
+          }),
+        })
+      })
+
+      it('THEN should explain the lock and disable the code and aggregation type', () => {
+        render(<CreateBillableMetric />)
+
+        expect(screen.getByTestId(LOCKED_FIELDS_ALERT_TEST_ID)).toBeInTheDocument()
+        expect(inputIn(BILLABLE_METRIC_CODE_INPUT_TEST_ID)).toBeDisabled()
+        expect(inputIn(BILLABLE_METRIC_AGGREGATION_TYPE_TEST_ID)).toBeDisabled()
+        expect(inputIn(BILLABLE_METRIC_NAME_INPUT_TEST_ID)).toBeEnabled()
+      })
+
+      it('THEN should not show the warning about plan filters', () => {
+        render(<CreateBillableMetric />)
+
+        expect(screen.queryByTestId(FILTER_VALUE_WARNING_ALERT_TEST_ID)).not.toBeInTheDocument()
+      })
+
+      it('THEN should save a removed filter value without the plan filters dialog', async () => {
+        const user = userEvent.setup()
+
+        render(<CreateBillableMetric />)
+
+        await user.click(screen.getByText('model'))
+
+        const valueChip = await screen.findByText('name-1')
+        const deleteButton = valueChip.closest('.MuiChip-root')?.querySelector('button')
+
+        await user.click(deleteButton as HTMLButtonElement)
+        await waitFor(() => {
+          expect(screen.queryByText('name-1')).not.toBeInTheDocument()
+        })
+        await user.click(screen.getByTestId(BILLABLE_METRIC_SUBMIT_TEST_ID))
+
+        await waitFor(() => {
+          expect(mockOnSave).toHaveBeenCalledTimes(1)
+        })
+        expect(mockDialogOpen).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN nothing uses the metric', () => {
+      it('THEN should neither explain a lock nor disable the code', () => {
+        setHook({ billableMetric: buildMetric({ hasPlans: false, hasSubscriptions: false }) })
+
+        render(<CreateBillableMetric />)
+
+        expect(screen.queryByTestId(LOCKED_FIELDS_ALERT_TEST_ID)).not.toBeInTheDocument()
+        expect(inputIn(BILLABLE_METRIC_CODE_INPUT_TEST_ID)).toBeEnabled()
       })
     })
   })

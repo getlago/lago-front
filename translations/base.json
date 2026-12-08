@@ -5817,5 +5817,6 @@
   "text_1796063666123z4wkehc3ly8": "This contract could not be published. Please check its settings and try again.",
   "text_1796067291727seku7m8n1nr": "Save as draft",
   "text_1796067291727pez4wzylnwd": "Contract saved as draft",
-  "text_1796076139835etnyg1gasnk": "Contract {{contractName}} successfully saved as draft. <a href=\"{{contractUrl}}\">See contract</a>"
+  "text_1796076139835etnyg1gasnk": "Contract {{contractName}} successfully saved as draft. <a href=\"{{contractUrl}}\">See contract</a>",
+  "text_1796735843898dobkcb0iv6q": "This metric is used by a plan or a product, so only its name, description and filters can be edited."
 }
