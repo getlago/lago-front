@@ -358,9 +358,6 @@ importers:
       '@sentry/vite-plugin':
         specifier: 11.19.0
         version: 11.19.0(rollup@4.59.0)
-      '@svgr/core':
-        specifier: 8.1.0
-        version: 8.1.0(typescript@6.0.3)
       '@testing-library/dom':
         specifier: 'catalog:'
         version: 10.4.2
