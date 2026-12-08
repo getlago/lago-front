@@ -75,8 +75,6 @@ const FeaturesList = () => {
   const { hasPermissions } = usePermissions()
   const { translate } = useInternationalization()
   const { hasFeatureFlag } = useOrganizationInfos()
-  // The dev-only local flag keeps this behind a harness until the V2 work is ready
-  // for every Product Catalog org, not just the ones whose devtools opted in.
   const isFeaturesV2Enabled =
     hasFeatureFlag(FeatureFlagEnum.ProductCatalog) &&
     isFeatureFlagActive(FeatureFlags.ENTITLEMENTS_V2)
