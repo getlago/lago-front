@@ -259,7 +259,7 @@ const FeaturesList = () => {
             default: 16,
             md: 48,
           }}
-          containerClassName={tw('border-t border-grey-300')}
+          containerClassName={tw('-mb-px h-auto shrink-0 border-t border-grey-300')}
           rowSize={72}
           onRowActionLink={(feature) =>
             generatePath(FEATURE_DETAILS_ROUTE, {
