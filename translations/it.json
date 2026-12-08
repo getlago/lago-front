@@ -303,5 +303,6 @@
   "text_17932959847757c9xwcz2ltv": "Questo campo è troppo lungo. Può contenere fino a 500 caratteri.",
   "text_1793265036704k3gcjfhp5lo": "Questo campo contiene caratteri non consentiti, come interruzioni di riga, tabulazioni o caratteri invisibili.",
   "text_1796047506370tgiinbudj9w": "Modalità test:",
-  "text_1796047506370z66jvkajfhj": "questo portale mostra solo dati sandbox. Le fatture e i pagamenti presenti qui non sono validi né conformi."
+  "text_1796047506370z66jvkajfhj": "questo portale mostra solo dati sandbox. Le fatture e i pagamenti presenti qui non sono validi né conformi.",
+  "text_1796323200000x7k2m9p4q1": "La modifica di questa connessione potrebbe influire sulla configurazione esistente. Verifica che funzioni ancora dopo aver salvato le modifiche."
 }

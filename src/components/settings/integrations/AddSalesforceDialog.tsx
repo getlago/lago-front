@@ -5,11 +5,9 @@ import { useRef, useState } from 'react'
 import { generatePath } from 'react-router'
 import { z } from 'zod'
 
-import { Alert } from '~/components/designSystem/Alert'
 import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeningDialog'
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
-import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
 import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
@@ -24,6 +22,8 @@ import {
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
+
+import { IntegrationConnectionHeader } from './IntegrationConnectionHeader'
 
 gql`
   fragment SalesforceForCreateDialog on SalesforceIntegration {
@@ -207,21 +207,11 @@ export const useAddSalesforceDialog = () => {
         ),
         children: (
           <div className="flex w-full flex-col gap-8 p-8">
-            {showGlobalError && (
-              <Alert type="danger">{translate('text_1749562792335fy21gc3sxn0')}</Alert>
-            )}
-            <NameAndCodeGroup
+            <IntegrationConnectionHeader
               form={form}
               fields={{ name: 'name', code: 'code' }}
-              disableAutoGenerateCode={isEdition}
-              nameProps={{
-                label: translate('text_6419c64eace749372fc72b0f'),
-                placeholder: translate('text_6584550dc4cec7adf861504f'),
-              }}
-              codeProps={{
-                label: translate('text_62876e85e32e0300e1803127'),
-                placeholder: translate('text_6584550dc4cec7adf8615053'),
-              }}
+              isEdition={isEdition}
+              showGlobalError={showGlobalError}
             />
             <form.AppField name="instanceId">
               {(field) => (

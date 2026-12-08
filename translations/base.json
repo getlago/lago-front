@@ -5726,7 +5726,6 @@
   "text_1795630961583o318oscsu8g": "In production, the billable metric of the {{itemType}} {{code}} lacks a filter value it uses. Add the value in production first.",
   "text_1795632118353nbberbjhk7i": "The {{itemType}} {{code}} uses a custom aggregation, which can't be copied to production. Set it up in production instead.",
   "text_17957683665190k45li34638": "Copy",
-  "text_1795768366519ycewco9f1qj": "{{code}} copied to <a href=\"{{href}}\">production</a>.",
   "text_1795793075337v018byteyw2": "Billable metric {{code}} was copied to production",
   "text_1795793075339qrkwpru7akp": "{{couponCode}} was copied to production",
   "text_17957930753404g3xlvt79fp": "Feature {{featureCode}} was copied to production",
@@ -5818,5 +5817,10 @@
   "text_1796067291727seku7m8n1nr": "Save as draft",
   "text_1796067291727pez4wzylnwd": "Contract saved as draft",
   "text_1796076139835etnyg1gasnk": "Contract {{contractName}} successfully saved as draft. <a href=\"{{contractUrl}}\">See contract</a>",
-  "text_1796735843898dobkcb0iv6q": "This metric is used by a plan or a product, so only its name, description and filters can be edited."
+  "text_1796323200000x7k2m9p4q1": "Editing this connection may affect your existing setup. Check that it still works after saving your changes.",
+  "text_1796726646657i6tb35b6g71": "Add a card to activate production",
+  "text_1796726646657pf7cnbbx0el": "Copying items to production is available once your production account is active. Add a card to activate it.",
+  "text_1796726646657zhd9y0xj7sk": "Add a card",
+  "text_1796735843898dobkcb0iv6q": "This metric is used by a plan or a product, so only its name, description and filters can be edited.",
+  "text_1796739920970vkt4qwsnv8u": "We couldn't open the payment page. Please try again."
 }

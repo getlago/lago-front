@@ -16,6 +16,7 @@ import {
   Link,
   LOGIN_ENTRA_ID_ROUTE,
   LOGIN_OKTA,
+  LOGIN_ROUTE,
   SIGN_UP_ROUTE,
   useLocation,
   useNavigate,
@@ -28,7 +29,10 @@ import { useDeveloperTool } from '~/hooks/useDeveloperTool'
 import { useIframeConfig } from '~/hooks/useIframeConfig'
 import { Card, Page, StyledLogo } from '~/styles/auth'
 
+import { DataRegionSelect } from './common/DataRegionSelect'
 import { loginDefaultValues, loginValidationSchema } from './loginForm/validationSchema'
+
+export const LOGIN_DATA_REGION_TEST_ID = 'login-data-region'
 
 const { disableSignUp } = envGlobalVar()
 
@@ -142,6 +146,8 @@ const Login = () => {
 
             {!isRunningInSalesForceIframe && !isRunningInIframeContext && (
               <>
+                <DataRegionSelect route={LOGIN_ROUTE} dataTest={LOGIN_DATA_REGION_TEST_ID} />
+
                 <Stack spacing={4}>
                   <GoogleAuthButton
                     mode="login"

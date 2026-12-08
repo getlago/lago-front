@@ -4,7 +4,7 @@ import { ReactElement } from 'react'
 
 import { CentralizedDialogProps } from '~/components/dialogs/CentralizedDialog'
 import { addToast } from '~/core/apolloClient'
-import { CopyToProductionItemTypeEnum } from '~/generated/graphql'
+import { CopyToProductionItemTypeEnum, OrganizationActivationStatusEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
 import { useCopyToProduction } from '../useCopyToProduction'
@@ -14,6 +14,9 @@ const mockCopyToProduction = jest.fn()
 const mockUseSandbox = jest.fn()
 const mockHasPermissions = jest.fn()
 const mockRefetchQueries = jest.fn()
+const mockProductionActivationStatus = jest.fn()
+const mockStartProductionCheckout = jest.fn()
+const mockRefetchCurrentUserInfos = jest.fn()
 
 jest.mock('@apollo/client', () => ({
   ...jest.requireActual('@apollo/client'),
@@ -31,6 +34,32 @@ jest.mock('~/core/apolloClient', () => ({
 
 jest.mock('~/hooks/useSandbox', () => ({
   useSandbox: () => mockUseSandbox(),
+}))
+
+jest.mock('~/hooks/useOrganizationInfos', () => ({
+  useOrganizationInfos: () => ({
+    organization: { id: 'sandbox-id', productionOrganization: { id: 'production-id' } },
+  }),
+}))
+
+jest.mock('~/hooks/useCurrentUser', () => ({
+  useCurrentUser: () => ({
+    currentUser: {
+      memberships: [
+        {
+          organization: {
+            id: 'production-id',
+            activationStatus: mockProductionActivationStatus(),
+          },
+        },
+      ],
+    },
+    refetchCurrentUserInfos: mockRefetchCurrentUserInfos,
+  }),
+}))
+
+jest.mock('~/core/utils/productionCheckout', () => ({
+  startProductionCheckout: (args: unknown) => mockStartProductionCheckout(args),
 }))
 
 jest.mock('~/hooks/usePermissions', () => ({
@@ -53,7 +82,6 @@ const TITLE_KEY = 'text_1795431906433rcppnbh5k88'
 const DESCRIPTION_KEY = 'text_1795431906433hmboas9jg4e'
 const ACTION_KEY = 'text_17957683665190k45li34638'
 const SUCCESS_KEY = 'text_1795431906433hn8hins2pus'
-const SUCCESS_WITH_LINK_KEY = 'text_1795768366519ycewco9f1qj'
 const ERROR_KEY = 'text_17954319064335ads00pkxh8'
 const NOT_FOUND_KEY = 'text_1795539325659cdyvy8085m1'
 const ALREADY_EXISTS_KEY = 'text_1795431906433xcd1rme3cdx'
@@ -75,6 +103,11 @@ const PLAN_LOCKED_KEY = 'text_1795619686245q43n7s1yga8'
 const PRIVILEGE_MISMATCH_KEY = 'text_1795632678714bebtdd5na4n'
 const PRIVILEGE_MISSING_KEY = 'text_1795619686245iakqtpjfy7d'
 const ALREADY_PRICED_KEY = 'text_17956196862456c39s3e4ks1'
+const ADD_CARD_TITLE_KEY = 'text_1796726646657i6tb35b6g71'
+const ADD_CARD_DESCRIPTION_KEY = 'text_1796726646657pf7cnbbx0el'
+const ADD_CARD_ACTION_KEY = 'text_1796726646657zhd9y0xj7sk'
+const CHECKOUT_ERROR_KEY = 'text_1796739920970vkt4qwsnv8u'
+const PRODUCTION_ACTIVATED_KEY = 'text_1795423996044mbp29b5w9nn'
 
 const TARGET = {
   itemType: CopyToProductionItemTypeEnum.Product,
@@ -99,6 +132,13 @@ const confirm = async (target = TARGET): Promise<void> => {
   await act(() => dialog.onAction())
 }
 
+const refetchWithStatus = (activationStatus: OrganizationActivationStatusEnum) =>
+  mockRefetchCurrentUserInfos.mockResolvedValue({
+    data: {
+      currentUser: { memberships: [{ organization: { id: 'production-id', activationStatus } }] },
+    },
+  })
+
 const toastMessage = (): string | undefined => jest.mocked(addToast).mock.calls[0]?.[0].message
 
 describe('useCopyToProduction', () => {
@@ -106,6 +146,8 @@ describe('useCopyToProduction', () => {
     jest.clearAllMocks()
     mockUseSandbox.mockReturnValue({ isSandbox: true, productionPath: null })
     mockHasPermissions.mockReturnValue(true)
+    mockProductionActivationStatus.mockReturnValue(OrganizationActivationStatusEnum.Active)
+    mockStartProductionCheckout.mockResolvedValue({ isRedirecting: true })
     mockCopyToProduction.mockResolvedValue({
       data: { copyToProduction: { id: 'live-product-1', code: 'storage' } },
     })
@@ -137,7 +179,77 @@ describe('useCopyToProduction', () => {
   })
 
   describe('copyToProduction', () => {
-    it('THEN it opens the confirmation dialog without calling the API', () => {
+    describe('GIVEN a production waiting for a card', () => {
+      beforeEach(() => {
+        mockProductionActivationStatus.mockReturnValue(
+          OrganizationActivationStatusEnum.PendingPaymentMethod,
+        )
+      })
+
+      it('THEN it opens the add a card dialog without copying', () => {
+        const dialog = openDialog()
+
+        expect(mockCopyToProduction).not.toHaveBeenCalled()
+        expect(dialog).toEqual(
+          expect.objectContaining({
+            title: ADD_CARD_TITLE_KEY,
+            description: ADD_CARD_DESCRIPTION_KEY,
+            actionText: ADD_CARD_ACTION_KEY,
+            cancelOrCloseText: 'cancel',
+          }),
+        )
+      })
+
+      it('WHEN the user adds a card THEN it starts the checkout without copying', async () => {
+        await confirm()
+
+        expect(mockStartProductionCheckout).toHaveBeenCalledWith({
+          organizationId: 'production-id',
+          sandboxOrganizationId: 'sandbox-id',
+        })
+        expect(mockCopyToProduction).not.toHaveBeenCalled()
+      })
+
+      describe('WHEN no checkout URL comes back', () => {
+        beforeEach(() => {
+          mockStartProductionCheckout.mockResolvedValue({ isRedirecting: false })
+        })
+
+        it('GIVEN production is active by now THEN it says production is activated', async () => {
+          refetchWithStatus(OrganizationActivationStatusEnum.Active)
+
+          await confirm()
+
+          expect(addToast).toHaveBeenCalledWith({
+            severity: 'success',
+            translateKey: PRODUCTION_ACTIVATED_KEY,
+          })
+          expect(mockCopyToProduction).not.toHaveBeenCalled()
+        })
+
+        it('GIVEN production still waits for a card THEN the action fails without a success toast', async () => {
+          refetchWithStatus(OrganizationActivationStatusEnum.PendingPaymentMethod)
+
+          const dialog = openDialog()
+
+          await expect(dialog.onAction()).rejects.toThrow()
+          expect(addToast).not.toHaveBeenCalled()
+        })
+      })
+
+      it('GIVEN the checkout cannot start THEN it says the payment page could not open', () => {
+        const dialog = openDialog()
+
+        dialog.onError?.(new Error('billing-accounts refused'))
+
+        expect(addToast).toHaveBeenCalledWith({
+          severity: 'danger',
+          translateKey: CHECKOUT_ERROR_KEY,
+        })
+      })
+    })
+
+    it('GIVEN an active production THEN it opens the confirmation dialog without calling the API', () => {
       const dialog = openDialog()
 
       expect(mockCopyToProduction).not.toHaveBeenCalled()
@@ -169,12 +281,12 @@ describe('useCopyToProduction', () => {
         })
       })
 
-      it('GIVEN the user can open production THEN the confirmation links to it', async () => {
+      it('GIVEN the user can open production THEN the confirmation has no link', async () => {
         mockUseSandbox.mockReturnValue({ isSandbox: true, productionPath: '/acme/products' })
 
         await confirm()
 
-        expect(toastMessage()).toBe(`${SUCCESS_WITH_LINK_KEY}|storage|/acme/products`)
+        expect(toastMessage()).toBe(`${SUCCESS_KEY}|storage`)
       })
 
       it('GIVEN a second confirmation while the first runs THEN it copies once', async () => {

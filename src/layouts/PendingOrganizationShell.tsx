@@ -1,4 +1,4 @@
-import { PropsWithChildren, useEffect, useRef, useState } from 'react'
+import { PropsWithChildren, useEffect, useState } from 'react'
 
 import { Avatar } from '~/components/designSystem/Avatar'
 import { Button } from '~/components/designSystem/Button'
@@ -9,7 +9,7 @@ import BaseDialog from '~/components/dialogs/BaseDialog'
 import { addToast } from '~/core/apolloClient'
 import { HOME_ROUTE, useLocation, useNavigate } from '~/core/router'
 import { getCounterpartPath } from '~/core/router/utils/counterpartPath'
-import { startBillingAccount } from '~/core/utils/billingAccounts'
+import { startProductionCheckout } from '~/core/utils/productionCheckout'
 import { CurrentUserInfosFragment, OrganizationActivationStatusEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
@@ -115,11 +115,9 @@ export const PendingOrganizationShell = ({
 }: PendingOrganizationShellProps): JSX.Element => {
   const { translate } = useInternationalization()
   const navigate = useNavigate()
-  const { strippedPathname, search, state } = useLocation<{ startCheckout?: boolean } | null>()
+  const { strippedPathname, search } = useLocation()
   const { currentUser, refetchCurrentUserInfos } = useCurrentUser()
-  const shouldStartCheckoutOnMount = !!state?.startCheckout
-  const [isStartingCheckout, setIsStartingCheckout] = useState(shouldStartCheckoutOnMount)
-  const hasStartedCheckoutRef = useRef(false)
+  const [isStartingCheckout, setIsStartingCheckout] = useState(false)
 
   // The cached `currentUser` is persisted, so an organization activated since keeps its pending
   // status until a network read.
@@ -152,26 +150,13 @@ export const PendingOrganizationShell = ({
 
       if (!sandboxOrganizationId) throw new Error('The production organization has no sandbox')
 
-      const { checkoutUrl } = await startBillingAccount({
+      const { isRedirecting } = await startProductionCheckout({
         organizationId: organization.id,
         sandboxOrganizationId,
+        returnPath: sandboxPath,
       })
 
-      if (checkoutUrl) {
-        // Stripe's page has no cancel link: Back from it would land on this entry and start a new checkout.
-        window.history.replaceState(null, '', sandboxPath)
-        // A page restored from the back-forward cache would keep this loader forever.
-        window.addEventListener(
-          'pageshow',
-          (event) => {
-            if (event.persisted) window.location.reload()
-          },
-          { once: true },
-        )
-        window.location.assign(checkoutUrl)
-
-        return
-      }
+      if (isRedirecting) return
 
       const { data } = await refetchCurrentUserInfos()
       const isStillPending = data.currentUser.memberships.some(
@@ -192,14 +177,6 @@ export const PendingOrganizationShell = ({
       leaveCheckout()
     }
   }
-
-  useEffect(() => {
-    if (!shouldStartCheckoutOnMount || hasStartedCheckoutRef.current) return
-
-    hasStartedCheckoutRef.current = true
-    void startCheckout()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shouldStartCheckoutOnMount])
 
   if (isStartingCheckout) return <ProductionActivationLoader organization={organization} />
 

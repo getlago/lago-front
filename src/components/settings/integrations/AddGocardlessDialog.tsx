@@ -31,6 +31,8 @@ import {
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 
+import { EditConnectionWarning } from './EditConnectionWarning'
+
 gql`
   fragment AddGocardlessProviderDialog on GocardlessProvider {
     id
@@ -222,7 +224,8 @@ export const useAddGocardlessDialog = () => {
           isEdition ? 'text_658461066530343fe1808cdd' : 'text_658466afe6140b469140e1fb',
         ),
         children: (
-          <div className="p-8">
+          <div className="flex flex-col gap-8 p-8">
+            {isEdition && <EditConnectionWarning />}
             <NameAndCodeGroup
               form={form}
               fields={{ name: 'name', code: 'code' }}
