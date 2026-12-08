@@ -5818,5 +5818,8 @@
   "text_1796067291727seku7m8n1nr": "Save as draft",
   "text_1796067291727pez4wzylnwd": "Contract saved as draft",
   "text_1796076139835etnyg1gasnk": "Contract {{contractName}} successfully saved as draft. <a href=\"{{contractUrl}}\">See contract</a>",
-  "text_1796323200000x7k2m9p4q1": "Editing this connection may affect your existing setup. Check that it still works after saving your changes."
+  "text_1796323200000x7k2m9p4q1": "Editing this connection may affect your existing setup. Check that it still works after saving your changes.",
+  "text_1796726646657i6tb35b6g71": "Add a card to activate production",
+  "text_1796726646657pf7cnbbx0el": "Copying items to production is available once your production account is active. Add a card to activate it.",
+  "text_1796726646657zhd9y0xj7sk": "Add a card"
 }

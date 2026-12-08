@@ -3,8 +3,11 @@ import { useRef } from 'react'
 
 import { useCentralizedDialog } from '~/components/dialogs/CentralizedDialog'
 import { addToast } from '~/core/apolloClient'
-import { useCopyToProductionMutation } from '~/generated/graphql'
+import { startProductionCheckout } from '~/core/utils/productionCheckout'
+import { OrganizationActivationStatusEnum, useCopyToProductionMutation } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useCurrentUser } from '~/hooks/useCurrentUser'
+import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { usePermissions } from '~/hooks/usePermissions'
 import { useSandbox } from '~/hooks/useSandbox'
 
@@ -35,6 +38,9 @@ const SUCCESS_TRANSLATION_KEY = 'text_1795431906433hn8hins2pus'
 const SUCCESS_WITH_LINK_TRANSLATION_KEY = 'text_1795768366519ycewco9f1qj'
 const ERROR_TRANSLATION_KEY = 'text_17954319064335ads00pkxh8'
 const NOT_FOUND_TRANSLATION_KEY = 'text_1795539325659cdyvy8085m1'
+const ADD_CARD_TITLE_TRANSLATION_KEY = 'text_1796726646657i6tb35b6g71'
+const ADD_CARD_DESCRIPTION_TRANSLATION_KEY = 'text_1796726646657pf7cnbbx0el'
+const ADD_CARD_ACTION_TRANSLATION_KEY = 'text_1796726646657zhd9y0xj7sk'
 
 type UseCopyToProduction = () => {
   canCopyToProduction: boolean
@@ -45,6 +51,8 @@ export const useCopyToProduction: UseCopyToProduction = () => {
   const { translate } = useInternationalization()
   const { isSandbox, productionPath } = useSandbox()
   const { hasPermissions } = usePermissions()
+  const { organization } = useOrganizationInfos()
+  const { currentUser, refetchCurrentUserInfos } = useCurrentUser()
   const centralizedDialog = useCentralizedDialog()
   const client = useApolloClient()
   const isPendingRef = useRef(false)
@@ -52,6 +60,14 @@ export const useCopyToProduction: UseCopyToProduction = () => {
   const [copyToProductionMutation] = useCopyToProductionMutation({
     context: { silentError: true },
   })
+
+  const productionOrganizationId = organization?.productionOrganization?.id
+  const isProductionPendingPaymentMethod = !!currentUser?.memberships.some(
+    (membership) =>
+      membership.organization.id === productionOrganizationId &&
+      membership.organization.activationStatus ===
+        OrganizationActivationStatusEnum.PendingPaymentMethod,
+  )
 
   const translateItem = (key: string, item: NamedItem): string =>
     translate(key, { itemType: translate(getItemTypeKey(item.itemType)), code: item.code })
@@ -106,7 +122,33 @@ export const useCopyToProduction: UseCopyToProduction = () => {
     }
   }
 
+  const startCheckout = async (
+    organizationId: string,
+    sandboxOrganizationId: string,
+  ): Promise<void> => {
+    const { isRedirecting } = await startProductionCheckout({
+      organizationId,
+      sandboxOrganizationId,
+    })
+
+    if (!isRedirecting) await refetchCurrentUserInfos()
+  }
+
   const copyToProduction = (target: CopyToProductionTarget): void => {
+    if (organization && productionOrganizationId && isProductionPendingPaymentMethod) {
+      void centralizedDialog.open({
+        title: translate(ADD_CARD_TITLE_TRANSLATION_KEY),
+        description: translate(ADD_CARD_DESCRIPTION_TRANSLATION_KEY),
+        actionText: translate(ADD_CARD_ACTION_TRANSLATION_KEY),
+        cancelOrCloseText: 'cancel',
+        closeOnError: false,
+        onError: showError,
+        onAction: () => startCheckout(productionOrganizationId, organization.id),
+      })
+
+      return
+    }
+
     void centralizedDialog.open({
       // Codes have no spaces: a long one breaks anywhere instead of overflowing the dialog.
       title: (

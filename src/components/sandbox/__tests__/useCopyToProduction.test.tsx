@@ -4,7 +4,7 @@ import { ReactElement } from 'react'
 
 import { CentralizedDialogProps } from '~/components/dialogs/CentralizedDialog'
 import { addToast } from '~/core/apolloClient'
-import { CopyToProductionItemTypeEnum } from '~/generated/graphql'
+import { CopyToProductionItemTypeEnum, OrganizationActivationStatusEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
 import { useCopyToProduction } from '../useCopyToProduction'
@@ -14,6 +14,8 @@ const mockCopyToProduction = jest.fn()
 const mockUseSandbox = jest.fn()
 const mockHasPermissions = jest.fn()
 const mockRefetchQueries = jest.fn()
+const mockProductionActivationStatus = jest.fn()
+const mockStartProductionCheckout = jest.fn()
 
 jest.mock('@apollo/client', () => ({
   ...jest.requireActual('@apollo/client'),
@@ -31,6 +33,32 @@ jest.mock('~/core/apolloClient', () => ({
 
 jest.mock('~/hooks/useSandbox', () => ({
   useSandbox: () => mockUseSandbox(),
+}))
+
+jest.mock('~/hooks/useOrganizationInfos', () => ({
+  useOrganizationInfos: () => ({
+    organization: { id: 'sandbox-id', productionOrganization: { id: 'production-id' } },
+  }),
+}))
+
+jest.mock('~/hooks/useCurrentUser', () => ({
+  useCurrentUser: () => ({
+    currentUser: {
+      memberships: [
+        {
+          organization: {
+            id: 'production-id',
+            activationStatus: mockProductionActivationStatus(),
+          },
+        },
+      ],
+    },
+    refetchCurrentUserInfos: jest.fn(),
+  }),
+}))
+
+jest.mock('~/core/utils/productionCheckout', () => ({
+  startProductionCheckout: (args: unknown) => mockStartProductionCheckout(args),
 }))
 
 jest.mock('~/hooks/usePermissions', () => ({
@@ -75,6 +103,9 @@ const PLAN_LOCKED_KEY = 'text_1795619686245q43n7s1yga8'
 const PRIVILEGE_MISMATCH_KEY = 'text_1795632678714bebtdd5na4n'
 const PRIVILEGE_MISSING_KEY = 'text_1795619686245iakqtpjfy7d'
 const ALREADY_PRICED_KEY = 'text_17956196862456c39s3e4ks1'
+const ADD_CARD_TITLE_KEY = 'text_1796726646657i6tb35b6g71'
+const ADD_CARD_DESCRIPTION_KEY = 'text_1796726646657pf7cnbbx0el'
+const ADD_CARD_ACTION_KEY = 'text_1796726646657zhd9y0xj7sk'
 
 const TARGET = {
   itemType: CopyToProductionItemTypeEnum.Product,
@@ -106,6 +137,8 @@ describe('useCopyToProduction', () => {
     jest.clearAllMocks()
     mockUseSandbox.mockReturnValue({ isSandbox: true, productionPath: null })
     mockHasPermissions.mockReturnValue(true)
+    mockProductionActivationStatus.mockReturnValue(OrganizationActivationStatusEnum.Active)
+    mockStartProductionCheckout.mockResolvedValue({ isRedirecting: true })
     mockCopyToProduction.mockResolvedValue({
       data: { copyToProduction: { id: 'live-product-1', code: 'storage' } },
     })
@@ -137,7 +170,39 @@ describe('useCopyToProduction', () => {
   })
 
   describe('copyToProduction', () => {
-    it('THEN it opens the confirmation dialog without calling the API', () => {
+    describe('GIVEN a production waiting for a card', () => {
+      beforeEach(() => {
+        mockProductionActivationStatus.mockReturnValue(
+          OrganizationActivationStatusEnum.PendingPaymentMethod,
+        )
+      })
+
+      it('THEN it opens the add a card dialog without copying', () => {
+        const dialog = openDialog()
+
+        expect(mockCopyToProduction).not.toHaveBeenCalled()
+        expect(dialog).toEqual(
+          expect.objectContaining({
+            title: ADD_CARD_TITLE_KEY,
+            description: ADD_CARD_DESCRIPTION_KEY,
+            actionText: ADD_CARD_ACTION_KEY,
+            cancelOrCloseText: 'cancel',
+          }),
+        )
+      })
+
+      it('WHEN the user adds a card THEN it starts the checkout without copying', async () => {
+        await confirm()
+
+        expect(mockStartProductionCheckout).toHaveBeenCalledWith({
+          organizationId: 'production-id',
+          sandboxOrganizationId: 'sandbox-id',
+        })
+        expect(mockCopyToProduction).not.toHaveBeenCalled()
+      })
+    })
+
+    it('GIVEN an active production THEN it opens the confirmation dialog without calling the API', () => {
       const dialog = openDialog()
 
       expect(mockCopyToProduction).not.toHaveBeenCalled()
