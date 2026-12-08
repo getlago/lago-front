@@ -16,6 +16,7 @@ const mockHasPermissions = jest.fn()
 const mockRefetchQueries = jest.fn()
 const mockProductionActivationStatus = jest.fn()
 const mockStartProductionCheckout = jest.fn()
+const mockRefetchCurrentUserInfos = jest.fn()
 
 jest.mock('@apollo/client', () => ({
   ...jest.requireActual('@apollo/client'),
@@ -53,7 +54,7 @@ jest.mock('~/hooks/useCurrentUser', () => ({
         },
       ],
     },
-    refetchCurrentUserInfos: jest.fn(),
+    refetchCurrentUserInfos: mockRefetchCurrentUserInfos,
   }),
 }))
 
@@ -106,6 +107,8 @@ const ALREADY_PRICED_KEY = 'text_17956196862456c39s3e4ks1'
 const ADD_CARD_TITLE_KEY = 'text_1796726646657i6tb35b6g71'
 const ADD_CARD_DESCRIPTION_KEY = 'text_1796726646657pf7cnbbx0el'
 const ADD_CARD_ACTION_KEY = 'text_1796726646657zhd9y0xj7sk'
+const CHECKOUT_ERROR_KEY = 'text_1796739920970vkt4qwsnv8u'
+const PRODUCTION_ACTIVATED_KEY = 'text_1795423996044mbp29b5w9nn'
 
 const TARGET = {
   itemType: CopyToProductionItemTypeEnum.Product,
@@ -129,6 +132,13 @@ const confirm = async (target = TARGET): Promise<void> => {
 
   await act(() => dialog.onAction())
 }
+
+const refetchWithStatus = (activationStatus: OrganizationActivationStatusEnum) =>
+  mockRefetchCurrentUserInfos.mockResolvedValue({
+    data: {
+      currentUser: { memberships: [{ organization: { id: 'production-id', activationStatus } }] },
+    },
+  })
 
 const toastMessage = (): string | undefined => jest.mocked(addToast).mock.calls[0]?.[0].message
 
@@ -199,6 +209,44 @@ describe('useCopyToProduction', () => {
           sandboxOrganizationId: 'sandbox-id',
         })
         expect(mockCopyToProduction).not.toHaveBeenCalled()
+      })
+
+      describe('WHEN no checkout URL comes back', () => {
+        beforeEach(() => {
+          mockStartProductionCheckout.mockResolvedValue({ isRedirecting: false })
+        })
+
+        it('GIVEN production is active by now THEN it says production is activated', async () => {
+          refetchWithStatus(OrganizationActivationStatusEnum.Active)
+
+          await confirm()
+
+          expect(addToast).toHaveBeenCalledWith({
+            severity: 'success',
+            translateKey: PRODUCTION_ACTIVATED_KEY,
+          })
+          expect(mockCopyToProduction).not.toHaveBeenCalled()
+        })
+
+        it('GIVEN production still waits for a card THEN the action fails without a success toast', async () => {
+          refetchWithStatus(OrganizationActivationStatusEnum.PendingPaymentMethod)
+
+          const dialog = openDialog()
+
+          await expect(dialog.onAction()).rejects.toThrow()
+          expect(addToast).not.toHaveBeenCalled()
+        })
+      })
+
+      it('GIVEN the checkout cannot start THEN it says the payment page could not open', () => {
+        const dialog = openDialog()
+
+        dialog.onError?.(new Error('billing-accounts refused'))
+
+        expect(addToast).toHaveBeenCalledWith({
+          severity: 'danger',
+          translateKey: CHECKOUT_ERROR_KEY,
+        })
       })
     })
 

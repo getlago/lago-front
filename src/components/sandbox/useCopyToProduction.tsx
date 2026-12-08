@@ -4,7 +4,11 @@ import { useRef } from 'react'
 import { useCentralizedDialog } from '~/components/dialogs/CentralizedDialog'
 import { addToast } from '~/core/apolloClient'
 import { startProductionCheckout } from '~/core/utils/productionCheckout'
-import { OrganizationActivationStatusEnum, useCopyToProductionMutation } from '~/generated/graphql'
+import {
+  CurrentUserInfosFragment,
+  OrganizationActivationStatusEnum,
+  useCopyToProductionMutation,
+} from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
@@ -41,6 +45,19 @@ const NOT_FOUND_TRANSLATION_KEY = 'text_1795539325659cdyvy8085m1'
 const ADD_CARD_TITLE_TRANSLATION_KEY = 'text_1796726646657i6tb35b6g71'
 const ADD_CARD_DESCRIPTION_TRANSLATION_KEY = 'text_1796726646657pf7cnbbx0el'
 const ADD_CARD_ACTION_TRANSLATION_KEY = 'text_1796726646657zhd9y0xj7sk'
+const CHECKOUT_ERROR_TRANSLATION_KEY = 'text_1796739920970vkt4qwsnv8u'
+const PRODUCTION_ACTIVATED_TRANSLATION_KEY = 'text_1795423996044mbp29b5w9nn'
+
+const isPendingPaymentMethod = (
+  memberships: CurrentUserInfosFragment['memberships'] | undefined,
+  organizationId: string | undefined,
+): boolean =>
+  !!memberships?.some(
+    (membership) =>
+      membership.organization.id === organizationId &&
+      membership.organization.activationStatus ===
+        OrganizationActivationStatusEnum.PendingPaymentMethod,
+  )
 
 type UseCopyToProduction = () => {
   canCopyToProduction: boolean
@@ -62,11 +79,9 @@ export const useCopyToProduction: UseCopyToProduction = () => {
   })
 
   const productionOrganizationId = organization?.productionOrganization?.id
-  const isProductionPendingPaymentMethod = !!currentUser?.memberships.some(
-    (membership) =>
-      membership.organization.id === productionOrganizationId &&
-      membership.organization.activationStatus ===
-        OrganizationActivationStatusEnum.PendingPaymentMethod,
+  const isProductionPendingPaymentMethod = isPendingPaymentMethod(
+    currentUser?.memberships,
+    productionOrganizationId,
   )
 
   const translateItem = (key: string, item: NamedItem): string =>
@@ -74,6 +89,10 @@ export const useCopyToProduction: UseCopyToProduction = () => {
 
   const showError = (): void => {
     addToast({ severity: 'danger', translateKey: ERROR_TRANSLATION_KEY })
+  }
+
+  const showCheckoutError = (): void => {
+    addToast({ severity: 'danger', translateKey: CHECKOUT_ERROR_TRANSLATION_KEY })
   }
 
   const showNotFound = (): void => {
@@ -131,7 +150,15 @@ export const useCopyToProduction: UseCopyToProduction = () => {
       sandboxOrganizationId,
     })
 
-    if (!isRedirecting) await refetchCurrentUserInfos()
+    if (isRedirecting) return
+
+    const { data } = await refetchCurrentUserInfos()
+
+    if (isPendingPaymentMethod(data.currentUser.memberships, organizationId)) {
+      throw new Error('The production organization is still waiting for a card')
+    }
+
+    addToast({ severity: 'success', translateKey: PRODUCTION_ACTIVATED_TRANSLATION_KEY })
   }
 
   const copyToProduction = (target: CopyToProductionTarget): void => {
@@ -142,7 +169,7 @@ export const useCopyToProduction: UseCopyToProduction = () => {
         actionText: translate(ADD_CARD_ACTION_TRANSLATION_KEY),
         cancelOrCloseText: 'cancel',
         closeOnError: false,
-        onError: showError,
+        onError: showCheckoutError,
         onAction: () => startCheckout(productionOrganizationId, organization.id),
       })
 
