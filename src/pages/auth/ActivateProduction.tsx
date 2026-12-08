@@ -67,22 +67,30 @@ const ActivateProduction = (): JSX.Element => {
           organization.activationStatus === OrganizationActivationStatusEnum.PendingPaymentMethod,
       )
 
-      // A Billing intent can be left over from a checkout the user backed out of: a production
-      // organization waiting for a card means this return is its card checkout.
-      if (!productionOrganization) {
-        const billingSlug =
-          billingReturn &&
-          memberships.find(
-            (organization) =>
-              organization.id === billingReturn.organizationId &&
-              organization.accessibleByCurrentSession,
-          )?.slug
+      const billingSlug =
+        billingReturn &&
+        memberships.find(
+          (organization) =>
+            organization.id === billingReturn.organizationId &&
+            organization.accessibleByCurrentSession,
+        )?.slug
+      // An intent left over from a checkout the user backed out of, in the organization waiting for
+      // a card or its sandbox, means this return is that organization's card checkout.
+      const isActivationReturn =
+        !!productionOrganization &&
+        !!billingReturn &&
+        [productionOrganization.id, productionOrganization.sandboxOrganization?.id].includes(
+          billingReturn.organizationId,
+        )
 
-        if (billingReturn && billingSlug) {
-          openBilling(billingReturn, billingSlug)
-        } else {
-          navigate(HOME_ROUTE, { replace: true })
-        }
+      if (billingReturn && billingSlug && !isActivationReturn) {
+        openBilling(billingReturn, billingSlug)
+
+        return
+      }
+
+      if (!productionOrganization) {
+        navigate(HOME_ROUTE, { replace: true })
 
         return
       }

@@ -206,6 +206,39 @@ describe('ActivateProduction', () => {
       expect(mockActivateBillingAccount).toHaveBeenCalledWith(PRODUCTION_ID)
       expect(sessionStorage).toHaveLength(0)
     })
+    it('WHEN the intent names another active organization THEN should open its Billing page and leave the waiting one alone', async () => {
+      const otherProductionMembership = buildMembership({
+        id: 'other-production-id',
+        slug: 'globex',
+        activationStatus: OrganizationActivationStatusEnum.Active,
+        sandboxOrganization: null,
+      })
+
+      mockRefetchedMemberships([
+        pendingProductionMembership,
+        sandboxMembership,
+        otherProductionMembership,
+      ])
+      storeBillingReturnIntent({ ...PAY_INVOICE, organizationId: 'other-production-id' })
+
+      render(<ActivateProduction />)
+
+      await waitFor(() =>
+        expect(mockNavigate).toHaveBeenCalledWith('/globex/settings/billing/plan', {
+          replace: true,
+          skipSlugPrepend: true,
+          state: {
+            billingReturn: {
+              ...PAY_INVOICE,
+              organizationId: 'other-production-id',
+              leftAt: LEFT_AT,
+            },
+          },
+        }),
+      )
+      expect(mockActivateBillingAccount).not.toHaveBeenCalled()
+      expect(mockMarkProductionActivationAttempted).not.toHaveBeenCalled()
+    })
   })
 
   describe('GIVEN the user has a production organization waiting for a card', () => {

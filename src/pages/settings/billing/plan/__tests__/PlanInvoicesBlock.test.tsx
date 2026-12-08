@@ -294,5 +294,31 @@ describe('PlanInvoicesBlock', () => {
       ).toBeInTheDocument()
       expect(searchCalls()).toHaveLength(BILLING_RETURN_POLL_ATTEMPTS)
     })
+
+    it('WHEN the listed invoice is still not Paid after 30 seconds THEN should keep it pending, without Pay', async () => {
+      const UNPAID_NUMBER = 'LAG-202611-006'
+
+      mockLocation.state = {
+        billingReturn: {
+          kind: 'payInvoice',
+          organizationId: 'production-id',
+          invoiceId: `id-${UNPAID_NUMBER}`,
+          invoiceNumber: UNPAID_NUMBER,
+          leftAt: 0,
+        },
+      }
+      mockGetBillingInvoices.mockResolvedValue(FIRST_PAGE)
+
+      render(<PlanInvoicesBlock />)
+      await waitFor(() => expect(rows()).toHaveLength(3))
+      await advancePoll(BILLING_RETURN_POLL_ATTEMPTS)
+
+      expect(
+        await screen.findByTestId(BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID),
+      ).toBeInTheDocument()
+      expect(within(rows()[0]).getByTestId(BILLING_INVOICE_PENDING_TEST_ID)).toBeInTheDocument()
+      expect(within(rows()[0]).queryByTestId(OPEN_ACTION_BUTTON_TEST_ID)).not.toBeInTheDocument()
+      expect(within(rows()[1]).getByTestId(OPEN_ACTION_BUTTON_TEST_ID)).toBeInTheDocument()
+    })
   })
 })

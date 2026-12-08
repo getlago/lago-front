@@ -155,11 +155,15 @@ describe('SettingsPaymentMethodsBlock', () => {
   })
 
   describe('GIVEN the cards failed to load', () => {
-    it('THEN should still let the user add a card, with no listed card in the intent', async () => {
-      mockGetBillingPaymentMethods.mockRejectedValue(
+    beforeEach(() => {
+      mockGetBillingPaymentMethods.mockRejectedValueOnce(
         new SelfServeTimeoutError('billing-accounts', null),
       )
       mockCreateBillingPaymentMethodCheckoutUrl.mockResolvedValue(CHECKOUT_URL)
+    })
+
+    it('THEN should still let the user add a card, reading the cards again for the intent', async () => {
+      mockGetBillingPaymentMethods.mockResolvedValueOnce([OLD_CARD])
 
       render(<SettingsPaymentMethodsBlock />)
       await screen.findByTestId(BILLING_BLOCK_ERROR_TEST_ID)
@@ -170,9 +174,29 @@ describe('SettingsPaymentMethodsBlock', () => {
         expect(mockOpenStripeCheckout).toHaveBeenCalledWith(CHECKOUT_URL, {
           kind: 'addCard',
           organizationId: 'production-id',
-          paymentMethodIds: [],
+          paymentMethodIds: ['old-card-id'],
         }),
       )
+    })
+
+    it('WHEN the cards still cannot be read THEN should show an error toast and not open Stripe Checkout', async () => {
+      mockGetBillingPaymentMethods.mockRejectedValueOnce(
+        new SelfServeTimeoutError('billing-accounts', null),
+      )
+
+      render(<SettingsPaymentMethodsBlock />)
+      await screen.findByTestId(BILLING_BLOCK_ERROR_TEST_ID)
+
+      await userEvent.click(screen.getByTestId(BILLING_PAYMENT_METHODS_ADD_BUTTON_TEST_ID))
+
+      await waitFor(() =>
+        expect(mockAddToast).toHaveBeenCalledWith({
+          severity: 'danger',
+          translateKey: 'text_1796405859947dbe2udb8rkg',
+        }),
+      )
+      expect(mockOpenStripeCheckout).not.toHaveBeenCalled()
+      expect(mockCreateBillingPaymentMethodCheckoutUrl).not.toHaveBeenCalled()
     })
   })
 

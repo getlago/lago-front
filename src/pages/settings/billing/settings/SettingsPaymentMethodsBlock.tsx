@@ -127,7 +127,7 @@ export const SettingsPaymentMethodsBlock = (): JSX.Element => {
           loading={isOpeningCheckout}
           // The return poll compares against the listed cards, so the first read must end first.
           disabled={paymentMethods.status === 'loading' && !listedPaymentMethodIds.current}
-          onClick={() => addPaymentMethod(listedPaymentMethodIds.current ?? [])}
+          onClick={() => addPaymentMethod(listedPaymentMethodIds.current)}
           data-test={BILLING_PAYMENT_METHODS_ADD_BUTTON_TEST_ID}
         >
           {translate('text_1761914802986ww4ima0w9w9')}

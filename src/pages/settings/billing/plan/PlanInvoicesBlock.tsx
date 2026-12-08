@@ -147,9 +147,12 @@ export const PlanInvoicesBlock = (): JSX.Element => {
   const hasSearchTerm = !!searchTerm.trim()
 
   const renderActions = (invoice: InvoiceRow): Array<ActionItem<InvoiceRow> | null> | ReactNode => {
-    // While its payment is being confirmed, a second Pay would charge the invoice again.
+    // While its payment is being confirmed, a second Pay would charge the invoice again. Past the
+    // poll, it stays held until a read shows it Paid.
     const isConfirmingPayment =
-      paymentPoll === 'polling' && paymentReturn?.invoiceId === invoice.lago_id
+      paymentReturn?.invoiceId === invoice.lago_id &&
+      (paymentPoll === 'polling' ||
+        (paymentPoll === 'timedOut' && invoice.payment_status !== 'paid'))
 
     if (
       isDownloadingInvoice(invoice.lago_id) ||
