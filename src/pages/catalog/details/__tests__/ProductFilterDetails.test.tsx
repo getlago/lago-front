@@ -11,17 +11,24 @@ import { AllTheProviders, testMockNavigateFn } from '~/test-utils'
 
 import ProductFilterDetails, {
   PRODUCT_ITEM_FILTER_DETAILS_ACTIONS_TEST_ID,
+  PRODUCT_ITEM_FILTER_DETAILS_CREATE_RATE_CARD_TEST_ID,
   PRODUCT_ITEM_FILTER_DETAILS_DELETE_TEST_ID,
   PRODUCT_ITEM_FILTER_DETAILS_EDIT_TEST_ID,
 } from '../ProductFilterDetails'
 
 const mockOpenEditProductFilterDrawer = jest.fn()
+const mockOpenRateCardDrawer = jest.fn()
 const mockOpenDeleteProductFilterDialog = jest.fn()
 const mockHasPermissions = jest.fn()
 let mockIsPremium = true
 
 jest.mock('~/pages/catalog/drawers/productFilter/useProductFilterDrawer', () => ({
   useProductFilterDrawer: () => ({ openDrawer: mockOpenEditProductFilterDrawer }),
+}))
+
+jest.mock('~/pages/catalog/drawers/rateCard/useRateCardDrawer', () => ({
+  RATE_CARD_DRAWER_TITLE_CREATE_KEY: 'text_1784925227817k72h5sd0wyu',
+  useRateCardDrawer: () => ({ openDrawer: mockOpenRateCardDrawer }),
 }))
 
 jest.mock('~/pages/catalog/dialogs/useDeleteProductFilterDialog', () => ({
@@ -245,6 +252,34 @@ describe('ProductFilterDetails', () => {
         productFilter: expect.objectContaining({ id: 'pif-1', code: 'region_filter' }),
       }),
     )
+  })
+
+  it('opens the create rate card drawer scoped to the filter between edit and delete', async () => {
+    await act(() => renderPage())
+
+    await userEvent.click(
+      (await screen.findAllByTestId(PRODUCT_ITEM_FILTER_DETAILS_ACTIONS_TEST_ID))[0],
+    )
+
+    const editAction = screen.getByTestId(PRODUCT_ITEM_FILTER_DETAILS_EDIT_TEST_ID)
+    const createAction = screen.getByTestId(PRODUCT_ITEM_FILTER_DETAILS_CREATE_RATE_CARD_TEST_ID)
+    const deleteAction = screen.getByTestId(PRODUCT_ITEM_FILTER_DETAILS_DELETE_TEST_ID)
+
+    expect(createAction).toHaveTextContent('text_1784925227817k72h5sd0wyu')
+    expect(editAction.compareDocumentPosition(createAction)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(createAction.compareDocumentPosition(deleteAction)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+
+    await userEvent.click(createAction)
+
+    expect(mockOpenRateCardDrawer).toHaveBeenCalledWith({
+      attachToProductFilter: expect.objectContaining({
+        id: 'pif-1',
+        name: 'Region filter',
+        product: expect.objectContaining({ id: 'pitem-1', name: 'Seats' }),
+      }),
+    })
   })
 
   it('opens the delete dialog whose callback navigates back to the product filters list', async () => {

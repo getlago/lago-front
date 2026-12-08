@@ -15,9 +15,14 @@ import {
 } from '~/generated/graphql'
 import { AllTheProviders, testMockNavigateFn } from '~/test-utils'
 
-import ProductDetails from '../ProductDetails'
+import ProductDetails, {
+  PRODUCT_DETAILS_CREATE_FILTER_TEST_ID,
+  PRODUCT_DETAILS_CREATE_RATE_CARD_TEST_ID,
+} from '../ProductDetails'
 
 const mockOpenEditProductDrawer = jest.fn()
+const mockOpenProductFilterDrawer = jest.fn()
+const mockOpenRateCardDrawer = jest.fn()
 const mockOpenDeleteProductDialog = jest.fn()
 const mockHasPermissions = jest.fn()
 let mockIsPremium = true
@@ -69,6 +74,15 @@ jest.mock('~/pages/catalog/drawers/product/useProductDrawer', () => ({
   useProductDrawer: () => ({ openDrawer: mockOpenEditProductDrawer }),
 }))
 
+jest.mock('~/pages/catalog/drawers/productFilter/useProductFilterDrawer', () => ({
+  useProductFilterDrawer: () => ({ openDrawer: mockOpenProductFilterDrawer }),
+}))
+
+jest.mock('~/pages/catalog/drawers/rateCard/useRateCardDrawer', () => ({
+  RATE_CARD_DRAWER_TITLE_CREATE_KEY: 'text_1784925227817k72h5sd0wyu',
+  useRateCardDrawer: () => ({ openDrawer: mockOpenRateCardDrawer }),
+}))
+
 jest.mock('~/pages/catalog/dialogs/useDeleteProductDialog', () => ({
   useDeleteProductDialog: () => ({
     openDeleteProductDialog: mockOpenDeleteProductDialog,
@@ -116,6 +130,7 @@ const ProductDetailsWithHeader = () => (
 // the cache only writes fragment fields when it can match the typename.
 const renderPage = (
   tab: ProductDetailsTabsOptionsEnum = ProductDetailsTabsOptionsEnum.overview,
+  product: Record<string, unknown> = productFixture,
 ) => {
   window.history.pushState({}, '', `/product-catalog/products/pitem-1/${tab}`)
 
@@ -123,7 +138,12 @@ const renderPage = (
     wrapper: ({ children }) => (
       <AllTheProviders
         forceTypenames
-        mocks={[detailsQueryMock]}
+        mocks={[
+          {
+            ...detailsQueryMock,
+            result: { data: { product } },
+          },
+        ]}
         useParams={{ productId: 'pitem-1', tab }}
       >
         {children}
@@ -239,6 +259,75 @@ describe('ProductDetails', () => {
         product: expect.objectContaining({ id: 'pitem-1', code: 'seats' }),
       }),
     )
+  })
+
+  it('shows create rate card for a fixed product but hides create filter', async () => {
+    await act(() => renderPage())
+
+    await userEvent.click((await screen.findAllByTestId('product-item-details-actions'))[0])
+
+    expect(screen.queryByTestId(PRODUCT_DETAILS_CREATE_FILTER_TEST_ID)).not.toBeInTheDocument()
+    expect(screen.getByTestId(PRODUCT_DETAILS_CREATE_RATE_CARD_TEST_ID)).toHaveTextContent(
+      'text_1784925227817k72h5sd0wyu',
+    )
+  })
+
+  it('opens both creation drawers for a metered product and keeps delete last', async () => {
+    const meteredProduct = {
+      ...productFixture,
+      productType: ProductTypeEnum.Metered,
+      billableMetric: {
+        __typename: 'BillableMetric',
+        id: 'metric-1',
+        name: 'Seat usage',
+        code: 'seat_usage',
+        aggregationType: 'sum_agg',
+        recurring: true,
+        filters: [
+          { __typename: 'BillableMetricFilter', id: 'filter-1', key: 'region', values: [] },
+        ],
+      },
+    }
+
+    await act(() => renderPage(ProductDetailsTabsOptionsEnum.overview, meteredProduct))
+
+    await userEvent.click((await screen.findAllByTestId('product-item-details-actions'))[0])
+
+    const editAction = screen.getByTestId('product-item-details-edit')
+    const createFilterAction = screen.getByTestId(PRODUCT_DETAILS_CREATE_FILTER_TEST_ID)
+    const createRateCardAction = screen.getByTestId(PRODUCT_DETAILS_CREATE_RATE_CARD_TEST_ID)
+    const deleteAction = screen.getByTestId('product-item-details-delete')
+
+    expect(createFilterAction).toHaveTextContent('text_17836220307039rf790f045t')
+    expect(editAction.compareDocumentPosition(createFilterAction)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+    expect(createRateCardAction.compareDocumentPosition(deleteAction)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+
+    await userEvent.click(createFilterAction)
+
+    expect(mockOpenProductFilterDrawer).toHaveBeenCalledWith({
+      attachToProduct: {
+        id: 'pitem-1',
+        name: 'Seats',
+        code: 'seats',
+        billableMetricFilters: [
+          expect.objectContaining({ id: 'filter-1', key: 'region', values: [] }),
+        ],
+      },
+    })
+
+    await userEvent.click((await screen.findAllByTestId('product-item-details-actions'))[0])
+    await userEvent.click(screen.getByTestId(PRODUCT_DETAILS_CREATE_RATE_CARD_TEST_ID))
+
+    expect(mockOpenRateCardDrawer).toHaveBeenCalledWith({
+      attachToProduct: expect.objectContaining({
+        id: 'pitem-1',
+        productType: ProductTypeEnum.Metered,
+      }),
+    })
   })
 
   it('opens the delete dialog whose callback navigates back to the products list', async () => {
