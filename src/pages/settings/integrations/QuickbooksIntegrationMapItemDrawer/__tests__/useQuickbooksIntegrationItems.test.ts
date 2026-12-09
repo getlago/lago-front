@@ -352,6 +352,7 @@ describe('useQuickbooksIntegrationItems', () => {
       it.each([
         [MappableTypeEnum.BillableMetric, 'standard', buildItemsRefetchMock],
         [MappingTypeEnum.Account, 'account', buildAccountsRefetchMock],
+        [MappingTypeEnum.RefundAccount, 'account', buildAccountsRefetchMock],
       ] as const)(
         'THEN should update an active search after refreshing %s',
         async (formType, itemType, buildRefreshMock) => {
