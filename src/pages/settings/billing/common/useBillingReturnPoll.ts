@@ -20,7 +20,7 @@ export const useBillingReturnPoll = <Intent extends { organizationId: string }>(
 
     const controller = new AbortController()
 
-    pollUntilCondition(
+    void pollUntilCondition(
       () => hasArrived(intent.organizationId, intent).catch(() => false),
       (arrived) => arrived,
       {
