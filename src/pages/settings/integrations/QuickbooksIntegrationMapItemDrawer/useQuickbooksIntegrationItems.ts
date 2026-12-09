@@ -100,7 +100,9 @@ export type UseQuickbooksIntegrationItemSearchReturn = {
 }
 
 const getItemType = (formType: QuickbooksFormType): IntegrationItemTypeEnum => {
-  if (formType === MappingTypeEnum.Account) return IntegrationItemTypeEnum.Account
+  if (formType === MappingTypeEnum.Account || formType === MappingTypeEnum.RefundAccount) {
+    return IntegrationItemTypeEnum.Account
+  }
   if (formType === MappingTypeEnum.Tax) return IntegrationItemTypeEnum.Tax
 
   return IntegrationItemTypeEnum.Standard

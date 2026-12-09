@@ -60,6 +60,7 @@ describe('useQuickbooksIntegrationTitleAndDescriptionMapping', () => {
       MappingTypeEnum.PrepaidCredit,
       MappingTypeEnum.SubscriptionFee,
       MappingTypeEnum.Account,
+      MappingTypeEnum.RefundAccount,
     ])('THEN names QuickBooks in the %s description', (type) => {
       const { title, description } = getTitleAndDescription(drawerProps(type), type)
 

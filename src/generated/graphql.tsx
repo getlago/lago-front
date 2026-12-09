@@ -6604,6 +6604,7 @@ export enum MappingTypeEnum {
   FallbackItem = 'fallback_item',
   MinimumCommitment = 'minimum_commitment',
   PrepaidCredit = 'prepaid_credit',
+  RefundAccount = 'refund_account',
   SubscriptionFee = 'subscription_fee',
   Tax = 'tax'
 }

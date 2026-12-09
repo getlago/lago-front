@@ -43,6 +43,8 @@ export const useQuickbooksIntegrationTitleAndDescriptionMapping = () => {
         return withIntegrationType('text_1796058854764fqlexy8sx3t', 'text_1796058854764wrx0yrqz8to')
       case MappingTypeEnum.Account:
         return withIntegrationType('text_6672ebb8b1b50be550ecca50', 'text_6672ebb8b1b50be550ecca58')
+      case MappingTypeEnum.RefundAccount:
+        return withIntegrationType('text_1796820514540rb06rps3mkp', 'text_17968205145400rn79ils7uo')
       case MappableTypeEnum.AddOn:
         return {
           title: translate('text_6668821d94e4da4dfd8b3820', {
