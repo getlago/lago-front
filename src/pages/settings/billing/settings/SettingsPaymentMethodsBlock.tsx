@@ -70,7 +70,7 @@ const PaymentMethodsTable = ({
             last4,
             expiration_month: expirationMonth,
             expiration_year: expirationYear,
-          }) => (
+          }): JSX.Element => (
             <div className="flex items-center gap-3">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-grey-100">
                 <Icon name="coin-dollar" color="dark" />
