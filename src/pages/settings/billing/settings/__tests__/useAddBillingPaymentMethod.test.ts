@@ -24,10 +24,11 @@ jest.mock('../../common/billingApi', () => ({
 }))
 
 jest.mock('../../common/openStripeCheckout', () => ({
-  openStripeCheckout: (url: string) => mockOpenStripeCheckout(url),
+  openStripeCheckout: (...args: unknown[]) => mockOpenStripeCheckout(...args),
 }))
 
 const CHECKOUT_URL = 'https://checkout.stripe.com/c/pay/cs_test_123'
+const LISTED_CARD_IDS = ['card-id']
 
 describe('useAddBillingPaymentMethod', () => {
   beforeEach(() => {
@@ -40,10 +41,14 @@ describe('useAddBillingPaymentMethod', () => {
 
       const { result } = renderHook(() => useAddBillingPaymentMethod())
 
-      await act(() => result.current.addPaymentMethod())
+      await act(() => result.current.addPaymentMethod(LISTED_CARD_IDS))
 
       expect(mockCreateBillingPaymentMethodCheckoutUrl).toHaveBeenCalledWith('production-id')
-      expect(mockOpenStripeCheckout).toHaveBeenCalledWith(CHECKOUT_URL)
+      expect(mockOpenStripeCheckout).toHaveBeenCalledWith(CHECKOUT_URL, {
+        kind: 'addCard',
+        organizationId: 'production-id',
+        paymentMethodIds: LISTED_CARD_IDS,
+      })
       expect(result.current.isOpeningCheckout).toBe(true)
     })
 
@@ -53,7 +58,10 @@ describe('useAddBillingPaymentMethod', () => {
       const { result } = renderHook(() => useAddBillingPaymentMethod())
 
       await act(() =>
-        Promise.all([result.current.addPaymentMethod(), result.current.addPaymentMethod()]),
+        Promise.all([
+          result.current.addPaymentMethod(LISTED_CARD_IDS),
+          result.current.addPaymentMethod(LISTED_CARD_IDS),
+        ]),
       )
 
       expect(mockCreateBillingPaymentMethodCheckoutUrl).toHaveBeenCalledTimes(1)
@@ -67,7 +75,7 @@ describe('useAddBillingPaymentMethod', () => {
 
       const { result } = renderHook(() => useAddBillingPaymentMethod())
 
-      await act(() => result.current.addPaymentMethod())
+      await act(() => result.current.addPaymentMethod(LISTED_CARD_IDS))
 
       expect(mockAddToast).toHaveBeenCalledWith({
         severity: 'danger',
@@ -75,9 +83,9 @@ describe('useAddBillingPaymentMethod', () => {
       })
       expect(result.current.isOpeningCheckout).toBe(false)
 
-      await act(() => result.current.addPaymentMethod())
+      await act(() => result.current.addPaymentMethod(LISTED_CARD_IDS))
 
-      expect(mockOpenStripeCheckout).toHaveBeenCalledWith(CHECKOUT_URL)
+      expect(mockOpenStripeCheckout).toHaveBeenCalledWith(CHECKOUT_URL, expect.anything())
     })
   })
 })
