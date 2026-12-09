@@ -12,17 +12,23 @@ import { AllTheProviders, testMockNavigateFn } from '~/test-utils'
 import RateCardDetails, {
   buildRateCardSnapshotKey,
   RATE_CARD_DETAILS_ACTIONS_TEST_ID,
+  RATE_CARD_DETAILS_CREATE_RATE_TEST_ID,
   RATE_CARD_DETAILS_DELETE_TEST_ID,
   RATE_CARD_DETAILS_EDIT_TEST_ID,
 } from '../RateCardDetails'
 
 const mockOpenEditRateCardDrawer = jest.fn()
+const mockOpenRateDrawer = jest.fn()
 const mockOpenDeleteRateCardDialog = jest.fn()
 const mockHasPermissions = jest.fn()
 let mockIsPremium = true
 
 jest.mock('~/pages/catalog/drawers/rateCard/useRateCardDrawer', () => ({
   useRateCardDrawer: () => ({ openDrawer: mockOpenEditRateCardDrawer }),
+}))
+
+jest.mock('~/pages/catalog/drawers/rateCardRate/useRateCardRateDrawer', () => ({
+  useRateCardRateDrawer: () => ({ openDrawer: mockOpenRateDrawer }),
 }))
 
 jest.mock('~/pages/catalog/dialogs/useDeleteRateCardDialog', () => ({
@@ -250,6 +256,28 @@ describe('RateCardDetails', () => {
         rateCard: expect.objectContaining({ id: 'rc-1', code: 'standard_rate_card' }),
       }),
     )
+  })
+
+  it('opens the create rate drawer with the loaded card between edit and delete', async () => {
+    await act(() => renderPage())
+
+    await userEvent.click((await screen.findAllByTestId(RATE_CARD_DETAILS_ACTIONS_TEST_ID))[0])
+
+    const editAction = screen.getByTestId(RATE_CARD_DETAILS_EDIT_TEST_ID)
+    const createAction = screen.getByTestId(RATE_CARD_DETAILS_CREATE_RATE_TEST_ID)
+    const deleteAction = screen.getByTestId(RATE_CARD_DETAILS_DELETE_TEST_ID)
+
+    expect(createAction).toHaveTextContent('text_1787737220227lhrw4x3r4h8')
+    expect(editAction.compareDocumentPosition(createAction)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(createAction.compareDocumentPosition(deleteAction)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+
+    await userEvent.click(createAction)
+
+    expect(mockOpenRateDrawer).toHaveBeenCalledWith({
+      rateCard: expect.objectContaining({ id: 'rc-1', code: 'standard_rate_card' }),
+    })
   })
 
   it('opens the delete dialog whose callback navigates back to the rate cards list', async () => {

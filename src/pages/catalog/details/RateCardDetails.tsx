@@ -31,6 +31,8 @@ import RateCardRatesTab from './RateCardRatesTab'
 
 import { useDeleteRateCardDialog } from '../dialogs/useDeleteRateCardDialog'
 import { useRateCardDrawer } from '../drawers/rateCard/useRateCardDrawer'
+import { RATE_CARD_RATE_DRAWER_TITLE_CREATE_KEY } from '../drawers/rateCardRate/constants'
+import { useRateCardRateDrawer } from '../drawers/rateCardRate/useRateCardRateDrawer'
 
 gql`
   fragment RateCardForRateCardDetails on RateCard {
@@ -74,6 +76,8 @@ export const buildRateCardSnapshotKey = (
     rateCard?.regroupPaidFees,
     rateCard?.taxes.map((tax) => tax.code).join(','),
     rateCard?.activeRate?.effectiveFrom,
+    JSON.stringify(rateCard?.product),
+    JSON.stringify(rateCard?.productFilter),
   ].join('|')
 
 const RATE_CARDS_LIST_PATH = generatePath(PRODUCT_CATALOG_TAB_ROUTE, {
@@ -83,6 +87,7 @@ const RATE_CARDS_LIST_PATH = generatePath(PRODUCT_CATALOG_TAB_ROUTE, {
 export const RATE_CARD_DETAILS_ACTIONS_TEST_ID = 'rate-card-details-actions'
 export const RATE_CARD_DETAILS_EDIT_TEST_ID = 'rate-card-details-edit'
 export const RATE_CARD_DETAILS_DELETE_TEST_ID = 'rate-card-details-delete'
+export const RATE_CARD_DETAILS_CREATE_RATE_TEST_ID = 'rate-card-details-create-rate'
 
 const RateCardDetails = () => {
   const navigate = useNavigate()
@@ -91,6 +96,7 @@ const RateCardDetails = () => {
   const { isPremium } = useCurrentUser()
   const { hasPermissions } = usePermissions()
   const { openDrawer: openEditRateCardDrawer } = useRateCardDrawer()
+  const { openDrawer: openRateDrawer } = useRateCardRateDrawer()
   const { openDeleteRateCardDialog } = useDeleteRateCardDialog()
 
   const { data, loading, error } = useGetRateCardForDetailsQuery({
@@ -120,6 +126,15 @@ const RateCardDetails = () => {
           hidden: !hasPermissions(['rateCardsUpdate']),
           onClick: (closePopper) => {
             if (rateCard) openEditRateCardDrawer({ rateCard })
+            closePopper()
+          },
+        },
+        {
+          label: translate(RATE_CARD_RATE_DRAWER_TITLE_CREATE_KEY),
+          dataTest: RATE_CARD_DETAILS_CREATE_RATE_TEST_ID,
+          hidden: !hasPermissions(['rateCardsCreate']),
+          onClick: (closePopper) => {
+            if (rateCard) openRateDrawer({ rateCard })
             closePopper()
           },
         },

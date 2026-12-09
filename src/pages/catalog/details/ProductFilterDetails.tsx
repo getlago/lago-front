@@ -30,6 +30,10 @@ import RateCardPreview from './RateCardPreview'
 
 import { useDeleteProductFilterDialog } from '../dialogs/useDeleteProductFilterDialog'
 import { useProductFilterDrawer } from '../drawers/productFilter/useProductFilterDrawer'
+import {
+  RATE_CARD_DRAWER_TITLE_CREATE_KEY,
+  useRateCardDrawer,
+} from '../drawers/rateCard/useRateCardDrawer'
 
 gql`
   fragment ProductFilterForProductFilterDetails on ProductFilter {
@@ -58,6 +62,8 @@ const PRODUCT_ITEM_FILTERS_LIST_PATH = generatePath(PRODUCT_CATALOG_TAB_ROUTE, {
 export const PRODUCT_ITEM_FILTER_DETAILS_ACTIONS_TEST_ID = 'product-item-filter-details-actions'
 export const PRODUCT_ITEM_FILTER_DETAILS_EDIT_TEST_ID = 'product-item-filter-details-edit'
 export const PRODUCT_ITEM_FILTER_DETAILS_DELETE_TEST_ID = 'product-item-filter-details-delete'
+export const PRODUCT_ITEM_FILTER_DETAILS_CREATE_RATE_CARD_TEST_ID =
+  'product-item-filter-details-create-rate-card'
 
 const ProductFilterDetails = () => {
   const navigate = useNavigate()
@@ -66,6 +72,7 @@ const ProductFilterDetails = () => {
   const { isPremium } = useCurrentUser()
   const { hasPermissions } = usePermissions()
   const { openDrawer: openEditProductFilterDrawer } = useProductFilterDrawer()
+  const { openDrawer: openRateCardDrawer } = useRateCardDrawer()
   const { openDeleteProductFilterDialog } = useDeleteProductFilterDialog()
 
   const { data, loading, error } = useGetProductFilterForDetailsQuery({
@@ -99,6 +106,15 @@ const ProductFilterDetails = () => {
           },
         },
         {
+          label: translate(RATE_CARD_DRAWER_TITLE_CREATE_KEY),
+          dataTest: PRODUCT_ITEM_FILTER_DETAILS_CREATE_RATE_CARD_TEST_ID,
+          hidden: !hasPermissions(['rateCardsCreate']),
+          onClick: (closePopper) => {
+            if (productFilter) openRateCardDrawer({ attachToProductFilter: productFilter })
+            closePopper()
+          },
+        },
+        {
           label: translate('text_629728388c4d2300e2d38182'),
           dataTest: PRODUCT_ITEM_FILTER_DETAILS_DELETE_TEST_ID,
           hidden: !hasPermissions(['productsDelete']),
@@ -125,7 +141,7 @@ const ProductFilterDetails = () => {
         // closures capture `productFilter` from the last push. Encode the mutable
         // fields the closures depend on (but that the header does not display)
         // so an edit touching only those re-pushes fresh closures.
-        snapshotKey={`${productFilter?.description}|${productFilter?.invoiceDisplayName}|${productFilter?.attachedToPlanOrSubscription}`}
+        snapshotKey={`${productFilter?.name}|${productFilter?.code}|${productFilter?.description}|${productFilter?.invoiceDisplayName}|${productFilter?.attachedToPlanOrSubscription}|${JSON.stringify(productFilter?.product)}|${JSON.stringify(productFilter?.values)}`}
         breadcrumb={[
           {
             label: translate('text_1783019143196z1oi70j03vt'),

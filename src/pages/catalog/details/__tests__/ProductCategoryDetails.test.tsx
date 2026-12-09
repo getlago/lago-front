@@ -14,15 +14,22 @@ import {
 } from '~/generated/graphql'
 import { AllTheProviders, testMockNavigateFn } from '~/test-utils'
 
-import ProductCategoryDetails from '../ProductCategoryDetails'
+import ProductCategoryDetails, {
+  PRODUCT_CATEGORY_DETAILS_CREATE_PRODUCT_TEST_ID,
+} from '../ProductCategoryDetails'
 
 const mockOpenEditProductCategoryDrawer = jest.fn()
+const mockOpenProductDrawer = jest.fn()
 const mockOpenDeleteProductCategoryDialog = jest.fn()
 const mockHasPermissions = jest.fn()
 let mockIsPremium = true
 
 jest.mock('~/pages/catalog/drawers/productCategory/useProductCategoryDrawer', () => ({
   useProductCategoryDrawer: () => ({ openDrawer: mockOpenEditProductCategoryDrawer }),
+}))
+
+jest.mock('~/pages/catalog/drawers/product/useProductDrawer', () => ({
+  useProductDrawer: () => ({ openDrawer: mockOpenProductDrawer }),
 }))
 
 jest.mock('~/pages/catalog/dialogs/useDeleteProductCategoryDialog', () => ({
@@ -216,6 +223,32 @@ describe('ProductCategoryDetails', () => {
     expect(mockOpenEditProductCategoryDrawer).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'prod-1', code: 'object_storage' }),
     )
+  })
+
+  it('opens the create product drawer scoped to the loaded category between edit and delete', async () => {
+    await act(() => renderPage())
+
+    await userEvent.click((await screen.findAllByTestId('product-details-actions'))[0])
+
+    const editAction = screen.getByTestId('product-details-edit')
+    const createAction = screen.getByTestId(PRODUCT_CATEGORY_DETAILS_CREATE_PRODUCT_TEST_ID)
+    const deleteAction = screen.getByTestId('product-details-delete')
+
+    expect(createAction).toHaveTextContent('text_1783622030703m9jlurg4jsn')
+    expect(editAction.compareDocumentPosition(createAction)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(createAction.compareDocumentPosition(deleteAction)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+
+    await userEvent.click(createAction)
+
+    expect(mockOpenProductDrawer).toHaveBeenCalledWith({
+      attachToProductCategory: expect.objectContaining({
+        id: 'prod-1',
+        name: 'Object storage',
+        code: 'object_storage',
+      }),
+    })
   })
 
   it('opens the delete dialog whose callback navigates back to the productCategories list', async () => {
