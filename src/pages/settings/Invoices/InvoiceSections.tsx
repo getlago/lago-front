@@ -271,6 +271,7 @@ const InvoiceSections = () => {
                     {
                       startIcon: 'trash',
                       title: translate('text_1732638001460kdzkctjfegi'),
+                      disabled: !hasPermissions(['invoiceCustomSectionsDelete']),
                       onAction: () => {
                         openDeleteCustomSectionDialog({
                           id: section.id,
