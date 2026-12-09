@@ -49,7 +49,7 @@ const FeatureDrawerFormSections = withForm({
       <>
         <div className="flex flex-col gap-2">
           <Typography variant="headline" color="grey700">
-            {translate(isEdit ? 'text_1796409226840xs8zn0l7ce3' : 'text_1752693359315fi592i0bpyz')}
+            {translate(isEdit ? 'text_1756217474408noiuzsd087w' : 'text_1752693359315fi592i0bpyz')}
           </Typography>
           <Typography variant="body" color="grey600">
             {translate('text_1796409226840it07h9ph19h')}

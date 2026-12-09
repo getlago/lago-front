@@ -247,7 +247,7 @@ describe('useFeatureDrawer', () => {
 
       act(() => result.current.openDrawer({ feature: featureFixture }))
 
-      expect(lastDrawerArgs?.title).toBe('text_1796409226840xs8zn0l7ce3')
+      expect(lastDrawerArgs?.title).toBe('text_1756217474408noiuzsd087w')
       expect(lastDrawerArgs?.secondaryAction).toBeUndefined()
 
       render(<>{lastDrawerArgs?.mainAction}</>)
