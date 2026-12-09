@@ -16414,6 +16414,13 @@ export type PaymentForPaymentsListFragment = { __typename?: 'Payment', amountCen
 
 export type InvoiceForResendInvoiceForCollectionDialogFragment = { __typename?: 'Invoice', id: string, number: string, customer: { __typename?: 'Customer', id: string, externalId: string } };
 
+export type GetInvoiceStatusForResendInvoiceForCollectionQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type GetInvoiceStatusForResendInvoiceForCollectionQuery = { __typename?: 'Query', invoice?: { __typename?: 'Invoice', id: string, status: InvoiceStatusTypeEnum, paymentStatus: InvoicePaymentStatusTypeEnum } | null };
+
 export type InvoiceMetadatasForMetadataDrawerFragment = { __typename?: 'Invoice', id: string, metadata?: Array<{ __typename?: 'InvoiceMetadata', id: string, key: string, value: string }> | null };
 
 export type UpdateInvoiceMetadataMutationVariables = Exact<{
@@ -38346,6 +38353,51 @@ export type GetInvoiceMetadatasQueryHookResult = ReturnType<typeof useGetInvoice
 export type GetInvoiceMetadatasLazyQueryHookResult = ReturnType<typeof useGetInvoiceMetadatasLazyQuery>;
 export type GetInvoiceMetadatasSuspenseQueryHookResult = ReturnType<typeof useGetInvoiceMetadatasSuspenseQuery>;
 export type GetInvoiceMetadatasQueryResult = Apollo.QueryResult<GetInvoiceMetadatasQuery, GetInvoiceMetadatasQueryVariables>;
+export const GetInvoiceStatusForResendInvoiceForCollectionDocument = gql`
+    query getInvoiceStatusForResendInvoiceForCollection($id: ID!) {
+  invoice(id: $id) {
+    id
+    status
+    paymentStatus
+  }
+}
+    `;
+
+/**
+ * __useGetInvoiceStatusForResendInvoiceForCollectionQuery__
+ *
+ * To run a query within a React component, call `useGetInvoiceStatusForResendInvoiceForCollectionQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetInvoiceStatusForResendInvoiceForCollectionQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetInvoiceStatusForResendInvoiceForCollectionQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useGetInvoiceStatusForResendInvoiceForCollectionQuery(baseOptions: Apollo.QueryHookOptions<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables> & ({ variables: GetInvoiceStatusForResendInvoiceForCollectionQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>(GetInvoiceStatusForResendInvoiceForCollectionDocument, options);
+      }
+export function useGetInvoiceStatusForResendInvoiceForCollectionLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>(GetInvoiceStatusForResendInvoiceForCollectionDocument, options);
+        }
+// @ts-ignore
+export function useGetInvoiceStatusForResendInvoiceForCollectionSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>): Apollo.UseSuspenseQueryResult<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>;
+export function useGetInvoiceStatusForResendInvoiceForCollectionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>): Apollo.UseSuspenseQueryResult<GetInvoiceStatusForResendInvoiceForCollectionQuery | undefined, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>;
+export function useGetInvoiceStatusForResendInvoiceForCollectionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>(GetInvoiceStatusForResendInvoiceForCollectionDocument, options);
+        }
+export type GetInvoiceStatusForResendInvoiceForCollectionQueryHookResult = ReturnType<typeof useGetInvoiceStatusForResendInvoiceForCollectionQuery>;
+export type GetInvoiceStatusForResendInvoiceForCollectionLazyQueryHookResult = ReturnType<typeof useGetInvoiceStatusForResendInvoiceForCollectionLazyQuery>;
+export type GetInvoiceStatusForResendInvoiceForCollectionSuspenseQueryHookResult = ReturnType<typeof useGetInvoiceStatusForResendInvoiceForCollectionSuspenseQuery>;
+export type GetInvoiceStatusForResendInvoiceForCollectionQueryResult = Apollo.QueryResult<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>;
 export const UpdateInvoiceMetadataDocument = gql`
     mutation updateInvoiceMetadata($input: UpdateInvoiceInput!) {
   updateInvoice(input: $input) {

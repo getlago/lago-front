@@ -28,6 +28,7 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
 const mockRetryInvoicePayment = jest.fn()
 const mockAddToast = jest.fn()
 const mockHasDefinedGQLError = jest.fn()
+const mockRefreshInvoiceStatus = jest.fn()
 
 jest.mock('~/core/apolloClient', () => ({
   ...jest.requireActual('~/core/apolloClient'),
@@ -46,6 +47,7 @@ jest.mock('~/generated/graphql', () => ({
     retryMutationCallbacks = options
     return [mockRetryInvoicePayment, { loading: false }]
   },
+  useGetInvoiceStatusForResendInvoiceForCollectionLazyQuery: () => [mockRefreshInvoiceStatus],
 }))
 
 const availablePaymentMethods = ['pm_123', 'pm_456']
@@ -284,6 +286,37 @@ describe('ResendInvoiceForCollectionDialog', () => {
 
       await waitFor(() => {
         expect(mockAddToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'info' }))
+      })
+    })
+
+    describe('GIVEN the invoice is no longer retryable', () => {
+      describe('WHEN the mutation is rejected with InvalidStatus', () => {
+        // The payment can succeed after the list rendered the action: the stale row must
+        // refresh instead of reporting a generic error to Sentry.
+        it('THEN shows the status-changed toast, refreshes the invoice and closes the dialog', async () => {
+          mockHasDefinedGQLError.mockImplementation((code: string) => code === 'InvalidStatus')
+          mockRetryInvoicePayment.mockResolvedValue({
+            errors: [{ extensions: { code: 'invalid_status', status: 405 } }],
+          })
+
+          await renderAndOpenDialog()
+
+          await userEvent.click(
+            screen.getByTestId(RESEND_INVOICE_FOR_COLLECTION_DIALOG_SUBMIT_BUTTON_TEST_ID),
+          )
+
+          await waitFor(() => {
+            expect(screen.queryByTestId(FORM_DIALOG_TEST_ID)).not.toBeInTheDocument()
+          })
+
+          expect(mockAddToast).toHaveBeenCalledWith({
+            severity: 'danger',
+            translateKey: 'text_178902128702148v9ietuprl',
+          })
+          expect(mockRefreshInvoiceStatus).toHaveBeenCalledWith({
+            variables: { id: mockInvoice.id },
+          })
+        })
       })
     })
   })

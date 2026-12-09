@@ -17,6 +17,7 @@ import {
   InvoiceForResendInvoiceForCollectionDialogFragment,
   LagoApiError,
   PaymentMethodTypeEnum,
+  useGetInvoiceStatusForResendInvoiceForCollectionLazyQuery,
   useRetryInvoicePaymentMutation,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
@@ -33,6 +34,14 @@ gql`
     customer {
       id
       externalId
+    }
+  }
+
+  query getInvoiceStatusForResendInvoiceForCollection($id: ID!) {
+    invoice(id: $id) {
+      id
+      status
+      paymentStatus
     }
   }
 `
@@ -58,7 +67,12 @@ export const useResendInvoiceForCollectionDialog = () => {
   const successRef = useRef(false)
 
   const [retryInvoicePayment] = useRetryInvoicePaymentMutation({
-    context: { silentErrorCodes: [LagoApiError.PaymentProcessorIsCurrentlyHandlingPayment] },
+    context: {
+      silentErrorCodes: [
+        LagoApiError.PaymentProcessorIsCurrentlyHandlingPayment,
+        LagoApiError.InvalidStatus,
+      ],
+    },
     onCompleted({ retryInvoicePayment: data }) {
       if (data?.id) {
         addToast({
@@ -67,6 +81,10 @@ export const useResendInvoiceForCollectionDialog = () => {
         })
       }
     },
+  })
+
+  const [refreshInvoiceStatus] = useGetInvoiceStatusForResendInvoiceForCollectionLazyQuery({
+    fetchPolicy: 'network-only',
   })
 
   const form = useAppForm({
@@ -99,6 +117,21 @@ export const useResendInvoiceForCollectionDialog = () => {
           severity: 'info',
           translateKey: 'text_63b6d06df1a53b7e2ad973ad',
         })
+
+        return
+      }
+
+      if (hasDefinedGQLError('InvalidStatus', errors)) {
+        addToast({
+          severity: 'danger',
+          translateKey: 'text_178902128702148v9ietuprl',
+        })
+
+        if (invoice?.id) {
+          await refreshInvoiceStatus({ variables: { id: invoice.id } })
+        }
+
+        successRef.current = true
 
         return
       }
