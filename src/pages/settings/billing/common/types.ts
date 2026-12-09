@@ -101,4 +101,9 @@ export type BillingInformation = {
 export type BillingPaymentMethod = {
   lago_id: string
   is_default: boolean
+  type?: string | null
+  brand?: string | null
+  last4?: string | null
+  expiration_month?: string | null
+  expiration_year?: string | null
 }

@@ -26,8 +26,6 @@ export const BILLING_PAYMENT_METHOD_DEFAULT_BADGE_TEST_ID = 'billing-payment-met
 export const BILLING_CARD_BEING_ADDED_TEST_ID = 'billing-card-being-added'
 export const BILLING_CARD_STILL_CONFIRMING_TEST_ID = 'billing-card-still-confirming'
 
-const CARD_DETAILS = { type: 'card' }
-
 type CardReturn = Extract<BillingReturnIntent, { kind: 'addCard' }>
 
 const hasNewCard = async (
@@ -65,13 +63,20 @@ const PaymentMethodsTable = ({
           key: 'lago_id',
           title: translate('text_17440371192353kif37ol194'),
           maxSpace: true,
-          content: ({ is_default: isDefault }) => (
+          content: ({
+            is_default: isDefault,
+            type,
+            brand,
+            last4,
+            expiration_month: expirationMonth,
+            expiration_year: expirationYear,
+          }) => (
             <div className="flex items-center gap-3">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-grey-100">
                 <Icon name="coin-dollar" color="dark" />
               </div>
               <PaymentMethodDetails
-                details={CARD_DETAILS}
+                details={{ type: type || 'card', brand, last4, expirationMonth, expirationYear }}
                 isDefault={isDefault}
                 data-test={BILLING_PAYMENT_METHOD_DEFAULT_BADGE_TEST_ID}
               />

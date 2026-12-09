@@ -130,6 +130,80 @@ describe('SettingsPaymentMethodsBlock', () => {
     })
   })
 
+  describe('GIVEN payment methods with card details', () => {
+    it('THEN should show the brand, last 4 and expiry of each card, and the Default badge on the default one', async () => {
+      mockGetBillingPaymentMethods.mockResolvedValue([
+        {
+          lago_id: 'default-card-id',
+          is_default: true,
+          type: 'card',
+          brand: 'visa',
+          last4: '4242',
+          expiration_month: '04',
+          expiration_year: '2027',
+        },
+        {
+          lago_id: 'other-card-id',
+          is_default: false,
+          type: 'card',
+          brand: 'american_express',
+          last4: '0005',
+          expiration_month: '11',
+          expiration_year: '2028',
+        },
+      ] satisfies BillingPaymentMethod[])
+
+      render(<SettingsPaymentMethodsBlock />)
+
+      const [defaultCard, otherCard] = await paymentMethodRows()
+
+      expect(defaultCard).toHaveTextContent(/^Card - Visa •••• 4242Exp 04\/2027Default$/)
+      expect(otherCard).toHaveTextContent(/^Card - American Express •••• 0005Exp 11\/2028$/)
+    })
+  })
+
+  describe('GIVEN payment methods missing some card details', () => {
+    it('THEN should show what is known and fall back to Card without a type', async () => {
+      mockGetBillingPaymentMethods.mockResolvedValue([
+        {
+          lago_id: 'sepa-id',
+          is_default: true,
+          type: 'sepa_debit',
+          brand: null,
+          last4: null,
+          expiration_month: null,
+          expiration_year: null,
+        },
+        {
+          lago_id: 'no-expiry-year-id',
+          is_default: false,
+          type: 'card',
+          brand: 'mastercard',
+          last4: '4444',
+          expiration_month: '04',
+          expiration_year: null,
+        },
+        {
+          lago_id: 'older-id',
+          is_default: false,
+          type: null,
+          brand: null,
+          last4: null,
+          expiration_month: null,
+          expiration_year: null,
+        },
+      ] satisfies BillingPaymentMethod[])
+
+      render(<SettingsPaymentMethodsBlock />)
+
+      const [sepa, noExpiryYear, older] = await paymentMethodRows()
+
+      expect(sepa).toHaveTextContent(/^Sepa DebitDefault$/)
+      expect(noExpiryYear).toHaveTextContent(/^Card - Mastercard •••• 4444$/)
+      expect(older).toHaveTextContent(/^Card$/)
+    })
+  })
+
   describe('GIVEN no card yet', () => {
     it('THEN should show the empty state, not an error', async () => {
       mockGetBillingPaymentMethods.mockResolvedValue([])
