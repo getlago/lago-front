@@ -10,23 +10,14 @@ import { ContractDetailsOverview } from '../ContractDetailsOverview'
 const OVERVIEW_SECTION_TEST_ID = 'mock-overview-section'
 const ALERTS_SECTION_TEST_ID = 'mock-alerts-section'
 
-const mockHasFeatureFlag = jest.fn()
 const mockNavProps = jest.fn()
 const mockAlertsSectionProps = jest.fn()
 let mockIsPremium = true
 let mockSection = 'alerts'
-let mockOrganization: { id: string } | undefined = { id: 'organization-1' }
 
 jest.mock('react-router', () => ({
   ...jest.requireActual('react-router'),
   useParams: () => ({ id: 'contract-1', section: mockSection }),
-}))
-
-jest.mock('~/hooks/useOrganizationInfos', () => ({
-  useOrganizationInfos: () => ({
-    hasFeatureFlag: mockHasFeatureFlag,
-    organization: mockOrganization,
-  }),
 }))
 
 jest.mock('~/hooks/useCurrentUser', () => ({
@@ -94,55 +85,9 @@ describe('ContractDetailsOverview', () => {
     jest.clearAllMocks()
     mockIsPremium = true
     mockSection = 'alerts'
-    mockOrganization = { id: 'organization-1' }
   })
 
-  describe('GIVEN the organization has not resolved yet', () => {
-    describe('WHEN the alerts section is requested by URL', () => {
-      it('THEN should render neither section nor query the count', async () => {
-        // `hasFeatureFlag` answers false while the organization loads: without the guard
-        // the contract overview rendered and fetched before the alerts section took over.
-        mockOrganization = undefined
-        mockHasFeatureFlag.mockReturnValue(false)
-        const onRequest = jest.fn()
-
-        renderOverview([buildCountMock(onRequest)])
-
-        expect(screen.queryByTestId(OVERVIEW_SECTION_TEST_ID)).not.toBeInTheDocument()
-        expect(screen.queryByTestId(ALERTS_SECTION_TEST_ID)).not.toBeInTheDocument()
-        expect(mockNavProps).not.toHaveBeenCalled()
-
-        await flushRequests()
-        expect(onRequest).not.toHaveBeenCalled()
-      })
-    })
-  })
-
-  describe('GIVEN the contract_alerts flag is off', () => {
-    describe('WHEN the alerts section is requested by URL', () => {
-      it('THEN should fall back to the overview section and skip the count query', async () => {
-        mockHasFeatureFlag.mockReturnValue(false)
-        const onRequest = jest.fn()
-
-        renderOverview([buildCountMock(onRequest)])
-
-        expect(screen.getByTestId(OVERVIEW_SECTION_TEST_ID)).toBeInTheDocument()
-        expect(screen.queryByTestId(ALERTS_SECTION_TEST_ID)).not.toBeInTheDocument()
-        expect(mockNavProps).toHaveBeenLastCalledWith(
-          expect.objectContaining({ isAlertsEnabled: false, activeSection: 'contract-overview' }),
-        )
-
-        await flushRequests()
-        expect(onRequest).not.toHaveBeenCalled()
-      })
-    })
-  })
-
-  describe('GIVEN the contract_alerts flag is on', () => {
-    beforeEach(() => {
-      mockHasFeatureFlag.mockReturnValue(true)
-    })
-
+  describe('GIVEN the alerts section is requested by URL', () => {
     describe('WHEN the user is premium', () => {
       it('THEN should render the alerts section and pass the count to the nav', async () => {
         const onRequest = jest.fn()
@@ -154,10 +99,24 @@ describe('ContractDetailsOverview', () => {
 
         await waitFor(() =>
           expect(mockNavProps).toHaveBeenLastCalledWith(
-            expect.objectContaining({ isAlertsEnabled: true, alertsCount: 7 }),
+            expect.objectContaining({ activeSection: 'alerts', alertsCount: 7 }),
           ),
         )
         expect(onRequest).toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN the section is not an overview section', () => {
+      it('THEN should fall back to the contract overview section', () => {
+        mockSection = 'unknown'
+
+        renderOverview([buildCountMock(jest.fn())])
+
+        expect(screen.getByTestId(OVERVIEW_SECTION_TEST_ID)).toBeInTheDocument()
+        expect(screen.queryByTestId(ALERTS_SECTION_TEST_ID)).not.toBeInTheDocument()
+        expect(mockNavProps).toHaveBeenLastCalledWith(
+          expect.objectContaining({ activeSection: 'contract-overview' }),
+        )
       })
     })
 

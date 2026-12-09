@@ -153,13 +153,13 @@ const openActions = async (): Promise<void> => {
 }
 
 describe('CONTRACT_ALERT_DETAILS_ROUTE', () => {
-  it('THEN should be a flag-gated details route readable with contractsView', () => {
+  it('THEN should be a product catalog details route readable with contractsView', () => {
     expect(CONTRACT_ALERT_DETAILS_ROUTE).toBe('/contracts/:id/alerts/:alertId')
     expect(objectDetailsRoutes).toContainEqual(
       expect.objectContaining({
         path: [CONTRACT_ALERT_DETAILS_ROUTE],
         permissions: ['contractsView'],
-        featureFlag: FeatureFlagEnum.ContractAlerts,
+        featureFlag: FeatureFlagEnum.ProductCatalog,
       }),
     )
   })
