@@ -162,4 +162,15 @@ describe('UsageCurrentUsageBlock', () => {
       expect(screen.queryByTestId(BILLING_BLOCK_ERROR_TEST_ID)).not.toBeInTheDocument()
     })
   })
+
+  describe('GIVEN usage lines without a currency', () => {
+    it('THEN should show the empty state, not a bare header', async () => {
+      mockGetBillingCurrentUsage.mockResolvedValue({ ...USAGE, currency: null })
+
+      render(<UsageCurrentUsageBlock />)
+
+      expect(await screen.findByTestId(BILLING_USAGE_EMPTY_STATE_TEST_ID)).toBeInTheDocument()
+      expect(screen.queryByTestId(BILLING_USAGE_LINES_TEST_ID)).not.toBeInTheDocument()
+    })
+  })
 })

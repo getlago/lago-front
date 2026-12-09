@@ -122,7 +122,7 @@ describe('PlanDetails', () => {
       ).toEqual(['Platform', 'Usage'])
       expect(productRows()).toEqual([
         'Seats$0Monthly',
-        'Events5M events for free per month. Then $0.005/eventMonthly',
+        'Events5M events for free. Then $0.005/event above 5MMonthly',
         'Payments0.7% of your billing volumeMonthly',
       ])
       expect(screen.getByTestId(BILLING_PRICES_BLOCK_TEST_ID)).toHaveTextContent('Prices')

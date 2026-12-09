@@ -88,14 +88,16 @@ export const UsageCreditsBlock = (): JSX.Element => {
         </Button>
       }
       query={wallets}
-      isEmpty={(data) => data.length === 0}
-      emptyState={
-        <BillingEmptyState
-          title={translate('text_17964050314546srt951vlm3')}
-          subtitle={translate('text_17964050314548b8pakjnihz')}
-          data-test={BILLING_CREDITS_EMPTY_STATE_TEST_ID}
-        />
-      }
+      empty={{
+        isEmpty: (data) => data.length === 0,
+        state: (
+          <BillingEmptyState
+            title={translate('text_17964050314546srt951vlm3')}
+            subtitle={translate('text_17964050314548b8pakjnihz')}
+            data-test={BILLING_CREDITS_EMPTY_STATE_TEST_ID}
+          />
+        ),
+      }}
       data-test={BILLING_CREDITS_BLOCK_TEST_ID}
     >
       {(data) => <WalletsTable wallets={data} />}

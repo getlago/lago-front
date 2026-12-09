@@ -83,14 +83,16 @@ export const SettingsPaymentMethodsBlock = (): JSX.Element => {
         </Button>
       }
       query={paymentMethods}
-      isEmpty={(data) => data.length === 0}
-      emptyState={
-        <BillingEmptyState
-          title={translate('text_17624373282988xkhppid3at')}
-          subtitle={translate('text_1796405859947qcbdqp2pdbf')}
-          data-test={BILLING_PAYMENT_METHODS_EMPTY_STATE_TEST_ID}
-        />
-      }
+      empty={{
+        isEmpty: (data) => data.length === 0,
+        state: (
+          <BillingEmptyState
+            title={translate('text_17624373282988xkhppid3at')}
+            subtitle={translate('text_1796405859947qcbdqp2pdbf')}
+            data-test={BILLING_PAYMENT_METHODS_EMPTY_STATE_TEST_ID}
+          />
+        ),
+      }}
       data-test={BILLING_PAYMENT_METHODS_BLOCK_TEST_ID}
     >
       {(data) => <PaymentMethodsTable paymentMethods={data} />}

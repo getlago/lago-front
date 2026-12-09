@@ -5838,7 +5838,7 @@
   "text_179640391238885lvcceywb8": "Prices",
   "text_1796403912388922iux4wfm3": "Explore your pricing, see what's included in your plan, and understand what you're paying for.",
   "text_1796403912388gz39f255nv3": "{{rate}}% of your billing volume",
-  "text_1796403912389xlegkhc4y0e": "{{count}} {{unit}} for free per month",
+  "text_1796403912389xlegkhc4y0e": "{{count}} {{unit}} for free",
   "text_1796403912389ym3vmjumenf": "{{amount}}/{{unit}}",
   "text_17964039123897zbkmi15f3p": "Then {{price}}",
   "text_1796405031454ehccld1scxj": "Current credit balance",
@@ -5858,5 +5858,13 @@
   "text_17964058599479ps365pxw4v": "Lago uses this information to issue all invoices.",
   "text_1796405859947nz7uufjxjhf": "Information successfully edited",
   "text_17964058599471b6x0tel8op": "Select a valid country.",
-  "text_17966747142546mr37hyqif9": "{{price}} + {{amount}} flat fee"
+  "text_17966747142546mr37hyqif9": "{{price}} + {{amount}} flat fee",
+  "text_17968041177804b8b8vc9fu9": "{{price}} up to {{to}}",
+  "text_1796804117780apbze3im9q8": "{{price}} from {{from}} to {{to}}",
+  "text_1796804117780z2ex6o36f3l": "{{price}} above {{from}}",
+  "text_1796804117780siwz8uodr0e": "Daily|Every {{count}} days",
+  "text_17968041177803v7cdb4ygbw": "Weekly|Every {{count}} weeks",
+  "text_1796804117780hxz74wuft89": "Monthly|Every {{count}} months",
+  "text_1796804117780guquk1ho11f": "Yearly|Every {{count}} years",
+  "text_1796804189099bs32oz4waxo": "Your plan shows here once it starts."
 }

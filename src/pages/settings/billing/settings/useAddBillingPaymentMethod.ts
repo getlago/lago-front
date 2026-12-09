@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { addToast } from '~/core/apolloClient'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
@@ -15,10 +15,13 @@ export const useAddBillingPaymentMethod = (): {
   const { organization } = useOrganizationInfos()
   const organizationId = organization?.id
   const [isOpeningCheckout, setIsOpeningCheckout] = useState(false)
+  // State updates too late to stop a fast double click from asking for two checkouts.
+  const isOpening = useRef(false)
 
   const addPaymentMethod = async (): Promise<void> => {
-    if (!organizationId) return
+    if (!organizationId || isOpening.current) return
 
+    isOpening.current = true
     setIsOpeningCheckout(true)
 
     let checkoutUrl: string
@@ -26,6 +29,7 @@ export const useAddBillingPaymentMethod = (): {
     try {
       checkoutUrl = await createBillingPaymentMethodCheckoutUrl(organizationId)
     } catch {
+      isOpening.current = false
       setIsOpeningCheckout(false)
       addToast({ severity: 'danger', translateKey: CHECKOUT_FAILED_TOAST_KEY })
 

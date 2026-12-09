@@ -1,17 +1,32 @@
-import { intlFormatNumber } from '~/core/formats/intlFormatNumber'
+import { bigNumberShortenNotation, intlFormatNumber } from '~/core/formats/intlFormatNumber'
 import { getCurrencyPrecision } from '~/core/serializers/serializeAmount'
 import { CurrencyEnum } from '~/generated/graphql'
 import { TranslateFunc } from '~/hooks/core/useInternationalization'
 
 import { countBillingDecimals, formatBillingUnitNoun } from '../common/formatBillingUnits'
-import { BillingGraduatedRange, BillingPlanProduct, BillingUsageUnit } from '../common/types'
+import {
+  BillingGraduatedRange,
+  BillingIntervalUnit,
+  BillingPlanProduct,
+  BillingUsageUnit,
+} from '../common/types'
 
 const PERCENTAGE_PRICE_KEY = 'text_1796403912388gz39f255nv3'
 const FREE_TIER_KEY = 'text_1796403912389xlegkhc4y0e'
 const UNIT_PRICE_KEY = 'text_1796403912389ym3vmjumenf'
 const NEXT_TIER_KEY = 'text_17964039123897zbkmi15f3p'
 const FLAT_FEE_KEY = 'text_17966747142546mr37hyqif9'
-const MONTHLY_KEY = 'text_624453d52e945301380e49aa'
+const TIER_UP_TO_KEY = 'text_17968041177804b8b8vc9fu9'
+const TIER_FROM_TO_KEY = 'text_1796804117780apbze3im9q8'
+const TIER_ABOVE_KEY = 'text_1796804117780z2ex6o36f3l'
+
+// "Daily|Every {{count}} days": the plural picks the "Every" form from 2 on.
+const INTERVAL_KEY: Record<BillingIntervalUnit, string> = {
+  day: 'text_1796804117780siwz8uodr0e',
+  week: 'text_17968041177803v7cdb4ygbw',
+  month: 'text_1796804117780hxz74wuft89',
+  year: 'text_1796804117780guquk1ho11f',
+}
 
 const isZero = (value: string): boolean => Number(value) === 0
 
@@ -32,20 +47,46 @@ const formatDecimal = (value: string): string =>
     maximumFractionDigits: countBillingDecimals(value),
   })
 
+const formatTierBound = (value: string): string => bigNumberShortenNotation(Number(value))
+
+// A tier starts where the previous one ends, so each tier reads its bounds from both ranges.
+const withTierBounds = (
+  price: string,
+  { fromValue, toValue }: { fromValue: string | null; toValue: string | null },
+  translate: TranslateFunc,
+): string => {
+  if (fromValue === null) {
+    if (toValue === null) return price
+
+    return translate(TIER_UP_TO_KEY, { price, to: formatTierBound(toValue) })
+  }
+
+  if (toValue === null)
+    return translate(TIER_ABOVE_KEY, { price, from: formatTierBound(fromValue) })
+
+  return translate(TIER_FROM_TO_KEY, {
+    price,
+    from: formatTierBound(fromValue),
+    to: formatTierBound(toValue),
+  })
+}
+
 const formatGraduatedTier = (
   range: BillingGraduatedRange,
-  index: number,
+  fromValue: string | null,
   { unit, currency }: { unit: BillingUsageUnit | null; currency: CurrencyEnum },
   translate: TranslateFunc,
 ): string => {
+  const isFirstTier = fromValue === null
+
   if (
-    index === 0 &&
+    isFirstTier &&
     range.to_value !== null &&
     isZero(range.per_unit_amount) &&
     isZero(range.flat_amount)
   ) {
     return translate(FREE_TIER_KEY, {
-      count: Number(range.to_value).toLocaleString('en-US', { notation: 'compact' }),
+      count: formatTierBound(range.to_value),
       unit: formatBillingUnitNoun(unit, Number(range.to_value), translate),
     })
   }
@@ -60,8 +101,9 @@ const formatGraduatedTier = (
         price: unitPrice,
         amount: formatBillingPriceAmount(range.flat_amount, currency),
       })
+  const boundedPrice = withTierBounds(price, { fromValue, toValue: range.to_value }, translate)
 
-  return index === 0 ? price : translate(NEXT_TIER_KEY, { price })
+  return isFirstTier ? boundedPrice : translate(NEXT_TIER_KEY, { price: boundedPrice })
 }
 
 export const formatBillingPrice = (
@@ -77,8 +119,13 @@ export const formatBillingPrice = (
   }
 
   return price.graduated_ranges
-    .map((range, index) =>
-      formatGraduatedTier(range, index, { unit, currency: price.currency }, translate),
+    .map((range, index, ranges) =>
+      formatGraduatedTier(
+        range,
+        index === 0 ? null : ranges[index - 1].to_value,
+        { unit, currency: price.currency },
+        translate,
+      ),
     )
     .join('. ')
 }
@@ -89,4 +136,10 @@ export const formatBillingInterval = (
     billing_interval_count: count,
   }: Pick<BillingPlanProduct, 'billing_interval_unit' | 'billing_interval_count'>,
   translate: TranslateFunc,
-): string => (unit === 'month' && count === 1 ? translate(MONTHLY_KEY) : '')
+): string => {
+  if (!unit) return ''
+
+  const intervalCount = count ?? 1
+
+  return translate(INTERVAL_KEY[unit], { count: intervalCount }, intervalCount)
+}

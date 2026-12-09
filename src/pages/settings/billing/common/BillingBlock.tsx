@@ -19,8 +19,8 @@ type BillingBlockProps<T> = {
   action?: JSX.Element
   toolbar?: ReactNode
   query: BillingBlockQuery<T>
-  isEmpty?: (data: T) => boolean
-  emptyState?: ReactNode
+  // What to render instead of `children` when the data has nothing to show.
+  empty?: { isEmpty: (data: T) => boolean; state: ReactNode }
   children: (data: T) => ReactNode
   'data-test'?: string
 }
@@ -31,8 +31,7 @@ export const BillingBlock = <T,>({
   action,
   toolbar,
   query,
-  isEmpty,
-  emptyState,
+  empty,
   children,
   'data-test': dataTest,
 }: BillingBlockProps<T>): JSX.Element => {
@@ -64,7 +63,7 @@ export const BillingBlock = <T,>({
       )
     }
 
-    if (isEmpty?.(query.data)) return emptyState
+    if (empty?.isEmpty(query.data)) return empty.state
 
     return children(query.data)
   }

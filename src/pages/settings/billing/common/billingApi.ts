@@ -35,114 +35,132 @@ export const hasBillingAccountsValidationError = (
   return Array.isArray(reasons) && reasons.includes(reason)
 }
 
+// Each route below answers with a JSON object holding a known field. An empty or malformed 2xx
+// body must end in the block's error state, not in a crash while rendering it.
+const readField = <T>(body: unknown, field: string): T => {
+  if (typeof body !== 'object' || body === null || !(field in body)) {
+    throw new Error(`billing-accounts answered without \`${field}\``)
+  }
+
+  return (body as Record<string, T>)[field]
+}
+
+const getField = async <T>(path: string, field: string): Promise<T> =>
+  readField<T>(await getFromBillingAccounts(path), field)
+
 const invoicePath = (organizationId: string, invoiceId: string, action: string): string =>
   billingAccountPath(organizationId, `/invoices/${encodeURIComponent(invoiceId)}/${action}`)
 
-export const getBillingContract = async (organizationId: string): Promise<BillingContract> => {
-  const { contract } = await getFromBillingAccounts<{ contract: BillingContract }>(
+// `null` while the account has no plan yet.
+export const getBillingContract = async (
+  organizationId: string,
+): Promise<BillingContract | null> => {
+  return getField<BillingContract | null>(
     billingAccountPath(organizationId, '/contract'),
+    'contract',
   )
-
-  return contract
 }
 
 export const getBillingPlan = async (organizationId: string): Promise<BillingPlan> => {
-  return getFromBillingAccounts<BillingPlan>(billingAccountPath(organizationId, '/plan'))
+  const categories = await getField<BillingPlan['categories']>(
+    billingAccountPath(organizationId, '/plan'),
+    'categories',
+  )
+
+  return { categories }
 }
 
-export const getBillingInvoices = (
+export const getBillingInvoices = async (
   organizationId: string,
   { searchTerm, cursor }: { searchTerm?: string; cursor?: string } = {},
-): Promise<BillingInvoicesPage> =>
-  getFromBillingAccounts<BillingInvoicesPage>(billingAccountPath(organizationId, '/invoices'), {
+): Promise<BillingInvoicesPage> => {
+  const body = await getFromBillingAccounts(billingAccountPath(organizationId, '/invoices'), {
     search_term: searchTerm,
     cursor,
   })
+
+  return {
+    invoices: readField<BillingInvoicesPage['invoices']>(body, 'invoices'),
+    meta: readField<BillingInvoicesPage['meta']>(body, 'meta'),
+  }
+}
 
 export const requestBillingInvoiceDownload = async (
   organizationId: string,
   invoiceId: string,
 ): Promise<BillingInvoiceDownload> => {
-  const response = await requestBillingAccounts<{ pdf_url: string }>({
+  const response = await requestBillingAccounts({
     method: 'POST',
     path: invoicePath(organizationId, invoiceId, 'download'),
   })
 
   if (response.status === 202) return { status: 'generating' }
 
-  return { status: 'ready', pdfUrl: response.body.pdf_url }
+  return { status: 'ready', pdfUrl: readField<string>(response.body, 'pdf_url') }
 }
 
 export const createBillingInvoicePaymentUrl = async (
   organizationId: string,
   invoiceId: string,
 ): Promise<string> => {
-  const response = await requestBillingAccounts<{ payment_url: string }>({
+  const response = await requestBillingAccounts({
     method: 'POST',
     path: invoicePath(organizationId, invoiceId, 'payment_url'),
   })
 
-  return response.body.payment_url
+  return readField<string>(response.body, 'payment_url')
 }
 
 export const getBillingWallets = async (organizationId: string): Promise<BillingWallet[]> => {
-  const { wallets } = await getFromBillingAccounts<{ wallets: BillingWallet[] }>(
-    billingAccountPath(organizationId, '/wallets'),
-  )
-
-  return wallets
+  return getField<BillingWallet[]>(billingAccountPath(organizationId, '/wallets'), 'wallets')
 }
 
 export const getBillingCurrentUsage = async (
   organizationId: string,
 ): Promise<BillingCurrentUsage> => {
-  const { current_usage: currentUsage } = await getFromBillingAccounts<{
-    current_usage: BillingCurrentUsage
-  }>(billingAccountPath(organizationId, '/current_usage'))
-
-  return currentUsage
+  return getField<BillingCurrentUsage>(
+    billingAccountPath(organizationId, '/current_usage'),
+    'current_usage',
+  )
 }
 
 export const getBillingInformation = async (
   organizationId: string,
 ): Promise<BillingInformation> => {
-  const { billing_information: information } = await getFromBillingAccounts<{
-    billing_information: BillingInformation
-  }>(billingAccountPath(organizationId, '/billing_information'))
-
-  return information
+  return getField<BillingInformation>(
+    billingAccountPath(organizationId, '/billing_information'),
+    'billing_information',
+  )
 }
 
 export const updateBillingInformation = async (
   organizationId: string,
   information: BillingInformation,
 ): Promise<BillingInformation> => {
-  const { billing_information: saved } = await putToBillingAccounts<{
-    billing_information: BillingInformation
-  }>(billingAccountPath(organizationId, '/billing_information'), {
-    billing_information: information,
-  })
+  const body = await putToBillingAccounts(
+    billingAccountPath(organizationId, '/billing_information'),
+    { billing_information: information },
+  )
 
-  return saved
+  return readField<BillingInformation>(body, 'billing_information')
 }
 
 export const getBillingPaymentMethods = async (
   organizationId: string,
 ): Promise<BillingPaymentMethod[]> => {
-  const { payment_methods: paymentMethods } = await getFromBillingAccounts<{
-    payment_methods: BillingPaymentMethod[]
-  }>(billingAccountPath(organizationId, '/payment_methods'))
-
-  return paymentMethods
+  return getField<BillingPaymentMethod[]>(
+    billingAccountPath(organizationId, '/payment_methods'),
+    'payment_methods',
+  )
 }
 
 export const createBillingPaymentMethodCheckoutUrl = async (
   organizationId: string,
 ): Promise<string> => {
-  const response = await requestBillingAccounts<{ checkout_url: string }>({
+  const response = await requestBillingAccounts({
     method: 'POST',
     path: billingAccountPath(organizationId, '/payment_methods/checkout_url'),
   })
 
-  return response.body.checkout_url
+  return readField<string>(response.body, 'checkout_url')
 }

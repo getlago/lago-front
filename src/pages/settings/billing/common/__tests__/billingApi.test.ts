@@ -64,6 +64,23 @@ describe('billingApi', () => {
       await expect(read(ORGANIZATION_ID)).resolves.toBe(data)
       expect(mockGetFromBillingAccounts).toHaveBeenCalledWith(`${ACCOUNT_PATH}${path}`)
     })
+
+    it.each([
+      ['an empty body', undefined],
+      ['a body without its root', {}],
+    ])('GIVEN %s THEN should reject', async (__, body) => {
+      mockGetFromBillingAccounts.mockResolvedValue(body)
+
+      await expect(read(ORGANIZATION_ID)).rejects.toThrow(root)
+    })
+  })
+
+  describe('getBillingContract', () => {
+    it('GIVEN the account has no plan yet THEN should answer null', async () => {
+      mockGetFromBillingAccounts.mockResolvedValue({ contract: null })
+
+      await expect(getBillingContract(ORGANIZATION_ID)).resolves.toBeNull()
+    })
   })
 
   describe('getBillingPlan', () => {
@@ -72,8 +89,14 @@ describe('billingApi', () => {
 
       mockGetFromBillingAccounts.mockResolvedValue(plan)
 
-      await expect(getBillingPlan(ORGANIZATION_ID)).resolves.toBe(plan)
+      await expect(getBillingPlan(ORGANIZATION_ID)).resolves.toEqual(plan)
       expect(mockGetFromBillingAccounts).toHaveBeenCalledWith(`${ACCOUNT_PATH}/plan`)
+    })
+
+    it('GIVEN an empty body THEN should reject', async () => {
+      mockGetFromBillingAccounts.mockResolvedValue(undefined)
+
+      await expect(getBillingPlan(ORGANIZATION_ID)).rejects.toThrow('categories')
     })
   })
 
@@ -85,11 +108,17 @@ describe('billingApi', () => {
 
       await expect(
         getBillingInvoices(ORGANIZATION_ID, { searchTerm: '202611', cursor: 'page-2' }),
-      ).resolves.toBe(page)
+      ).resolves.toEqual(page)
       expect(mockGetFromBillingAccounts).toHaveBeenCalledWith(`${ACCOUNT_PATH}/invoices`, {
         search_term: '202611',
         cursor: 'page-2',
       })
+    })
+
+    it('GIVEN an empty body THEN should reject', async () => {
+      mockGetFromBillingAccounts.mockResolvedValue(undefined)
+
+      await expect(getBillingInvoices(ORGANIZATION_ID)).rejects.toThrow('invoices')
     })
   })
 
@@ -115,6 +144,14 @@ describe('billingApi', () => {
         })
       },
     )
+
+    it('GIVEN a 200 without a PDF URL THEN should reject', async () => {
+      mockRequestBillingAccounts.mockResolvedValue({ status: 200, body: undefined })
+
+      await expect(requestBillingInvoiceDownload(ORGANIZATION_ID, INVOICE_ID)).rejects.toThrow(
+        'pdf_url',
+      )
+    })
   })
 
   describe.each([
@@ -139,6 +176,12 @@ describe('billingApi', () => {
         method: 'POST',
         path: `${ACCOUNT_PATH}${path}`,
       })
+    })
+
+    it('GIVEN an empty body THEN should reject', async () => {
+      mockRequestBillingAccounts.mockResolvedValue({ status: 200, body: undefined })
+
+      await expect(create()).rejects.toThrow(Object.keys(body)[0])
     })
   })
 

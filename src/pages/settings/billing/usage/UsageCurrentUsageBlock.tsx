@@ -152,14 +152,16 @@ export const UsageCurrentUsageBlock = (): JSX.Element => {
         </Button>
       }
       query={usage}
-      isEmpty={(data) => data.lines.length === 0}
-      emptyState={
-        <BillingEmptyState
-          title={translate('text_17964050314547p3r95xz878')}
-          subtitle={translate('text_17964050314546nft80sxxqp')}
-          data-test={BILLING_USAGE_EMPTY_STATE_TEST_ID}
-        />
-      }
+      empty={{
+        isEmpty: (data) => !data.currency || data.lines.length === 0,
+        state: (
+          <BillingEmptyState
+            title={translate('text_17964050314547p3r95xz878')}
+            subtitle={translate('text_17964050314546nft80sxxqp')}
+            data-test={BILLING_USAGE_EMPTY_STATE_TEST_ID}
+          />
+        ),
+      }}
       data-test={BILLING_USAGE_BLOCK_TEST_ID}
     >
       {({

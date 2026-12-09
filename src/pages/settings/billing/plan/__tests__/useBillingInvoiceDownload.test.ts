@@ -46,6 +46,29 @@ const INVOICE: BillingInvoice = {
   payment_status: 'unpaid',
 }
 
+const forbiddenError = (): SelfServeApiError =>
+  new SelfServeApiError({
+    serviceName: 'billing-accounts',
+    status: 403,
+    code: 'not_organization_admin',
+    errorDetails: null,
+  })
+
+const deferred = <T>(): {
+  promise: Promise<T>
+  resolve: (value: T) => void
+  reject: (error: unknown) => void
+} => {
+  let resolve: (value: T) => void = () => undefined
+  let reject: (error: unknown) => void = () => undefined
+  const promise = new Promise<T>((onResolve, onReject) => {
+    resolve = onResolve
+    reject = onReject
+  })
+
+  return { promise, resolve, reject }
+}
+
 const advancePoll = async (attempts = 1): Promise<void> => {
   await act(async () => {
     await jest.advanceTimersByTimeAsync(INVOICE_DOWNLOAD_POLL_INTERVAL_MS * attempts)
@@ -103,6 +126,24 @@ describe('useBillingInvoiceDownload', () => {
       expect(mockRequestBillingInvoiceDownload).toHaveBeenCalledTimes(3)
       expect(mockHandleDownloadFile).toHaveBeenCalledWith(PDF_URL)
     })
+
+    it('THEN should use the polled URL once and ask for a fresh one on a later click', async () => {
+      mockRequestBillingInvoiceDownload
+        .mockResolvedValueOnce({ status: 'generating' })
+        .mockResolvedValueOnce({ status: 'ready', pdfUrl: PDF_URL })
+        .mockResolvedValueOnce({ status: 'ready', pdfUrl: `${PDF_URL}?fresh` })
+
+      const { result } = renderHook(() => useBillingInvoiceDownload())
+
+      await act(() => result.current.downloadInvoice(INVOICE))
+      await advancePoll()
+      await act(() => result.current.downloadInvoice(INVOICE))
+      await act(() => result.current.downloadInvoice(INVOICE))
+
+      expect(mockRequestBillingInvoiceDownload).toHaveBeenCalledTimes(3)
+      expect(mockHandleDownloadFile).toHaveBeenNthCalledWith(1, PDF_URL)
+      expect(mockHandleDownloadFile).toHaveBeenNthCalledWith(2, `${PDF_URL}?fresh`)
+    })
   })
 
   describe('GIVEN a poll fails while the PDF is generated', () => {
@@ -123,6 +164,55 @@ describe('useBillingInvoiceDownload', () => {
         severity: 'info',
         translateKey: 'text_1796403912388putokjcp85g',
       })
+    })
+  })
+
+  describe('GIVEN billing-accounts refuses a poll', () => {
+    it('THEN should stop polling and show the download error', async () => {
+      mockRequestBillingInvoiceDownload
+        .mockResolvedValueOnce({ status: 'generating' })
+        .mockRejectedValueOnce(forbiddenError())
+
+      const { result } = renderHook(() => useBillingInvoiceDownload())
+
+      await act(() => result.current.downloadInvoice(INVOICE))
+      await advancePoll(INVOICE_DOWNLOAD_POLL_ATTEMPTS + 2)
+
+      expect(mockRequestBillingInvoiceDownload).toHaveBeenCalledTimes(2)
+      expect(mockHandleDownloadFile).toHaveBeenCalledWith(null)
+      expect(result.current.isDownloadingInvoice(INVOICE.lago_id)).toBe(false)
+    })
+  })
+
+  describe('GIVEN the block unmounts before the first answer', () => {
+    it('WHEN the PDF is ready THEN should not open it', async () => {
+      const request = deferred<{ status: 'ready'; pdfUrl: string }>()
+
+      mockRequestBillingInvoiceDownload.mockReturnValueOnce(request.promise)
+
+      const { result, unmount } = renderHook(() => useBillingInvoiceDownload())
+      const download = result.current.downloadInvoice(INVOICE)
+
+      unmount()
+      request.resolve({ status: 'ready', pdfUrl: PDF_URL })
+      await download
+
+      expect(mockHandleDownloadFile).not.toHaveBeenCalled()
+    })
+
+    it('WHEN the request fails THEN should not show the download error', async () => {
+      const request = deferred<never>()
+
+      mockRequestBillingInvoiceDownload.mockReturnValueOnce(request.promise)
+
+      const { result, unmount } = renderHook(() => useBillingInvoiceDownload())
+      const download = result.current.downloadInvoice(INVOICE)
+
+      unmount()
+      request.reject(forbiddenError())
+      await download
+
+      expect(mockHandleDownloadFile).not.toHaveBeenCalled()
     })
   })
 

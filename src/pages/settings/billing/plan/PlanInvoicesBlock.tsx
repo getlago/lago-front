@@ -1,4 +1,4 @@
-import { debounce } from 'lodash'
+import debounce from 'lodash/debounce'
 import { ReactNode, useEffect, useMemo, useState } from 'react'
 
 import { Button } from '~/components/designSystem/Button'
@@ -200,8 +200,10 @@ export const PlanInvoicesBlock = (): JSX.Element => {
         />
       }
       query={invoices}
-      isEmpty={(data) => data.length === 0}
-      emptyState={renderEmptyState()}
+      empty={{
+        isEmpty: (data) => data.length === 0,
+        state: renderEmptyState(),
+      }}
       data-test={BILLING_INVOICES_BLOCK_TEST_ID}
     >
       {(data) => (

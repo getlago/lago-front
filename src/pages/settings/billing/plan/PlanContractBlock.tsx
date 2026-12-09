@@ -7,6 +7,7 @@ import { intlFormatDateTime } from '~/core/timezone/utils'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
 import { BillingBlock } from '../common/BillingBlock'
+import { BillingEmptyState } from '../common/BillingEmptyState'
 import { useBillingContract } from '../common/billingQueries'
 import { BillingContract } from '../common/types'
 
@@ -14,6 +15,7 @@ export const BILLING_PLAN_CONTRACT_BLOCK_TEST_ID = 'billing-plan-contract-block'
 export const BILLING_PLAN_CONTRACT_STATUS_TEST_ID = 'billing-plan-contract-status'
 export const BILLING_PLAN_CONTRACT_ROW_TEST_ID = 'billing-plan-contract-row'
 export const BILLING_PLAN_VIEW_DETAILS_ACTION_TEST_ID = 'billing-plan-view-details-action'
+export const BILLING_PLAN_CONTRACT_EMPTY_STATE_TEST_ID = 'billing-plan-contract-empty-state'
 
 type ContractRow = BillingContract & { id: string }
 
@@ -92,9 +94,19 @@ export const PlanContractBlock = (): JSX.Element => {
     <BillingBlock
       title={translate('text_63d3a658c6d84a5843032145')}
       query={contract}
+      empty={{
+        isEmpty: (data) => data === null,
+        state: (
+          <BillingEmptyState
+            title={translate('text_1789030049530zaego9s9413')}
+            subtitle={translate('text_1796804189099bs32oz4waxo')}
+            data-test={BILLING_PLAN_CONTRACT_EMPTY_STATE_TEST_ID}
+          />
+        ),
+      }}
       data-test={BILLING_PLAN_CONTRACT_BLOCK_TEST_ID}
     >
-      {(data) => <ContractTable contracts={[{ id: 'contract', ...data }]} />}
+      {(data) => data && <ContractTable contracts={[{ id: 'contract', ...data }]} />}
     </BillingBlock>
   )
 }
