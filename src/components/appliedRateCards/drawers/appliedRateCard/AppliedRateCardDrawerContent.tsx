@@ -28,6 +28,7 @@ import {
 import { scrollToAndClickElement } from '~/core/utils/domUtils'
 import {
   ActiveRateForRatePhaseFragmentDoc,
+  ContractAppliedRateCardBillingScopeEnum,
   CurrencyEnum,
   ProductTypeEnum,
   useGetProductFiltersForAppliedRateCardDrawerLazyQuery,
@@ -54,6 +55,8 @@ export const APPLIED_RATE_CARD_DRAWER_REMOVE_FILTER_TEST_ID =
   'applied-rate-card-drawer-remove-filter'
 export const APPLIED_RATE_CARD_DRAWER_RATE_CARD_TEST_ID = 'applied-rate-card-drawer-rate-card'
 export const APPLIED_RATE_CARD_DRAWER_UNITS_TEST_ID = 'applied-rate-card-drawer-units'
+export const APPLIED_RATE_CARD_DRAWER_BILLING_SCOPE_TEST_ID =
+  'applied-rate-card-drawer-billing-scope'
 export const APPLIED_RATE_CARD_DRAWER_ADD_PHASE_TEST_ID = 'applied-rate-card-drawer-add-phase'
 
 gql`
@@ -512,6 +515,31 @@ export const AppliedRateCardDrawerContent = withForm({
                   fields={{ units: 'units' }}
                   dataTest={APPLIED_RATE_CARD_DRAWER_UNITS_TEST_ID}
                 />
+              )}
+
+              {!!rateCardId && (
+                <div data-test={APPLIED_RATE_CARD_DRAWER_BILLING_SCOPE_TEST_ID}>
+                  <form.AppField name="billingScope">
+                    {(field) => (
+                      <field.RadioGroupField
+                        label={translate('text_17968328066333wz8yk5f3zz')}
+                        description={translate('text_1796832806634p5ouxqci5xo')}
+                        optionLabelVariant="body"
+                        optionsGapSpacing={1}
+                        options={[
+                          {
+                            label: translate('text_1796832806634o8km40tvoao'),
+                            value: ContractAppliedRateCardBillingScopeEnum.Cycle,
+                          },
+                          {
+                            label: translate('text_1796832806634k1u0qo2tfrw'),
+                            value: ContractAppliedRateCardBillingScopeEnum.Segment,
+                          },
+                        ]}
+                      />
+                    )}
+                  </form.AppField>
+                </div>
               )}
             </CenteredPage.PageSection>
           )}

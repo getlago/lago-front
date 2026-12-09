@@ -2946,6 +2946,7 @@ export type CreatePaymentProviderCustomerInput = {
 
 /** Apply rate card to plan input arguments */
 export type CreatePlanAppliedRateCardInput = {
+  billingScope?: InputMaybe<ContractAppliedRateCardBillingScopeEnum>;
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   planId: Scalars['ID']['input'];
@@ -9413,6 +9414,7 @@ export type Plan = {
 /** Rate card applied to a plan */
 export type PlanAppliedRateCard = {
   __typename?: 'PlanAppliedRateCard';
+  billingScope: ContractAppliedRateCardBillingScopeEnum;
   catalogPlan: CatalogPlan;
   createdAt: Scalars['ISO8601DateTime']['output'];
   id: Scalars['ID']['output'];
@@ -13754,6 +13756,7 @@ export type UpdatePaymentProviderCustomerInput = {
 
 /** Update plan applied rate card input arguments */
 export type UpdatePlanAppliedRateCardInput = {
+  billingScope?: InputMaybe<ContractAppliedRateCardBillingScopeEnum>;
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
