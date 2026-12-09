@@ -92,10 +92,6 @@ export enum FeatureDetailsTabsOptionsEnum {
   activityLogs = 'activity-logs',
 }
 
-export enum FeatureOverviewSectionsEnum {
-  featureOverview = 'feature-overview',
-}
-
 export enum QuotesTabsOptionsEnum {
   quotes = 'quotes',
   orderForms = 'order-forms',
