@@ -69,9 +69,11 @@ jest.mock('~/hooks/useCurrentUser', () => ({
   useCurrentUser: () => ({ isPremium: mockIsPremium() }),
 }))
 
+const mockIsFeatureFlagActive = jest.fn()
+
 jest.mock('~/core/utils/featureFlags', () => ({
   FeatureFlags: {},
-  isFeatureFlagActive: jest.fn(() => false),
+  isFeatureFlagActive: (flag: string) => mockIsFeatureFlagActive(flag),
 }))
 
 jest.mock('~/hooks/core/useInternationalization', () => ({
@@ -177,7 +179,6 @@ describe('MainNavMenuSections', () => {
 
     it.each([
       ['legacy Plans', PLANS_ROUTE],
-      ['Features', FEATURES_ROUTE],
       ['Add-ons', ADD_ONS_ROUTE],
       ['Coupons', COUPONS_ROUTE],
     ])('hides %s when Product Catalog is enabled', (_, route) => {
@@ -185,6 +186,22 @@ describe('MainNavMenuSections', () => {
       render(<MainNavMenuSections {...defaultProps} />)
 
       expect(document.querySelector(`a[href="${route}"]`)).not.toBeInTheDocument()
+    })
+
+    it('hides Features when Product Catalog is enabled but the Entitlements V2 harness is not', () => {
+      mockHasFeatureFlag.mockImplementation((flag) => flag === FeatureFlagEnum.ProductCatalog)
+      mockIsFeatureFlagActive.mockReturnValue(false)
+      render(<MainNavMenuSections {...defaultProps} />)
+
+      expect(document.querySelector(`a[href="${FEATURES_ROUTE}"]`)).not.toBeInTheDocument()
+    })
+
+    it('shows Features when Product Catalog and the Entitlements V2 harness are both enabled', () => {
+      mockHasFeatureFlag.mockImplementation((flag) => flag === FeatureFlagEnum.ProductCatalog)
+      mockIsFeatureFlagActive.mockReturnValue(true)
+      render(<MainNavMenuSections {...defaultProps} />)
+
+      expect(document.querySelector(`a[href="${FEATURES_ROUTE}"]`)).toBeInTheDocument()
     })
 
     it.each([

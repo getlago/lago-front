@@ -16260,6 +16260,29 @@ export type GetFeatureForDetailsOverviewQuery = { __typename?: 'Query', feature:
 
 export type FeaturePrivilegeAccordionFragment = { __typename?: 'PrivilegeObject', id: string, code: string, name?: string | null, valueType: PrivilegeValueTypeEnum, config: { __typename?: 'PrivilegeConfigObject', selectOptions?: Array<string> | null } };
 
+export type GetFeatureForOverviewV2QueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type GetFeatureForOverviewV2Query = { __typename?: 'Query', feature: { __typename?: 'FeatureObject', id: string, name?: string | null, code: string, description?: string | null, privileges: Array<{ __typename?: 'PrivilegeObject', id: string, code: string, name?: string | null, valueType: PrivilegeValueTypeEnum, config: { __typename?: 'PrivilegeConfigObject', selectOptions?: Array<string> | null } }> } };
+
+export type FeatureForFeatureDrawerFragment = { __typename?: 'FeatureObject', id: string, name?: string | null, code: string, description?: string | null, privileges: Array<{ __typename?: 'PrivilegeObject', id: string, code: string, name?: string | null, valueType: PrivilegeValueTypeEnum, config: { __typename?: 'PrivilegeConfigObject', selectOptions?: Array<string> | null } }> };
+
+export type CreateFeatureDrawerMutationVariables = Exact<{
+  input: CreateFeatureInput;
+}>;
+
+
+export type CreateFeatureDrawerMutation = { __typename?: 'Mutation', createFeature?: { __typename?: 'FeatureObject', id: string, name?: string | null, code: string, description?: string | null, privileges: Array<{ __typename?: 'PrivilegeObject', id: string, code: string, name?: string | null, valueType: PrivilegeValueTypeEnum, config: { __typename?: 'PrivilegeConfigObject', selectOptions?: Array<string> | null } }> } | null };
+
+export type UpdateFeatureDrawerMutationVariables = Exact<{
+  input: UpdateFeatureInput;
+}>;
+
+
+export type UpdateFeatureDrawerMutation = { __typename?: 'Mutation', updateFeature?: { __typename?: 'FeatureObject', id: string, name?: string | null, code: string, description?: string | null, privileges: Array<{ __typename?: 'PrivilegeObject', id: string, code: string, name?: string | null, valueType: PrivilegeValueTypeEnum, config: { __typename?: 'PrivilegeConfigObject', selectOptions?: Array<string> | null } }> } | null };
+
 export type GetGrossRevenuesQueryVariables = Exact<{
   currency: CurrencyEnum;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
@@ -20235,7 +20258,7 @@ export type GetFeatureForDetailsQueryVariables = Exact<{
 }>;
 
 
-export type GetFeatureForDetailsQuery = { __typename?: 'Query', feature: { __typename?: 'FeatureObject', id: string, name?: string | null, code: string } };
+export type GetFeatureForDetailsQuery = { __typename?: 'Query', feature: { __typename?: 'FeatureObject', id: string, name?: string | null, code: string, description?: string | null, privileges: Array<{ __typename?: 'PrivilegeObject', id: string, code: string, name?: string | null, valueType: PrivilegeValueTypeEnum, config: { __typename?: 'PrivilegeConfigObject', selectOptions?: Array<string> | null } }> } };
 
 export type FeatureForFeatureFormFragment = { __typename?: 'FeatureObject', id: string, name?: string | null, code: string, description?: string | null, privileges: Array<{ __typename?: 'PrivilegeObject', id: string, code: string, name?: string | null, valueType: PrivilegeValueTypeEnum, config: { __typename?: 'PrivilegeConfigObject', selectOptions?: Array<string> | null } }> };
 
@@ -20260,7 +20283,7 @@ export type UpdateFeatureMutationVariables = Exact<{
 
 export type UpdateFeatureMutation = { __typename?: 'Mutation', updateFeature?: { __typename?: 'FeatureObject', id: string } | null };
 
-export type FeatureForFeaturesListFragment = { __typename?: 'FeatureObject', id: string, name?: string | null, code: string, createdAt: any, subscriptionsCount: number };
+export type FeatureForFeaturesListFragment = { __typename?: 'FeatureObject', id: string, name?: string | null, code: string, createdAt: any, subscriptionsCount: number, privilegesCount: number, description?: string | null, privileges: Array<{ __typename?: 'PrivilegeObject', id: string, code: string, name?: string | null, valueType: PrivilegeValueTypeEnum, config: { __typename?: 'PrivilegeConfigObject', selectOptions?: Array<string> | null } }> };
 
 export type GetFeaturesListQueryVariables = Exact<{
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -20269,7 +20292,7 @@ export type GetFeaturesListQueryVariables = Exact<{
 }>;
 
 
-export type GetFeaturesListQuery = { __typename?: 'Query', features: { __typename?: 'FeatureObjectCollection', collection: Array<{ __typename?: 'FeatureObject', id: string, name?: string | null, code: string, createdAt: any, subscriptionsCount: number }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } };
+export type GetFeaturesListQuery = { __typename?: 'Query', features: { __typename?: 'FeatureObjectCollection', collection: Array<{ __typename?: 'FeatureObject', id: string, name?: string | null, code: string, createdAt: any, subscriptionsCount: number, privilegesCount: number, description?: string | null, privileges: Array<{ __typename?: 'PrivilegeObject', id: string, code: string, name?: string | null, valueType: PrivilegeValueTypeEnum, config: { __typename?: 'PrivilegeConfigObject', selectOptions?: Array<string> | null } }> }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } };
 
 export type DownloadInvoicePdfMutationVariables = Exact<{
   input: DownloadInvoiceInput;
@@ -28470,6 +28493,23 @@ export const FeatureForFeatureFormFragmentDoc = gql`
   }
 }
     ${FeaturePrivilegeAccordionFragmentDoc}`;
+export const FeatureForFeatureDrawerFragmentDoc = gql`
+    fragment FeatureForFeatureDrawer on FeatureObject {
+  id
+  name
+  code
+  description
+  privileges {
+    id
+    code
+    name
+    valueType
+    config {
+      selectOptions
+    }
+  }
+}
+    `;
 export const FeatureForFeaturesListFragmentDoc = gql`
     fragment FeatureForFeaturesList on FeatureObject {
   id
@@ -28477,8 +28517,10 @@ export const FeatureForFeaturesListFragmentDoc = gql`
   code
   createdAt
   subscriptionsCount
+  privilegesCount
+  ...FeatureForFeatureDrawer
 }
-    `;
+    ${FeatureForFeatureDrawerFragmentDoc}`;
 export const InvoiceForInvoiceBuildRegenerationPreviewFragmentDoc = gql`
     fragment InvoiceForInvoiceBuildRegenerationPreview on Invoice {
   id
@@ -37579,6 +37621,118 @@ export type GetFeatureForDetailsOverviewQueryHookResult = ReturnType<typeof useG
 export type GetFeatureForDetailsOverviewLazyQueryHookResult = ReturnType<typeof useGetFeatureForDetailsOverviewLazyQuery>;
 export type GetFeatureForDetailsOverviewSuspenseQueryHookResult = ReturnType<typeof useGetFeatureForDetailsOverviewSuspenseQuery>;
 export type GetFeatureForDetailsOverviewQueryResult = Apollo.QueryResult<GetFeatureForDetailsOverviewQuery, GetFeatureForDetailsOverviewQueryVariables>;
+export const GetFeatureForOverviewV2Document = gql`
+    query getFeatureForOverviewV2($id: ID!) {
+  feature(id: $id) {
+    id
+    ...FeatureForFeatureDrawer
+  }
+}
+    ${FeatureForFeatureDrawerFragmentDoc}`;
+
+/**
+ * __useGetFeatureForOverviewV2Query__
+ *
+ * To run a query within a React component, call `useGetFeatureForOverviewV2Query` and pass it any options that fit your needs.
+ * When your component renders, `useGetFeatureForOverviewV2Query` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetFeatureForOverviewV2Query({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useGetFeatureForOverviewV2Query(baseOptions: Apollo.QueryHookOptions<GetFeatureForOverviewV2Query, GetFeatureForOverviewV2QueryVariables> & ({ variables: GetFeatureForOverviewV2QueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetFeatureForOverviewV2Query, GetFeatureForOverviewV2QueryVariables>(GetFeatureForOverviewV2Document, options);
+      }
+export function useGetFeatureForOverviewV2LazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetFeatureForOverviewV2Query, GetFeatureForOverviewV2QueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetFeatureForOverviewV2Query, GetFeatureForOverviewV2QueryVariables>(GetFeatureForOverviewV2Document, options);
+        }
+// @ts-ignore
+export function useGetFeatureForOverviewV2SuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetFeatureForOverviewV2Query, GetFeatureForOverviewV2QueryVariables>): Apollo.UseSuspenseQueryResult<GetFeatureForOverviewV2Query, GetFeatureForOverviewV2QueryVariables>;
+export function useGetFeatureForOverviewV2SuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetFeatureForOverviewV2Query, GetFeatureForOverviewV2QueryVariables>): Apollo.UseSuspenseQueryResult<GetFeatureForOverviewV2Query | undefined, GetFeatureForOverviewV2QueryVariables>;
+export function useGetFeatureForOverviewV2SuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetFeatureForOverviewV2Query, GetFeatureForOverviewV2QueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetFeatureForOverviewV2Query, GetFeatureForOverviewV2QueryVariables>(GetFeatureForOverviewV2Document, options);
+        }
+export type GetFeatureForOverviewV2QueryHookResult = ReturnType<typeof useGetFeatureForOverviewV2Query>;
+export type GetFeatureForOverviewV2LazyQueryHookResult = ReturnType<typeof useGetFeatureForOverviewV2LazyQuery>;
+export type GetFeatureForOverviewV2SuspenseQueryHookResult = ReturnType<typeof useGetFeatureForOverviewV2SuspenseQuery>;
+export type GetFeatureForOverviewV2QueryResult = Apollo.QueryResult<GetFeatureForOverviewV2Query, GetFeatureForOverviewV2QueryVariables>;
+export const CreateFeatureDrawerDocument = gql`
+    mutation createFeatureDrawer($input: CreateFeatureInput!) {
+  createFeature(input: $input) {
+    id
+    ...FeatureForFeatureDrawer
+  }
+}
+    ${FeatureForFeatureDrawerFragmentDoc}`;
+export type CreateFeatureDrawerMutationFn = Apollo.MutationFunction<CreateFeatureDrawerMutation, CreateFeatureDrawerMutationVariables>;
+
+/**
+ * __useCreateFeatureDrawerMutation__
+ *
+ * To run a mutation, you first call `useCreateFeatureDrawerMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateFeatureDrawerMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createFeatureDrawerMutation, { data, loading, error }] = useCreateFeatureDrawerMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateFeatureDrawerMutation(baseOptions?: Apollo.MutationHookOptions<CreateFeatureDrawerMutation, CreateFeatureDrawerMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateFeatureDrawerMutation, CreateFeatureDrawerMutationVariables>(CreateFeatureDrawerDocument, options);
+      }
+export type CreateFeatureDrawerMutationHookResult = ReturnType<typeof useCreateFeatureDrawerMutation>;
+export type CreateFeatureDrawerMutationResult = Apollo.MutationResult<CreateFeatureDrawerMutation>;
+export type CreateFeatureDrawerMutationOptions = Apollo.BaseMutationOptions<CreateFeatureDrawerMutation, CreateFeatureDrawerMutationVariables>;
+export const UpdateFeatureDrawerDocument = gql`
+    mutation updateFeatureDrawer($input: UpdateFeatureInput!) {
+  updateFeature(input: $input) {
+    id
+    ...FeatureForFeatureDrawer
+  }
+}
+    ${FeatureForFeatureDrawerFragmentDoc}`;
+export type UpdateFeatureDrawerMutationFn = Apollo.MutationFunction<UpdateFeatureDrawerMutation, UpdateFeatureDrawerMutationVariables>;
+
+/**
+ * __useUpdateFeatureDrawerMutation__
+ *
+ * To run a mutation, you first call `useUpdateFeatureDrawerMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateFeatureDrawerMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateFeatureDrawerMutation, { data, loading, error }] = useUpdateFeatureDrawerMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateFeatureDrawerMutation(baseOptions?: Apollo.MutationHookOptions<UpdateFeatureDrawerMutation, UpdateFeatureDrawerMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateFeatureDrawerMutation, UpdateFeatureDrawerMutationVariables>(UpdateFeatureDrawerDocument, options);
+      }
+export type UpdateFeatureDrawerMutationHookResult = ReturnType<typeof useUpdateFeatureDrawerMutation>;
+export type UpdateFeatureDrawerMutationResult = Apollo.MutationResult<UpdateFeatureDrawerMutation>;
+export type UpdateFeatureDrawerMutationOptions = Apollo.BaseMutationOptions<UpdateFeatureDrawerMutation, UpdateFeatureDrawerMutationVariables>;
 export const GetGrossRevenuesDocument = gql`
     query getGrossRevenues($currency: CurrencyEnum!, $externalCustomerId: String, $months: Int, $billingEntityId: ID) {
   grossRevenues(
@@ -55074,9 +55228,11 @@ export const GetFeatureForDetailsDocument = gql`
     name
     code
     ...FeatureForDeleteFeatureDialog
+    ...FeatureForFeatureDrawer
   }
 }
-    ${FeatureForDeleteFeatureDialogFragmentDoc}`;
+    ${FeatureForDeleteFeatureDialogFragmentDoc}
+${FeatureForFeatureDrawerFragmentDoc}`;
 
 /**
  * __useGetFeatureForDetailsQuery__

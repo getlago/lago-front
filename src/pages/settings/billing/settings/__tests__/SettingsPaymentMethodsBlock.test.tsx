@@ -65,9 +65,19 @@ jest.mock('../../common/openStripeCheckout', () => ({
   openStripeCheckout: (...args: unknown[]) => mockOpenStripeCheckout(...args),
 }))
 
+const cardWithoutDetails = (lagoId: string, isDefault: boolean): BillingPaymentMethod => ({
+  lago_id: lagoId,
+  is_default: isDefault,
+  type: null,
+  brand: null,
+  last4: null,
+  expiration_month: null,
+  expiration_year: null,
+})
+
 const PAYMENT_METHODS: BillingPaymentMethod[] = [
-  { lago_id: 'default-card-id', is_default: true },
-  { lago_id: 'other-card-id', is_default: false },
+  cardWithoutDetails('default-card-id', true),
+  cardWithoutDetails('other-card-id', false),
 ]
 
 const CHECKOUT_URL = 'https://checkout.stripe.com/c/pay/cs_test_setup'
@@ -75,10 +85,10 @@ const CHECKOUT_URL = 'https://checkout.stripe.com/c/pay/cs_test_setup'
 const paymentMethodRows = async (): Promise<HTMLElement[]> =>
   screen.findAllByTestId(BILLING_PAYMENT_METHOD_ROW_TEST_ID)
 
-const OLD_CARD: BillingPaymentMethod = { lago_id: 'old-card-id', is_default: true }
+const OLD_CARD = cardWithoutDetails('old-card-id', true)
 const NEW_CARDS: BillingPaymentMethod[] = [
-  { lago_id: 'new-card-id', is_default: true },
-  { lago_id: 'old-card-id', is_default: false },
+  cardWithoutDetails('new-card-id', true),
+  cardWithoutDetails('old-card-id', false),
 ]
 
 const advancePoll = async (attempts: number): Promise<void> => {
@@ -127,6 +137,72 @@ describe('SettingsPaymentMethodsBlock', () => {
 
       expect(block).not.toHaveTextContent('Status')
       expect(block.querySelector('[data-id="actionColumn"]')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('GIVEN payment methods with card details', () => {
+    it('THEN should show the brand, last 4 and expiry of each card, and the Default badge on the default one', async () => {
+      mockGetBillingPaymentMethods.mockResolvedValue([
+        {
+          lago_id: 'default-card-id',
+          is_default: true,
+          type: 'card',
+          brand: 'visa',
+          last4: '4242',
+          expiration_month: '04',
+          expiration_year: '2027',
+        },
+        {
+          lago_id: 'other-card-id',
+          is_default: false,
+          type: 'card',
+          brand: 'american_express',
+          last4: '0005',
+          expiration_month: '11',
+          expiration_year: '2028',
+        },
+      ] satisfies BillingPaymentMethod[])
+
+      render(<SettingsPaymentMethodsBlock />)
+
+      const [defaultCard, otherCard] = await paymentMethodRows()
+
+      expect(defaultCard).toHaveTextContent(/^Card - Visa •••• 4242Exp 04\/2027Default$/)
+      expect(otherCard).toHaveTextContent(/^Card - American Express •••• 0005Exp 11\/2028$/)
+    })
+  })
+
+  describe('GIVEN payment methods missing some card details', () => {
+    it('THEN should show what is known and fall back to Card without a type', async () => {
+      mockGetBillingPaymentMethods.mockResolvedValue([
+        {
+          lago_id: 'sepa-id',
+          is_default: true,
+          type: 'sepa_debit',
+          brand: null,
+          last4: null,
+          expiration_month: null,
+          expiration_year: null,
+        },
+        {
+          lago_id: 'no-expiry-year-id',
+          is_default: false,
+          type: 'card',
+          brand: 'mastercard',
+          last4: '4444',
+          expiration_month: '04',
+          expiration_year: null,
+        },
+        cardWithoutDetails('older-id', false),
+      ] satisfies BillingPaymentMethod[])
+
+      render(<SettingsPaymentMethodsBlock />)
+
+      const [sepa, noExpiryYear, older] = await paymentMethodRows()
+
+      expect(sepa).toHaveTextContent(/^Sepa DebitDefault$/)
+      expect(noExpiryYear).toHaveTextContent(/^Card - Mastercard •••• 4444$/)
+      expect(older).toHaveTextContent(/^Card$/)
     })
   })
 

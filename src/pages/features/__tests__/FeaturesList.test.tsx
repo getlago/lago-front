@@ -1,8 +1,9 @@
 import { generatePath } from 'react-router'
 
+import { TableColumn } from '~/components/designSystem/Table/Table'
 import { ActionItem } from '~/components/designSystem/Table/types'
 import { COPY_TO_PRODUCTION_ACTION_TEST_ID } from '~/components/sandbox/useCopyToProduction'
-import { CopyToProductionItemTypeEnum } from '~/generated/graphql'
+import { CopyToProductionItemTypeEnum, FeatureFlagEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
 import FeaturesList from '../FeaturesList'
@@ -10,6 +11,22 @@ import FeaturesList from '../FeaturesList'
 const mockMainHeaderConfigure = jest.fn()
 const mockTableProps = jest.fn()
 const mockHasPermissions = jest.fn()
+const mockHasFeatureFlag = jest.fn()
+const mockOpenFeatureDrawer = jest.fn()
+const mockIsFeatureFlagActive = jest.fn()
+
+jest.mock('~/hooks/useOrganizationInfos', () => ({
+  useOrganizationInfos: () => ({ hasFeatureFlag: mockHasFeatureFlag }),
+}))
+
+jest.mock('~/core/utils/featureFlags', () => ({
+  ...jest.requireActual('~/core/utils/featureFlags'),
+  isFeatureFlagActive: (flag: string) => mockIsFeatureFlagActive(flag),
+}))
+
+jest.mock('~/components/features/featuresV2/useFeatureDrawer', () => ({
+  useFeatureDrawer: () => ({ openDrawer: mockOpenFeatureDrawer }),
+}))
 
 jest.mock('~/components/MainHeader/MainHeader', () => ({
   MainHeader: {
@@ -89,6 +106,8 @@ jest.mock('~/components/sandbox/useCopyToProduction', () => ({
 describe('FeaturesList', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockHasFeatureFlag.mockReturnValue(false)
+    mockIsFeatureFlagActive.mockReturnValue(false)
   })
 
   describe('GIVEN the component is rendered', () => {
@@ -297,6 +316,97 @@ describe('FeaturesList', () => {
       render(<FeaturesList />)
 
       expect(getCopyAction()).toBeUndefined()
+    })
+  })
+
+  describe('GIVEN Product Catalog and the Entitlements V2 harness are both enabled', () => {
+    beforeEach(() => {
+      mockHasFeatureFlag.mockImplementation(
+        (flag: string) => flag === FeatureFlagEnum.ProductCatalog,
+      )
+      mockIsFeatureFlagActive.mockReturnValue(true)
+    })
+
+    it('THEN the header create action opens the drawer instead of navigating', () => {
+      mockHasPermissions.mockReturnValue(true)
+
+      render(<FeaturesList />)
+
+      const [createAction] = mockMainHeaderConfigure.mock.calls[0]?.[0]?.actions?.items as {
+        onClick: () => void
+      }[]
+
+      createAction.onClick()
+
+      expect(mockOpenFeatureDrawer).toHaveBeenCalledWith()
+    })
+
+    it('THEN the row edit action opens the drawer instead of linking to the update route', () => {
+      mockHasPermissions.mockReturnValue(true)
+
+      render(<FeaturesList />)
+
+      const actionColumn = mockTableProps.mock.calls[0]?.[0]?.actionColumn as (
+        item: Record<string, unknown>,
+      ) => ActionItem<Record<string, unknown>>[]
+
+      const feature = { id: 'feat-1', name: 'Test Feature', code: 'test' }
+      const [editAction] = actionColumn(feature)
+
+      expect(editAction?.link).toBeUndefined()
+
+      editAction?.onAction?.(feature)
+
+      expect(mockOpenFeatureDrawer).toHaveBeenCalledWith({ feature })
+    })
+
+    it('THEN the count column reports privileges instead of subscriptions', () => {
+      mockHasPermissions.mockReturnValue(true)
+
+      render(<FeaturesList />)
+
+      const columns = mockTableProps.mock.calls[0]?.[0]?.columns as TableColumn<
+        Record<string, unknown>
+      >[]
+
+      expect(columns.some((column) => column.key === 'privilegesCount')).toBe(true)
+      expect(columns.some((column) => column.key === 'subscriptionsCount')).toBe(false)
+    })
+  })
+
+  describe('GIVEN Product Catalog is enabled but the Entitlements V2 harness is not', () => {
+    beforeEach(() => {
+      mockHasFeatureFlag.mockImplementation(
+        (flag: string) => flag === FeatureFlagEnum.ProductCatalog,
+      )
+      mockIsFeatureFlagActive.mockReturnValue(false)
+    })
+
+    it('THEN the header create action still navigates instead of opening the drawer', () => {
+      mockHasPermissions.mockReturnValue(true)
+
+      render(<FeaturesList />)
+
+      const [createAction] = mockMainHeaderConfigure.mock.calls[0]?.[0]?.actions?.items as {
+        onClick: () => void
+      }[]
+
+      createAction.onClick()
+
+      expect(mockOpenFeatureDrawer).not.toHaveBeenCalled()
+    })
+
+    it('THEN the count column still reports subscriptions', () => {
+      mockHasPermissions.mockReturnValue(true)
+
+      render(<FeaturesList />)
+
+      const columns = mockTableProps.mock.calls[0]?.[0]?.columns as TableColumn<
+        Record<string, unknown>
+      >[]
+
+      expect(columns.some((column) => column.key === 'subscriptionsCount')).toBe(true)
+      expect(columns.some((column) => column.key === 'privilegesCount')).toBe(false)
     })
   })
 })
