@@ -53,7 +53,7 @@ export const useBillingInvoicePayment = ({
     }
 
     // The row stays loading while the browser leaves for Stripe Checkout.
-    openStripeCheckout(paymentUrl)
+    openStripeCheckout(paymentUrl, { kind: 'payInvoice', organizationId, invoiceId: lagoId })
   }
 
   const isPayingInvoice = (invoiceId: string): boolean => payingInvoiceId === invoiceId

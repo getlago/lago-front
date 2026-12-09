@@ -1,6 +1,7 @@
 import debounce from 'lodash/debounce'
 import { ReactNode, useEffect, useMemo, useState } from 'react'
 
+import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
 import { ComposableTableLoadMore } from '~/components/designSystem/ComposableTable/ComposableTableBlocks'
 import { Status, StatusProps, StatusType } from '~/components/designSystem/Status'
@@ -21,6 +22,7 @@ import { BillingBlock } from '../common/BillingBlock'
 import { BillingEmptyState } from '../common/BillingEmptyState'
 import { BillingInvoice, BillingInvoicePaymentStatus } from '../common/types'
 import { useBillingInvoices } from '../common/useBillingInvoices'
+import { useBillingReturn } from '../common/useBillingReturn'
 
 export const BILLING_INVOICES_BLOCK_TEST_ID = 'billing-invoices-block'
 export const BILLING_INVOICES_SEARCH_TEST_ID = 'billing-invoices-search'
@@ -32,6 +34,7 @@ export const BILLING_INVOICE_PAYMENT_STATUS_TEST_ID = 'billing-invoice-payment-s
 export const BILLING_INVOICE_DOWNLOAD_ACTION_TEST_ID = 'billing-invoice-download-action'
 export const BILLING_INVOICE_PAY_ACTION_TEST_ID = 'billing-invoice-pay-action'
 export const BILLING_INVOICE_PENDING_TEST_ID = 'billing-invoice-pending'
+export const BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID = 'billing-payment-still-confirming'
 
 const PAYMENT_STATUS: Record<BillingInvoicePaymentStatus, StatusProps> = {
   paid: { type: StatusType.success, label: 'pay' },
@@ -114,6 +117,20 @@ export const PlanInvoicesBlock = (): JSX.Element => {
   const { payInvoice, isPayingInvoice } = useBillingInvoicePayment({
     onNotPayable: invoices.refetch,
   })
+  const paymentReturn = useBillingReturn('payInvoice')
+  // Kept once seen: a search or a page that hides the invoice must not bring the alert back.
+  const [isReturnedInvoicePaid, setIsReturnedInvoicePaid] = useState(false)
+
+  if (
+    !isReturnedInvoicePaid &&
+    invoices.status === 'success' &&
+    invoices.data.some(
+      ({ lago_id: lagoId, payment_status: paymentStatus }) =>
+        lagoId === paymentReturn?.invoiceId && paymentStatus === 'paid',
+    )
+  ) {
+    setIsReturnedInvoicePaid(true)
+  }
 
   const debouncedSetSearchTerm = useMemo(() => debounce(setSearchTerm, DEBOUNCE_SEARCH_MS), [])
 
@@ -124,6 +141,10 @@ export const PlanInvoicesBlock = (): JSX.Element => {
   const hasSearchTerm = !!searchTerm.trim()
 
   const renderActions = (invoice: InvoiceRow): Array<ActionItem<InvoiceRow> | null> | ReactNode => {
+    // A second Pay would charge it again: held until a read shows it Paid.
+    const isConfirmingPayment =
+      paymentReturn?.invoiceId === invoice.lago_id && invoice.payment_status !== 'paid'
+
     if (isDownloadingInvoice(invoice.lago_id) || isPayingInvoice(invoice.lago_id)) {
       return (
         <Button
@@ -142,7 +163,7 @@ export const PlanInvoicesBlock = (): JSX.Element => {
         onAction: downloadInvoice,
         dataTest: BILLING_INVOICE_DOWNLOAD_ACTION_TEST_ID,
       },
-      isBillingInvoicePayable(invoice)
+      isBillingInvoicePayable(invoice) && !isConfirmingPayment
         ? {
             title: translate('text_1796403912388er59jo2q11r'),
             startIcon: 'coin-dollar',
@@ -192,12 +213,20 @@ export const PlanInvoicesBlock = (): JSX.Element => {
     <BillingBlock
       title={translate('text_63ac86d797f728a87b2f9f85')}
       toolbar={
-        <SearchInput
-          className="w-full max-w-full"
-          placeholder={translate('text_1728382674210n9qpjbnooi4')}
-          onChange={debouncedSetSearchTerm}
-          data-test={BILLING_INVOICES_SEARCH_TEST_ID}
-        />
+        <>
+          {!!paymentReturn && !isReturnedInvoicePaid && (
+            <Alert type="info" data-test={BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID}>
+              {translate('text_1796665223702xcaz1bolveb')}
+            </Alert>
+          )}
+
+          <SearchInput
+            className="w-full max-w-full"
+            placeholder={translate('text_1728382674210n9qpjbnooi4')}
+            onChange={debouncedSetSearchTerm}
+            data-test={BILLING_INVOICES_SEARCH_TEST_ID}
+          />
+        </>
       }
       query={invoices}
       empty={{

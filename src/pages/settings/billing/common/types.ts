@@ -32,8 +32,9 @@ export type BillingPlanProduct = {
   billing_interval_count: number | null
 }
 
+// `name` is null for the products outside the listed categories, sent last.
 export type BillingPlanCategory = {
-  name: string
+  name: string | null
   products: BillingPlanProduct[]
 }
 

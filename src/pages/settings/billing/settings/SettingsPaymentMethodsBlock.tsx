@@ -1,23 +1,43 @@
+import { ReactNode } from 'react'
+
+import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
 import { Icon } from '~/components/designSystem/Icon'
 import { Table } from '~/components/designSystem/Table/Table'
 import { PaymentMethodDetails } from '~/components/paymentMethodSelection/PaymentMethodDetails'
+import { BillingReturnIntent } from '~/core/utils/billingReturnIntent'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
 import { useAddBillingPaymentMethod } from './useAddBillingPaymentMethod'
 
+import { getBillingPaymentMethods } from '../common/billingApi'
 import { BillingBlock } from '../common/BillingBlock'
 import { BillingEmptyState } from '../common/BillingEmptyState'
 import { useBillingPaymentMethods } from '../common/billingQueries'
 import { BillingPaymentMethod } from '../common/types'
+import { useBillingReturn } from '../common/useBillingReturn'
+import { useBillingReturnPoll } from '../common/useBillingReturnPoll'
 
 export const BILLING_PAYMENT_METHODS_BLOCK_TEST_ID = 'billing-payment-methods-block'
 export const BILLING_PAYMENT_METHODS_ADD_BUTTON_TEST_ID = 'billing-payment-methods-add-button'
 export const BILLING_PAYMENT_METHODS_EMPTY_STATE_TEST_ID = 'billing-payment-methods-empty-state'
 export const BILLING_PAYMENT_METHOD_ROW_TEST_ID = 'billing-payment-method-row'
 export const BILLING_PAYMENT_METHOD_DEFAULT_BADGE_TEST_ID = 'billing-payment-method-default-badge'
+export const BILLING_CARD_BEING_ADDED_TEST_ID = 'billing-card-being-added'
+export const BILLING_CARD_STILL_CONFIRMING_TEST_ID = 'billing-card-still-confirming'
 
 const CARD_DETAILS = { type: 'card' }
+
+type CardReturn = Extract<BillingReturnIntent, { kind: 'addCard' }>
+
+const hasNewCard = async (
+  organizationId: string,
+  { paymentMethodIds }: CardReturn,
+): Promise<boolean> => {
+  const paymentMethods = await getBillingPaymentMethods(organizationId)
+
+  return paymentMethods.some(({ lago_id: lagoId }) => !paymentMethodIds.includes(lagoId))
+}
 
 type PaymentMethodRow = BillingPaymentMethod & { id: string }
 
@@ -67,6 +87,34 @@ export const SettingsPaymentMethodsBlock = (): JSX.Element => {
   const { translate } = useInternationalization()
   const paymentMethods = useBillingPaymentMethods()
   const { isOpeningCheckout, addPaymentMethod } = useAddBillingPaymentMethod()
+  const cardReturn = useBillingReturn('addCard')
+  const cardPoll = useBillingReturnPoll(cardReturn, hasNewCard, paymentMethods.refetch)
+
+  // Only a settled read: during a refetch the listed cards can predate one that just arrived.
+  const listedPaymentMethodIds =
+    paymentMethods.status === 'success'
+      ? paymentMethods.data.map(({ lago_id: lagoId }) => lagoId)
+      : null
+
+  const renderCardReturn = (): ReactNode => {
+    if (cardPoll === 'polling') {
+      return (
+        <Alert type="info" data-test={BILLING_CARD_BEING_ADDED_TEST_ID}>
+          {translate('text_17966652237026af0gi570y4')}
+        </Alert>
+      )
+    }
+
+    if (cardPoll === 'timedOut') {
+      return (
+        <Alert type="info" data-test={BILLING_CARD_STILL_CONFIRMING_TEST_ID}>
+          {translate('text_1796665223702l9u5pxy895c')}
+        </Alert>
+      )
+    }
+
+    return null
+  }
 
   return (
     <BillingBlock
@@ -76,12 +124,13 @@ export const SettingsPaymentMethodsBlock = (): JSX.Element => {
         <Button
           variant="inline"
           loading={isOpeningCheckout}
-          onClick={addPaymentMethod}
+          onClick={() => addPaymentMethod(listedPaymentMethodIds)}
           data-test={BILLING_PAYMENT_METHODS_ADD_BUTTON_TEST_ID}
         >
           {translate('text_1761914802986ww4ima0w9w9')}
         </Button>
       }
+      toolbar={renderCardReturn()}
       query={paymentMethods}
       empty={{
         isEmpty: (data) => data.length === 0,

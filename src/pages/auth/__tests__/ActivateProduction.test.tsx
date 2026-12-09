@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 
 import { initializeTranslations } from '~/core/apolloClient'
+import { BillingCheckout, storeBillingReturnIntent } from '~/core/utils/billingReturnIntent'
 import { OrganizationActivationStatusEnum, OrganizationEnvironmentEnum } from '~/generated/graphql'
 import {
   PENDING_ORGANIZATION_NAME_TEST_ID,
@@ -12,6 +13,7 @@ import ActivateProduction from '../ActivateProduction'
 
 const mockNavigate = jest.fn()
 const mockRefetchCurrentUserInfos = jest.fn()
+const mockCachedCurrentUser: { current?: { memberships: unknown[] } } = {}
 const mockActivateBillingAccount = jest.fn()
 const mockAddToast = jest.fn()
 const mockMarkProductionActivationAttempted = jest.fn()
@@ -22,7 +24,10 @@ jest.mock('~/core/router', () => ({
 }))
 
 jest.mock('~/hooks/useCurrentUser', () => ({
-  useCurrentUser: () => ({ refetchCurrentUserInfos: mockRefetchCurrentUserInfos }),
+  useCurrentUser: () => ({
+    currentUser: mockCachedCurrentUser.current,
+    refetchCurrentUserInfos: mockRefetchCurrentUserInfos,
+  }),
 }))
 
 jest.mock('~/core/utils/billingAccounts', () => ({
@@ -76,6 +81,24 @@ const sandboxMembership = buildMembership({
   sandboxOrganization: null,
 })
 
+const activeProductionMembership = buildMembership({
+  activationStatus: OrganizationActivationStatusEnum.Active,
+})
+
+const LEFT_AT = new Date('2026-12-07T10:00:00Z').getTime()
+const DAY_MS = 24 * 60 * 60 * 1000
+
+const ADD_CARD: BillingCheckout = {
+  kind: 'addCard',
+  organizationId: PRODUCTION_ID,
+  paymentMethodIds: ['card-id'],
+}
+const PAY_INVOICE: BillingCheckout = {
+  kind: 'payInvoice',
+  organizationId: PRODUCTION_ID,
+  invoiceId: 'invoice-id',
+}
+
 const refetchedUser = (memberships: Membership[]) => ({ data: { currentUser: { memberships } } })
 
 const mockRefetchedMemberships = (memberships: Membership[]): void => {
@@ -89,8 +112,173 @@ describe('ActivateProduction', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
+    sessionStorage.clear()
+    mockCachedCurrentUser.current = undefined
     mockRefetchedMemberships([pendingProductionMembership, sandboxMembership])
     mockActivateBillingAccount.mockResolvedValue({ isActive: true })
+  })
+
+  describe('GIVEN Stripe returns from a checkout of the Billing page', () => {
+    let dateNow: jest.SpyInstance<number>
+
+    beforeEach(() => {
+      dateNow = jest.spyOn(Date, 'now').mockReturnValue(LEFT_AT)
+    })
+
+    afterEach(() => {
+      dateNow.mockRestore()
+    })
+
+    it.each([
+      ['Add card', ADD_CARD, '/acme/settings/billing/settings'],
+      ['Pay invoice', PAY_INVOICE, '/acme/settings/billing/plan'],
+    ])(
+      'WHEN back from %s THEN should open the Billing page of its organization with the intent and clear it',
+      async (_, checkout, billingPath) => {
+        mockRefetchedMemberships([activeProductionMembership, sandboxMembership])
+        storeBillingReturnIntent(checkout)
+
+        render(<ActivateProduction />)
+
+        await waitFor(() =>
+          expect(mockNavigate).toHaveBeenCalledWith(billingPath, {
+            replace: true,
+            skipSlugPrepend: true,
+            state: { billingReturn: { ...checkout, leftAt: LEFT_AT } },
+          }),
+        )
+        expect(sessionStorage).toHaveLength(0)
+        expect(mockActivateBillingAccount).not.toHaveBeenCalled()
+      },
+    )
+
+    it('WHEN the intent is older than 24 hours THEN should run the activation flow as with no intent', async () => {
+      storeBillingReturnIntent(ADD_CARD)
+      dateNow.mockReturnValue(LEFT_AT + DAY_MS)
+
+      render(<ActivateProduction />)
+
+      await waitFor(() => expect(mockActivateBillingAccount).toHaveBeenCalledWith(PRODUCTION_ID))
+      expect(sessionStorage).toHaveLength(0)
+    })
+
+    it('WHEN the stored intent is malformed THEN should run the activation flow as with no intent', async () => {
+      sessionStorage.setItem('billingReturnIntent', '{bad')
+
+      render(<ActivateProduction />)
+
+      await waitFor(() => expect(mockActivateBillingAccount).toHaveBeenCalledWith(PRODUCTION_ID))
+      expect(sessionStorage).toHaveLength(0)
+    })
+
+    it('WHEN the intent names an organization the user is not a member of THEN should go home', async () => {
+      mockRefetchedMemberships([activeProductionMembership, sandboxMembership])
+      storeBillingReturnIntent({ ...ADD_CARD, organizationId: 'other-organization-id' })
+
+      render(<ActivateProduction />)
+
+      await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/', { replace: true }))
+      expect(mockActivateBillingAccount).not.toHaveBeenCalled()
+    })
+
+    it('WHEN the session cannot open the organization of the intent THEN should go home', async () => {
+      mockRefetchedMemberships([
+        buildMembership({
+          ...activeProductionMembership.organization,
+          accessibleByCurrentSession: false,
+        }),
+      ])
+      storeBillingReturnIntent(ADD_CARD)
+
+      render(<ActivateProduction />)
+
+      await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/', { replace: true }))
+      expect(mockNavigate).toHaveBeenCalledTimes(1)
+    })
+
+    describe('WHEN reading the current user fails', () => {
+      beforeEach(() => {
+        mockRefetchCurrentUserInfos.mockRejectedValue(new Error('network'))
+      })
+
+      it('THEN should still open the Billing page of the organization the cached user knows', async () => {
+        mockCachedCurrentUser.current = {
+          memberships: [activeProductionMembership, sandboxMembership],
+        }
+        storeBillingReturnIntent(PAY_INVOICE)
+
+        render(<ActivateProduction />)
+
+        await waitFor(() =>
+          expect(mockNavigate).toHaveBeenCalledWith('/acme/settings/billing/plan', {
+            replace: true,
+            skipSlugPrepend: true,
+            state: { billingReturn: { ...PAY_INVOICE, leftAt: LEFT_AT } },
+          }),
+        )
+        expect(mockActivateBillingAccount).not.toHaveBeenCalled()
+      })
+
+      it('THEN should go home when the cached organization still waits for a card', async () => {
+        mockCachedCurrentUser.current = {
+          memberships: [pendingProductionMembership, sandboxMembership],
+        }
+        storeBillingReturnIntent(PAY_INVOICE)
+
+        render(<ActivateProduction />)
+
+        await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/', { replace: true }))
+        expect(mockActivateBillingAccount).not.toHaveBeenCalled()
+      })
+    })
+
+    it('WHEN a production organization waits for a card THEN should activate it instead and clear the intent', async () => {
+      storeBillingReturnIntent({ ...ADD_CARD, organizationId: SANDBOX_ID })
+
+      render(<ActivateProduction />)
+
+      await waitFor(() =>
+        expect(mockNavigate).toHaveBeenCalledWith('/acme', {
+          replace: true,
+          skipSlugPrepend: true,
+        }),
+      )
+      expect(mockActivateBillingAccount).toHaveBeenCalledWith(PRODUCTION_ID)
+      expect(sessionStorage).toHaveLength(0)
+    })
+    it('WHEN the intent names another active organization THEN should open its Billing page and leave the waiting one alone', async () => {
+      const otherProductionMembership = buildMembership({
+        id: 'other-production-id',
+        slug: 'globex',
+        activationStatus: OrganizationActivationStatusEnum.Active,
+        sandboxOrganization: null,
+      })
+
+      mockRefetchedMemberships([
+        pendingProductionMembership,
+        sandboxMembership,
+        otherProductionMembership,
+      ])
+      storeBillingReturnIntent({ ...PAY_INVOICE, organizationId: 'other-production-id' })
+
+      render(<ActivateProduction />)
+
+      await waitFor(() =>
+        expect(mockNavigate).toHaveBeenCalledWith('/globex/settings/billing/plan', {
+          replace: true,
+          skipSlugPrepend: true,
+          state: {
+            billingReturn: {
+              ...PAY_INVOICE,
+              organizationId: 'other-production-id',
+              leftAt: LEFT_AT,
+            },
+          },
+        }),
+      )
+      expect(mockActivateBillingAccount).not.toHaveBeenCalled()
+      expect(mockMarkProductionActivationAttempted).not.toHaveBeenCalled()
+    })
   })
 
   describe('GIVEN the user has a production organization waiting for a card', () => {

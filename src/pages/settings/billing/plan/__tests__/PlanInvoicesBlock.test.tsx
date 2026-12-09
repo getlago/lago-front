@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { OPEN_ACTION_BUTTON_TEST_ID } from '~/components/designSystem/Table/Table'
+import { BillingReturnState } from '~/core/utils/billingReturnIntent'
 import { CurrencyEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
@@ -11,17 +12,29 @@ import {
   BILLING_INVOICE_DOWNLOAD_ACTION_TEST_ID,
   BILLING_INVOICE_PAY_ACTION_TEST_ID,
   BILLING_INVOICE_PAYMENT_STATUS_TEST_ID,
+  BILLING_INVOICE_PENDING_TEST_ID,
   BILLING_INVOICE_ROW_TEST_ID,
   BILLING_INVOICES_EMPTY_STATE_TEST_ID,
   BILLING_INVOICES_LOAD_MORE_TEST_ID,
   BILLING_INVOICES_NO_MATCH_STATE_TEST_ID,
   BILLING_INVOICES_SEARCH_TEST_ID,
+  BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID,
   PlanInvoicesBlock,
 } from '../PlanInvoicesBlock'
 
 const mockGetBillingInvoices = jest.fn()
 
 const mockOrganizationInfos = { organization: { id: 'production-id' } }
+const mockLocation: { pathname: string; strippedPathname: string; state: BillingReturnState } = {
+  pathname: '/',
+  strippedPathname: '/',
+  state: null,
+}
+
+jest.mock('~/core/router', () => ({
+  ...jest.requireActual('~/core/router'),
+  useLocation: () => mockLocation,
+}))
 
 jest.mock('~/hooks/useOrganizationInfos', () => ({
   useOrganizationInfos: () => mockOrganizationInfos,
@@ -85,6 +98,8 @@ const typeSearch = (term: string): void => {
 describe('PlanInvoicesBlock', () => {
   beforeEach(() => {
     jest.resetAllMocks()
+    mockLocation.state = null
+    mockOrganizationInfos.organization.id = 'production-id'
   })
 
   describe('GIVEN invoices', () => {
@@ -177,6 +192,82 @@ describe('PlanInvoicesBlock', () => {
 
       expect(await screen.findByTestId(BILLING_INVOICES_NO_MATCH_STATE_TEST_ID)).toBeInTheDocument()
       expect(screen.queryByTestId(BILLING_INVOICES_EMPTY_STATE_TEST_ID)).not.toBeInTheDocument()
+    })
+  })
+
+  describe('GIVEN the page opens back from Pay invoice', () => {
+    const UNPAID_NUMBER = 'LAG-202611-006'
+
+    beforeEach(() => {
+      mockLocation.state = {
+        billingReturn: {
+          kind: 'payInvoice',
+          organizationId: 'production-id',
+          invoiceId: `id-${UNPAID_NUMBER}`,
+          leftAt: 0,
+        },
+      }
+      mockGetBillingInvoices.mockResolvedValue(FIRST_PAGE)
+    })
+
+    it('THEN should say the payment is being confirmed', async () => {
+      render(<PlanInvoicesBlock />)
+
+      expect(
+        await screen.findByTestId(BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID),
+      ).toBeInTheDocument()
+    })
+
+    it('WHEN the invoice is listed while its payment is being confirmed THEN should offer Download without Pay', async () => {
+      render(<PlanInvoicesBlock />)
+      await waitFor(() => expect(rows()).toHaveLength(3))
+      await openRowMenu(0)
+
+      expect(screen.getByTestId(BILLING_INVOICE_DOWNLOAD_ACTION_TEST_ID)).toBeInTheDocument()
+      expect(screen.queryByTestId(BILLING_INVOICE_PAY_ACTION_TEST_ID)).not.toBeInTheDocument()
+      expect(screen.queryByTestId(BILLING_INVOICE_PENDING_TEST_ID)).not.toBeInTheDocument()
+    })
+
+    it('WHEN a read shows the invoice Paid THEN should drop the alert and the hold', async () => {
+      mockGetBillingInvoices.mockResolvedValue({
+        ...FIRST_PAGE,
+        invoices: [invoice(UNPAID_NUMBER, 'paid'), ...FIRST_PAGE.invoices.slice(1)],
+      })
+
+      render(<PlanInvoicesBlock />)
+      await waitFor(() => expect(rows()).toHaveLength(3))
+
+      expect(within(rows()[0]).getByTestId(OPEN_ACTION_BUTTON_TEST_ID)).toBeInTheDocument()
+      expect(screen.queryByTestId(BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID)).not.toBeInTheDocument()
+    })
+
+    it('WHEN a search hides the invoice once read Paid THEN should not say the payment is being confirmed again', async () => {
+      mockGetBillingInvoices
+        .mockResolvedValueOnce({
+          ...FIRST_PAGE,
+          invoices: [invoice(UNPAID_NUMBER, 'paid'), ...FIRST_PAGE.invoices.slice(1)],
+        })
+        .mockResolvedValueOnce({
+          invoices: [invoice('LAG-202610-005', 'overdue', '2026-10-11')],
+          meta: { next_cursor: null },
+        })
+
+      render(<PlanInvoicesBlock />)
+      await waitFor(() => expect(rows()).toHaveLength(3))
+      typeSearch('202610')
+      await waitFor(() => expect(rowNumbers()).toEqual(['LAG-202610-005']))
+
+      expect(screen.queryByTestId(BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID)).not.toBeInTheDocument()
+    })
+
+    it('WHEN another organization is open THEN should neither say a payment is being confirmed nor hold Pay', async () => {
+      mockOrganizationInfos.organization.id = 'other-id'
+
+      render(<PlanInvoicesBlock />)
+      await waitFor(() => expect(rows()).toHaveLength(3))
+
+      expect(within(rows()[0]).getByTestId(OPEN_ACTION_BUTTON_TEST_ID)).toBeInTheDocument()
+      expect(screen.queryByTestId(BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID)).not.toBeInTheDocument()
     })
   })
 })

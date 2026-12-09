@@ -1,4 +1,5 @@
 import { startBillingAccount } from '~/core/utils/billingAccounts'
+import { clearBillingReturnIntent } from '~/core/utils/billingReturnIntent'
 
 type StartProductionCheckout = (args: {
   organizationId: string
@@ -24,6 +25,8 @@ export const startProductionCheckout: StartProductionCheckout = async ({
     },
     { once: true },
   )
+  // A Billing intent left by an abandoned checkout would otherwise win the return.
+  clearBillingReturnIntent()
   window.location.assign(checkoutUrl)
 
   return { isRedirecting: true }

@@ -29,7 +29,7 @@ jest.mock('../../common/billingApi', () => ({
 }))
 
 jest.mock('../../common/openStripeCheckout', () => ({
-  openStripeCheckout: (url: string) => mockOpenStripeCheckout(url),
+  openStripeCheckout: (...args: unknown[]) => mockOpenStripeCheckout(...args),
 }))
 
 const PAYMENT_URL = 'https://checkout.stripe.com/c/pay/cs_test_123'
@@ -63,13 +63,17 @@ describe('useBillingInvoicePayment', () => {
   })
 
   describe('GIVEN billing-accounts answers a payment link', () => {
-    it('THEN should send the browser to Stripe Checkout', async () => {
+    it('THEN should store the Pay invoice intent and send the browser to Stripe Checkout', async () => {
       mockCreateBillingInvoicePaymentUrl.mockResolvedValue(PAYMENT_URL)
 
       await pay()
 
       expect(mockCreateBillingInvoicePaymentUrl).toHaveBeenCalledWith('production-id', 'invoice-id')
-      expect(mockOpenStripeCheckout).toHaveBeenCalledWith(PAYMENT_URL)
+      expect(mockOpenStripeCheckout).toHaveBeenCalledWith(PAYMENT_URL, {
+        kind: 'payInvoice',
+        organizationId: 'production-id',
+        invoiceId: 'invoice-id',
+      })
       expect(mockAddToast).not.toHaveBeenCalled()
     })
   })

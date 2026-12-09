@@ -13,7 +13,11 @@ export const BILLING_PRICES_BLOCK_TEST_ID = 'billing-prices-block'
 export const BILLING_PRICES_CATEGORY_TEST_ID = 'billing-prices-category'
 export const BILLING_PRICES_PRODUCT_ROW_TEST_ID = 'billing-prices-product-row'
 
-type PriceRow = BillingPlanProduct & { id: string; categoryIndex: number; categoryName: string }
+type PriceRow = BillingPlanProduct & {
+  id: string
+  categoryIndex: number
+  categoryName: string | null
+}
 
 const toPriceRows = (plan: BillingPlan): PriceRow[] =>
   plan.categories.flatMap((category, categoryIndex) =>
@@ -42,7 +46,7 @@ const PricesTable = ({ rows }: { rows: PriceRow[] }): JSX.Element => {
           <div className="flex items-center gap-2" data-test={BILLING_PRICES_CATEGORY_TEST_ID}>
             <Icon name="box" />
             <Typography variant="body" color="grey700" noWrap>
-              {row.categoryName}
+              {row.categoryName ?? translate('text_636d86cd9fd41b93c35bf1c7')}
             </Typography>
           </div>
         )

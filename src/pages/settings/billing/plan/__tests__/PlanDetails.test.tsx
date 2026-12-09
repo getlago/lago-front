@@ -129,6 +129,24 @@ describe('PlanDetails', () => {
     })
   })
 
+  describe('GIVEN a product outside the listed categories', () => {
+    beforeEach(() => {
+      mockGetBillingContract.mockResolvedValue(CONTRACT)
+      mockGetBillingPlan.mockResolvedValue({
+        categories: [PLAN.categories[0], { ...PLAN.categories[1], name: null }],
+      })
+    })
+
+    it('THEN should show its group last, as Other', async () => {
+      renderPage()
+
+      await waitFor(() => expect(productRows()).toHaveLength(3))
+      expect(
+        screen.getAllByTestId(BILLING_PRICES_CATEGORY_TEST_ID).map((group) => group.textContent),
+      ).toEqual(['Platform', 'Other'])
+    })
+  })
+
   describe('GIVEN the contract fails to load', () => {
     it('THEN should keep the prices, and title the page after a retry', async () => {
       mockGetBillingContract
