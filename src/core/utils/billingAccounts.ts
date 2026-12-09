@@ -1,12 +1,66 @@
 import { envGlobalVar } from '~/core/apolloClient/reactiveVars'
-import { postToSelfServe } from '~/core/selfServe/client'
+import {
+  postToSelfServe,
+  requestSelfServe,
+  SelfServeApiError,
+  SelfServeRequest,
+  SelfServeResponse,
+  SelfServeService,
+} from '~/core/selfServe/client'
+
+const BILLING_ACCOUNTS_PATH = '/api/v1/billing_accounts'
+
+const billingAccountsService = (): SelfServeService => ({
+  name: 'billing-accounts',
+  baseUrl: envGlobalVar().billingAccountsUrl,
+})
 
 const postToBillingAccounts = (path: string, body?: unknown): Promise<unknown> =>
-  postToSelfServe(
-    { name: 'billing-accounts', baseUrl: envGlobalVar().billingAccountsUrl },
-    path,
-    body,
-  )
+  postToSelfServe(billingAccountsService(), path, body)
+
+export const billingAccountPath = (organizationId: string, subPath = ''): string =>
+  `${BILLING_ACCOUNTS_PATH}/${encodeURIComponent(organizationId)}${subPath}`
+
+export const requestBillingAccounts = <T = unknown>(
+  request: SelfServeRequest,
+): Promise<SelfServeResponse<T>> => requestSelfServe<T>(billingAccountsService(), request)
+
+export const getFromBillingAccounts = async <T = unknown>(
+  path: string,
+  query?: Record<string, string | undefined>,
+): Promise<T> => {
+  const response = await requestBillingAccounts<T>({ method: 'GET', path, query })
+
+  return response.body
+}
+
+export const putToBillingAccounts = async <T = unknown>(
+  path: string,
+  body: unknown,
+): Promise<T> => {
+  const response = await requestBillingAccounts<T>({ method: 'PUT', path, body })
+
+  return response.body
+}
+
+export type BillingAccountCheck = 'found' | 'missing' | 'not_admin'
+
+export const checkBillingAccount = async (organizationId: string): Promise<BillingAccountCheck> => {
+  try {
+    await getFromBillingAccounts(billingAccountPath(organizationId))
+
+    return 'found'
+  } catch (error) {
+    if (error instanceof SelfServeApiError && error.code === 'billing_account_not_found') {
+      return 'missing'
+    }
+    if (error instanceof SelfServeApiError && error.code === 'not_organization_admin') {
+      return 'not_admin'
+    }
+
+    throw error
+  }
+}
 
 export const startBillingAccount = async ({
   organizationId,

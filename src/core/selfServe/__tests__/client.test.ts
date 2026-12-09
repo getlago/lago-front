@@ -1,4 +1,10 @@
-import { postToSelfServe, SelfServeApiError } from '../client'
+import {
+  postToSelfServe,
+  requestSelfServe,
+  SelfServeApiError,
+  SelfServeNetworkError,
+  SelfServeTimeoutError,
+} from '../client'
 
 const mockGetItemFromLS = jest.fn()
 
@@ -26,6 +32,12 @@ const buildNonJsonResponse = (status: number) => ({
   ok: false,
   status,
   json: () => Promise.reject(new SyntaxError('Unexpected token < in JSON at position 0')),
+})
+
+const buildEmptyResponse = (status: number) => ({
+  ok: true,
+  status,
+  json: () => Promise.reject(new SyntaxError('Unexpected end of JSON input')),
 })
 
 const rejectionOf = (promise: Promise<unknown>): Promise<unknown> =>
@@ -156,7 +168,7 @@ describe('postToSelfServe', () => {
       jest.useRealTimers()
     })
 
-    it('THEN should abort the request and reject with the native error', async () => {
+    it('THEN should abort the request and reject with the typed timeout error', async () => {
       let requestSignal: AbortSignal | undefined
 
       jest.useFakeTimers()
@@ -178,18 +190,127 @@ describe('postToSelfServe', () => {
       const error = await result
 
       expect(requestSignal?.aborted).toBe(true)
-      expect(error).toBeDefined()
-      expect(error).not.toBeInstanceOf(SelfServeApiError)
+      expect(error).toBeInstanceOf(SelfServeTimeoutError)
+      expect(error).toMatchObject({
+        name: 'SelfServeTimeoutError',
+        cause: requestSignal?.reason,
+      })
     })
   })
 
   describe('GIVEN the network fails', () => {
-    it('THEN should reject with the native error', async () => {
+    it('THEN should reject with the typed network error carrying the native one', async () => {
       const networkError = new TypeError('Failed to fetch')
 
       mockFetch.mockRejectedValue(networkError)
 
-      await expect(postToSelfServe(SERVICE, PATH)).rejects.toBe(networkError)
+      const error = await rejectionOf(postToSelfServe(SERVICE, PATH))
+
+      expect(error).toBeInstanceOf(SelfServeNetworkError)
+      expect(error).toMatchObject({ name: 'SelfServeNetworkError', cause: networkError })
+    })
+  })
+})
+
+describe('requestSelfServe', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    global.fetch = mockFetch
+    mockGetItemFromLS.mockReturnValue(TOKEN)
+    mockFetch.mockResolvedValue(buildResponse(200, { ok: true }))
+  })
+
+  describe('GIVEN a GET request', () => {
+    describe('WHEN it has query params', () => {
+      it('THEN should send the encoded query string with the session token and no body', async () => {
+        const result = await requestSelfServe(SERVICE, {
+          method: 'GET',
+          path: `${PATH}/org/invoices`,
+          query: { search_term: 'LAG 2026/11', cursor: 'abc=' },
+        })
+
+        expect(mockFetch).toHaveBeenCalledWith(
+          `${SERVICE.baseUrl}${PATH}/org/invoices?search_term=LAG+2026%2F11&cursor=abc%3D`,
+          {
+            method: 'GET',
+            headers: { Authorization: `Bearer ${TOKEN}` },
+            signal: expect.any(AbortSignal),
+          },
+        )
+        expect(result).toEqual({ status: 200, body: { ok: true } })
+      })
+    })
+
+    describe('WHEN a query param is undefined', () => {
+      it('THEN should leave it out of the query string', async () => {
+        await requestSelfServe(SERVICE, {
+          method: 'GET',
+          path: PATH,
+          query: { search_term: undefined, cursor: 'abc' },
+        })
+
+        expect(mockFetch).toHaveBeenCalledWith(
+          `${SERVICE.baseUrl}${PATH}?cursor=abc`,
+          expect.anything(),
+        )
+      })
+    })
+
+    describe('WHEN every query param is undefined', () => {
+      it('THEN should send no query string', async () => {
+        await requestSelfServe(SERVICE, { method: 'GET', path: PATH, query: { cursor: undefined } })
+
+        expect(mockFetch).toHaveBeenCalledWith(`${SERVICE.baseUrl}${PATH}`, expect.anything())
+      })
+    })
+  })
+
+  describe('GIVEN a PUT request', () => {
+    it('THEN should send its JSON body with the session token', async () => {
+      await requestSelfServe(SERVICE, {
+        method: 'PUT',
+        path: `${PATH}/org/billing_information`,
+        body: { billing_information: { name: 'Acme' } },
+      })
+
+      expect(mockFetch).toHaveBeenCalledWith(`${SERVICE.baseUrl}${PATH}/org/billing_information`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${TOKEN}` },
+        body: JSON.stringify({ billing_information: { name: 'Acme' } }),
+        signal: expect.any(AbortSignal),
+      })
+    })
+  })
+
+  describe('GIVEN the service answers 202', () => {
+    it('THEN should resolve with the status and the body', async () => {
+      mockFetch.mockResolvedValue(buildResponse(202, { pending: true }))
+
+      const result = await requestSelfServe(SERVICE, { method: 'POST', path: PATH })
+
+      expect(result).toEqual({ status: 202, body: { pending: true } })
+    })
+  })
+
+  describe.each([204, 202])('GIVEN the service answers %s with an empty body', (status) => {
+    it('THEN should resolve with the status and no body', async () => {
+      mockFetch.mockResolvedValue(buildEmptyResponse(status))
+
+      const result = await requestSelfServe(SERVICE, { method: 'PUT', path: PATH, body: {} })
+
+      expect(result).toEqual({ status, body: undefined })
+    })
+  })
+
+  describe('GIVEN fetch rejects with another error', () => {
+    it('THEN should reject with that error unchanged', async () => {
+      const abort = new DOMException('aborted', 'AbortError')
+
+      mockFetch.mockRejectedValue(abort)
+
+      const error = await rejectionOf(requestSelfServe(SERVICE, { method: 'GET', path: PATH }))
+
+      expect(error).toBe(abort)
     })
   })
 })

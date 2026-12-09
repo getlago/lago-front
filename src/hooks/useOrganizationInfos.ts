@@ -34,6 +34,7 @@ gql`
     authenticationMethods
     authenticatedMethod
     environment
+    selfServe
     productionOrganization {
       id
       slug

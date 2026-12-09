@@ -1,0 +1,191 @@
+import { Button } from '~/components/designSystem/Button'
+import { Table } from '~/components/designSystem/Table/Table'
+import { Typography } from '~/components/designSystem/Typography'
+import { intlFormatNumber } from '~/core/formats/intlFormatNumber'
+import { deserializeAmount } from '~/core/serializers/serializeAmount'
+import { CurrencyEnum } from '~/generated/graphql'
+import { useInternationalization } from '~/hooks/core/useInternationalization'
+
+import { formatBillingUsagePeriod, formatBillingUsageQuantity } from './formatBillingUsage'
+
+import { BillingBlock } from '../common/BillingBlock'
+import { BillingEmptyState } from '../common/BillingEmptyState'
+import { useBillingCurrentUsage } from '../common/billingQueries'
+import { BillingUsageLine } from '../common/types'
+
+export const BILLING_USAGE_BLOCK_TEST_ID = 'billing-usage-block'
+export const BILLING_USAGE_REFRESH_BUTTON_TEST_ID = 'billing-usage-refresh-button'
+export const BILLING_USAGE_EMPTY_STATE_TEST_ID = 'billing-usage-empty-state'
+export const BILLING_USAGE_TOTAL_TEST_ID = 'billing-usage-total'
+export const BILLING_USAGE_LINES_TEST_ID = 'billing-usage-lines'
+export const BILLING_USAGE_LINE_ROW_TEST_ID = 'billing-usage-line-row'
+
+type UsageLineRow = BillingUsageLine & { id: string; currency: CurrencyEnum }
+
+const formatAmount = (amountCents: number, currency: CurrencyEnum): string =>
+  intlFormatNumber(deserializeAmount(amountCents, currency), { currency })
+
+type UsageLinesTableProps = {
+  planName: string | null
+  currency: CurrencyEnum
+  lines: BillingUsageLine[]
+}
+
+const UsageLinesTable = (props: UsageLinesTableProps): JSX.Element => {
+  const { translate } = useInternationalization()
+  const rows: UsageLineRow[] = props.lines.map((line, index) => ({
+    ...line,
+    id: `usage-line-${index}`,
+    currency: props.currency,
+  }))
+
+  return (
+    <div data-test={BILLING_USAGE_LINES_TEST_ID}>
+      <Table
+        name="billing-usage-lines"
+        containerClassName="h-auto shrink-0"
+        containerSize={{ default: 0 }}
+        rowSize={72}
+        data={rows}
+        rowDataTestId={() => BILLING_USAGE_LINE_ROW_TEST_ID}
+        columns={[
+          {
+            key: 'name',
+            title: props.planName || translate('text_1783020794400si0ioidu0m5'),
+            maxSpace: true,
+            content: ({ name, from_datetime: fromDatetime, to_datetime: toDatetime }) => (
+              <div className="flex flex-col">
+                <Typography variant="bodyHl" color="grey700" noWrap>
+                  {name}
+                </Typography>
+                {!!fromDatetime && !!toDatetime && (
+                  <Typography variant="caption" color="grey600" noWrap>
+                    {formatBillingUsagePeriod(fromDatetime, toDatetime, translate)}
+                  </Typography>
+                )}
+              </div>
+            ),
+          },
+          {
+            key: 'units',
+            title: translate('text_1793977020700qovkg6g58er'),
+            textAlign: 'right',
+            minWidth: 160,
+            content: (line) => (
+              <Typography variant="body" color="grey600" noWrap>
+                {formatBillingUsageQuantity(line, translate)}
+              </Typography>
+            ),
+          },
+          {
+            key: 'amount_cents',
+            title: translate('text_6419c64eace749372fc72b3e'),
+            textAlign: 'right',
+            minWidth: 136,
+            content: ({ amount_cents: amountCents, currency }) => (
+              <Typography variant="body" color="grey700" noWrap>
+                {formatAmount(amountCents, currency)}
+              </Typography>
+            ),
+          },
+        ]}
+      />
+    </div>
+  )
+}
+
+const UsageTotal = ({
+  amountCents,
+  currency,
+  fromDatetime,
+  toDatetime,
+}: {
+  amountCents: number
+  currency: CurrencyEnum
+  fromDatetime: string | null
+  toDatetime: string | null
+}): JSX.Element => {
+  const { translate } = useInternationalization()
+
+  return (
+    <div
+      className="flex min-h-18 items-center justify-between gap-6 px-1 py-3 shadow-b"
+      data-test={BILLING_USAGE_TOTAL_TEST_ID}
+    >
+      <div className="flex min-w-0 flex-col">
+        <Typography variant="bodyHl" color="grey700" noWrap>
+          {translate('text_17939706328430e4ck8frime')}
+        </Typography>
+        {!!fromDatetime && !!toDatetime && (
+          <Typography variant="caption" color="grey600" noWrap>
+            {formatBillingUsagePeriod(fromDatetime, toDatetime, translate)}
+          </Typography>
+        )}
+      </div>
+      <div className="flex shrink-0 flex-col items-end">
+        <Typography variant="body" color="grey700" noWrap>
+          {formatAmount(amountCents, currency)}
+        </Typography>
+        <Typography variant="caption" color="grey600" noWrap>
+          {translate('text_17964050314541r3eeg9cds7')}
+        </Typography>
+      </div>
+    </div>
+  )
+}
+
+export const UsageCurrentUsageBlock = (): JSX.Element => {
+  const { translate } = useInternationalization()
+  const usage = useBillingCurrentUsage()
+
+  return (
+    <BillingBlock
+      title={translate('text_1725983967306cf8dwr2r4u2')}
+      action={
+        <Button
+          variant="inline"
+          disabled={usage.status === 'loading'}
+          onClick={usage.refetch}
+          data-test={BILLING_USAGE_REFRESH_BUTTON_TEST_ID}
+        >
+          {translate('text_1738748043939zqoqzz350yj')}
+        </Button>
+      }
+      query={usage}
+      empty={{
+        isEmpty: (data) => !data.currency || data.lines.length === 0,
+        state: (
+          <BillingEmptyState
+            title={translate('text_17964050314547p3r95xz878')}
+            subtitle={translate('text_17964050314546nft80sxxqp')}
+            data-test={BILLING_USAGE_EMPTY_STATE_TEST_ID}
+          />
+        ),
+      }}
+      data-test={BILLING_USAGE_BLOCK_TEST_ID}
+    >
+      {({
+        plan_name: planName,
+        currency,
+        amount_cents: amountCents,
+        from_datetime: fromDatetime,
+        to_datetime: toDatetime,
+        lines,
+      }) => {
+        if (!currency) return null
+
+        return (
+          <div className="flex flex-col gap-4">
+            <UsageTotal
+              amountCents={amountCents}
+              currency={currency}
+              fromDatetime={fromDatetime}
+              toDatetime={toDatetime}
+            />
+            <UsageLinesTable planName={planName} currency={currency} lines={lines} />
+          </div>
+        )
+      }}
+    </BillingBlock>
+  )
+}
