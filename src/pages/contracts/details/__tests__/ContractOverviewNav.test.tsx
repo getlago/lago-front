@@ -13,14 +13,12 @@ const renderNav = ({
   activeSection = ContractOverviewSectionsEnum.contractOverview,
   rateCardsCount = 0,
   loading = false,
-  isAlertsEnabled = false,
   alertsCount,
   alertsCountLoading = false,
 }: {
   activeSection?: ContractOverviewSectionsEnum
   rateCardsCount?: number
   loading?: boolean
-  isAlertsEnabled?: boolean
   alertsCount?: number
   alertsCountLoading?: boolean
 } = {}) =>
@@ -30,7 +28,6 @@ const renderNav = ({
       activeSection={activeSection}
       rateCardsCount={rateCardsCount}
       loading={loading}
-      isAlertsEnabled={isAlertsEnabled}
       alertsCount={alertsCount}
       alertsCountLoading={alertsCountLoading}
     />,
@@ -64,10 +61,10 @@ describe('ContractOverviewNav', () => {
     expect(screen.queryByText('0')).not.toBeInTheDocument()
   })
 
-  describe('GIVEN the alerts feature flag', () => {
-    describe('WHEN it is enabled', () => {
+  describe('GIVEN the nav is rendered', () => {
+    describe('WHEN no alerts count is known yet', () => {
       it('THEN should link the alerts section as the third item', () => {
-        renderNav({ isAlertsEnabled: true })
+        renderNav()
 
         const links = screen.getAllByRole('link')
 
@@ -75,23 +72,12 @@ describe('ContractOverviewNav', () => {
         expect(links[2]).toHaveAttribute('href', '/contracts/contract-1/overview/alerts')
       })
     })
-
-    describe('WHEN it is disabled', () => {
-      it('THEN should not render the alerts link', () => {
-        renderNav({ isAlertsEnabled: false })
-
-        const links = screen.getAllByRole('link')
-
-        expect(links).toHaveLength(2)
-        links.forEach((link) => expect(link.getAttribute('href')).not.toMatch(/\/alerts$/))
-      })
-    })
   })
 
   describe('GIVEN the alerts count', () => {
     describe('WHEN it is loaded', () => {
       it('THEN should show it next to alerts while rate cards keep their own count', () => {
-        renderNav({ isAlertsEnabled: true, alertsCount: 7, rateCardsCount: 3 })
+        renderNav({ alertsCount: 7, rateCardsCount: 3 })
 
         const links = screen.getAllByRole('link')
 
@@ -102,7 +88,7 @@ describe('ContractOverviewNav', () => {
 
     describe('WHEN it is loading', () => {
       it('THEN should show a skeleton on the alerts link only', () => {
-        renderNav({ isAlertsEnabled: true, alertsCount: 7, alertsCountLoading: true })
+        renderNav({ alertsCount: 7, alertsCountLoading: true })
 
         const links = screen.getAllByRole('link')
 

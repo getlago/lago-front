@@ -394,7 +394,7 @@ export const objectDetailsRoutes: CustomRouteObject[] = [
     private: true,
     element: <ContractAlertDetails />,
     permissions: ['contractsView'],
-    featureFlag: FeatureFlagEnum.ContractAlerts,
+    featureFlag: FeatureFlagEnum.ProductCatalog,
   },
   {
     path: [CONTRACT_RATE_CARD_PHASE_DETAILS_ROUTE, CONTRACT_RATE_CARD_PHASE_DETAILS_TAB_ROUTE],

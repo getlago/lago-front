@@ -26,7 +26,6 @@ type ContractOverviewNavProps = {
   activeSection: ContractOverviewSectionsEnum
   rateCardsCount?: number
   loading?: boolean
-  isAlertsEnabled: boolean
   alertsCount?: number
   alertsCountLoading: boolean
 }
@@ -36,7 +35,6 @@ export const ContractOverviewNav = ({
   activeSection,
   rateCardsCount,
   loading = false,
-  isAlertsEnabled,
   alertsCount,
   alertsCountLoading,
 }: ContractOverviewNavProps): JSX.Element => {
@@ -59,17 +57,14 @@ export const ContractOverviewNav = ({
       count: rateCardsCount,
       isCountLoading: loading,
     },
-  ]
-
-  if (isAlertsEnabled) {
-    items.push({
+    {
       section: ContractOverviewSectionsEnum.alerts,
       icon: 'bell',
       labelKey: 'text_17465238490269pahbvl3s2m',
       count: alertsCount,
       isCountLoading: alertsCountLoading,
-    })
-  }
+    },
+  ]
 
   const renderCount = (item: ContractOverviewNavItem): JSX.Element | undefined => {
     if (item.isCountLoading) return <Skeleton variant="text" className="w-4" />
