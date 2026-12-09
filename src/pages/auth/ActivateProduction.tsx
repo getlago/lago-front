@@ -23,9 +23,21 @@ const BILLING_RETURN_TABS: Record<BillingReturnIntent['kind'], BillingSettingsTa
   payInvoice: BillingSettingsTabsOptionsEnum.plan,
 }
 
+const findBillingReturnSlug = (
+  memberships: MembershipOrganization[],
+  billingReturn: BillingReturnIntent | null,
+): string | undefined => {
+  if (!billingReturn) return undefined
+
+  return memberships.find(
+    (organization) =>
+      organization.id === billingReturn.organizationId && organization.accessibleByCurrentSession,
+  )?.slug
+}
+
 const ActivateProduction = (): JSX.Element => {
   const navigate = useNavigate()
-  const { refetchCurrentUserInfos } = useCurrentUser()
+  const { currentUser, refetchCurrentUserInfos } = useCurrentUser()
   const [activatingOrganization, setActivatingOrganization] = useState<MembershipOrganization>()
   const hasStartedRef = useRef(false)
 
@@ -55,6 +67,23 @@ const ActivateProduction = (): JSX.Element => {
 
         memberships = data.currentUser.memberships.map(({ organization }) => organization)
       } catch {
+        // The organization a Billing checkout was left from predates it, so the cached user knows it.
+        const cachedBillingSlug = findBillingReturnSlug(
+          (currentUser?.memberships ?? [])
+            .map(({ organization }) => organization)
+            .filter(
+              ({ activationStatus }) =>
+                activationStatus !== OrganizationActivationStatusEnum.PendingPaymentMethod,
+            ),
+          billingReturn,
+        )
+
+        if (billingReturn && cachedBillingSlug) {
+          openBilling(billingReturn, cachedBillingSlug)
+
+          return
+        }
+
         navigate(HOME_ROUTE, { replace: true })
 
         return
@@ -67,13 +96,7 @@ const ActivateProduction = (): JSX.Element => {
           organization.activationStatus === OrganizationActivationStatusEnum.PendingPaymentMethod,
       )
 
-      const billingSlug =
-        billingReturn &&
-        memberships.find(
-          (organization) =>
-            organization.id === billingReturn.organizationId &&
-            organization.accessibleByCurrentSession,
-        )?.slug
+      const billingSlug = findBillingReturnSlug(memberships, billingReturn)
       // An intent left over from a checkout the user backed out of, in the organization waiting for
       // a card or its sandbox, means this return is that organization's card checkout.
       const isActivationReturn =
@@ -128,7 +151,7 @@ const ActivateProduction = (): JSX.Element => {
     }
 
     void activate(takeBillingReturnIntent())
-  }, [navigate, refetchCurrentUserInfos])
+  }, [currentUser, navigate, refetchCurrentUserInfos])
 
   if (activatingOrganization) {
     return <ProductionActivationLoader organization={activatingOrganization} />

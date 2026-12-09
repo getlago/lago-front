@@ -13,6 +13,7 @@ import ActivateProduction from '../ActivateProduction'
 
 const mockNavigate = jest.fn()
 const mockRefetchCurrentUserInfos = jest.fn()
+const mockCachedCurrentUser: { current?: { memberships: unknown[] } } = {}
 const mockActivateBillingAccount = jest.fn()
 const mockAddToast = jest.fn()
 const mockMarkProductionActivationAttempted = jest.fn()
@@ -23,7 +24,10 @@ jest.mock('~/core/router', () => ({
 }))
 
 jest.mock('~/hooks/useCurrentUser', () => ({
-  useCurrentUser: () => ({ refetchCurrentUserInfos: mockRefetchCurrentUserInfos }),
+  useCurrentUser: () => ({
+    currentUser: mockCachedCurrentUser.current,
+    refetchCurrentUserInfos: mockRefetchCurrentUserInfos,
+  }),
 }))
 
 jest.mock('~/core/utils/billingAccounts', () => ({
@@ -109,6 +113,7 @@ describe('ActivateProduction', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     sessionStorage.clear()
+    mockCachedCurrentUser.current = undefined
     mockRefetchedMemberships([pendingProductionMembership, sandboxMembership])
     mockActivateBillingAccount.mockResolvedValue({ isActive: true })
   })
@@ -189,6 +194,42 @@ describe('ActivateProduction', () => {
 
       await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/', { replace: true }))
       expect(mockNavigate).toHaveBeenCalledTimes(1)
+    })
+
+    describe('WHEN reading the current user fails', () => {
+      beforeEach(() => {
+        mockRefetchCurrentUserInfos.mockRejectedValue(new Error('network'))
+      })
+
+      it('THEN should still open the Billing page of the organization the cached user knows', async () => {
+        mockCachedCurrentUser.current = {
+          memberships: [activeProductionMembership, sandboxMembership],
+        }
+        storeBillingReturnIntent(PAY_INVOICE)
+
+        render(<ActivateProduction />)
+
+        await waitFor(() =>
+          expect(mockNavigate).toHaveBeenCalledWith('/acme/settings/billing/plan', {
+            replace: true,
+            skipSlugPrepend: true,
+            state: { billingReturn: { ...PAY_INVOICE, leftAt: LEFT_AT } },
+          }),
+        )
+        expect(mockActivateBillingAccount).not.toHaveBeenCalled()
+      })
+
+      it('THEN should go home when the cached organization still waits for a card', async () => {
+        mockCachedCurrentUser.current = {
+          memberships: [pendingProductionMembership, sandboxMembership],
+        }
+        storeBillingReturnIntent(PAY_INVOICE)
+
+        render(<ActivateProduction />)
+
+        await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/', { replace: true }))
+        expect(mockActivateBillingAccount).not.toHaveBeenCalled()
+      })
     })
 
     it('WHEN a production organization waits for a card THEN should activate it instead and clear the intent', async () => {
