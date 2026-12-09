@@ -76,8 +76,8 @@ catalogs:
       specifier: 18.3.1
       version: 18.3.1
     tailwind-merge:
-      specifier: 2.6.2
-      version: 2.6.2
+      specifier: 3.7.3
+      version: 3.7.3
     tailwindcss:
       specifier: 3.4.19
       version: 3.4.19
@@ -492,7 +492,7 @@ importers:
         version: 0.8.1(@trivago/prettier-plugin-sort-imports@6.0.3(prettier@3.10.1))(prettier@3.10.1)
       tailwind-merge:
         specifier: 'catalog:'
-        version: 2.6.2
+        version: 3.7.3
       tailwindcss:
         specifier: 'catalog:'
         version: 3.4.19
@@ -588,7 +588,7 @@ importers:
         version: 1.81.0(@types/react@18.3.32)(react@18.3.1)
       tailwind-merge:
         specifier: 'catalog:'
-        version: 2.6.2
+        version: 3.7.3
     devDependencies:
       '@storybook/addon-a11y':
         specifier: 10.6.10
@@ -8804,8 +8804,8 @@ packages:
     peerDependencies:
       tailwindcss: ^3.3.0 || ^4.0.0 || ^4.0.0-beta
 
-  tailwind-merge@2.6.2:
-    resolution: {integrity: sha512-o2TX9QB8K2cfaJYgMwv96uAUQK5SqpRJHD2vGDK5nyF/tk9PQTZFpwgsDsySQjlIbYdZ6ZDkk5W+bSuWSe92AA==}
+  tailwind-merge@3.7.3:
+    resolution: {integrity: sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==}
 
   tailwindcss@3.4.19:
     resolution: {integrity: sha512-3ofp+LL8E+pK/JuPLPggVAIaEuhvIz4qNcf3nA1Xn2o/7fb7s/TYpHhwGDv1ZU3PkBluUVaF8PyCHcm48cKLWQ==}
@@ -18622,7 +18622,7 @@ snapshots:
       local-pkg: 1.1.2
       tailwindcss: 3.4.19
 
-  tailwind-merge@2.6.2: {}
+  tailwind-merge@3.7.3: {}
 
   tailwindcss@3.4.19:
     dependencies:
