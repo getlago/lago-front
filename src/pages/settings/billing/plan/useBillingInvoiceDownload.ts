@@ -60,9 +60,8 @@ const waitForPdf = (
     },
   )
 
-// A tab opened when the poll ends would be blocked as a pop-up: the PDF URL waits on the row for
-// the next click on Download invoice. That click uses it once, since the URL may expire, and any
-// later click asks for a fresh one.
+// A tab opened when the poll ends would be blocked as a pop-up, so the PDF URL waits for the next
+// click. It may expire, so that click uses it once and any later one asks for a fresh URL.
 export const useBillingInvoiceDownload = (): UseBillingInvoiceDownload => {
   const { organization } = useOrganizationInfos()
   const organizationId = organization?.id

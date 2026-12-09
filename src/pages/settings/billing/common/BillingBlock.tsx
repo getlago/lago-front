@@ -19,7 +19,6 @@ type BillingBlockProps<T> = {
   action?: JSX.Element
   toolbar?: ReactNode
   query: BillingBlockQuery<T>
-  // What to render instead of `children` when the data has nothing to show.
   empty?: { isEmpty: (data: T) => boolean; state: ReactNode }
   children: (data: T) => ReactNode
   'data-test'?: string
