@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router'
 
+import { FeatureFlags } from '~/core/utils/featureFlags'
 import { FeatureFlagEnum, MainOrganizationInfosFragment } from '~/generated/graphql'
 import { TMembershipPermissions } from '~/hooks/usePermissions'
 
@@ -21,6 +22,7 @@ export interface CustomRouteObject extends Omit<RouteObject, 'children' | 'path'
   featureFlag?: FeatureFlagEnum
   premium?: boolean // requires a premium license
   hiddenWithFeatureFlag?: FeatureFlagEnum
+  revealedByLocalFeatureFlag?: FeatureFlags
   requiresUsageGovernance?: boolean
   organizationCapability?: OrganizationCapability
 }

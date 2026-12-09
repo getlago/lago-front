@@ -5869,5 +5869,9 @@
   "text_1796804189099bs32oz4waxo": "Your plan shows here once it starts.",
   "text_17966652237026af0gi570y4": "Your card is being added.",
   "text_1796665223702l9u5pxy895c": "Your card is still being confirmed. It will appear here once confirmed.",
-  "text_1796665223702xcaz1bolveb": "Your payment is being confirmed. Check back in a few minutes to see the invoice as Paid."
+  "text_1796665223702xcaz1bolveb": "Your payment is being confirmed. Check back in a few minutes to see the invoice as Paid.",
+  "text_1796409226840it07h9ph19h": "A feature defines granular access privileges and can be added to plans or contracts to unlock specific functionalities.",
+  "text_17964092268402v6fcv5tt7r": "Feature <a data-text=\"{{featureName}}\" href=\"{{featureUrl}}\">-</a> successfully created",
+  "text_179640945105641z8uv6s9li": "# privileges",
+  "text_1796824141407rsgadxrm532": "This feature could not be saved. Please check its settings and try again."
 }
