@@ -65,9 +65,19 @@ jest.mock('../../common/openStripeCheckout', () => ({
   openStripeCheckout: (...args: unknown[]) => mockOpenStripeCheckout(...args),
 }))
 
+const cardWithoutDetails = (lagoId: string, isDefault: boolean): BillingPaymentMethod => ({
+  lago_id: lagoId,
+  is_default: isDefault,
+  type: null,
+  brand: null,
+  last4: null,
+  expiration_month: null,
+  expiration_year: null,
+})
+
 const PAYMENT_METHODS: BillingPaymentMethod[] = [
-  { lago_id: 'default-card-id', is_default: true },
-  { lago_id: 'other-card-id', is_default: false },
+  cardWithoutDetails('default-card-id', true),
+  cardWithoutDetails('other-card-id', false),
 ]
 
 const CHECKOUT_URL = 'https://checkout.stripe.com/c/pay/cs_test_setup'
@@ -75,10 +85,10 @@ const CHECKOUT_URL = 'https://checkout.stripe.com/c/pay/cs_test_setup'
 const paymentMethodRows = async (): Promise<HTMLElement[]> =>
   screen.findAllByTestId(BILLING_PAYMENT_METHOD_ROW_TEST_ID)
 
-const OLD_CARD: BillingPaymentMethod = { lago_id: 'old-card-id', is_default: true }
+const OLD_CARD = cardWithoutDetails('old-card-id', true)
 const NEW_CARDS: BillingPaymentMethod[] = [
-  { lago_id: 'new-card-id', is_default: true },
-  { lago_id: 'old-card-id', is_default: false },
+  cardWithoutDetails('new-card-id', true),
+  cardWithoutDetails('old-card-id', false),
 ]
 
 const advancePoll = async (attempts: number): Promise<void> => {
@@ -183,15 +193,7 @@ describe('SettingsPaymentMethodsBlock', () => {
           expiration_month: '04',
           expiration_year: null,
         },
-        {
-          lago_id: 'older-id',
-          is_default: false,
-          type: null,
-          brand: null,
-          last4: null,
-          expiration_month: null,
-          expiration_year: null,
-        },
+        cardWithoutDetails('older-id', false),
       ] satisfies BillingPaymentMethod[])
 
       render(<SettingsPaymentMethodsBlock />)

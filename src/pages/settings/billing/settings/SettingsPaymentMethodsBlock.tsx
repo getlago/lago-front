@@ -63,6 +63,8 @@ const PaymentMethodsTable = ({
           key: 'lago_id',
           title: translate('text_17440371192353kif37ol194'),
           maxSpace: true,
+          // lago-api's `V2::PaymentMethodSerializer` sends a type with any stored card detail, so an
+          // untyped method is a card saved without details: it still reads "Card", Default badge kept.
           content: ({
             is_default: isDefault,
             type,
