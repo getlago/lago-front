@@ -72,6 +72,8 @@ export default {
       '<rootDir>/src/components/drawers/__mocks__/drawerStack.ts',
     '^~/(.*)$': '<rootDir>/src/$1',
     'ace-builds': '<rootDir>/node_modules/ace-builds',
+    '^apollo-upload-client/createUploadLink\\.mjs$':
+      '<rootDir>/__mocks__/apolloUploadClientMock.cjs',
     '\\.(css|less|sass|scss)$': '<rootDir>/__mocks__/styleMock.cjs',
   },
 

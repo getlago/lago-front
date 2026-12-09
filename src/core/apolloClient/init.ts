@@ -4,7 +4,7 @@ import { RetryLink } from '@apollo/client/link/retry'
 import { getMainDefinition } from '@apollo/client/utilities'
 import { captureException } from '@sentry/react'
 import ApolloLinkTimeout from 'apollo-link-timeout'
-import { createUploadLink } from 'apollo-upload-client'
+import createUploadLink from 'apollo-upload-client/createUploadLink.mjs'
 
 // IMPORTANT: Keep reactiveVars import before cacheUtils
 import {
