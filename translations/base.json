@@ -5873,5 +5873,7 @@
   "text_17968328066333wz8yk5f3zz": "Billing scope",
   "text_1796832806634p5ouxqci5xo": "Choose whether to generate invoices at the end of each cycle or when a new rate becomes active.",
   "text_1796832806634o8km40tvoao": "Cycle - One invoice at the end of each billing cycle",
-  "text_1796832806634k1u0qo2tfrw": "Segment - One invoice each time a new rate becomes active within the billing cycle"
+  "text_1796832806634k1u0qo2tfrw": "Segment - One invoice each time a new rate becomes active within the billing cycle",
+  "text_1796834306513n9xhf4emuvk": "Cycle",
+  "text_17968343065132jeccl75xtb": "Segment"
 }

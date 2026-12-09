@@ -17,6 +17,7 @@ gql`
   fragment ContractAppliedRateCardForDetails on ContractAppliedRateCard {
     id
     units
+    billingScope
     effectiveDate
     contract {
       id

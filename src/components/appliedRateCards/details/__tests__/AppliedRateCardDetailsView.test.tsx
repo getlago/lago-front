@@ -11,7 +11,10 @@ import {
   ENTITY_SECTION_VIEW_NAME_TEST_ID,
 } from '~/components/MainHeader/mainHeaderTestIds'
 import { COPY_TO_PRODUCTION_ACTION_TEST_ID } from '~/components/sandbox/useCopyToProduction'
-import { CopyToProductionItemTypeEnum } from '~/generated/graphql'
+import {
+  ContractAppliedRateCardBillingScopeEnum,
+  CopyToProductionItemTypeEnum,
+} from '~/generated/graphql'
 import { AllTheProviders, testMockNavigateFn } from '~/test-utils'
 
 import {
@@ -27,6 +30,7 @@ import {
 
 import {
   APPLIED_RATE_CARD_OVERVIEW_ADD_PHASE_TEST_ID,
+  APPLIED_RATE_CARD_OVERVIEW_BILLING_SCOPE_TEST_ID,
   APPLIED_RATE_CARD_OVERVIEW_CODE_TEST_ID,
   APPLIED_RATE_CARD_OVERVIEW_EFFECTIVE_DATE_TEST_ID,
   APPLIED_RATE_CARD_OVERVIEW_NAME_TEST_ID,
@@ -257,6 +261,20 @@ describe('AppliedRateCardDetailsView', () => {
         'href',
         `/plan-pricing/${CATALOG_PLAN_ID}/rate-cards/${APPLIED_RATE_CARD_ID}/phases/${FINITE_PHASE.id}`,
       )
+    })
+
+    it.each([
+      [ContractAppliedRateCardBillingScopeEnum.Cycle, 'text_1796834306513n9xhf4emuvk'],
+      [ContractAppliedRateCardBillingScopeEnum.Segment, 'text_17968343065132jeccl75xtb'],
+    ])('GIVEN the %s billing scope THEN shows it', async (billingScope, labelKey) => {
+      renderView({
+        ...PLAN_DATA,
+        appliedRateCard: buildPlanAppliedRateCard({ billingScope }),
+      })
+
+      expect(
+        await screen.findByTestId(APPLIED_RATE_CARD_OVERVIEW_BILLING_SCOPE_TEST_ID),
+      ).toHaveTextContent(labelKey)
     })
 
     it('GIVEN no units THEN shows a dash', async () => {
