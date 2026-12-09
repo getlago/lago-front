@@ -121,7 +121,9 @@ const ProductDetails = () => {
           label: translate('text_17836220307039rf790f045t'),
           dataTest: PRODUCT_DETAILS_CREATE_FILTER_TEST_ID,
           hidden:
-            !hasPermissions(['productsCreate']) || product?.productType !== ProductTypeEnum.Metered,
+            !hasPermissions(['productsCreate']) ||
+            product?.productType !== ProductTypeEnum.Metered ||
+            !product.billableMetric?.filters?.length,
           onClick: (closePopper) => {
             if (product) {
               openProductFilterDrawer({

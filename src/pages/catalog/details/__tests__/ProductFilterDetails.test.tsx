@@ -1,13 +1,15 @@
+import { ApolloClient, useApolloClient } from '@apollo/client'
 import { act, render as rtlRender, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { MainHeader } from '~/components/MainHeader/MainHeader'
+import { useMainHeaderReader } from '~/components/MainHeader/MainHeaderContext'
 import {
   ENTITY_SECTION_METADATA_TEST_ID,
   ENTITY_SECTION_VIEW_NAME_TEST_ID,
 } from '~/components/MainHeader/mainHeaderTestIds'
 import { GetProductFilterForDetailsDocument } from '~/generated/graphql'
-import { AllTheProviders, testMockNavigateFn } from '~/test-utils'
+import { AllTheProviders, testMockNavigateFn, TestMocksType } from '~/test-utils'
 
 import ProductFilterDetails, {
   PRODUCT_ITEM_FILTER_DETAILS_ACTIONS_TEST_ID,
@@ -108,21 +110,45 @@ const detailsQueryMock = {
   result: { data: { productFilter: productFilterFixture } },
 }
 
+const mainHeaderConfigSpy = jest.fn()
+
+const MainHeaderConfigSpy = (): null => {
+  const { config } = useMainHeaderReader()
+
+  mainHeaderConfigSpy(config)
+  return null
+}
+
+let capturedApolloClient: ApolloClient<object> | undefined
+
+const ApolloClientSpy = (): null => {
+  capturedApolloClient = useApolloClient()
+  return null
+}
+
+const getCapturedApolloClient = (): ApolloClient<object> => {
+  if (!capturedApolloClient) throw new Error('Apollo client was not captured')
+
+  return capturedApolloClient
+}
+
 const ProductFilterDetailsWithHeader = () => (
   <>
     <MainHeader />
+    <MainHeaderConfigSpy />
+    <ApolloClientSpy />
     <ProductFilterDetails />
   </>
 )
 
 // forceTypenames + __typename in the fixture: the query spreads fragments, and
 // the cache only writes fragment fields when it can match the typename.
-const renderPage = () =>
+const renderPage = (mocks: TestMocksType = [detailsQueryMock]) =>
   rtlRender(<ProductFilterDetailsWithHeader />, {
     wrapper: ({ children }) => (
       <AllTheProviders
         forceTypenames
-        mocks={[detailsQueryMock]}
+        mocks={mocks}
         useParams={{ productFilterId: 'pif-1', tab: 'overview' }}
       >
         {children}
@@ -133,6 +159,7 @@ const renderPage = () =>
 describe('ProductFilterDetails', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    capturedApolloClient = undefined
     mockHasPermissions.mockReturnValue(true)
     mockIsPremium = true
     window.history.pushState({}, '', '/')
@@ -279,6 +306,49 @@ describe('ProductFilterDetails', () => {
         name: 'Region filter',
         product: expect.objectContaining({ id: 'pitem-1', name: 'Seats' }),
       }),
+    })
+  })
+
+  it('opens the create rate card drawer with a filter renamed without remounting the header', async () => {
+    const renamedProductFilterMock = {
+      ...detailsQueryMock,
+      result: {
+        data: {
+          productFilter: {
+            ...productFilterFixture,
+            name: 'Renamed region filter',
+          },
+        },
+      },
+    }
+
+    await act(() => renderPage([detailsQueryMock, renamedProductFilterMock]))
+
+    await waitFor(() => {
+      expect(mainHeaderConfigSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ snapshotKey: expect.stringContaining('Region filter') }),
+      )
+    })
+
+    await act(async () => {
+      await getCapturedApolloClient().refetchQueries({
+        include: [GetProductFilterForDetailsDocument],
+      })
+    })
+
+    await waitFor(() => {
+      expect(mainHeaderConfigSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ snapshotKey: expect.stringContaining('Renamed region filter') }),
+      )
+    })
+
+    await userEvent.click(
+      (await screen.findAllByTestId(PRODUCT_ITEM_FILTER_DETAILS_ACTIONS_TEST_ID))[0],
+    )
+    await userEvent.click(screen.getByTestId(PRODUCT_ITEM_FILTER_DETAILS_CREATE_RATE_CARD_TEST_ID))
+
+    expect(mockOpenRateCardDrawer).toHaveBeenCalledWith({
+      attachToProductFilter: expect.objectContaining({ name: 'Renamed region filter' }),
     })
   })
 

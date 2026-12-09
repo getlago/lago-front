@@ -141,7 +141,7 @@ const ProductFilterDetails = () => {
         // closures capture `productFilter` from the last push. Encode the mutable
         // fields the closures depend on (but that the header does not display)
         // so an edit touching only those re-pushes fresh closures.
-        snapshotKey={`${productFilter?.code}|${productFilter?.description}|${productFilter?.invoiceDisplayName}|${productFilter?.attachedToPlanOrSubscription}|${JSON.stringify(productFilter?.product)}|${JSON.stringify(productFilter?.values)}`}
+        snapshotKey={`${productFilter?.name}|${productFilter?.code}|${productFilter?.description}|${productFilter?.invoiceDisplayName}|${productFilter?.attachedToPlanOrSubscription}|${JSON.stringify(productFilter?.product)}|${JSON.stringify(productFilter?.values)}`}
         breadcrumb={[
           {
             label: translate('text_1783019143196z1oi70j03vt'),

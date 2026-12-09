@@ -272,6 +272,29 @@ describe('ProductDetails', () => {
     )
   })
 
+  it('shows create rate card for a metered product without filters but hides create filter', async () => {
+    const meteredProduct = {
+      ...productFixture,
+      productType: ProductTypeEnum.Metered,
+      billableMetric: {
+        __typename: 'BillableMetric',
+        id: 'metric-1',
+        name: 'Seat usage',
+        code: 'seat_usage',
+        aggregationType: 'sum_agg',
+        recurring: true,
+        filters: [],
+      },
+    }
+
+    await act(() => renderPage(ProductDetailsTabsOptionsEnum.overview, meteredProduct))
+
+    await userEvent.click((await screen.findAllByTestId('product-item-details-actions'))[0])
+
+    expect(screen.queryByTestId(PRODUCT_DETAILS_CREATE_FILTER_TEST_ID)).not.toBeInTheDocument()
+    expect(screen.getByTestId(PRODUCT_DETAILS_CREATE_RATE_CARD_TEST_ID)).toBeInTheDocument()
+  })
+
   it('opens both creation drawers for a metered product and keeps delete last', async () => {
     const meteredProduct = {
       ...productFixture,
