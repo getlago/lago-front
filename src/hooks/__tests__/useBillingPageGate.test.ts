@@ -89,10 +89,19 @@ describe('useBillingPageGate', () => {
         )
         firstVisit.unmount()
 
-        const { result } = renderHook(() => useBillingPageGate())
+        const statuses: string[] = []
+        const { result } = renderHook(() => {
+          const gate = useBillingPageGate()
+
+          statuses.push(gate.status)
+
+          return gate
+        })
 
         await waitFor(() => expect(result.current).toEqual({ status: 'allowed' }))
         expect(mockCheckBillingAccount).toHaveBeenCalledTimes(2)
+        // The cached refusal must not show before the recheck: BillingGate would redirect home.
+        expect(statuses).not.toContain('refused')
       })
     })
 

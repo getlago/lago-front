@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 
 import { envGlobalVar } from '~/core/apolloClient'
 import { checkBillingAccount } from '~/core/utils/billingAccounts'
@@ -86,12 +86,14 @@ export const useBillingPageGate = (): BillingPageGate => {
   const accountCheck = useSyncExternalStore(subscribe, () =>
     organizationId ? accountChecks.get(organizationId) : undefined,
   )
+  const [recheckedOrganizationId, setRecheckedOrganizationId] = useState<string>()
 
   useEffect(() => {
     if (eligibility !== 'eligible' || !organizationId) return
     if (!isRecheckable(accountChecks.get(organizationId))) return
 
     startAccountCheck(organizationId)
+    setRecheckedOrganizationId(organizationId)
   }, [eligibility, organizationId])
 
   const retry = useCallback(() => {
@@ -99,6 +101,10 @@ export const useBillingPageGate = (): BillingPageGate => {
   }, [organizationId])
 
   if (eligibility !== 'eligible') return eligibility
+  // A refusal cached by an earlier mount would redirect before this mount's recheck answers.
+  if (isRecheckable(accountCheck) && recheckedOrganizationId !== organizationId) {
+    return { status: 'loading' }
+  }
 
   switch (accountCheck) {
     case 'found':
