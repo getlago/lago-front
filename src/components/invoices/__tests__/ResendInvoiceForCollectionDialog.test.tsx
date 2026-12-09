@@ -28,7 +28,7 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
 const mockRetryInvoicePayment = jest.fn()
 const mockAddToast = jest.fn()
 const mockHasDefinedGQLError = jest.fn()
-const mockRefreshInvoiceStatus = jest.fn()
+const mockRefreshInvoice = jest.fn()
 
 jest.mock('~/core/apolloClient', () => ({
   ...jest.requireActual('~/core/apolloClient'),
@@ -47,7 +47,7 @@ jest.mock('~/generated/graphql', () => ({
     retryMutationCallbacks = options
     return [mockRetryInvoicePayment, { loading: false }]
   },
-  useGetInvoiceStatusForResendInvoiceForCollectionLazyQuery: () => [mockRefreshInvoiceStatus],
+  useGetInvoiceForResendInvoiceForCollectionLazyQuery: () => [mockRefreshInvoice],
 }))
 
 const availablePaymentMethods = ['pm_123', 'pm_456']
@@ -313,7 +313,7 @@ describe('ResendInvoiceForCollectionDialog', () => {
             severity: 'danger',
             translateKey: 'text_178902128702148v9ietuprl',
           })
-          expect(mockRefreshInvoiceStatus).toHaveBeenCalledWith({
+          expect(mockRefreshInvoice).toHaveBeenCalledWith({
             variables: { id: mockInvoice.id },
           })
         })

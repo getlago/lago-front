@@ -16414,12 +16414,12 @@ export type PaymentForPaymentsListFragment = { __typename?: 'Payment', amountCen
 
 export type InvoiceForResendInvoiceForCollectionDialogFragment = { __typename?: 'Invoice', id: string, number: string, customer: { __typename?: 'Customer', id: string, externalId: string } };
 
-export type GetInvoiceStatusForResendInvoiceForCollectionQueryVariables = Exact<{
+export type GetInvoiceForResendInvoiceForCollectionQueryVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
 
 
-export type GetInvoiceStatusForResendInvoiceForCollectionQuery = { __typename?: 'Query', invoice?: { __typename?: 'Invoice', id: string, status: InvoiceStatusTypeEnum, paymentStatus: InvoicePaymentStatusTypeEnum } | null };
+export type GetInvoiceForResendInvoiceForCollectionQuery = { __typename?: 'Query', invoice?: { __typename?: 'Invoice', id: string, status: InvoiceStatusTypeEnum, taxStatus?: InvoiceTaxStatusTypeEnum | null, paymentStatus: InvoicePaymentStatusTypeEnum, paymentOverdue: boolean, number: string, issuingDate: any, totalAmountCents: any, totalDueAmountCents: any, totalPaidAmountCents: any, currency?: CurrencyEnum | null, voidable: boolean, paymentDisputeLostAt?: any | null, taxProviderVoidable: boolean, invoiceType: InvoiceTypeEnum, associatedActiveWalletPresent: boolean, voidedInvoiceId?: string | null, regeneratedInvoiceId?: string | null, customer: { __typename?: 'Customer', id: string, externalId: string, name?: string | null, displayName: string, applicableTimezone: TimezoneEnum, paymentProvider?: ProviderTypeEnum | null, hasActiveWallet: boolean, email?: string | null, deletedAt?: any | null }, errorDetails?: Array<{ __typename?: 'ErrorDetail', errorCode: ErrorCodesEnum, errorDetails?: string | null }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, name: string, code: string, email?: string | null, einvoicing: boolean }, payments?: Array<{ __typename?: 'Payment', createdAt: any, paymentMethodId?: string | null }> | null } | null };
 
 export type InvoiceMetadatasForMetadataDrawerFragment = { __typename?: 'Invoice', id: string, metadata?: Array<{ __typename?: 'InvoiceMetadata', id: string, key: string, value: string }> | null };
 
@@ -38353,51 +38353,50 @@ export type GetInvoiceMetadatasQueryHookResult = ReturnType<typeof useGetInvoice
 export type GetInvoiceMetadatasLazyQueryHookResult = ReturnType<typeof useGetInvoiceMetadatasLazyQuery>;
 export type GetInvoiceMetadatasSuspenseQueryHookResult = ReturnType<typeof useGetInvoiceMetadatasSuspenseQuery>;
 export type GetInvoiceMetadatasQueryResult = Apollo.QueryResult<GetInvoiceMetadatasQuery, GetInvoiceMetadatasQueryVariables>;
-export const GetInvoiceStatusForResendInvoiceForCollectionDocument = gql`
-    query getInvoiceStatusForResendInvoiceForCollection($id: ID!) {
+export const GetInvoiceForResendInvoiceForCollectionDocument = gql`
+    query getInvoiceForResendInvoiceForCollection($id: ID!) {
   invoice(id: $id) {
     id
-    status
-    paymentStatus
+    ...InvoiceListItem
   }
 }
-    `;
+    ${InvoiceListItemFragmentDoc}`;
 
 /**
- * __useGetInvoiceStatusForResendInvoiceForCollectionQuery__
+ * __useGetInvoiceForResendInvoiceForCollectionQuery__
  *
- * To run a query within a React component, call `useGetInvoiceStatusForResendInvoiceForCollectionQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetInvoiceStatusForResendInvoiceForCollectionQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * To run a query within a React component, call `useGetInvoiceForResendInvoiceForCollectionQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetInvoiceForResendInvoiceForCollectionQuery` returns an object from Apollo Client that contains loading, error, and data properties
  * you can use to render your UI.
  *
  * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
  *
  * @example
- * const { data, loading, error } = useGetInvoiceStatusForResendInvoiceForCollectionQuery({
+ * const { data, loading, error } = useGetInvoiceForResendInvoiceForCollectionQuery({
  *   variables: {
  *      id: // value for 'id'
  *   },
  * });
  */
-export function useGetInvoiceStatusForResendInvoiceForCollectionQuery(baseOptions: Apollo.QueryHookOptions<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables> & ({ variables: GetInvoiceStatusForResendInvoiceForCollectionQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useGetInvoiceForResendInvoiceForCollectionQuery(baseOptions: Apollo.QueryHookOptions<GetInvoiceForResendInvoiceForCollectionQuery, GetInvoiceForResendInvoiceForCollectionQueryVariables> & ({ variables: GetInvoiceForResendInvoiceForCollectionQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>(GetInvoiceStatusForResendInvoiceForCollectionDocument, options);
+        return Apollo.useQuery<GetInvoiceForResendInvoiceForCollectionQuery, GetInvoiceForResendInvoiceForCollectionQueryVariables>(GetInvoiceForResendInvoiceForCollectionDocument, options);
       }
-export function useGetInvoiceStatusForResendInvoiceForCollectionLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>) {
+export function useGetInvoiceForResendInvoiceForCollectionLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetInvoiceForResendInvoiceForCollectionQuery, GetInvoiceForResendInvoiceForCollectionQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>(GetInvoiceStatusForResendInvoiceForCollectionDocument, options);
+          return Apollo.useLazyQuery<GetInvoiceForResendInvoiceForCollectionQuery, GetInvoiceForResendInvoiceForCollectionQueryVariables>(GetInvoiceForResendInvoiceForCollectionDocument, options);
         }
 // @ts-ignore
-export function useGetInvoiceStatusForResendInvoiceForCollectionSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>): Apollo.UseSuspenseQueryResult<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>;
-export function useGetInvoiceStatusForResendInvoiceForCollectionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>): Apollo.UseSuspenseQueryResult<GetInvoiceStatusForResendInvoiceForCollectionQuery | undefined, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>;
-export function useGetInvoiceStatusForResendInvoiceForCollectionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>) {
+export function useGetInvoiceForResendInvoiceForCollectionSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetInvoiceForResendInvoiceForCollectionQuery, GetInvoiceForResendInvoiceForCollectionQueryVariables>): Apollo.UseSuspenseQueryResult<GetInvoiceForResendInvoiceForCollectionQuery, GetInvoiceForResendInvoiceForCollectionQueryVariables>;
+export function useGetInvoiceForResendInvoiceForCollectionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetInvoiceForResendInvoiceForCollectionQuery, GetInvoiceForResendInvoiceForCollectionQueryVariables>): Apollo.UseSuspenseQueryResult<GetInvoiceForResendInvoiceForCollectionQuery | undefined, GetInvoiceForResendInvoiceForCollectionQueryVariables>;
+export function useGetInvoiceForResendInvoiceForCollectionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetInvoiceForResendInvoiceForCollectionQuery, GetInvoiceForResendInvoiceForCollectionQueryVariables>) {
           const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>(GetInvoiceStatusForResendInvoiceForCollectionDocument, options);
+          return Apollo.useSuspenseQuery<GetInvoiceForResendInvoiceForCollectionQuery, GetInvoiceForResendInvoiceForCollectionQueryVariables>(GetInvoiceForResendInvoiceForCollectionDocument, options);
         }
-export type GetInvoiceStatusForResendInvoiceForCollectionQueryHookResult = ReturnType<typeof useGetInvoiceStatusForResendInvoiceForCollectionQuery>;
-export type GetInvoiceStatusForResendInvoiceForCollectionLazyQueryHookResult = ReturnType<typeof useGetInvoiceStatusForResendInvoiceForCollectionLazyQuery>;
-export type GetInvoiceStatusForResendInvoiceForCollectionSuspenseQueryHookResult = ReturnType<typeof useGetInvoiceStatusForResendInvoiceForCollectionSuspenseQuery>;
-export type GetInvoiceStatusForResendInvoiceForCollectionQueryResult = Apollo.QueryResult<GetInvoiceStatusForResendInvoiceForCollectionQuery, GetInvoiceStatusForResendInvoiceForCollectionQueryVariables>;
+export type GetInvoiceForResendInvoiceForCollectionQueryHookResult = ReturnType<typeof useGetInvoiceForResendInvoiceForCollectionQuery>;
+export type GetInvoiceForResendInvoiceForCollectionLazyQueryHookResult = ReturnType<typeof useGetInvoiceForResendInvoiceForCollectionLazyQuery>;
+export type GetInvoiceForResendInvoiceForCollectionSuspenseQueryHookResult = ReturnType<typeof useGetInvoiceForResendInvoiceForCollectionSuspenseQuery>;
+export type GetInvoiceForResendInvoiceForCollectionQueryResult = Apollo.QueryResult<GetInvoiceForResendInvoiceForCollectionQuery, GetInvoiceForResendInvoiceForCollectionQueryVariables>;
 export const UpdateInvoiceMetadataDocument = gql`
     mutation updateInvoiceMetadata($input: UpdateInvoiceInput!) {
   updateInvoice(input: $input) {

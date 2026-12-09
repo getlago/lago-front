@@ -17,7 +17,7 @@ import {
   InvoiceForResendInvoiceForCollectionDialogFragment,
   LagoApiError,
   PaymentMethodTypeEnum,
-  useGetInvoiceStatusForResendInvoiceForCollectionLazyQuery,
+  useGetInvoiceForResendInvoiceForCollectionLazyQuery,
   useRetryInvoicePaymentMutation,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
@@ -37,11 +37,10 @@ gql`
     }
   }
 
-  query getInvoiceStatusForResendInvoiceForCollection($id: ID!) {
+  query getInvoiceForResendInvoiceForCollection($id: ID!) {
     invoice(id: $id) {
       id
-      status
-      paymentStatus
+      ...InvoiceListItem
     }
   }
 `
@@ -83,7 +82,7 @@ export const useResendInvoiceForCollectionDialog = () => {
     },
   })
 
-  const [refreshInvoiceStatus] = useGetInvoiceStatusForResendInvoiceForCollectionLazyQuery({
+  const [refreshInvoice] = useGetInvoiceForResendInvoiceForCollectionLazyQuery({
     fetchPolicy: 'network-only',
   })
 
@@ -128,7 +127,7 @@ export const useResendInvoiceForCollectionDialog = () => {
         })
 
         if (invoice?.id) {
-          await refreshInvoiceStatus({ variables: { id: invoice.id } })
+          await refreshInvoice({ variables: { id: invoice.id } })
         }
 
         successRef.current = true
