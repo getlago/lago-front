@@ -118,12 +118,19 @@ export const PlanInvoicesBlock = (): JSX.Element => {
     onNotPayable: invoices.refetch,
   })
   const paymentReturn = useBillingReturn('payInvoice')
-  const isReturnedInvoicePaid =
+  // Kept once seen: a search or a page that hides the invoice must not bring the alert back.
+  const [isReturnedInvoicePaid, setIsReturnedInvoicePaid] = useState(false)
+
+  if (
+    !isReturnedInvoicePaid &&
     invoices.status === 'success' &&
     invoices.data.some(
       ({ lago_id: lagoId, payment_status: paymentStatus }) =>
         lagoId === paymentReturn?.invoiceId && paymentStatus === 'paid',
     )
+  ) {
+    setIsReturnedInvoicePaid(true)
+  }
 
   const debouncedSetSearchTerm = useMemo(() => debounce(setSearchTerm, DEBOUNCE_SEARCH_MS), [])
 
@@ -138,11 +145,7 @@ export const PlanInvoicesBlock = (): JSX.Element => {
     const isConfirmingPayment =
       paymentReturn?.invoiceId === invoice.lago_id && invoice.payment_status !== 'paid'
 
-    if (
-      isDownloadingInvoice(invoice.lago_id) ||
-      isPayingInvoice(invoice.lago_id) ||
-      isConfirmingPayment
-    ) {
+    if (isDownloadingInvoice(invoice.lago_id) || isPayingInvoice(invoice.lago_id)) {
       return (
         <Button
           variant="quaternary"
@@ -160,7 +163,7 @@ export const PlanInvoicesBlock = (): JSX.Element => {
         onAction: downloadInvoice,
         dataTest: BILLING_INVOICE_DOWNLOAD_ACTION_TEST_ID,
       },
-      isBillingInvoicePayable(invoice)
+      isBillingInvoicePayable(invoice) && !isConfirmingPayment
         ? {
             title: translate('text_1796403912388er59jo2q11r'),
             startIcon: 'coin-dollar',

@@ -145,12 +145,22 @@ describe('SettingsPaymentMethodsBlock', () => {
   })
 
   describe('GIVEN the cards are still loading', () => {
-    it('THEN should keep Add a payment method disabled', () => {
-      mockGetBillingPaymentMethods.mockReturnValue(new Promise(() => undefined))
+    it('WHEN clicking Add a payment method THEN should read the cards again for the intent', async () => {
+      mockGetBillingPaymentMethods
+        .mockReturnValueOnce(new Promise(() => undefined))
+        .mockResolvedValueOnce([OLD_CARD])
+      mockCreateBillingPaymentMethodCheckoutUrl.mockResolvedValue(CHECKOUT_URL)
 
       render(<SettingsPaymentMethodsBlock />)
+      await userEvent.click(screen.getByTestId(BILLING_PAYMENT_METHODS_ADD_BUTTON_TEST_ID))
 
-      expect(screen.getByTestId(BILLING_PAYMENT_METHODS_ADD_BUTTON_TEST_ID)).toBeDisabled()
+      await waitFor(() =>
+        expect(mockOpenStripeCheckout).toHaveBeenCalledWith(CHECKOUT_URL, {
+          kind: 'addCard',
+          organizationId: 'production-id',
+          paymentMethodIds: ['old-card-id'],
+        }),
+      )
     })
   })
 

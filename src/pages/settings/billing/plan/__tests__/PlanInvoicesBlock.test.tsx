@@ -218,13 +218,14 @@ describe('PlanInvoicesBlock', () => {
       ).toBeInTheDocument()
     })
 
-    it('WHEN the invoice is listed while its payment is being confirmed THEN should show it pending, without Pay', async () => {
+    it('WHEN the invoice is listed while its payment is being confirmed THEN should offer Download without Pay', async () => {
       render(<PlanInvoicesBlock />)
       await waitFor(() => expect(rows()).toHaveLength(3))
+      await openRowMenu(0)
 
-      expect(within(rows()[0]).getByTestId(BILLING_INVOICE_PENDING_TEST_ID)).toBeInTheDocument()
-      expect(within(rows()[0]).queryByTestId(OPEN_ACTION_BUTTON_TEST_ID)).not.toBeInTheDocument()
-      expect(within(rows()[1]).getByTestId(OPEN_ACTION_BUTTON_TEST_ID)).toBeInTheDocument()
+      expect(screen.getByTestId(BILLING_INVOICE_DOWNLOAD_ACTION_TEST_ID)).toBeInTheDocument()
+      expect(screen.queryByTestId(BILLING_INVOICE_PAY_ACTION_TEST_ID)).not.toBeInTheDocument()
+      expect(screen.queryByTestId(BILLING_INVOICE_PENDING_TEST_ID)).not.toBeInTheDocument()
     })
 
     it('WHEN a read shows the invoice Paid THEN should drop the alert and the hold', async () => {
@@ -237,6 +238,25 @@ describe('PlanInvoicesBlock', () => {
       await waitFor(() => expect(rows()).toHaveLength(3))
 
       expect(within(rows()[0]).getByTestId(OPEN_ACTION_BUTTON_TEST_ID)).toBeInTheDocument()
+      expect(screen.queryByTestId(BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID)).not.toBeInTheDocument()
+    })
+
+    it('WHEN a search hides the invoice once read Paid THEN should not say the payment is being confirmed again', async () => {
+      mockGetBillingInvoices
+        .mockResolvedValueOnce({
+          ...FIRST_PAGE,
+          invoices: [invoice(UNPAID_NUMBER, 'paid'), ...FIRST_PAGE.invoices.slice(1)],
+        })
+        .mockResolvedValueOnce({
+          invoices: [invoice('LAG-202610-005', 'overdue', '2026-10-11')],
+          meta: { next_cursor: null },
+        })
+
+      render(<PlanInvoicesBlock />)
+      await waitFor(() => expect(rows()).toHaveLength(3))
+      typeSearch('202610')
+      await waitFor(() => expect(rowNumbers()).toEqual(['LAG-202610-005']))
+
       expect(screen.queryByTestId(BILLING_PAYMENT_STILL_CONFIRMING_TEST_ID)).not.toBeInTheDocument()
     })
 
