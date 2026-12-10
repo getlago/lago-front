@@ -7,8 +7,8 @@ import { MainHeader } from '~/components/MainHeader/MainHeader'
 import { ManagedInProductionAlert } from '~/components/sandbox/ManagedInProductionAlert'
 import { AUTHENTICATION_ROUTE, useNavigate } from '~/core/router'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
-import { usePermissions } from '~/hooks/usePermissions'
-import { useSandbox } from '~/hooks/useSandbox'
+
+import { useCanManageSSOIntegrations } from './hooks/useCanManageSSOIntegrations'
 
 /** Stable test ids for the SSO details page action menu, shared by all providers. */
 export const SSO_DETAILS_ACTIONS_TEST_ID = 'sso-details-actions'
@@ -53,10 +53,7 @@ export const SSOAuthenticationDetails = <TIntegration extends { id: string }>({
 }: SSOAuthenticationDetailsProps<TIntegration>) => {
   const { translate } = useInternationalization()
   const navigate = useNavigate()
-  const { hasPermissions } = usePermissions()
-  const { isSandbox } = useSandbox()
-  // A sandbox may set its own login methods, but its production manages the SSO connections.
-  const canManageIntegration = hasPermissions(['authenticationMethodsUpdate']) && !isSandbox
+  const canManageIntegration = useCanManageSSOIntegrations()
 
   const onDeleteCallback = () => {
     navigate(AUTHENTICATION_ROUTE)

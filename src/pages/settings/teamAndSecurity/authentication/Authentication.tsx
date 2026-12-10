@@ -39,7 +39,6 @@ import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { usePermissions } from '~/hooks/usePermissions'
-import { useSandbox } from '~/hooks/useSandbox'
 import MicrosoftEntraId from '~/public/images/microsoft-entra-id.svg'
 import Okta from '~/public/images/okta.svg'
 import { MenuPopper } from '~/styles'
@@ -49,6 +48,7 @@ import { useAddOktaDialog } from './dialogs/AddOktaDialog'
 import { useDeleteEntraIdIntegrationDialog } from './dialogs/DeleteEntraIdIntegrationDialog'
 import { useDeleteOktaIntegrationDialog } from './dialogs/DeleteOktaIntegrationDialog'
 import { useUpdateLoginMethodDialog } from './dialogs/UpdateLoginMethodDialog'
+import { useCanManageSSOIntegrations } from './hooks/useCanManageSSOIntegrations'
 
 gql`
   query GetAuthIntegrations($limit: Int!) {
@@ -116,10 +116,7 @@ const Authentication = () => {
   const navigate = useNavigate()
   const { hasPermissions } = usePermissions()
   const canUpdateAuthenticationMethods = hasPermissions(['authenticationMethodsUpdate'])
-  const { isSandbox } = useSandbox()
-  // A sandbox sets its own login methods but has no Okta or Entra ID connection of its own: it
-  // accepts the SSO sign-ins of its production, which manages those connections.
-  const canManageSSOIntegrations = canUpdateAuthenticationMethods && !isSandbox
+  const canManageSSOIntegrations = useCanManageSSOIntegrations()
 
   const premiumWarningDialog = usePremiumWarningDialog()
   const { openAddOktaDialog } = useAddOktaDialog()
