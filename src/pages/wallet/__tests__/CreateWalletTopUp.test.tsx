@@ -2,10 +2,20 @@ import { MockedResponse } from '@apollo/client/testing'
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { ADDITIONAL_INTEGRATION_SETTINGS_SELECTOR_TEST_ID } from '~/components/additionalIntegrationSettings/AdditionalIntegrationSettingsSelector'
+import {
+  ADDITIONAL_INTEGRATION_SETTINGS_SELECTOR_TEST_ID,
+  AdditionalIntegrationSettingsSelector,
+} from '~/components/additionalIntegrationSettings/AdditionalIntegrationSettingsSelector'
+import { ConnectionCategory } from '~/components/customerConnections/types'
 import { INVOICING_SETTINGS_SELECTOR_TEST_ID } from '~/components/invoicingSettings/InvoicingSettingsSelector'
-import { CONNECTION_PAYMENT_SETTINGS_SELECTOR_TEST_ID } from '~/components/paymentSettings/connectionFirst/ConnectionPaymentSettingsSelector'
-import { PAYMENT_SETTINGS_SELECTOR_TEST_ID } from '~/components/paymentSettings/PaymentSettingsSelector'
+import {
+  CONNECTION_PAYMENT_SETTINGS_SELECTOR_TEST_ID,
+  ConnectionPaymentSettingsSelector,
+} from '~/components/paymentSettings/connectionFirst/ConnectionPaymentSettingsSelector'
+import {
+  PAYMENT_SETTINGS_SELECTOR_TEST_ID,
+  PaymentSettingsSelector,
+} from '~/components/paymentSettings/PaymentSettingsSelector'
 import { PURCHASE_ORDER_ADD_BUTTON_TEST_ID } from '~/components/purchaseOrder/PurchaseOrderButtons'
 import { PURCHASE_ORDER_FORM_BLOCK_INPUT_TEST_ID } from '~/components/purchaseOrder/PurchaseOrderFormBlock'
 import {
@@ -18,6 +28,7 @@ import {
 } from '~/components/wallets/utils/dataTestConstants'
 import { addToast } from '~/core/apolloClient'
 import {
+  ConnectionBehaviorEnum,
   CreateCustomerWalletTransactionDocument,
   CurrencyEnum,
   FeatureFlagEnum,
@@ -49,6 +60,66 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
     translate: (key: string) => key,
   }),
 }))
+
+type ConnectionPaymentSelectorProps = Parameters<typeof ConnectionPaymentSettingsSelector>[0]
+type IntegrationSelectorProps = Parameters<typeof AdditionalIntegrationSettingsSelector>[0]
+type LegacyPaymentSelectorProps = Parameters<typeof PaymentSettingsSelector>[0]
+
+const mockSelectorProps: {
+  connectionPayment?: ConnectionPaymentSelectorProps
+  integration?: IntegrationSelectorProps
+  legacyPayment?: LegacyPaymentSelectorProps
+} = {}
+
+jest.mock('~/components/paymentSettings/connectionFirst/ConnectionPaymentSettingsSelector', () => {
+  const actual = jest.requireActual(
+    '~/components/paymentSettings/connectionFirst/ConnectionPaymentSettingsSelector',
+  )
+
+  return {
+    ...actual,
+    ConnectionPaymentSettingsSelector: (props: ConnectionPaymentSelectorProps) => {
+      mockSelectorProps.connectionPayment = props
+
+      return jest
+        .requireActual('react')
+        .createElement(actual.ConnectionPaymentSettingsSelector, props)
+    },
+  }
+})
+
+jest.mock(
+  '~/components/additionalIntegrationSettings/AdditionalIntegrationSettingsSelector',
+  () => {
+    const actual = jest.requireActual(
+      '~/components/additionalIntegrationSettings/AdditionalIntegrationSettingsSelector',
+    )
+
+    return {
+      ...actual,
+      AdditionalIntegrationSettingsSelector: (props: IntegrationSelectorProps) => {
+        mockSelectorProps.integration = props
+
+        return jest
+          .requireActual('react')
+          .createElement(actual.AdditionalIntegrationSettingsSelector, props)
+      },
+    }
+  },
+)
+
+jest.mock('~/components/paymentSettings/PaymentSettingsSelector', () => {
+  const actual = jest.requireActual('~/components/paymentSettings/PaymentSettingsSelector')
+
+  return {
+    ...actual,
+    PaymentSettingsSelector: (props: LegacyPaymentSelectorProps) => {
+      mockSelectorProps.legacyPayment = props
+
+      return jest.requireActual('react').createElement(actual.PaymentSettingsSelector, props)
+    },
+  }
+})
 
 const mockHasFeatureFlag = jest.fn<boolean, [FeatureFlagEnum]>(() => false)
 
@@ -834,9 +905,82 @@ describe('CreateWalletTopUp', () => {
         ).toBeInTheDocument()
         expect(screen.queryByTestId(PAYMENT_SETTINGS_SELECTOR_TEST_ID)).not.toBeInTheDocument()
       })
+
+      it('THEN should send the connections picked in both drawers on submit', async () => {
+        const user = userEvent.setup()
+        let capturedVariables: Record<string, Record<string, unknown>> | undefined
+
+        render(<CreateWalletTopUp />, {
+          mocks: getDefaultMocks((vars) => {
+            capturedVariables = vars as Record<string, Record<string, unknown>>
+          }),
+        })
+
+        await waitFor(() => {
+          expect(getPaidCreditsInput()).toBeInTheDocument()
+        })
+
+        act(() => {
+          mockSelectorProps.connectionPayment?.onChange({
+            connection: { code: 'stripe_eu' },
+            paymentMethod: { paymentMethodId: 'pm_1' },
+          })
+          mockSelectorProps.integration?.onChange({
+            [ConnectionCategory.Accounting]: { behavior: ConnectionBehaviorEnum.Skip },
+            [ConnectionCategory.Crm]: undefined,
+            [ConnectionCategory.Tax]: { code: 'anrok_us' },
+          })
+        })
+
+        await user.type(getPaidCreditsInput(), '10')
+
+        await act(async () => {
+          await user.click(screen.getByTestId(SUBMIT_WALLET_DATA_TEST))
+        })
+
+        await waitFor(() => {
+          expect(capturedVariables?.input.connections).toEqual({
+            payment: { code: 'stripe_eu' },
+            accounting: { behavior: ConnectionBehaviorEnum.Skip },
+            tax: { code: 'anrok_us' },
+          })
+        })
+        expect(capturedVariables?.input.paymentMethod).toEqual({ paymentMethodId: 'pm_1' })
+        expect(capturedVariables?.input).not.toHaveProperty('paymentConnection')
+      })
     })
 
     describe('WHEN the multi_connection flag is OFF', () => {
+      it('THEN should send the payment method picked in the legacy drawer and no connections', async () => {
+        const user = userEvent.setup()
+        let capturedVariables: Record<string, Record<string, unknown>> | undefined
+
+        render(<CreateWalletTopUp />, {
+          mocks: getDefaultMocks((vars) => {
+            capturedVariables = vars as Record<string, Record<string, unknown>>
+          }),
+        })
+
+        await waitFor(() => {
+          expect(getPaidCreditsInput()).toBeInTheDocument()
+        })
+
+        act(() => {
+          mockSelectorProps.legacyPayment?.onChange({ paymentMethodId: 'pm_1' })
+        })
+
+        await user.type(getPaidCreditsInput(), '10')
+
+        await act(async () => {
+          await user.click(screen.getByTestId(SUBMIT_WALLET_DATA_TEST))
+        })
+
+        await waitFor(() => {
+          expect(capturedVariables?.input.paymentMethod).toEqual({ paymentMethodId: 'pm_1' })
+        })
+        expect(capturedVariables?.input).not.toHaveProperty('connections')
+      })
+
       it('THEN should not render the additional integration selector', async () => {
         render(<CreateWalletTopUp />, { mocks: mocksWithCustomer({}) })
 
