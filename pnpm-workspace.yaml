@@ -19,7 +19,7 @@ catalog:
   eslint: 9.39.5
   jest: 30.5.2
   jest-environment-jsdom: 30.5.2
-  lucide-react: 1.81.0
+  lucide-react: 1.87.0
   postcss: 8.5.33
   postcss-preset-env: 11.6.3
   prettier: 3.10.1
