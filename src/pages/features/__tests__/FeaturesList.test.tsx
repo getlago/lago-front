@@ -8,6 +8,8 @@ import { render } from '~/test-utils'
 
 import FeaturesList from '../FeaturesList'
 
+const FEATURE_ROW_ICON_TEST_ID = 'switch/medium'
+
 const mockMainHeaderConfigure = jest.fn()
 const mockTableProps = jest.fn()
 const mockHasPermissions = jest.fn()
@@ -371,6 +373,38 @@ describe('FeaturesList', () => {
 
       expect(columns.some((column) => column.key === 'privilegesCount')).toBe(true)
       expect(columns.some((column) => column.key === 'subscriptionsCount')).toBe(false)
+    })
+
+    it('THEN the list is inset in the page gutter and its rows have no feature icon', () => {
+      render(<FeaturesList />)
+
+      const tableProps = mockTableProps.mock.calls[0]?.[0]
+      const nameColumn = (tableProps?.columns as TableColumn<Record<string, unknown>>[]).find(
+        (column) => column.key === 'name',
+      )
+      const { queryByTestId } = render(
+        <>{nameColumn?.content({ id: 'feat-1', name: 'Invite', code: 'invite' })}</>,
+      )
+
+      expect(tableProps?.containerSize).toBe(4)
+      expect(queryByTestId(FEATURE_ROW_ICON_TEST_ID)).not.toBeInTheDocument()
+    })
+  })
+
+  describe('GIVEN the Entitlements V2 harness is off', () => {
+    it('THEN the list keeps its full-width layout and its rows keep the feature icon', () => {
+      render(<FeaturesList />)
+
+      const tableProps = mockTableProps.mock.calls[0]?.[0]
+      const nameColumn = (tableProps?.columns as TableColumn<Record<string, unknown>>[]).find(
+        (column) => column.key === 'name',
+      )
+      const { getByTestId } = render(
+        <>{nameColumn?.content({ id: 'feat-1', name: 'Invite', code: 'invite' })}</>,
+      )
+
+      expect(tableProps?.containerSize).toEqual({ default: 16, md: 48 })
+      expect(getByTestId(FEATURE_ROW_ICON_TEST_ID)).toBeInTheDocument()
     })
   })
 
