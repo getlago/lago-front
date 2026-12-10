@@ -78,38 +78,41 @@ describe('AmountInputFieldForTanstack', () => {
 
     describe('WHEN there are validation errors', () => {
       it('THEN should translate only the first error (firstOnly mode)', () => {
-        const errors = [{ message: 'error_amount_required' }, { message: 'error_amount_invalid' }]
+        const errors = [
+          { message: 'text_error_amount_required' },
+          { message: 'text_error_amount_invalid' },
+        ]
 
         mockedUseFieldContext.mockReturnValue(createMockField('', errors))
 
         render(<AmountInputField currency={CurrencyEnum.Usd} />)
 
-        expect(mockTranslate).toHaveBeenCalledWith('error_amount_required')
+        expect(mockTranslate).toHaveBeenCalledWith('text_error_amount_required')
       })
     })
 
     describe('WHEN silentError is true', () => {
       it('THEN should not display errors', () => {
-        const errors = [{ message: 'error_amount_required' }]
+        const errors = [{ message: 'text_error_amount_required' }]
 
         mockedUseFieldContext.mockReturnValue(createMockField('', errors))
 
         render(<AmountInputField currency={CurrencyEnum.Usd} silentError />)
 
         // Errors are still translated but not displayed due to silentError
-        expect(mockTranslate).toHaveBeenCalledWith('error_amount_required')
+        expect(mockTranslate).toHaveBeenCalledWith('text_error_amount_required')
       })
     })
 
     describe('WHEN displayErrorText is false', () => {
       it('THEN should show error indicator without text', () => {
-        const errors = [{ message: 'error_amount_required' }]
+        const errors = [{ message: 'text_error_amount_required' }]
 
         mockedUseFieldContext.mockReturnValue(createMockField('', errors))
 
         render(<AmountInputField currency={CurrencyEnum.Usd} displayErrorText={false} />)
 
-        expect(mockTranslate).toHaveBeenCalledWith('error_amount_required')
+        expect(mockTranslate).toHaveBeenCalledWith('text_error_amount_required')
       })
     })
   })
@@ -149,13 +152,13 @@ describe('AmountInputFieldForTanstack', () => {
   describe('GIVEN errors with empty messages', () => {
     describe('WHEN first error message is empty', () => {
       it('THEN should skip empty and translate the next non-empty error', () => {
-        const errors = [{ message: '' }, { message: 'error_2' }]
+        const errors = [{ message: '' }, { message: 'text_error_2' }]
 
         mockedUseFieldContext.mockReturnValue(createMockField('', errors))
 
         render(<AmountInputField currency={CurrencyEnum.Usd} />)
 
-        expect(mockTranslate).toHaveBeenCalledWith('error_2')
+        expect(mockTranslate).toHaveBeenCalledWith('text_error_2')
         expect(mockTranslate).not.toHaveBeenCalledWith('')
       })
     })
