@@ -227,6 +227,7 @@ export const CustomerInvoiceBalancesBreakdown = ({
       rowSize={72}
       columns={columns}
       isLoading={isLoading}
+      loadingRowCount={1}
       placeholder={{
         emptyState: {
           title: translate('text_1779787031619tx5g643tprj'),
