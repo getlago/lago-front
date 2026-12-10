@@ -33,8 +33,8 @@ type PrivilegeValueTypeGroupValues = {
 }
 
 type PrivilegeValueTypeGroupProps = {
-  disableValueType?: boolean
-  lockedSelectOptions?: Array<string>
+  disableValueType: boolean
+  lockedSelectOptions: Array<string>
 }
 
 const defaultValues: PrivilegeValueTypeGroupValues = {
@@ -50,7 +50,7 @@ const defaultProps: PrivilegeValueTypeGroupProps = {
 export const PrivilegeValueTypeGroup = withFieldGroup({
   defaultValues,
   props: defaultProps,
-  render: function Render({ group, disableValueType, lockedSelectOptions = [] }) {
+  render: function Render({ group, disableValueType, lockedSelectOptions }) {
     const componentId = useId()
     const { translate } = useInternationalization()
 
@@ -82,6 +82,14 @@ export const PrivilegeValueTypeGroup = withFieldGroup({
       return `${SEARCH_PRIVILEGE_SELECT_OPTIONS_INPUT_CLASSNAME}-${usableComponentId}`
     }, [componentId])
 
+    const openSelectOptionsInput = (): void => {
+      setShowSelectOptionsInput(true)
+
+      scrollToAndClickElement({
+        selector: `.${currentSearchClassName} .${MUI_INPUT_BASE_ROOT_CLASSNAME}`,
+      })
+    }
+
     const valueTypeOptions = PRIVILEGE_VALUE_TYPES.map((type) => ({
       label: translate(getPrivilegeValueTypeTranslationKey[type]),
       value: type,
@@ -95,18 +103,7 @@ export const PrivilegeValueTypeGroup = withFieldGroup({
             onChange: ({ value }) => {
               if (value !== PrivilegeValueTypeEnum.Select) return
 
-              setShowSelectOptionsInput(true)
-
-              setTimeout(() => {
-                const element = document.querySelector(
-                  `.${currentSearchClassName} .${MUI_INPUT_BASE_ROOT_CLASSNAME}`,
-                ) as HTMLElement
-
-                if (!element) return
-
-                element.scrollBy({ top: 300, behavior: 'smooth' })
-                element.click()
-              }, 0)
+              openSelectOptionsInput()
             },
           }}
         >
@@ -210,13 +207,7 @@ export const PrivilegeValueTypeGroup = withFieldGroup({
                 startIcon="plus"
                 variant="inline"
                 data-test={PRIVILEGE_ADD_OPTION_BUTTON_TEST_ID}
-                onClick={() => {
-                  setShowSelectOptionsInput(true)
-
-                  scrollToAndClickElement({
-                    selector: `.${currentSearchClassName} .${MUI_INPUT_BASE_ROOT_CLASSNAME}`,
-                  })
-                }}
+                onClick={openSelectOptionsInput}
               >
                 {translate('text_6661fc17337de3591e29e427')}
               </Button>

@@ -123,6 +123,7 @@ export const FeaturePrivilegeAccordion = withForm({
           </div>
 
           <PrivilegeValueTypeGroup
+            key={privilegeIndex}
             form={form}
             fields={{
               valueType: `privileges[${privilegeIndex}].valueType`,
