@@ -100,11 +100,13 @@ describe('FeatureOverviewSectionV2', () => {
     )
   })
 
-  it('GIVEN no update permission THEN hides Edit', async () => {
+  it('GIVEN no update permission THEN keeps the section title and hides Edit', async () => {
     mockHasPermissions.mockReturnValue(false)
     renderSection()
 
     await waitFor(() => expect(screen.getByText('Invite members')).toBeInTheDocument())
+    expect(screen.getByText('text_628cf761cbe6820138b8f2e4')).toBeInTheDocument()
+    expect(screen.getByText('text_1796409226840it07h9ph19h')).toBeInTheDocument()
     expect(screen.queryByTestId(FEATURE_OVERVIEW_V2_EDIT_TEST_ID)).not.toBeInTheDocument()
   })
 
