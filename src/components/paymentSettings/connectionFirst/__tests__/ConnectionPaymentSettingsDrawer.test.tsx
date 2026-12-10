@@ -7,7 +7,7 @@ import {
   CONNECTION_FIELDS_SPECIFIC_RADIO_TEST_ID,
 } from '~/components/connectionSelection/ConnectionBehaviorFields'
 import { ConnectionBehavior } from '~/components/connectionSelection/types'
-import { ViewTypeEnum } from '~/core/constants/billingObjectViewTypes'
+import { VIEW_TYPE_INHERIT_LABEL_KEYS, ViewTypeEnum } from '~/core/constants/billingObjectViewTypes'
 import { ConnectionBehaviorEnum, PaymentMethodTypeEnum } from '~/generated/graphql'
 import { CustomerPaymentConnection } from '~/hooks/customer/useCustomerPaymentConnections'
 import { render } from '~/test-utils'
@@ -335,10 +335,22 @@ describe('ConnectionPaymentSettingsSelector', () => {
   describe('GIVEN a stored choice', () => {
     describe('WHEN summarising it on the card', () => {
       it.each([
-        ['the customer default', undefined, ConnectionBehavior.INHERIT],
-        ['a specific connection', { code: 'stripe_eu' }, ConnectionBehavior.SPECIFIC],
-        ['the skip branch', { behavior: ConnectionBehaviorEnum.Skip }, ConnectionBehavior.SKIP],
-      ])('THEN should show the %s summary', (_, connection, behavior) => {
+        [
+          'the customer default',
+          undefined,
+          VIEW_TYPE_INHERIT_LABEL_KEYS[ViewTypeEnum.WalletTopUp].paymentSummary,
+        ],
+        [
+          'a specific connection',
+          { code: 'stripe_eu' },
+          CONNECTION_SUMMARY_KEY_BY_BEHAVIOR[ConnectionBehavior.SPECIFIC],
+        ],
+        [
+          'the skip branch',
+          { behavior: ConnectionBehaviorEnum.Skip },
+          CONNECTION_SUMMARY_KEY_BY_BEHAVIOR[ConnectionBehavior.SKIP],
+        ],
+      ])('THEN should show the %s summary', (_, connection, summaryKey) => {
         render(
           <ConnectionPaymentSettingsSelector
             viewType={ViewTypeEnum.WalletTopUp}
@@ -349,8 +361,24 @@ describe('ConnectionPaymentSettingsSelector', () => {
           />,
         )
 
-        expect(screen.getByText(CONNECTION_SUMMARY_KEY_BY_BEHAVIOR[behavior])).toBeInTheDocument()
+        expect(screen.getByText(summaryKey)).toBeInTheDocument()
       })
+
+      it.each([ViewTypeEnum.WalletTransactionTopUp, ViewTypeEnum.WalletRecurringTopUp])(
+        'THEN should name the wallet in the inherit summary and option of a %s',
+        async (viewType) => {
+          const { opened } = await openDrawerFromSelector({ viewType })
+
+          expect(
+            screen.getByText(VIEW_TYPE_INHERIT_LABEL_KEYS[viewType].paymentSummary),
+          ).toBeInTheDocument()
+
+          render(<>{opened.children}</>)
+          expect(
+            screen.getByText(VIEW_TYPE_INHERIT_LABEL_KEYS[viewType].paymentOption),
+          ).toBeInTheDocument()
+        },
+      )
     })
   })
 

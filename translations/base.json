@@ -5877,5 +5877,9 @@
   "text_1796409226840it07h9ph19h": "A feature defines granular access privileges and can be added to plans or contracts to unlock specific functionalities.",
   "text_17964092268402v6fcv5tt7r": "Feature <a data-text=\"{{featureName}}\" href=\"{{featureUrl}}\">-</a> successfully created",
   "text_179640945105641z8uv6s9li": "# privileges",
-  "text_1796824141407rsgadxrm532": "This feature could not be saved. Please check its settings and try again."
+  "text_1796824141407rsgadxrm532": "This feature could not be saved. Please check its settings and try again.",
+  "text_1796906554405t6m58ksv1so": "Use wallet or customer default payment connection",
+  "text_1796906554405juhrqix9ujq": "Wallet or customer default connection",
+  "text_1796906554405bgwnmdl7g9h": "Use wallet or customer default connection",
+  "text_17969065544056prwqurjc20": "Wallet or customer default connections"
 }

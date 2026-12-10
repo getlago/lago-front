@@ -13,6 +13,7 @@ import {
   IntegrationConnectionCategory,
 } from '~/components/customerConnections/types'
 import {
+  VIEW_TYPE_INHERIT_LABEL_KEYS,
   VIEW_TYPE_INTEGRATIONS_CAPTION_KEYS,
   ViewTypeEnum,
 } from '~/core/constants/billingObjectViewTypes'
@@ -163,6 +164,19 @@ describe('AdditionalIntegrationSettingsSelector', () => {
     },
   )
 
+  it.each([
+    ViewTypeEnum.Subscription,
+    ViewTypeEnum.WalletTransactionTopUp,
+    ViewTypeEnum.WalletRecurringTopUp,
+  ])('labels the inherit option of every category for %s', async (viewType) => {
+    const { opened } = await openDrawerFromSelector({ viewType })
+
+    render(<>{opened.children}</>)
+    expect(
+      screen.getAllByText(VIEW_TYPE_INHERIT_LABEL_KEYS[viewType].integrationOption),
+    ).toHaveLength(ADDITIONAL_INTEGRATION_CATEGORIES.length)
+  })
+
   beforeEach(() => {
     jest.clearAllMocks()
     mockConnectionsLoading.current = false
@@ -301,7 +315,7 @@ describe('AdditionalIntegrationSettingsSelector', () => {
           ADDITIONAL_INTEGRATION_SUMMARY_KEY_BY_BEHAVIOR[ConnectionBehavior.SKIP],
         )
         expect(card).not.toHaveTextContent(
-          ADDITIONAL_INTEGRATION_SUMMARY_KEY_BY_BEHAVIOR[ConnectionBehavior.INHERIT],
+          VIEW_TYPE_INHERIT_LABEL_KEYS[ViewTypeEnum.WalletTopUp].integrationSummary,
         )
       })
 
@@ -322,7 +336,7 @@ describe('AdditionalIntegrationSettingsSelector', () => {
         const card = screen.getByTestId(ADDITIONAL_INTEGRATION_SETTINGS_SELECTOR_TEST_ID)
 
         expect(card).toHaveTextContent(
-          ADDITIONAL_INTEGRATION_SUMMARY_KEY_BY_BEHAVIOR[ConnectionBehavior.INHERIT],
+          VIEW_TYPE_INHERIT_LABEL_KEYS[ViewTypeEnum.WalletTopUp].integrationSummary,
         )
         expect(card).not.toHaveTextContent(
           ADDITIONAL_INTEGRATION_SUMMARY_KEY_BY_BEHAVIOR[ConnectionBehavior.SPECIFIC],
@@ -331,6 +345,28 @@ describe('AdditionalIntegrationSettingsSelector', () => {
           ADDITIONAL_INTEGRATION_SUMMARY_KEY_BY_BEHAVIOR[ConnectionBehavior.SKIP],
         )
       })
+
+      it.each([ViewTypeEnum.WalletTransactionTopUp, ViewTypeEnum.WalletRecurringTopUp])(
+        'THEN should name the wallet in the untouched summary of a %s',
+        async (viewType) => {
+          render(
+            <AdditionalIntegrationSettingsSelector
+              viewType={viewType}
+              customerId="customer-1"
+              values={{
+                [ConnectionCategory.Accounting]: undefined,
+                [ConnectionCategory.Crm]: undefined,
+                [ConnectionCategory.Tax]: undefined,
+              }}
+              onChange={jest.fn()}
+            />,
+          )
+
+          expect(
+            screen.getByTestId(ADDITIONAL_INTEGRATION_SETTINGS_SELECTOR_TEST_ID),
+          ).toHaveTextContent(VIEW_TYPE_INHERIT_LABEL_KEYS[viewType].integrationSummary)
+        },
+      )
     })
   })
 

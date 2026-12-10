@@ -10,6 +10,7 @@ import { Alert } from '~/components/designSystem/Alert'
 import { Avatar } from '~/components/designSystem/Avatar'
 import { Chip } from '~/components/designSystem/Chip'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
+import { VIEW_TYPE_INHERIT_LABEL_KEYS, ViewTypeEnum } from '~/core/constants/billingObjectViewTypes'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useCustomerIntegrationConnections } from '~/hooks/customer/useCustomerIntegrationConnections'
 
@@ -60,6 +61,7 @@ const SKIP_SUBLABEL_KEYS: Record<IntegrationConnectionCategory, string> = {
 interface AdditionalIntegrationSettingsSectionProps {
   category: IntegrationConnectionCategory
   customerId: string
+  viewType: ViewTypeEnum
   value: SelectedConnection
   onChange: (value: SelectedConnection) => void
   error?: string
@@ -68,6 +70,7 @@ interface AdditionalIntegrationSettingsSectionProps {
 export const AdditionalIntegrationSettingsSection = ({
   category,
   customerId,
+  viewType,
   value,
   onChange,
   error,
@@ -142,7 +145,7 @@ export const AdditionalIntegrationSettingsSection = ({
           onChange={onChange}
           labels={{
             [ConnectionBehavior.INHERIT]: {
-              label: translate('text_1789484418605ewe86zu0g4c'),
+              label: translate(VIEW_TYPE_INHERIT_LABEL_KEYS[viewType].integrationOption),
             },
             [ConnectionBehavior.SPECIFIC]: {
               label: translate('text_1789374590509lq5ubwjbszf'),

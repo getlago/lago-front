@@ -8,7 +8,7 @@ import {
 import { Button } from '~/components/designSystem/Button'
 import { Selector } from '~/components/designSystem/Selector'
 import { SelectedPaymentMethod } from '~/components/paymentMethodSelection/types'
-import { ViewTypeEnum } from '~/core/constants/billingObjectViewTypes'
+import { VIEW_TYPE_INHERIT_LABEL_KEYS, ViewTypeEnum } from '~/core/constants/billingObjectViewTypes'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
 import { ConnectionPaymentSettingsValues } from './connectionPaymentSettingsSchema'
@@ -17,8 +17,10 @@ import { useConnectionPaymentSettingsDrawer } from './useConnectionPaymentSettin
 
 export const CONNECTION_PAYMENT_SETTINGS_SELECTOR_TEST_ID = 'connection-payment-settings-selector'
 
-export const CONNECTION_SUMMARY_KEY_BY_BEHAVIOR: Record<ConnectionBehavior, string> = {
-  [ConnectionBehavior.INHERIT]: 'text_1789374590510l3b1mod7l77',
+export const CONNECTION_SUMMARY_KEY_BY_BEHAVIOR: Record<
+  Exclude<ConnectionBehavior, ConnectionBehavior.INHERIT>,
+  string
+> = {
   [ConnectionBehavior.SPECIFIC]: 'text_17893745905100lz4yq92hs3',
   [ConnectionBehavior.SKIP]: 'text_1789374590510hii2b0bdqhl',
 }
@@ -63,14 +65,21 @@ export const ConnectionPaymentSettingsSelector = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoOpen])
 
+  const getConnectionSummaryKey = (): string => {
+    const behavior = deriveConnectionBehavior(seededConnection)
+
+    if (behavior === ConnectionBehavior.INHERIT) {
+      return VIEW_TYPE_INHERIT_LABEL_KEYS[viewType].paymentSummary
+    }
+
+    return CONNECTION_SUMMARY_KEY_BY_BEHAVIOR[behavior]
+  }
+
   return (
     <Selector
       icon="coin-dollar"
       title={translate('text_17828013737948943pe3k8nc')}
-      subtitle={[
-        translate(CONNECTION_SUMMARY_KEY_BY_BEHAVIOR[deriveConnectionBehavior(seededConnection)]),
-        paymentMethodSummary,
-      ]
+      subtitle={[translate(getConnectionSummaryKey()), paymentMethodSummary]
         .filter(Boolean)
         .join(' • ')}
       endContent={<Button icon="chevron-right-filled" variant="quaternary" tabIndex={-1} />}

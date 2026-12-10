@@ -13,6 +13,7 @@ import { Chip } from '~/components/designSystem/Chip'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
 import { SelectedPaymentMethod } from '~/components/paymentMethodSelection/types'
 import {
+  VIEW_TYPE_INHERIT_LABEL_KEYS,
   VIEW_TYPE_PAYMENT_CAPTION_KEYS,
   ViewTypeEnum,
 } from '~/core/constants/billingObjectViewTypes'
@@ -226,7 +227,7 @@ export const ConnectionPaymentSettingsDrawerContent = withForm({
             onChange={handleConnectionChange}
             labels={{
               [ConnectionBehavior.INHERIT]: {
-                label: translate('text_17893745905099pokuoi3cgy'),
+                label: translate(VIEW_TYPE_INHERIT_LABEL_KEYS[viewType].paymentOption),
               },
               [ConnectionBehavior.SPECIFIC]: {
                 label: translate('text_1789374590509lq5ubwjbszf'),

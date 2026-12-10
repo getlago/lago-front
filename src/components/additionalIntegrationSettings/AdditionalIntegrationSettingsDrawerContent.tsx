@@ -52,6 +52,7 @@ export const AdditionalIntegrationSettingsDrawerContent = withForm({
               key={category}
               category={category}
               customerId={customerId}
+              viewType={viewType}
               value={values[category]}
               onChange={(value) => form.setFieldValue(category, value)}
               error={errorKey ? translate(errorKey) : undefined}

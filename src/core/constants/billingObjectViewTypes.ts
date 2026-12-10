@@ -49,3 +49,35 @@ export const VIEW_TYPE_PAYMENT_CAPTION_KEYS: Record<ViewTypeEnum, string> = {
   [ViewTypeEnum.WalletTransactionTopUp]: 'text_1785164421080k7xsvr02s6q',
   [ViewTypeEnum.OneOffInvoice]: 'text_17851644210801zgw4bfuqv5',
 }
+
+type InheritLabelKeys = {
+  paymentOption: string
+  paymentSummary: string
+  integrationOption: string
+  integrationSummary: string
+}
+
+const CUSTOMER_DEFAULT_INHERIT_LABEL_KEYS: InheritLabelKeys = {
+  paymentOption: 'text_17893745905099pokuoi3cgy',
+  paymentSummary: 'text_1789374590510l3b1mod7l77',
+  integrationOption: 'text_1789484418605ewe86zu0g4c',
+  integrationSummary: 'text_17894845850934kgklcyl5dz',
+}
+
+// `ConnectionResolvable#fallback_record`: wallet transactions and recurring rules inherit
+// from their wallet first, then from the customer.
+const WALLET_OR_CUSTOMER_DEFAULT_INHERIT_LABEL_KEYS: InheritLabelKeys = {
+  paymentOption: 'text_1796906554405t6m58ksv1so',
+  paymentSummary: 'text_1796906554405juhrqix9ujq',
+  integrationOption: 'text_1796906554405bgwnmdl7g9h',
+  integrationSummary: 'text_17969065544056prwqurjc20',
+}
+
+export const VIEW_TYPE_INHERIT_LABEL_KEYS: Record<ViewTypeEnum, InheritLabelKeys> = {
+  [ViewTypeEnum.Contract]: CUSTOMER_DEFAULT_INHERIT_LABEL_KEYS,
+  [ViewTypeEnum.Subscription]: CUSTOMER_DEFAULT_INHERIT_LABEL_KEYS,
+  [ViewTypeEnum.WalletTopUp]: CUSTOMER_DEFAULT_INHERIT_LABEL_KEYS,
+  [ViewTypeEnum.WalletRecurringTopUp]: WALLET_OR_CUSTOMER_DEFAULT_INHERIT_LABEL_KEYS,
+  [ViewTypeEnum.WalletTransactionTopUp]: WALLET_OR_CUSTOMER_DEFAULT_INHERIT_LABEL_KEYS,
+  [ViewTypeEnum.OneOffInvoice]: CUSTOMER_DEFAULT_INHERIT_LABEL_KEYS,
+}

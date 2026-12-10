@@ -2,7 +2,9 @@ import { MockedResponse } from '@apollo/client/testing'
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
+import { ADDITIONAL_INTEGRATION_SETTINGS_SELECTOR_TEST_ID } from '~/components/additionalIntegrationSettings/AdditionalIntegrationSettingsSelector'
 import { INVOICING_SETTINGS_SELECTOR_TEST_ID } from '~/components/invoicingSettings/InvoicingSettingsSelector'
+import { CONNECTION_PAYMENT_SETTINGS_SELECTOR_TEST_ID } from '~/components/paymentSettings/connectionFirst/ConnectionPaymentSettingsSelector'
 import { PAYMENT_SETTINGS_SELECTOR_TEST_ID } from '~/components/paymentSettings/PaymentSettingsSelector'
 import { PURCHASE_ORDER_ADD_BUTTON_TEST_ID } from '~/components/purchaseOrder/PurchaseOrderButtons'
 import { PURCHASE_ORDER_FORM_BLOCK_INPUT_TEST_ID } from '~/components/purchaseOrder/PurchaseOrderFormBlock'
@@ -18,6 +20,7 @@ import { addToast } from '~/core/apolloClient'
 import {
   CreateCustomerWalletTransactionDocument,
   CurrencyEnum,
+  FeatureFlagEnum,
   GetCustomerInfosForWalletFormDocument,
   GetInvoiceStatusDocument,
   GetWalletForTopUpDocument,
@@ -47,13 +50,15 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
   }),
 }))
 
+const mockHasFeatureFlag = jest.fn<boolean, [FeatureFlagEnum]>(() => false)
+
 jest.mock('~/hooks/useOrganizationInfos', () => ({
   useOrganizationInfos: () => ({
     organization: {
       id: 'org-1',
       defaultCurrency: 'USD',
     },
-    hasFeatureFlag: jest.fn(() => false),
+    hasFeatureFlag: (flag: FeatureFlagEnum) => mockHasFeatureFlag(flag),
   }),
 }))
 
@@ -804,6 +809,44 @@ describe('CreateWalletTopUp', () => {
 
         expect(screen.getByTestId(PAYMENT_SETTINGS_SELECTOR_TEST_ID)).toBeInTheDocument()
         expect(screen.queryByTestId(INVOICING_SETTINGS_SELECTOR_TEST_ID)).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the multi_connection flag is ON', () => {
+      beforeEach(() => {
+        mockHasFeatureFlag.mockImplementation((flag) => flag === FeatureFlagEnum.MultiConnection)
+      })
+
+      afterEach(() => {
+        mockHasFeatureFlag.mockImplementation(() => false)
+      })
+
+      it('THEN should swap to the connection selectors', async () => {
+        render(<CreateWalletTopUp />, { mocks: mocksWithCustomer({}) })
+
+        await waitFor(() => {
+          expect(screen.getByTestId(CREATE_WALLET_TOP_UP_FORM_TEST_ID)).toBeInTheDocument()
+        })
+
+        expect(screen.getByTestId(CONNECTION_PAYMENT_SETTINGS_SELECTOR_TEST_ID)).toBeInTheDocument()
+        expect(
+          screen.getByTestId(ADDITIONAL_INTEGRATION_SETTINGS_SELECTOR_TEST_ID),
+        ).toBeInTheDocument()
+        expect(screen.queryByTestId(PAYMENT_SETTINGS_SELECTOR_TEST_ID)).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the multi_connection flag is OFF', () => {
+      it('THEN should not render the additional integration selector', async () => {
+        render(<CreateWalletTopUp />, { mocks: mocksWithCustomer({}) })
+
+        await waitFor(() => {
+          expect(screen.getByTestId(CREATE_WALLET_TOP_UP_FORM_TEST_ID)).toBeInTheDocument()
+        })
+
+        expect(
+          screen.queryByTestId(ADDITIONAL_INTEGRATION_SETTINGS_SELECTOR_TEST_ID),
+        ).not.toBeInTheDocument()
       })
     })
   })

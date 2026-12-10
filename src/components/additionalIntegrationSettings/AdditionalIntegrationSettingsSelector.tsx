@@ -7,7 +7,7 @@ import {
 import { CONNECTION_CATEGORY_SHORT_LABEL_KEYS } from '~/components/customerConnections/types'
 import { Button } from '~/components/designSystem/Button'
 import { Selector } from '~/components/designSystem/Selector'
-import { ViewTypeEnum } from '~/core/constants/billingObjectViewTypes'
+import { VIEW_TYPE_INHERIT_LABEL_KEYS, ViewTypeEnum } from '~/core/constants/billingObjectViewTypes'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
 import {
@@ -19,8 +19,10 @@ import { useAdditionalIntegrationSettingsDrawer } from './useAdditionalIntegrati
 export const ADDITIONAL_INTEGRATION_SETTINGS_SELECTOR_TEST_ID =
   'additional-integration-settings-selector'
 
-export const ADDITIONAL_INTEGRATION_SUMMARY_KEY_BY_BEHAVIOR: Record<ConnectionBehavior, string> = {
-  [ConnectionBehavior.INHERIT]: 'text_17894845850934kgklcyl5dz',
+export const ADDITIONAL_INTEGRATION_SUMMARY_KEY_BY_BEHAVIOR: Record<
+  Exclude<ConnectionBehavior, ConnectionBehavior.INHERIT>,
+  string
+> = {
   [ConnectionBehavior.SPECIFIC]: 'text_17893745905100lz4yq92hs3',
   [ConnectionBehavior.SKIP]: 'text_1789472252793x3dxbqu3x10',
 }
@@ -72,7 +74,7 @@ export const AdditionalIntegrationSettingsSelector = ({
     }, [])
 
     if (!segments.length) {
-      return translate(ADDITIONAL_INTEGRATION_SUMMARY_KEY_BY_BEHAVIOR[ConnectionBehavior.INHERIT])
+      return translate(VIEW_TYPE_INHERIT_LABEL_KEYS[viewType].integrationSummary)
     }
 
     return segments.join(' • ')
