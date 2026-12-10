@@ -10,6 +10,7 @@ import {
 } from '~/components/designSystem/Table/TableWithGroups'
 import { Typography } from '~/components/designSystem/Typography'
 import { TextInput } from '~/components/form'
+import { translateFieldError } from '~/core/translations/translationKey'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
 import { FieldGroupApi, GroupedCheckboxListComponentProps } from './types'
@@ -229,7 +230,7 @@ function GroupedCheckboxList<TValues extends Record<string, boolean>>({
         <Alert type="danger" data-scroll-target={errorScrollTarget}>
           {errors.map((error) => (
             <Typography key={error} variant="body" color="grey700">
-              {translate(error)}
+              {translateFieldError(translate, error)}
             </Typography>
           ))}
         </Alert>

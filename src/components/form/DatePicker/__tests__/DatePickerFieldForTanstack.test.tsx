@@ -92,51 +92,54 @@ describe('DatePickerFieldForTanstack', () => {
 
     describe('WHEN there are validation errors', () => {
       it('THEN should translate error messages', () => {
-        const errors = [{ message: 'error_date_required' }, { message: 'error_date_invalid' }]
+        const errors = [
+          { message: 'text_error_date_required' },
+          { message: 'text_error_date_invalid' },
+        ]
 
         mockedUseFieldContext.mockReturnValue(createMockField('', errors))
 
         render(<DatePickerField />)
 
-        expect(mockTranslate).toHaveBeenCalledWith('error_date_required')
-        expect(mockTranslate).toHaveBeenCalledWith('error_date_invalid')
+        expect(mockTranslate).toHaveBeenCalledWith('text_error_date_required')
+        expect(mockTranslate).toHaveBeenCalledWith('text_error_date_invalid')
       })
 
       it('THEN should translate all provided error messages', () => {
-        const errors = [{ message: 'error_1' }, { message: 'error_2' }]
+        const errors = [{ message: 'text_error_1' }, { message: 'text_error_2' }]
 
         mockedUseFieldContext.mockReturnValue(createMockField('', errors))
 
         render(<DatePickerField />)
 
         // Both errors should be translated (along with any other translate calls from child components)
-        expect(mockTranslate).toHaveBeenCalledWith('error_1')
-        expect(mockTranslate).toHaveBeenCalledWith('error_2')
+        expect(mockTranslate).toHaveBeenCalledWith('text_error_1')
+        expect(mockTranslate).toHaveBeenCalledWith('text_error_2')
       })
     })
 
     describe('WHEN silentError is true', () => {
       it('THEN should not display errors', () => {
-        const errors = [{ message: 'error_date_required' }]
+        const errors = [{ message: 'text_error_date_required' }]
 
         mockedUseFieldContext.mockReturnValue(createMockField('', errors))
 
         render(<DatePickerField silentError />)
 
         // Errors are still translated but silentError prevents display
-        expect(mockTranslate).toHaveBeenCalledWith('error_date_required')
+        expect(mockTranslate).toHaveBeenCalledWith('text_error_date_required')
       })
     })
 
     describe('WHEN displayErrorText is false', () => {
       it('THEN should show error indicator without text', () => {
-        const errors = [{ message: 'error_date_required' }]
+        const errors = [{ message: 'text_error_date_required' }]
 
         mockedUseFieldContext.mockReturnValue(createMockField('', errors))
 
         render(<DatePickerField displayErrorText={false} />)
 
-        expect(mockTranslate).toHaveBeenCalledWith('error_date_required')
+        expect(mockTranslate).toHaveBeenCalledWith('text_error_date_required')
       })
     })
   })
@@ -176,14 +179,14 @@ describe('DatePickerFieldForTanstack', () => {
   describe('GIVEN errors with empty messages', () => {
     describe('WHEN some error messages are empty', () => {
       it('THEN should filter out empty messages', () => {
-        const errors = [{ message: 'error_1' }, { message: '' }, { message: 'error_2' }]
+        const errors = [{ message: 'text_error_1' }, { message: '' }, { message: 'text_error_2' }]
 
         mockedUseFieldContext.mockReturnValue(createMockField('', errors))
 
         render(<DatePickerField />)
 
-        expect(mockTranslate).toHaveBeenCalledWith('error_1')
-        expect(mockTranslate).toHaveBeenCalledWith('error_2')
+        expect(mockTranslate).toHaveBeenCalledWith('text_error_1')
+        expect(mockTranslate).toHaveBeenCalledWith('text_error_2')
         expect(mockTranslate).not.toHaveBeenCalledWith('')
       })
     })
@@ -224,7 +227,7 @@ describe('DatePickerFieldForTanstack', () => {
   describe('errorOverride', () => {
     it('replaces the field errors with the override string', () => {
       ;(useFieldContext as jest.Mock).mockReturnValue(
-        createMockField('', [{ message: 'wrongFormat' }]),
+        createMockField('', [{ message: 'text_wrongFormat' }]),
       )
 
       const { getByText } = render(<DatePickerField errorOverride="Custom date error" />)
@@ -234,22 +237,22 @@ describe('DatePickerFieldForTanstack', () => {
 
     it('suppresses the field errors entirely when false', () => {
       ;(useFieldContext as jest.Mock).mockReturnValue(
-        createMockField('', [{ message: 'wrongFormat' }]),
+        createMockField('', [{ message: 'text_wrongFormat' }]),
       )
 
       const { queryByText } = render(<DatePickerField errorOverride={false} />)
 
-      expect(queryByText('translated_wrongFormat')).not.toBeInTheDocument()
+      expect(queryByText('translated_text_wrongFormat')).not.toBeInTheDocument()
     })
 
     it('falls back to the translated field errors when omitted', () => {
       ;(useFieldContext as jest.Mock).mockReturnValue(
-        createMockField('', [{ message: 'wrongFormat' }]),
+        createMockField('', [{ message: 'text_wrongFormat' }]),
       )
 
       render(<DatePickerField />)
 
-      expect(mockTranslate).toHaveBeenCalledWith('wrongFormat')
+      expect(mockTranslate).toHaveBeenCalledWith('text_wrongFormat')
     })
   })
 })
