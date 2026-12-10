@@ -1,5 +1,5 @@
 import NiceModal from '@ebay/nice-modal-react'
-import { act, cleanup, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render as rtlRender, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ReactNode, useEffect } from 'react'
 
@@ -9,14 +9,17 @@ import {
   CENTRALIZED_DIALOG_NAME,
   CENTRALIZED_DIALOG_TEST_ID,
 } from '~/components/dialogs/const'
-import { addToast, initializeTranslations } from '~/core/apolloClient'
+import { addToast, initializeTranslations, isSilencedGQLError } from '~/core/apolloClient'
 import {
   AuthenticationMethodsEnum,
   UpdateOrganizationAuthenticationMethodsDocument,
 } from '~/generated/graphql'
-import { render, TestMocksType } from '~/test-utils'
+import { AllTheProviders, render, TestMocksType } from '~/test-utils'
 
-import { useUpdateLoginMethodDialog } from '../UpdateLoginMethodDialog'
+import {
+  NOT_SERVED_BY_PRODUCTION_ERROR_CONTEXT,
+  useUpdateLoginMethodDialog,
+} from '../UpdateLoginMethodDialog'
 
 jest.mock('~/core/apolloClient', () => ({
   ...jest.requireActual('~/core/apolloClient'),
@@ -262,6 +265,78 @@ describe('UpdateLoginMethodDialog', () => {
       })
 
       expect(mockRefetch).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('GIVEN a sandbox whose production does not serve the login method', () => {
+    const notServedExtensions = {
+      code: 'unprocessable_entity',
+      details: { authenticationMethods: ['not_served_by_production'] },
+    }
+
+    const notServedMocks: TestMocksType = [
+      {
+        request: {
+          query: UpdateOrganizationAuthenticationMethodsDocument,
+          variables: {
+            input: {
+              authenticationMethods: [
+                AuthenticationMethodsEnum.EmailPassword,
+                AuthenticationMethodsEnum.Okta,
+              ],
+            },
+          },
+        },
+        result: {
+          errors: [{ message: 'Unprocessable Entity', extensions: notServedExtensions }],
+        },
+      },
+    ]
+
+    describe('WHEN the admin turns the login method on', () => {
+      it('THEN should explain that production must turn it on first', async () => {
+        const user = userEvent.setup()
+
+        // The app's client returns mutation errors instead of throwing them (errorPolicy all).
+        await act(() =>
+          rtlRender(
+            <NiceModalWrapper>
+              <TestComponent method={AuthenticationMethodsEnum.Okta} type="enable" />
+            </NiceModalWrapper>,
+            {
+              wrapper: (props) => (
+                <AllTheProviders
+                  {...props}
+                  mocks={notServedMocks}
+                  defaultOptions={{ mutate: { errorPolicy: 'all' } }}
+                />
+              ),
+            },
+          ),
+        )
+
+        await user.click(await screen.findByTestId(CENTRALIZED_DIALOG_CONFIRM_BUTTON_TEST_ID))
+
+        await waitFor(() => {
+          expect(mockAddToast).toHaveBeenCalledWith({
+            severity: 'danger',
+            translateKey: 'text_1796919313999ojbtv34mv46',
+          })
+        })
+
+        expect(mockAddToast).toHaveBeenCalledTimes(1)
+        expect(mockRefetch).not.toHaveBeenCalled()
+      })
+
+      it('THEN should keep the global error link silent on that refusal', () => {
+        expect(
+          isSilencedGQLError({
+            extensions: notServedExtensions,
+            silentErrorCodes: [],
+            ...NOT_SERVED_BY_PRODUCTION_ERROR_CONTEXT,
+          }),
+        ).toBe(true)
+      })
     })
   })
 })
