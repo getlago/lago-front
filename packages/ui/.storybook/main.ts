@@ -8,6 +8,7 @@ const brandDir = fileURLToPath(
 const config: StorybookConfig = {
   framework: '@storybook/react-vite',
   stories: ['../src/**/*.stories.@(ts|tsx)', '../../../src/stories/v2/**/*.stories.tsx'],
+  storySorts: [{ order: ['Foundations', 'Components', '*'] }],
   viteFinal: async (viteConfig) => {
     viteConfig.resolve = {
       ...viteConfig.resolve,
