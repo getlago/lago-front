@@ -88,7 +88,11 @@ describe('SubscriptionAdditionalIntegrationSection', () => {
       tax: { behavior: ConnectionBehaviorEnum.Skip },
     })
     expect(mockDrawer).toHaveBeenCalledWith(
-      expect.objectContaining({ customerId: 'customer', onSave: mockSave }),
+      expect.objectContaining({
+        customerId: 'customer',
+        parentConnections: null,
+        onSave: mockSave,
+      }),
     )
   })
 
