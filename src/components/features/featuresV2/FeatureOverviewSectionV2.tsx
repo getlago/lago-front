@@ -56,7 +56,7 @@ export const FeatureOverviewSectionV2 = (): JSX.Element => {
         action={
           hasPermissions(['featuresUpdate'])
             ? {
-                title: translate('text_1756217474408noiuzsd087w'),
+                title: translate('text_63e51ef4985f0ebd75c212fc'),
                 dataTest: FEATURE_OVERVIEW_V2_EDIT_TEST_ID,
                 onClick: () => feature && openEditFeatureDrawer({ feature }),
               }
