@@ -6,7 +6,8 @@ import {
   CONNECTION_FIELDS_SKIP_RADIO_TEST_ID,
   CONNECTION_FIELDS_SPECIFIC_RADIO_TEST_ID,
 } from '~/components/connectionSelection/ConnectionBehaviorFields'
-import { ConnectionBehavior } from '~/components/connectionSelection/types'
+import { ConnectionBehavior, ParentConnections } from '~/components/connectionSelection/types'
+import { ConnectionCategory } from '~/components/customerConnections/types'
 import { VIEW_TYPE_INHERIT_LABEL_KEYS, ViewTypeEnum } from '~/core/constants/billingObjectViewTypes'
 import { ConnectionBehaviorEnum, PaymentMethodTypeEnum } from '~/generated/graphql'
 import { CustomerPaymentConnection } from '~/hooks/customer/useCustomerPaymentConnections'
@@ -35,6 +36,23 @@ const STRIPE_CONNECTION: CustomerPaymentConnection = {
   provider: null,
   isDefault: true,
 }
+
+const STRIPE_US_CONNECTION: CustomerPaymentConnection = {
+  id: 'conn-2',
+  code: 'stripe_us',
+  name: 'Stripe US',
+  provider: null,
+  isDefault: false,
+}
+
+const buildParentConnections = (
+  payment: ParentConnections[ConnectionCategory.Payment],
+): ParentConnections => ({
+  [ConnectionCategory.Payment]: payment,
+  [ConnectionCategory.Accounting]: undefined,
+  [ConnectionCategory.Crm]: undefined,
+  [ConnectionCategory.Tax]: undefined,
+})
 
 const mockConnections = { current: [STRIPE_CONNECTION] as CustomerPaymentConnection[] }
 const mockIsDefaultManual = { current: false }
@@ -105,6 +123,7 @@ const openDrawerFromSelector = async (
     <ConnectionPaymentSettingsSelector
       viewType={ViewTypeEnum.WalletTopUp}
       customerId="customer-1"
+      parentConnections={null}
       connection={undefined}
       paymentMethod={undefined}
       onChange={onChange}
@@ -145,6 +164,7 @@ describe('ConnectionPaymentSettingsSelector', () => {
           <ConnectionPaymentSettingsSelector
             viewType={ViewTypeEnum.WalletTopUp}
             customerId="customer-1"
+            parentConnections={null}
             connection={{ code: 'stripe-connection' }}
             paymentMethod={undefined}
             onChange={jest.fn()}
@@ -158,6 +178,7 @@ describe('ConnectionPaymentSettingsSelector', () => {
           <ConnectionPaymentSettingsSelector
             viewType={ViewTypeEnum.WalletTopUp}
             customerId="customer-1"
+            parentConnections={null}
             connection={{ code: 'stripe-connection' }}
             paymentMethod={undefined}
             onChange={jest.fn()}
@@ -175,6 +196,7 @@ describe('ConnectionPaymentSettingsSelector', () => {
           <ConnectionPaymentSettingsSelector
             viewType={ViewTypeEnum.WalletTopUp}
             customerId="customer-1"
+            parentConnections={null}
             connection={undefined}
             paymentMethod={undefined}
             onChange={jest.fn()}
@@ -193,6 +215,7 @@ describe('ConnectionPaymentSettingsSelector', () => {
           <ConnectionPaymentSettingsSelector
             viewType={ViewTypeEnum.WalletTopUp}
             customerId="customer-1"
+            parentConnections={null}
             connection={undefined}
             paymentMethod={undefined}
             onChange={jest.fn()}
@@ -355,6 +378,7 @@ describe('ConnectionPaymentSettingsSelector', () => {
           <ConnectionPaymentSettingsSelector
             viewType={ViewTypeEnum.WalletTopUp}
             customerId="customer-1"
+            parentConnections={null}
             connection={connection}
             paymentMethod={undefined}
             onChange={jest.fn()}
@@ -394,6 +418,7 @@ describe('ConnectionPaymentSettingsSelector', () => {
           <ConnectionPaymentSettingsSelector
             viewType={ViewTypeEnum.WalletTopUp}
             customerId="customer-1"
+            parentConnections={null}
             connection={undefined}
             paymentMethod={MANUAL_PAYMENT_METHOD}
             onChange={jest.fn()}
@@ -467,6 +492,101 @@ describe('ConnectionPaymentSettingsSelector', () => {
         render(<>{opened.children}</>)
 
         expect(screen.queryByTestId('payment-method-fields')).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN an object that inherits from a parent before the customer', () => {
+    beforeEach(() => {
+      mockConnections.current = [STRIPE_CONNECTION, STRIPE_US_CONNECTION]
+    })
+
+    describe('WHEN the parent routes payments to a specific connection', () => {
+      const parentConnections = buildParentConnections({ code: STRIPE_US_CONNECTION.code })
+
+      it("THEN should name the parent's connection on the inherit option, not the customer default", async () => {
+        const { opened } = await openDrawerFromSelector({ parentConnections })
+
+        render(<>{opened.children}</>)
+
+        expect(screen.getByTestId(CONNECTION_DEFAULT_CHIP_TEST_ID)).toHaveTextContent(
+          STRIPE_US_CONNECTION.code,
+        )
+        expect(screen.getByTestId(CONNECTION_DEFAULT_CHIP_TEST_ID)).not.toHaveTextContent(
+          STRIPE_CONNECTION.code,
+        )
+      })
+
+      it("THEN should list the payment methods of the parent's connection", async () => {
+        const { opened } = await openDrawerFromSelector({ parentConnections })
+
+        render(<>{opened.children}</>)
+
+        expect(mockMethodsArgs.current).toEqual({
+          customerId: 'customer-1',
+          connectionId: STRIPE_US_CONNECTION.id,
+        })
+        expect(screen.getByTestId(PAYMENT_METHOD_FIELDS_TEST_ID)).toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the parent skips payments', () => {
+      const parentConnections = buildParentConnections({ behavior: ConnectionBehaviorEnum.Skip })
+
+      it('THEN should show manual payments on the inherit option', async () => {
+        const { opened } = await openDrawerFromSelector({ parentConnections })
+
+        render(<>{opened.children}</>)
+
+        expect(screen.getByTestId(CONNECTION_MANUAL_DEFAULT_CHIP_TEST_ID)).toBeInTheDocument()
+        expect(screen.queryByTestId(CONNECTION_DEFAULT_CHIP_TEST_ID)).not.toBeInTheDocument()
+      })
+
+      it('THEN should not offer the payment method sub-choice', async () => {
+        const { opened } = await openDrawerFromSelector({ parentConnections })
+
+        render(<>{opened.children}</>)
+
+        expect(screen.queryByTestId(PAYMENT_METHOD_FIELDS_TEST_ID)).not.toBeInTheDocument()
+        expect(mockMethodsArgs.current).toEqual({
+          customerId: 'customer-1',
+          connectionId: undefined,
+        })
+      })
+    })
+
+    describe('WHEN the parent inherits too', () => {
+      it('THEN should fall back to the customer default', async () => {
+        const { opened } = await openDrawerFromSelector({
+          parentConnections: buildParentConnections(undefined),
+        })
+
+        render(<>{opened.children}</>)
+
+        expect(screen.getByTestId(CONNECTION_DEFAULT_CHIP_TEST_ID)).toHaveTextContent(
+          STRIPE_CONNECTION.code,
+        )
+        expect(mockMethodsArgs.current).toEqual({
+          customerId: 'customer-1',
+          connectionId: STRIPE_CONNECTION.id,
+        })
+      })
+    })
+
+    describe('WHEN the customer default is manual but the parent picked a connection', () => {
+      it("THEN should name the parent's connection instead of manual payments", async () => {
+        mockIsDefaultManual.current = true
+
+        const { opened } = await openDrawerFromSelector({
+          parentConnections: buildParentConnections({ code: STRIPE_US_CONNECTION.code }),
+        })
+
+        render(<>{opened.children}</>)
+
+        expect(screen.getByTestId(CONNECTION_DEFAULT_CHIP_TEST_ID)).toHaveTextContent(
+          STRIPE_US_CONNECTION.code,
+        )
+        expect(screen.queryByTestId(CONNECTION_MANUAL_DEFAULT_CHIP_TEST_ID)).not.toBeInTheDocument()
       })
     })
   })

@@ -29,6 +29,8 @@ import {
 import { addToast } from '~/core/apolloClient'
 import {
   ConnectionBehaviorEnum,
+  ConnectionCategoryEnum,
+  ConnectionResolvedBehaviorEnum,
   CreateCustomerWalletTransactionDocument,
   CurrencyEnum,
   FeatureFlagEnum,
@@ -158,6 +160,7 @@ jest.mock('~/hooks/usePermissionsInvoiceActions', () => ({
 // Mock data
 const mockWalletData = {
   wallet: {
+    __typename: 'Wallet',
     id: 'wallet-1',
     name: 'Test Wallet',
     currency: CurrencyEnum.Usd,
@@ -166,6 +169,18 @@ const mockWalletData = {
     paidTopUpMinAmountCents: null,
     paidTopUpMaxAmountCents: null,
     priority: 50,
+    connections: [
+      {
+        category: ConnectionCategoryEnum.Payment,
+        behavior: ConnectionResolvedBehaviorEnum.Specific,
+        code: 'stripe_us',
+      },
+      {
+        category: ConnectionCategoryEnum.Accounting,
+        behavior: ConnectionResolvedBehaviorEnum.Skip,
+        code: null,
+      },
+    ],
   },
 }
 
@@ -904,6 +919,26 @@ describe('CreateWalletTopUp', () => {
           screen.getByTestId(ADDITIONAL_INTEGRATION_SETTINGS_SELECTOR_TEST_ID),
         ).toBeInTheDocument()
         expect(screen.queryByTestId(PAYMENT_SETTINGS_SELECTOR_TEST_ID)).not.toBeInTheDocument()
+      })
+
+      it("THEN should resolve both selectors' inherit option through the wallet's own connections", async () => {
+        render(<CreateWalletTopUp />, { mocks: mocksWithCustomer({}) })
+
+        await waitFor(() => {
+          expect(screen.getByTestId(CREATE_WALLET_TOP_UP_FORM_TEST_ID)).toBeInTheDocument()
+        })
+
+        const expectedParentConnections = {
+          [ConnectionCategory.Payment]: { code: 'stripe_us' },
+          [ConnectionCategory.Accounting]: { behavior: ConnectionBehaviorEnum.Skip },
+          [ConnectionCategory.Crm]: undefined,
+          [ConnectionCategory.Tax]: undefined,
+        }
+
+        expect(mockSelectorProps.connectionPayment?.parentConnections).toEqual(
+          expectedParentConnections,
+        )
+        expect(mockSelectorProps.integration?.parentConnections).toEqual(expectedParentConnections)
       })
 
       it('THEN should send the connections picked in both drawers on submit', async () => {

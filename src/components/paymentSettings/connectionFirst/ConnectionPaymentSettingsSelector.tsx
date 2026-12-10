@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import {
   ConnectionBehavior,
   deriveConnectionBehavior,
+  ParentConnections,
   SelectedConnection,
 } from '~/components/connectionSelection/types'
 import { Button } from '~/components/designSystem/Button'
@@ -28,6 +29,7 @@ export const CONNECTION_SUMMARY_KEY_BY_BEHAVIOR: Record<
 interface ConnectionPaymentSettingsSelectorProps {
   viewType: ViewTypeEnum
   customerId: string
+  parentConnections: ParentConnections | null
   connection: SelectedConnection
   paymentMethod: SelectedPaymentMethod
   paymentMethodSummary?: string
@@ -39,6 +41,7 @@ interface ConnectionPaymentSettingsSelectorProps {
 export const ConnectionPaymentSettingsSelector = ({
   viewType,
   customerId,
+  parentConnections,
   connection,
   paymentMethod,
   paymentMethodSummary,
@@ -50,6 +53,7 @@ export const ConnectionPaymentSettingsSelector = ({
   const { openDrawer } = useConnectionPaymentSettingsDrawer({
     viewType,
     customerId,
+    parentConnections,
     onSave: onChange,
   })
 

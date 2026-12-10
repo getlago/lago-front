@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { generatePath, useParams } from 'react-router'
 
 import { AdditionalIntegrationSettingsSelector } from '~/components/additionalIntegrationSettings/AdditionalIntegrationSettingsSelector'
+import { toParentConnections } from '~/components/connectionSelection/fromConnectionRouting'
 import { ConnectionCategory } from '~/components/customerConnections/types'
 import { Accordion } from '~/components/designSystem/Accordion'
 import { Alert } from '~/components/designSystem/Alert'
@@ -99,6 +100,11 @@ gql`
     paidTopUpMinAmountCents
     paidTopUpMaxAmountCents
     priority
+    connections {
+      category
+      behavior
+      code
+    }
   }
 
   ${WalletDetailsFragmentDoc}
@@ -329,6 +335,8 @@ const CreateWalletTopUp = () => {
     translate,
   })
 
+  const walletParentConnections = toParentConnections(wallet?.connections)
+
   const renderPaymentSettingsSelector = (
     customerIdForConnections: string,
     externalCustomerId: string,
@@ -348,6 +356,7 @@ const CreateWalletTopUp = () => {
       <ConnectionPaymentSettingsSelector
         viewType={ViewTypeEnum.WalletTransactionTopUp}
         customerId={customerIdForConnections}
+        parentConnections={walletParentConnections}
         connection={formValues.paymentConnection}
         paymentMethod={formValues.paymentMethod}
         onChange={({ connection, paymentMethod }) => {
@@ -657,6 +666,7 @@ const CreateWalletTopUp = () => {
                 <AdditionalIntegrationSettingsSelector
                   viewType={ViewTypeEnum.WalletTransactionTopUp}
                   customerId={customerData.customer.id}
+                  parentConnections={walletParentConnections}
                   values={{
                     [ConnectionCategory.Accounting]: formValues.accountingConnection,
                     [ConnectionCategory.Crm]: formValues.crmConnection,

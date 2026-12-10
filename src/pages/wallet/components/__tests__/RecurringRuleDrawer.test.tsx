@@ -892,6 +892,34 @@ describe('RecurringRuleDrawer', () => {
         )
       })
 
+      it("THEN should resolve both selectors' inherit option through the wallet being edited", () => {
+        mockHasFeatureFlag.mockReturnValue(true)
+
+        const { open } = renderDrawer({
+          values: {
+            ...walletValues,
+            paymentConnection: { code: 'stripe_wallet' },
+            accountingConnection: { behavior: ConnectionBehaviorEnum.Skip },
+          } as TWalletDataForm,
+        })
+
+        openAndMount(open)
+
+        const expectedParentConnections = {
+          [ConnectionCategory.Payment]: { code: 'stripe_wallet' },
+          [ConnectionCategory.Accounting]: { behavior: ConnectionBehaviorEnum.Skip },
+          [ConnectionCategory.Crm]: undefined,
+          [ConnectionCategory.Tax]: undefined,
+        }
+
+        expect(mockConnectionPaymentSelector).toHaveBeenCalledWith(
+          expect.objectContaining({ parentConnections: expectedParentConnections }),
+        )
+        expect(mockAdditionalIntegrationSelector).toHaveBeenCalledWith(
+          expect.objectContaining({ parentConnections: expectedParentConnections }),
+        )
+      })
+
       it('THEN should commit the three categories the drawer publishes onto the rule', async () => {
         mockHasFeatureFlag.mockReturnValue(true)
 

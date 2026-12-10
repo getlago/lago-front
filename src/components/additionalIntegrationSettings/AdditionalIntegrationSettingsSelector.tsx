@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import {
   ConnectionBehavior,
   deriveConnectionBehavior,
+  ParentConnections,
 } from '~/components/connectionSelection/types'
 import { CONNECTION_CATEGORY_SHORT_LABEL_KEYS } from '~/components/customerConnections/types'
 import { Button } from '~/components/designSystem/Button'
@@ -30,6 +31,7 @@ export const ADDITIONAL_INTEGRATION_SUMMARY_KEY_BY_BEHAVIOR: Record<
 interface AdditionalIntegrationSettingsSelectorProps {
   customerId: string
   viewType: ViewTypeEnum
+  parentConnections: ParentConnections | null
   values: AdditionalIntegrationSettingsValues
   onChange: (values: AdditionalIntegrationSettingsValues) => void
   autoOpen?: boolean
@@ -39,6 +41,7 @@ interface AdditionalIntegrationSettingsSelectorProps {
 export const AdditionalIntegrationSettingsSelector = ({
   customerId,
   viewType,
+  parentConnections,
   values,
   onChange,
   autoOpen = false,
@@ -48,6 +51,7 @@ export const AdditionalIntegrationSettingsSelector = ({
   const { openDrawer } = useAdditionalIntegrationSettingsDrawer({
     customerId,
     viewType,
+    parentConnections,
     onSave: onChange,
   })
 
