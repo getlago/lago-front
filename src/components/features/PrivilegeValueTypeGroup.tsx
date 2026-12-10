@@ -76,8 +76,8 @@ export const PrivilegeValueTypeGroup = withFieldGroup({
     }, [hasSelectOptionsError])
 
     const currentSearchClassName = useMemo(() => {
-      // Replace all colons with dashes to make the class name valid for querySelector
-      const usableComponentId = componentId.replace(/:/g, '-')
+      // `useId` colons are invalid in a querySelector class selector
+      const usableComponentId = componentId.replaceAll(':', '-')
 
       return `${SEARCH_PRIVILEGE_SELECT_OPTIONS_INPUT_CLASSNAME}-${usableComponentId}`
     }, [componentId])
