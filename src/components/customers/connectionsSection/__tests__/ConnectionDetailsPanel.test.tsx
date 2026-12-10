@@ -477,6 +477,35 @@ describe('ConnectionDetailsPanel', () => {
       })
     })
 
+    describe('WHEN a Whop connection waits for the customer to save a payment method', () => {
+      it('THEN should say the member appears with the payment method', () => {
+        render(
+          <ConnectionDetailsPanel
+            row={{ ...PAYMENT_ROW, id: 'payment-whop', name: 'Whop', code: 'whop' }}
+            customer={buildCustomer({
+              paymentProvider: ProviderTypeEnum.Whop,
+              paymentProviderCode: 'whop',
+              paymentProviderCustomers: [
+                MANUAL_PLACEHOLDER_CONNECTION,
+                {
+                  ...STRIPE_PAYMENT_CONNECTION,
+                  code: 'whop',
+                  providerCustomerId: null,
+                  providerPaymentMethods: null,
+                  syncWithProvider: true,
+                },
+              ],
+            })}
+            integrationsLoading={false}
+          />,
+        )
+
+        expect(screen.getByTestId(CONNECTION_PROVIDER_ID_PLACEHOLDER_TEST_ID)).toHaveTextContent(
+          /once the customer saves a payment method/i,
+        )
+      })
+    })
+
     describe('WHEN a payment connection is selected', () => {
       it('THEN should point the user back to the integration settings', () => {
         render(
