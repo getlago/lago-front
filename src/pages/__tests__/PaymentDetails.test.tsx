@@ -231,6 +231,59 @@ describe('PaymentDetails', () => {
     })
   })
 
+  describe('GIVEN a Whop payment', () => {
+    const renderWhopPayment = (paymentProvider: {
+      accountId: string | null
+      sandbox: boolean
+    }): void => {
+      mockUseGetPaymentDetailsQuery.mockReturnValue({
+        data: {
+          payment: {
+            ...mockPaymentData.payment,
+            paymentType: PaymentTypeEnum.Provider,
+            paymentProviderType: ProviderTypeEnum.Whop,
+            providerPaymentId: 'pay_123',
+            paymentProvider: { __typename: 'WhopProvider', id: 'whop-1', ...paymentProvider },
+          },
+        },
+        loading: false,
+      })
+
+      render(<PaymentDetails />)
+    }
+
+    describe('WHEN the connection is live', () => {
+      it('THEN links the payment ID to the Whop dashboard', () => {
+        renderWhopPayment({ accountId: 'biz_123', sandbox: false })
+
+        expect(screen.getByRole('link', { name: /pay_123/ })).toHaveAttribute(
+          'href',
+          'https://whop.com/dashboard/biz_123/payments/pay_123',
+        )
+      })
+    })
+
+    describe('WHEN the connection is a Whop sandbox', () => {
+      it('THEN links the payment ID to the Whop sandbox dashboard', () => {
+        renderWhopPayment({ accountId: 'biz_123', sandbox: true })
+
+        expect(screen.getByRole('link', { name: /pay_123/ })).toHaveAttribute(
+          'href',
+          'https://sandbox.whop.com/dashboard/biz_123/payments/pay_123',
+        )
+      })
+    })
+
+    describe('WHEN the account ID is not readable', () => {
+      it('THEN shows the payment ID as plain text', () => {
+        renderWhopPayment({ accountId: null, sandbox: false })
+
+        expect(screen.getByText('pay_123')).toBeInTheDocument()
+        expect(screen.queryByRole('link', { name: /pay_123/ })).not.toBeInTheDocument()
+      })
+    })
+  })
+
   describe('GIVEN a manual payment for a customer linked to a provider', () => {
     it('THEN shows the manual payment method, not the provider', () => {
       mockUseGetPaymentDetailsQuery.mockReturnValue({

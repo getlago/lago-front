@@ -16,6 +16,7 @@ import {
   SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
   SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
   SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
+  SANDBOX_WHOP_CREDENTIALS_MESSAGE,
 } from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { ADYEN_SUCCESS_LINK_SPEC_URL } from '~/core/constants/externalUrls'
@@ -34,6 +35,8 @@ import {
   useUpdateGocardlessPaymentProviderMutation,
   useUpdateMoneyhashPaymentProviderMutation,
   useUpdateStripePaymentProviderMutation,
+  useUpdateWhopPaymentProviderSuccessRedirectUrlMutation,
+  WhopForCreateAndEditSuccessRedirectUrlFragment,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
@@ -67,6 +70,11 @@ gql`
   fragment MoneyhashForCreateAndEditSuccessRedirectUrl on MoneyhashProvider {
     id
     flowId
+    successRedirectUrl
+  }
+
+  fragment WhopForCreateAndEditSuccessRedirectUrl on WhopProvider {
+    id
     successRedirectUrl
   }
 
@@ -113,6 +121,13 @@ gql`
       flowId
     }
   }
+
+  mutation updateWhopPaymentProviderSuccessRedirectUrl($input: UpdateWhopPaymentProviderInput!) {
+    updateWhopPaymentProvider(input: $input) {
+      id
+      successRedirectUrl
+    }
+  }
 `
 
 const SUCCESS_REDIRECT_URL_FORM_ID = 'success-redirect-url-form'
@@ -124,6 +139,7 @@ const SuccessRedirectUrlProviderType = {
   Cashfree: 'Cashfree',
   Flutterwave: 'Flutterwave',
   Moneyhash: 'Moneyhash',
+  Whop: 'Whop',
 } as const
 
 type SuccessRedirectUrlProviderTypeKey = keyof typeof SuccessRedirectUrlProviderType
@@ -135,6 +151,7 @@ type SuccessRedirectUrlProviderFragment =
   | GocardlessForCreateAndEditSuccessRedirectUrlFragment
   | StripeForCreateAndEditSuccessRedirectUrlFragment
   | MoneyhashForCreateAndEditSuccessRedirectUrlFragment
+  | WhopForCreateAndEditSuccessRedirectUrlFragment
 
 type AddEditSuccessRedirectUrlDialogData = {
   mode: 'Add' | 'Edit'
@@ -158,6 +175,7 @@ const SANDBOX_REFUSAL_MESSAGES: Partial<Record<SuccessRedirectUrlProviderTypeKey
   GoCardless: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
   Flutterwave: SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
   Moneyhash: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+  Whop: SANDBOX_WHOP_CREDENTIALS_MESSAGE,
 }
 
 const useSuccessRedirectUrlMutations = () => {
@@ -174,6 +192,8 @@ const useSuccessRedirectUrlMutations = () => {
   const [updateGocardlessProvider] = useUpdateGocardlessPaymentProviderMutation(mutationOptions)
   const [updateStripeProvider] = useUpdateStripePaymentProviderMutation(mutationOptions)
   const [updateMoneyhashProvider] = useUpdateMoneyhashPaymentProviderMutation(mutationOptions)
+  const [updateWhopProvider] =
+    useUpdateWhopPaymentProviderSuccessRedirectUrlMutation(mutationOptions)
 
   const sendUpdate = ({
     type,
@@ -199,6 +219,8 @@ const useSuccessRedirectUrlMutations = () => {
         return updateFlutterwaveProvider({ variables: { input } })
       case SuccessRedirectUrlProviderType.Moneyhash:
         return updateMoneyhashProvider({ variables: { input } })
+      case SuccessRedirectUrlProviderType.Whop:
+        return updateWhopProvider({ variables: { input } })
     }
   }
 
@@ -209,6 +231,15 @@ const useSuccessRedirectUrlMutations = () => {
     })
 
   return { submit }
+}
+
+const HELPER_TEXT_KEYS: Partial<Record<SuccessRedirectUrlProviderTypeKey, string>> = {
+  Adyen: 'text_65367cb78324b77fcb6af2e9',
+  Whop: 'text_1797739464178ctf5vjb1jzy',
+}
+
+const URL_INVALID_MESSAGE_KEYS: Partial<Record<SuccessRedirectUrlProviderTypeKey, string>> = {
+  Whop: 'text_17977386231587zpu3bb9rjl',
 }
 
 const validationSchema = z.object({
@@ -246,7 +277,9 @@ export const useAddEditSuccessRedirectUrlDialog = () => {
           const message =
             currentData.type === SuccessRedirectUrlProviderType.Adyen
               ? translate('text_65367cb78324b77fcb6af2eb', { href: ADYEN_SUCCESS_LINK_SPEC_URL })
-              : translate('text_6538d6f6c43ecb00706e6ab6')
+              : translate(
+                  URL_INVALID_MESSAGE_KEYS[currentData.type] ?? 'text_6538d6f6c43ecb00706e6ab6',
+                )
 
           formApi.setErrorMap({
             onDynamic: {
@@ -291,10 +324,7 @@ export const useAddEditSuccessRedirectUrlDialog = () => {
     form.reset()
     form.setFieldValue('successRedirectUrl', data.provider?.successRedirectUrl ?? '')
 
-    const helperTextKey =
-      data.type === SuccessRedirectUrlProviderType.Adyen
-        ? 'text_65367cb78324b77fcb6af2e9'
-        : 'text_6538d6c00f753e0085cbd4ba'
+    const helperTextKey = HELPER_TEXT_KEYS[data.type] ?? 'text_6538d6c00f753e0085cbd4ba'
 
     formDialog
       .open({
