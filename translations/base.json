@@ -5897,5 +5897,7 @@
   "text_1796937915768d20i94x4rch": "Accept payments from your customers via Whop",
   "text_1796937915768kh2m2f9n2cl": "Lago registers its payment webhooks in your Whop account automatically with this API key. There is nothing to copy into the Whop dashboard.",
   "text_1796937915768tsdyod7w1si": "Sandboxes only accept Whop sandbox credentials. Turn on “Use Whop sandbox” with a sandbox API key, or connect your live account in your production account.",
-  "text_1796938627014g2xm4wdvusv": "The key needs these Whop permissions: payment:charge, payment:basic:read, payment:manage, plan:create, checkout_configuration:create, checkout_configuration:delete, member:basic:read, member:payment_methods:read and developer:manage_webhook."
+  "text_1796938627014g2xm4wdvusv": "The key needs these Whop permissions: payment:charge, payment:basic:read, payment:manage, plan:create, checkout_configuration:create, checkout_configuration:delete, member:basic:read, member:payment_methods:read and developer:manage_webhook.",
+  "text_17969819231806gzizngi9h6": "Create this customer in Whop automatically",
+  "text_1796981923180o9f85ccnhnm": "To automate the customer’s invoice payments, they must save a payment method in Whop. Lago sends the setup checkout URL in the customer.checkout_url_generated webhook, and you can also generate one on demand."
 }
