@@ -55,6 +55,9 @@ gql`
       ... on FlutterwaveProvider {
         id
       }
+      ... on WhopProvider {
+        id
+      }
       ... on CashfreeProvider {
         id
       }

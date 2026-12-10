@@ -26,6 +26,7 @@ export const providerLabels: Record<ProviderTypeEnum, string> = {
   [ProviderTypeEnum.Cashfree]: 'text_17367626793434wkg1rk0114',
   [ProviderTypeEnum.Flutterwave]: 'text_1749724395108m0swrna0zt4',
   [ProviderTypeEnum.Moneyhash]: 'text_1733427981129n3wxjui0bex',
+  [ProviderTypeEnum.Whop]: 'text_17969379157672lqjahn6hwg',
 }
 
 type PaymentProviderChipType = NonNullable<PaymentProviderChipProps['paymentProvider']>
