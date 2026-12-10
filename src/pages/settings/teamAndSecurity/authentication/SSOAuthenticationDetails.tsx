@@ -8,6 +8,7 @@ import { ManagedInProductionAlert } from '~/components/sandbox/ManagedInProducti
 import { AUTHENTICATION_ROUTE, useNavigate } from '~/core/router'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { usePermissions } from '~/hooks/usePermissions'
+import { useSandbox } from '~/hooks/useSandbox'
 
 /** Stable test ids for the SSO details page action menu, shared by all providers. */
 export const SSO_DETAILS_ACTIONS_TEST_ID = 'sso-details-actions'
@@ -53,7 +54,9 @@ export const SSOAuthenticationDetails = <TIntegration extends { id: string }>({
   const { translate } = useInternationalization()
   const navigate = useNavigate()
   const { hasPermissions } = usePermissions()
-  const canUpdateAuthenticationMethods = hasPermissions(['authenticationMethodsUpdate'])
+  const { isSandbox } = useSandbox()
+  // A sandbox may set its own login methods, but its production manages the SSO connections.
+  const canManageIntegration = hasPermissions(['authenticationMethodsUpdate']) && !isSandbox
 
   const onDeleteCallback = () => {
     navigate(AUTHENTICATION_ROUTE)
@@ -120,7 +123,7 @@ export const SSOAuthenticationDetails = <TIntegration extends { id: string }>({
                 {
                   label: translate('text_664c732c264d7eed1c74fdaa'),
                   dataTest: SSO_DETAILS_EDIT_TEST_ID,
-                  hidden: !canUpdateAuthenticationMethods,
+                  hidden: !canManageIntegration,
                   onClick: (closePopper) => {
                     closePopper()
                     openEditDialog()
@@ -143,7 +146,7 @@ export const SSOAuthenticationDetails = <TIntegration extends { id: string }>({
                     })
                   },
                   disabled: !hasOtherAuthenticationMethods,
-                  hidden: !canUpdateAuthenticationMethods,
+                  hidden: !canManageIntegration,
                 },
               ],
             },
@@ -156,7 +159,7 @@ export const SSOAuthenticationDetails = <TIntegration extends { id: string }>({
         <ManagedInProductionAlert />
         <section>
           <IntegrationsPage.Headline label={translate('text_664c732c264d7eed1c74fdc5')}>
-            {canUpdateAuthenticationMethods && (
+            {canManageIntegration && (
               <Button
                 variant="inline"
                 data-test={SSO_DETAILS_INLINE_EDIT_TEST_ID}
