@@ -1,6 +1,7 @@
 import { useStore } from '@tanstack/react-form'
 
 import { getErrorToDisplay } from '~/core/form/getErrorToDisplay'
+import { translateFieldError } from '~/core/translations/translationKey'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
 import { useFieldContext } from './formContext'
@@ -47,7 +48,7 @@ export function useFieldError<TNoBoolean extends boolean | undefined = undefined
 
   // Translate errors if needed, then join
   const error = translateErrors
-    ? errorsToUse.map((errorKey) => translate(errorKey as string)).join('\n')
+    ? errorsToUse.map((message) => translateFieldError(translate, message as string)).join('\n')
     : errorsToUse.join('')
 
   if (noBoolean) {

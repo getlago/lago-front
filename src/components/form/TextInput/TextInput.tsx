@@ -14,6 +14,7 @@ import { Button } from '~/components/designSystem/Button'
 import { Icon } from '~/components/designSystem/Icon'
 import { Tooltip } from '~/components/designSystem/Tooltip'
 import { Typography } from '~/components/designSystem/Typography'
+import { translateFieldError } from '~/core/translations/translationKey'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { theme } from '~/styles'
 import { tw } from '~/styles/utils'
@@ -232,7 +233,9 @@ export const TextInput = forwardRef<HTMLDivElement, TextInputProps>(
             data-test={error ? 'text-field-error' : 'text-field-helpertext'}
             color={error ? 'danger600' : 'textPrimary'}
           >
-            {typeof error === 'string' && !!error ? translate(error as string) : helperText}
+            {typeof error === 'string' && !!error
+              ? translateFieldError(translate, error)
+              : helperText}
           </Typography>
         )}
       </div>

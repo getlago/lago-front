@@ -61,7 +61,7 @@ describe('useFieldError', () => {
         const state = {
           meta: {
             errorMap: {},
-            errors: [{ message: 'error_key_1' }, { message: 'error_key_2' }],
+            errors: [{ message: 'text_error_key_1' }, { message: 'text_error_key_2' }],
           },
         }
 
@@ -73,7 +73,7 @@ describe('useFieldError', () => {
       it('THEN should return concatenated error messages', () => {
         const { result } = renderHook(() => useFieldError())
 
-        expect(result.current).toBe('error_key_1error_key_2')
+        expect(result.current).toBe('text_error_key_1text_error_key_2')
       })
     })
 
@@ -81,9 +81,35 @@ describe('useFieldError', () => {
       it('THEN should translate and join errors with newline', () => {
         const { result } = renderHook(() => useFieldError({ translateErrors: true }))
 
-        expect(mockTranslate).toHaveBeenCalledWith('error_key_1')
-        expect(mockTranslate).toHaveBeenCalledWith('error_key_2')
-        expect(result.current).toBe('translated_error_key_1\ntranslated_error_key_2')
+        expect(mockTranslate).toHaveBeenCalledWith('text_error_key_1')
+        expect(mockTranslate).toHaveBeenCalledWith('text_error_key_2')
+        expect(result.current).toBe('translated_text_error_key_1\ntranslated_text_error_key_2')
+      })
+    })
+  })
+
+  describe('GIVEN a server error already translated before reaching the field', () => {
+    beforeEach(() => {
+      mockUseStore.mockImplementation((_store, selector) => {
+        const state = {
+          meta: {
+            errorMap: {},
+            errors: [{ message: 'text_fieldrequired' }, { message: 'Le code existe déjà' }],
+          },
+        }
+
+        return selector(state)
+      })
+    })
+
+    describe('WHEN translateErrors is true', () => {
+      it('THEN should translate the key and pass the sentence through untouched', () => {
+        const { result } = renderHook(() => useFieldError({ translateErrors: true }))
+
+        expect(mockTranslate).toHaveBeenCalledTimes(1)
+        expect(mockTranslate).toHaveBeenCalledWith('text_fieldrequired')
+        expect(mockTranslate).not.toHaveBeenCalledWith('Le code existe déjà')
+        expect(result.current).toBe('translated_text_fieldrequired\nLe code existe déjà')
       })
     })
   })
@@ -180,9 +206,9 @@ describe('useFieldError', () => {
           meta: {
             errorMap: {},
             errors: [
-              { message: 'error_to_show' },
-              { message: 'error_to_hide' },
-              { message: 'another_error_to_show' },
+              { message: 'text_error_to_show' },
+              { message: 'text_error_to_hide' },
+              { message: 'text_another_error_to_show' },
             ],
           },
         }
@@ -194,10 +220,10 @@ describe('useFieldError', () => {
     describe('WHEN showOnlyErrors contains specific error keys', () => {
       it('THEN should only return matching errors', () => {
         const { result } = renderHook(() =>
-          useFieldError({ showOnlyErrors: ['error_to_show', 'another_error_to_show'] }),
+          useFieldError({ showOnlyErrors: ['text_error_to_show', 'text_another_error_to_show'] }),
         )
 
-        expect(result.current).toBe('error_to_showanother_error_to_show')
+        expect(result.current).toBe('text_error_to_showtext_another_error_to_show')
       })
     })
 
@@ -269,9 +295,9 @@ describe('useFieldError', () => {
           meta: {
             errorMap: {},
             errors: [
-              { message: 'required_field' },
-              { message: 'must_be_positive' },
-              { message: 'exceeds_maximum' },
+              { message: 'text_required_field' },
+              { message: 'text_must_be_positive' },
+              { message: 'text_exceeds_maximum' },
             ],
           },
         }
@@ -284,9 +310,9 @@ describe('useFieldError', () => {
       it('THEN should return only the first error and exclude subsequent ones', () => {
         const { result } = renderHook(() => useFieldError({ firstOnly: true }))
 
-        expect(result.current).toBe('required_field')
-        expect(result.current).not.toContain('must_be_positive')
-        expect(result.current).not.toContain('exceeds_maximum')
+        expect(result.current).toBe('text_required_field')
+        expect(result.current).not.toContain('text_must_be_positive')
+        expect(result.current).not.toContain('text_exceeds_maximum')
       })
     })
 
@@ -296,10 +322,10 @@ describe('useFieldError', () => {
           useFieldError({ firstOnly: true, translateErrors: true }),
         )
 
-        expect(mockTranslate).toHaveBeenCalledWith('required_field')
-        expect(mockTranslate).not.toHaveBeenCalledWith('must_be_positive')
-        expect(mockTranslate).not.toHaveBeenCalledWith('exceeds_maximum')
-        expect(result.current).toBe('translated_required_field')
+        expect(mockTranslate).toHaveBeenCalledWith('text_required_field')
+        expect(mockTranslate).not.toHaveBeenCalledWith('text_must_be_positive')
+        expect(mockTranslate).not.toHaveBeenCalledWith('text_exceeds_maximum')
+        expect(result.current).toBe('translated_text_required_field')
       })
     })
   })
@@ -333,7 +359,7 @@ describe('useFieldError', () => {
         const state = {
           meta: {
             errorMap: {},
-            errors: [{ message: 'error_to_show' }, { message: 'error_to_hide' }],
+            errors: [{ message: 'text_error_to_show' }, { message: 'text_error_to_hide' }],
           },
         }
 
@@ -345,14 +371,14 @@ describe('useFieldError', () => {
       it('THEN should filter first then translate', () => {
         const { result } = renderHook(() =>
           useFieldError({
-            showOnlyErrors: ['error_to_show'],
+            showOnlyErrors: ['text_error_to_show'],
             translateErrors: true,
           }),
         )
 
-        expect(mockTranslate).toHaveBeenCalledWith('error_to_show')
-        expect(mockTranslate).not.toHaveBeenCalledWith('error_to_hide')
-        expect(result.current).toBe('translated_error_to_show')
+        expect(mockTranslate).toHaveBeenCalledWith('text_error_to_show')
+        expect(mockTranslate).not.toHaveBeenCalledWith('text_error_to_hide')
+        expect(result.current).toBe('translated_text_error_to_show')
       })
     })
   })

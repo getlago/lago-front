@@ -14,7 +14,7 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
 
 const FIELD_NAME = 'payload'
 const CUSTOM_INVALID_ERROR = 'The payload is not valid JSON'
-const SCHEMA_MESSAGE = 'payload.is.required'
+const SCHEMA_MESSAGE = 'text_payloadrequired'
 const SET_ERROR_BUTTON_TEST_ID = 'set-payload-error'
 const FIX_VALUE_BUTTON_TEST_ID = 'fix-payload-value'
 const SUBMIT_BUTTON_TEST_ID = 'submit-form'

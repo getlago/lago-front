@@ -3,6 +3,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { TRANSLATION_KEY_PATTERN } from '../../src/core/translations/translationKey.ts'
+
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
@@ -191,6 +193,23 @@ function main() {
     console.info(`${colors.red}✗ base.json has duplicate keys${colors.reset}`)
     console.info(`  ${colors.red}Duplicate keys: ${duplicateKeys.length}${colors.reset}`)
     duplicateKeys.forEach((key) => {
+      console.info(`    - ${key}`)
+    })
+    console.info()
+  }
+
+  const malformedKeys = Object.keys(readJsonFile(baseJsonPath)).filter(
+    (key) => !TRANSLATION_KEY_PATTERN.test(key),
+  )
+
+  if (malformedKeys.length > 0) {
+    hasErrors = true
+    console.info(`${colors.red}✗ base.json has keys that are not translation keys${colors.reset}`)
+    console.info(
+      `  A key must match ${TRANSLATION_KEY_PATTERN}: a string without the \`text_\` prefix is never translated.`,
+    )
+    console.info('  Generate keys with `pnpm translations:add <count>`.')
+    malformedKeys.forEach((key) => {
       console.info(`    - ${key}`)
     })
     console.info()

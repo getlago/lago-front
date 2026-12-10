@@ -162,9 +162,16 @@ form.setFieldMeta('code', (meta) => ({
 
 // Several fields at once — nested under `fields`, each value an OBJECT, never a string
 formApi.setErrorMap({
-  onDynamic: { fields: { email: { message: translate('text_<key>'), path: ['email'] } } },
+  onDynamic: { fields: { email: { message: 'text_<key>', path: ['email'] } } },
 })
 ```
+
+An error `message` is either a translation key or a final sentence. Field components
+translate it through `translateFieldError` (`~/core/translations/translationKey`), which looks
+up only strings matching `TRANSLATION_KEY_PATTERN` (`text_…` or `TZ_…`) and shows anything
+else as-is. Store the bare key; pass `translate('text_<key>', { … })` only when the copy needs
+variables. Never call `translate` on an error inside a field component: a second lookup of a
+sentence misses and reports a missing translation to Sentry on every render.
 
 Prefer `setErrorMap` for a server error: it stamps the error as form-owned, so the next
 validation drops it and submit re-enables on its own. A `setFieldMeta` error reads as
