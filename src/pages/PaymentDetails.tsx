@@ -23,7 +23,11 @@ import {
 } from '~/components/settings/integrations/x402Connection'
 import { formatCredits } from '~/components/wallets/utils'
 import { addToast } from '~/core/apolloClient'
-import { buildGoCardlessPaymentUrl, buildStripePaymentUrl } from '~/core/constants/externalUrls'
+import {
+  buildGoCardlessPaymentUrl,
+  buildStripePaymentUrl,
+  buildWhopPaymentUrl,
+} from '~/core/constants/externalUrls'
 import {
   isInvoicePartiallyPaid,
   payablePaymentStatusMapping,
@@ -43,6 +47,7 @@ import { copyToClipboard } from '~/core/utils/copyToClipboard'
 import {
   BillingEntityEmailSettingsEnum,
   CurrencyEnum,
+  GetPaymentDetailsQuery,
   InvoicePaymentStatusTypeEnum,
   InvoiceStatusTypeEnum,
   LagoApiError,
@@ -86,6 +91,13 @@ gql`
       paymentProviderType
       payablePaymentStatus
       providerPaymentId
+      paymentProvider {
+        ... on WhopProvider {
+          id
+          accountId
+          sandbox
+        }
+      }
       customer {
         deletedAt
         id
@@ -135,6 +147,41 @@ gql`
     }
   }
 `
+
+type PaymentForProviderUrl = Pick<
+  NonNullable<GetPaymentDetailsQuery['payment']>,
+  'providerPaymentId' | 'paymentProviderType' | 'paymentProvider'
+>
+
+const getProviderPaymentUrl = ({
+  providerPaymentId,
+  paymentProviderType,
+  paymentProvider,
+}: PaymentForProviderUrl): string | undefined => {
+  if (!providerPaymentId) return undefined
+
+  if (paymentProviderType === ProviderTypeEnum.Stripe) {
+    return buildStripePaymentUrl(providerPaymentId)
+  }
+
+  if (paymentProviderType === ProviderTypeEnum.Gocardless) {
+    return buildGoCardlessPaymentUrl(providerPaymentId)
+  }
+
+  if (
+    paymentProviderType === ProviderTypeEnum.Whop &&
+    paymentProvider?.__typename === 'WhopProvider' &&
+    paymentProvider.accountId
+  ) {
+    return buildWhopPaymentUrl({
+      accountId: paymentProvider.accountId,
+      providerPaymentId,
+      sandbox: paymentProvider.sandbox,
+    })
+  }
+
+  return undefined
+}
 
 const Loading = () => {
   return (
@@ -528,19 +575,9 @@ const PaymentDetails = () => {
                     <ConditionalWrapper
                       condition={!!payment?.providerPaymentId}
                       validWrapper={(children) => {
-                        if (
-                          payment?.providerPaymentId &&
-                          payment?.paymentProviderType &&
-                          [ProviderTypeEnum.Stripe, ProviderTypeEnum.Gocardless].includes(
-                            payment.paymentProviderType,
-                          )
-                        ) {
-                          const href =
-                            payment?.paymentProviderType === ProviderTypeEnum.Stripe
-                              ? buildStripePaymentUrl(payment.providerPaymentId)
-                              : buildGoCardlessPaymentUrl(payment.providerPaymentId)
+                        const href = payment ? getProviderPaymentUrl(payment) : undefined
 
-                          // If the payment has a providerPaymentId, it means it was created by a payment provider
+                        if (href) {
                           return (
                             <Link
                               target="_blank"
