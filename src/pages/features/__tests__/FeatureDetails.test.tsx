@@ -26,8 +26,8 @@ jest.mock('~/components/features/featuresV2/useFeatureDrawer', () => ({
   useFeatureDrawer: () => ({ openDrawer: mockOpenFeatureDrawer }),
 }))
 
-jest.mock('~/components/features/featuresV2/FeatureOverviewSectionV2', () => ({
-  FeatureOverviewSectionV2: () => null,
+jest.mock('~/components/features/featuresV2/FeatureDetailsOverviewV2', () => ({
+  FeatureDetailsOverviewV2: () => null,
 }))
 
 jest.mock('~/components/MainHeader/MainHeader', () => ({

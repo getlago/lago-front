@@ -50,16 +50,19 @@ export const FeatureOverviewSectionV2 = (): JSX.Element => {
 
   return (
     <section>
-      {hasPermissions(['featuresUpdate']) && (
-        <PageSectionTitle
-          title={translate('text_1752692673070lgfy2k2bri4')}
-          action={{
-            title: translate('text_1756217474408noiuzsd087w'),
-            dataTest: FEATURE_OVERVIEW_V2_EDIT_TEST_ID,
-            onClick: () => feature && openEditFeatureDrawer({ feature }),
-          }}
-        />
-      )}
+      <PageSectionTitle
+        title={translate('text_628cf761cbe6820138b8f2e4')}
+        subtitle={translate('text_1796409226840it07h9ph19h')}
+        action={
+          hasPermissions(['featuresUpdate'])
+            ? {
+                title: translate('text_63e51ef4985f0ebd75c212fc'),
+                dataTest: FEATURE_OVERVIEW_V2_EDIT_TEST_ID,
+                onClick: () => feature && openEditFeatureDrawer({ feature }),
+              }
+            : undefined
+        }
+      />
 
       <div className="flex flex-col gap-4">
         <DetailsPage.InfoGrid

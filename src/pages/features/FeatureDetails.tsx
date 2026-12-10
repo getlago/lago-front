@@ -4,7 +4,7 @@ import { generatePath, useParams } from 'react-router'
 import { useDeleteFeatureDialog } from '~/components/features/DeleteFeatureDialog'
 import { FeatureDetailsActivityLogs } from '~/components/features/FeatureDetailsActivityLogs'
 import { FeatureDetailsOverview } from '~/components/features/FeatureDetailsOverview'
-import { FeatureOverviewSectionV2 } from '~/components/features/featuresV2/FeatureOverviewSectionV2'
+import { FeatureDetailsOverviewV2 } from '~/components/features/featuresV2/FeatureDetailsOverviewV2'
 import { useFeatureDrawer } from '~/components/features/featuresV2/useFeatureDrawer'
 import { DetailsPage } from '~/components/layouts/DetailsPage'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
@@ -163,7 +163,7 @@ const FeatureDetails = () => {
             }),
             content: (
               <DetailsPage.Container className={isFeaturesV2Enabled ? 'pb-0 pt-6' : undefined}>
-                {isFeaturesV2Enabled ? <FeatureOverviewSectionV2 /> : <FeatureDetailsOverview />}
+                {isFeaturesV2Enabled ? <FeatureDetailsOverviewV2 /> : <FeatureDetailsOverview />}
               </DetailsPage.Container>
             ),
           },

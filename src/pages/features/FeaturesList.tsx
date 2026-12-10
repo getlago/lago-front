@@ -179,9 +179,11 @@ const FeaturesList = () => {
       minWidth: 200,
       content: (feature) => (
         <div className="flex items-center gap-3">
-          <Avatar size="big" variant="connector">
-            <Icon name="switch" color="dark" />
-          </Avatar>
+          {!isFeaturesV2Enabled && (
+            <Avatar size="big" variant="connector">
+              <Icon name="switch" color="dark" />
+            </Avatar>
+          )}
           <div>
             <Typography variant="bodyHl" color="grey700">
               {feature.name || '-'}
@@ -207,7 +209,7 @@ const FeaturesList = () => {
   ]
 
   return (
-    <>
+    <div className={tw('flex flex-1 flex-col', isFeaturesV2Enabled && 'px-4 md:px-12')}>
       <MainHeader.Configure
         entity={{
           viewName: translate('text_1752692673070k7z0mmf0494'),
@@ -237,7 +239,7 @@ const FeaturesList = () => {
       />
 
       <PaginatedContent
-        insetPager
+        insetPager={!isFeaturesV2Enabled}
         metadata={featuresData?.features?.metadata}
         loading={isLoading}
         pageSize={pageSize}
@@ -253,10 +255,7 @@ const FeaturesList = () => {
           hasError={!!featuresError}
           data={featuresData?.features?.collection ?? []}
           loadingRowCount={pageSize}
-          containerSize={{
-            default: 16,
-            md: 48,
-          }}
+          containerSize={isFeaturesV2Enabled ? 4 : { default: 16, md: 48 }}
           containerClassName={tw('-mb-px h-auto shrink-0 border-t border-grey-300')}
           rowSize={72}
           onRowActionLink={(feature) =>
@@ -319,7 +318,7 @@ const FeaturesList = () => {
           }}
         />
       </PaginatedContent>
-    </>
+    </div>
   )
 }
 
