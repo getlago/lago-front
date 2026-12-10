@@ -10,9 +10,6 @@ import { ColorMode, ColorTheme } from '../src/components/color-theme'
 const preview: Preview = {
   parameters: {
     layout: 'fullscreen',
-    options: {
-      storySort: { order: ['Foundations', 'Components', '*'] },
-    },
     docs: {
       theme: lagoTheme,
       page: () => (
