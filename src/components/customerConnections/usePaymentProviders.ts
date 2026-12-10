@@ -51,6 +51,13 @@ gql`
           name
           code
         }
+
+        ... on WhopProvider {
+          __typename
+          id
+          name
+          code
+        }
       }
     }
   }

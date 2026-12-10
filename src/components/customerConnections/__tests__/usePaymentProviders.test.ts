@@ -62,6 +62,12 @@ async function prepare({
           name: 'Moneyhash MENA',
           code: 'moneyhash-mena',
         },
+        {
+          __typename: 'WhopProvider',
+          id: '7',
+          name: 'Whop Global',
+          code: 'whop-global',
+        },
       ],
     },
   }
@@ -114,7 +120,7 @@ describe('usePaymentProviders', () => {
       // After loading completes
       expect(result.current.isLoadingPaymentProviders).toBe(false)
       expect(result.current.paymentProviders).toBeDefined()
-      expect(result.current.paymentProviders?.paymentProviders?.collection).toHaveLength(6)
+      expect(result.current.paymentProviders?.paymentProviders?.collection).toHaveLength(7)
 
       const collection = result.current.paymentProviders?.paymentProviders?.collection
 
@@ -208,6 +214,7 @@ describe('usePaymentProviders', () => {
       expect(providerTypes).toContain('CashfreeProvider')
       expect(providerTypes).toContain('FlutterwaveProvider')
       expect(providerTypes).toContain('MoneyhashProvider')
+      expect(providerTypes).toContain('WhopProvider')
     })
   })
 
@@ -246,6 +253,10 @@ describe('usePaymentProviders', () => {
       const moneyhashType = result.current.getPaymentProvider('moneyhash-mena')
 
       expect(moneyhashType).toBe(ProviderTypeEnum.Moneyhash)
+
+      const whopType = result.current.getPaymentProvider('whop-global')
+
+      expect(whopType).toBe(ProviderTypeEnum.Whop)
     })
 
     it('should return undefined for invalid code', async () => {

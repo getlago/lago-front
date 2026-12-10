@@ -13,6 +13,7 @@ import Netsuite from '~/public/images/netsuite.svg'
 import Quickbooks from '~/public/images/quickbooks.svg'
 import Salesforce from '~/public/images/salesforce.svg'
 import Stripe from '~/public/images/stripe.svg'
+import Whop from '~/public/images/whop.svg'
 import Xero from '~/public/images/xero.svg'
 
 export const paymentAvatarMapping: Record<ProviderTypeEnum, ReactNode> = {
@@ -22,6 +23,7 @@ export const paymentAvatarMapping: Record<ProviderTypeEnum, ReactNode> = {
   [ProviderTypeEnum.Gocardless]: <GoCardless />,
   [ProviderTypeEnum.Stripe]: <Stripe />,
   [ProviderTypeEnum.Moneyhash]: <Moneyhash />,
+  [ProviderTypeEnum.Whop]: <Whop />,
 }
 
 export const integrationAvatarMapping: Partial<Record<IntegrationTypeEnum, ReactNode>> = {

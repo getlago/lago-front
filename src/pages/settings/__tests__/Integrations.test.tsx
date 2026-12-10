@@ -13,7 +13,7 @@ import { generatePath } from 'react-router'
 import { SELECTOR_HOVER_ACTIONS_TEST_ID } from '~/components/designSystem/Selector'
 import { initializeTranslations } from '~/core/apolloClient'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
-import { X402_INTEGRATION_ROUTE } from '~/core/router'
+import { WHOP_INTEGRATION_ROUTE, X402_INTEGRATION_ROUTE } from '~/core/router'
 import {
   FeatureFlagEnum,
   GetBillingEntitiesDocument,
@@ -33,6 +33,7 @@ import Integrations, {
   INTEGRATIONS_SALESFORCE_TEST_ID,
   INTEGRATIONS_SEGMENT_TEST_ID,
   INTEGRATIONS_STRIPE_TEST_ID,
+  INTEGRATIONS_WHOP_TEST_ID,
   INTEGRATIONS_X402_TEST_ID,
 } from '../Integrations'
 
@@ -92,6 +93,11 @@ jest.mock('~/components/settings/integrations/AddLagoTaxManagementDialog', () =>
 }))
 jest.mock('~/components/settings/integrations/AddFlutterwaveDialog', () => ({
   useAddFlutterwaveDialog: () => ({ openAddFlutterwaveDialog: jest.fn() }),
+}))
+const mockOpenAddWhopDialog = jest.fn()
+
+jest.mock('~/components/settings/integrations/AddWhopDialog', () => ({
+  useAddWhopDialog: () => ({ openAddWhopDialog: mockOpenAddWhopDialog }),
 }))
 const mockOpenAddAgentStorefrontDialog = jest.fn()
 
@@ -965,6 +971,67 @@ describe('Integrations', () => {
         await prepareTab([{ __typename: typename, id: 'provider-123' }])
 
         expect(screen.getByTestId(testId)).toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN the Whop card on the community tab', () => {
+    const prepareCommunityTab = async (
+      paymentProviders: NonNullable<
+        IntegrationsSettingQuery['paymentProviders']
+      >['collection'] = [],
+    ): Promise<void> => {
+      mockIntegrationsSetting = {
+        loading: false,
+        data: {
+          paymentProviders: {
+            __typename: 'PaymentProviderCollection',
+            collection: paymentProviders,
+          },
+          integrations: { __typename: 'IntegrationCollection', collection: [] },
+        },
+      }
+
+      await prepare({ path: '/settings/integrations/community' })
+    }
+
+    describe('WHEN the organization is a sandbox', () => {
+      it('THEN should still list it, since Whop has a sandbox', async () => {
+        mockIsSandbox = true
+
+        await prepareCommunityTab()
+
+        expect(screen.getByTestId(INTEGRATIONS_WHOP_TEST_ID)).toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN no Whop connection exists', () => {
+      it('THEN should open the add dialog on click', async () => {
+        const user = userEvent.setup()
+
+        await prepareCommunityTab()
+
+        await user.click(screen.getByTestId(INTEGRATIONS_WHOP_TEST_ID))
+
+        expect(mockOpenAddWhopDialog).toHaveBeenCalledTimes(1)
+        expect(testMockNavigateFn).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN a Whop connection exists', () => {
+      it('THEN should navigate to the Whop connections on click', async () => {
+        const user = userEvent.setup()
+
+        await prepareCommunityTab([{ __typename: 'WhopProvider', id: 'whop-123' }])
+
+        await user.click(screen.getByTestId(INTEGRATIONS_WHOP_TEST_ID))
+
+        expect(mockOpenAddWhopDialog).not.toHaveBeenCalled()
+        expect(testMockNavigateFn).toHaveBeenCalledWith(
+          generatePath(WHOP_INTEGRATION_ROUTE, {
+            integrationGroup: IntegrationsTabsOptionsEnum.Community,
+          }),
+        )
       })
     })
   })
