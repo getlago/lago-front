@@ -41,7 +41,7 @@ jobs:
             exit 0
           fi
           files=$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename')
-          if grep -qE '^(cypress/|\.github/workflows/cypress\.yml$|scripts/e2e-coverage\.js$)' <<<"$files"; then
+          if grep -qE '^(cypress/|\.github/workflows/cypress\.yml$|scripts/e2e-coverage(\.test)?\.js$)' <<<"$files"; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
@@ -111,6 +111,10 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install
+
+      - name: Test the e2e coverage gate
+        if: steps.coverage.outputs.enabled == 'true'
+        run: node --test scripts/e2e-coverage.test.js
 
       - name: Populate db
         run: docker compose -f ./ci/docker-compose.ci.yml --env-file ./.env exec api bundle exec rails db:seed
