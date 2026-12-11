@@ -34,6 +34,7 @@ const BILLING_SCOPE_TRANSLATION_KEY: Record<ContractAppliedRateCardBillingScopeE
 
 type AppliedRateCardDetailsOverviewProps = {
   data: AppliedRateCardDetailsData
+  editActiveUnits?: () => void
   rateCard: RateCardForRatePhaseFields | undefined
   createPhase: RatePhaseActions['createPhase']
   getPhaseActions: RatePhaseActions['getPhaseActions']
@@ -42,6 +43,7 @@ type AppliedRateCardDetailsOverviewProps = {
 
 export const AppliedRateCardDetailsOverview = ({
   data,
+  editActiveUnits,
   rateCard,
   createPhase,
   getPhaseActions,
@@ -53,10 +55,21 @@ export const AppliedRateCardDetailsOverview = ({
   const isFixedProduct = appliedRateCard.product.productType === ProductTypeEnum.Fixed
   const billingScopeKey: string | undefined =
     BILLING_SCOPE_TRANSLATION_KEY[appliedRateCard.billingScope]
-  const effectiveDate =
-    data.context === 'contract'
-      ? intlFormatDateTime(data.appliedRateCard.effectiveDate, { timezone: TimezoneEnum.TzUtc })
-          .date
+  const contractCard = data.context === 'contract' ? data.appliedRateCard : undefined
+  const effectiveDate = contractCard
+    ? intlFormatDateTime(contractCard.effectiveDate, { timezone: TimezoneEnum.TzUtc }).date
+    : undefined
+
+  const scheduledUnitsText =
+    isFixedProduct &&
+    typeof contractCard?.scheduledUnits === 'number' &&
+    contractCard.scheduledUnitsEffectiveAt
+      ? translate('text_1796991233987v6qcl7wn58v', {
+          units: contractCard.scheduledUnits,
+          date: intlFormatDateTime(contractCard.scheduledUnitsEffectiveAt, {
+            timezone: contractCard.contract.customer.applicableTimezone,
+          }).date,
+        })
       : undefined
 
   return (
@@ -65,6 +78,12 @@ export const AppliedRateCardDetailsOverview = ({
         <SectionHeader
           title={translate('text_628cf761cbe6820138b8f2e4')}
           description={translate('text_1789030049529jp760bke0x8')}
+          action={
+            editActiveUnits && {
+              label: translate('text_17849252278173fdc5gny30g'),
+              onClick: editActiveUnits,
+            }
+          }
           contentClassName="gap-2"
         />
 
@@ -108,12 +127,20 @@ export const AppliedRateCardDetailsOverview = ({
           <DetailsPage.InfoGrid
             grid={[
               isFixedProduct && {
-                label: translate('text_65771fa3f4ab9a00720726ce'),
+                label: translate(
+                  data.context === 'contract'
+                    ? 'text_1753095789277t9kbe8y5pmh'
+                    : 'text_65771fa3f4ab9a00720726ce',
+                ),
                 value: (
                   <span data-test={APPLIED_RATE_CARD_OVERVIEW_UNITS_TEST_ID}>
                     {appliedRateCard.units ?? '-'}
                   </span>
                 ),
+              },
+              !!scheduledUnitsText && {
+                label: translate('text_1796991233987q6squ019x8f'),
+                value: scheduledUnitsText,
               },
               {
                 label: translate('text_17968328066333wz8yk5f3zz'),

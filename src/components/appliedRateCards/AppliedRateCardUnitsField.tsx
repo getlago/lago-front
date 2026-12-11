@@ -8,6 +8,7 @@ type AppliedRateCardUnitsFieldValues = {
 }
 
 type AppliedRateCardUnitsFieldProps = {
+  helperText?: string
   dataTest?: string
 }
 
@@ -17,12 +18,13 @@ const defaultValues: AppliedRateCardUnitsFieldValues = {
 
 const defaultProps: AppliedRateCardUnitsFieldProps = {
   dataTest: undefined,
+  helperText: undefined,
 }
 
 export const AppliedRateCardUnitsField = withFieldGroup({
   defaultValues,
   props: defaultProps,
-  render: function AppliedRateCardUnitsFieldRender({ group, dataTest }) {
+  render: function AppliedRateCardUnitsFieldRender({ group, dataTest, helperText }) {
     const { translate } = useInternationalization()
 
     return (
@@ -30,6 +32,7 @@ export const AppliedRateCardUnitsField = withFieldGroup({
         {(field) => (
           <field.TextInputField
             data-test={dataTest}
+            helperText={helperText}
             label={translate('text_65771fa3f4ab9a00720726ce')}
             placeholder={translate('text_643e592657fc1ba5ce110c80')}
             beforeChangeFormatter={['positiveNumber', 'sextDecimal']}
