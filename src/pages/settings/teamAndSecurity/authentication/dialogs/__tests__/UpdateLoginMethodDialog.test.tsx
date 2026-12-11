@@ -13,6 +13,7 @@ import { addToast, initializeTranslations, isSilencedGQLError } from '~/core/apo
 import {
   AuthenticationMethodsEnum,
   UpdateOrganizationAuthenticationMethodsDocument,
+  useUpdateOrganizationAuthenticationMethodsMutation,
 } from '~/generated/graphql'
 import { AllTheProviders, render, TestMocksType } from '~/test-utils'
 
@@ -27,6 +28,17 @@ jest.mock('~/core/apolloClient', () => ({
 }))
 
 const mockRefetch = jest.fn()
+
+jest.mock('~/generated/graphql', () => {
+  const actual = jest.requireActual('~/generated/graphql')
+
+  return {
+    ...actual,
+    useUpdateOrganizationAuthenticationMethodsMutation: jest.fn((options) =>
+      actual.useUpdateOrganizationAuthenticationMethodsMutation(options),
+    ),
+  }
+})
 
 jest.mock('~/hooks/useOrganizationInfos', () => ({
   useOrganizationInfos: () => ({
@@ -328,7 +340,19 @@ describe('UpdateLoginMethodDialog', () => {
         expect(mockRefetch).not.toHaveBeenCalled()
       })
 
-      it('THEN should keep the global error link silent on that refusal', () => {
+      it('THEN should keep the global error link silent on that refusal', async () => {
+        await act(() =>
+          render(
+            <NiceModalWrapper>
+              <TestComponent method={AuthenticationMethodsEnum.Okta} type="enable" />
+            </NiceModalWrapper>,
+            { mocks: notServedMocks },
+          ),
+        )
+
+        expect(useUpdateOrganizationAuthenticationMethodsMutation).toHaveBeenCalledWith({
+          context: NOT_SERVED_BY_PRODUCTION_ERROR_CONTEXT,
+        })
         expect(
           isSilencedGQLError({
             extensions: notServedExtensions,
