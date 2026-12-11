@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react-swc'
 import { resolve } from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import { createHtmlPlugin } from 'vite-plugin-html'
+import istanbul from 'vite-plugin-istanbul'
 import svgr from 'vite-plugin-svgr'
 import wasm from 'vite-plugin-wasm'
 
@@ -61,6 +62,18 @@ export default defineConfig(({ mode }) => {
 
     versionStampPlugin(),
   ]
+
+  // Set only by the e2e workflow's front image build: never ship an instrumented bundle.
+  if (env.E2E_COVERAGE === 'true') {
+    plugins.push(
+      istanbul({
+        include: 'src/**',
+        exclude: ['node_modules', 'src/generated/**'],
+        extension: ['.ts', '.tsx'],
+        forceBuildInstrument: true,
+      }),
+    )
+  }
 
   // Add Sentry plugin only in production builds with required env vars
   if (shouldUploadSourceMaps) {

@@ -3,6 +3,7 @@ dist
 .DS_Store
 .env
 coverage
+coverage-e2e
 storybook-static
 cypress/downloads
 .swc/
