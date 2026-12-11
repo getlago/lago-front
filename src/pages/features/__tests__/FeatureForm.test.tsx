@@ -3,12 +3,14 @@ import userEvent from '@testing-library/user-event'
 import { StrictMode } from 'react'
 
 import {
-  FEATURE_PRIVILEGE_ADD_OPTION_BUTTON_TEST_ID,
   FEATURE_PRIVILEGE_CODE_INPUT_TEST_ID,
   FEATURE_PRIVILEGE_DELETE_BUTTON_TEST_ID,
-  FEATURE_PRIVILEGE_HIDE_OPTIONS_BUTTON_TEST_ID,
   FEATURE_PRIVILEGE_NAME_INPUT_TEST_ID,
 } from '~/components/features/FeaturePrivilegeAccordion'
+import {
+  PRIVILEGE_ADD_OPTION_BUTTON_TEST_ID,
+  PRIVILEGE_HIDE_OPTIONS_BUTTON_TEST_ID,
+} from '~/components/features/PrivilegeValueTypeGroup'
 import { addToast, hasDefinedGQLError, isSilencedGQLError } from '~/core/apolloClient'
 import { EXISTING_CODE_ERROR_MESSAGE } from '~/core/form/existingCodeError'
 import { scrollToFirstInputError } from '~/core/form/scrollToFirstInputError'
@@ -453,10 +455,10 @@ describe('FeatureForm', () => {
 
         expect(screen.getByTestId(SELECT_OPTIONS_INPUT_TEST_ID)).toBeInTheDocument()
 
-        await user.click(screen.getByTestId(FEATURE_PRIVILEGE_HIDE_OPTIONS_BUTTON_TEST_ID))
+        await user.click(screen.getByTestId(PRIVILEGE_HIDE_OPTIONS_BUTTON_TEST_ID))
 
         expect(screen.queryByTestId(SELECT_OPTIONS_INPUT_TEST_ID)).not.toBeInTheDocument()
-        expect(screen.getByTestId(FEATURE_PRIVILEGE_ADD_OPTION_BUTTON_TEST_ID)).toBeInTheDocument()
+        expect(screen.getByTestId(PRIVILEGE_ADD_OPTION_BUTTON_TEST_ID)).toBeInTheDocument()
       })
     })
 
@@ -501,7 +503,7 @@ describe('FeatureForm', () => {
         await user.click(screen.getByTestId(buttonSelectorOption(PrivilegeValueTypeEnum.Select)))
 
         // hide the editor while no option has been added
-        await user.click(screen.getByTestId(FEATURE_PRIVILEGE_HIDE_OPTIONS_BUTTON_TEST_ID))
+        await user.click(screen.getByTestId(PRIVILEGE_HIDE_OPTIONS_BUTTON_TEST_ID))
         expect(screen.queryByTestId(SELECT_OPTIONS_INPUT_TEST_ID)).not.toBeInTheDocument()
 
         await user.click(screen.getByTestId(FEATURE_FORM_SUBMIT_BUTTON_TEST_ID))
