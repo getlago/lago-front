@@ -15,15 +15,16 @@ jest.mock('~/hooks/useSandbox', () => ({
 
 describe('useCanManageSSOIntegrations', () => {
   it.each([
-    { canUpdate: true, isSandbox: false, expected: true },
-    { canUpdate: true, isSandbox: true, expected: false },
-    { canUpdate: false, isSandbox: false, expected: false },
-    { canUpdate: false, isSandbox: true, expected: false },
+    { canUpdate: true, isSandbox: false, isLoading: false, expected: true },
+    { canUpdate: true, isSandbox: true, isLoading: false, expected: false },
+    { canUpdate: true, isSandbox: false, isLoading: true, expected: false },
+    { canUpdate: false, isSandbox: false, isLoading: false, expected: false },
+    { canUpdate: false, isSandbox: true, isLoading: false, expected: false },
   ])(
-    'GIVEN the permission is $canUpdate in a sandbox $isSandbox THEN returns $expected',
-    ({ canUpdate, isSandbox, expected }) => {
+    'GIVEN the permission is $canUpdate in a sandbox $isSandbox while loading $isLoading THEN returns $expected',
+    ({ canUpdate, isSandbox, isLoading, expected }) => {
       mockHasPermissions.mockReturnValue(canUpdate)
-      mockUseSandbox.mockReturnValue({ isSandbox, isLoading: false, productionPath: null })
+      mockUseSandbox.mockReturnValue({ isSandbox, isLoading, productionPath: null })
 
       const { result } = renderHook(() => useCanManageSSOIntegrations())
 

@@ -5,7 +5,7 @@ import { useSandbox } from '~/hooks/useSandbox'
 // accepts the SSO sign-ins of its production, which manages those connections.
 export const useCanManageSSOIntegrations = (): boolean => {
   const { hasPermissions } = usePermissions()
-  const { isSandbox } = useSandbox()
+  const { isSandbox, isLoading } = useSandbox()
 
-  return hasPermissions(['authenticationMethodsUpdate']) && !isSandbox
+  return hasPermissions(['authenticationMethodsUpdate']) && !isSandbox && !isLoading
 }
