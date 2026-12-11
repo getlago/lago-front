@@ -1,32 +1,36 @@
+import { revalidateLogic } from '@tanstack/react-form'
 import { useRef } from 'react'
 
+import { getScheduledUnitsChange } from '~/components/appliedRateCards/details/useContractAppliedRateCardForDetails'
 import { useFormDrawer } from '~/components/drawers/useDrawer'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import { addToast } from '~/core/apolloClient'
 import {
+  ContractAppliedRateCardApplyUnitsEnum,
   ContractAppliedRateCardForDetailsFragment,
   useUpdateContractAppliedRateCardMutation,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 
-import {
-  CONTRACT_UNITS_DEFAULTS,
-  ContractUnitsDrawerContent,
-  hasNewUnits,
-} from './ContractUnitsDrawerContent'
+import { ContractUnitsDrawerContent } from './ContractUnitsDrawerContent'
+import { CONTRACT_UNITS_DEFAULTS, contractUnitsSchema } from './validationSchema'
 
-export const useContractUnitsDrawer = () => {
+export const useContractUnitsDrawer = (): {
+  openDrawer: (card: ContractAppliedRateCardForDetailsFragment) => void
+} => {
   const drawer = useFormDrawer()
   const { translate } = useInternationalization()
   const [updateUnits] = useUpdateContractAppliedRateCardMutation()
   const openCard = useRef<ContractAppliedRateCardForDetailsFragment>()
   const form = useAppForm({
     defaultValues: CONTRACT_UNITS_DEFAULTS,
+    validationLogic: revalidateLogic(),
+    validators: { onDynamic: contractUnitsSchema },
     onSubmit: async ({ value }) => {
       const card = openCard.current
 
-      if (!card || !hasNewUnits(value.units, card.units)) return
+      if (!card) return
 
       try {
         const { data } = await updateUnits({
@@ -40,16 +44,30 @@ export const useContractUnitsDrawer = () => {
         addToast({ severity: 'danger', translateKey: 'text_62b31e1f6a5b8b1b745ece48' })
         return
       }
-      addToast({ severity: 'success', translateKey: 'text_1795069172484bkbt387tkf4' })
+      addToast({
+        severity: 'success',
+        translateKey:
+          value.applyUnits === ContractAppliedRateCardApplyUnitsEnum.NextBillingCycle
+            ? 'text_1797004875842bs4dih6rat6'
+            : 'text_1795069172484bkbt387tkf4',
+      })
       drawer.close()
     },
   })
 
-  const openDrawer = (card: ContractAppliedRateCardForDetailsFragment) => {
+  const openDrawer = (card: ContractAppliedRateCardForDetailsFragment): void => {
     openCard.current = card
-    form.reset({ ...CONTRACT_UNITS_DEFAULTS, units: card.units?.toString() ?? '' })
+    form.reset(
+      {
+        ...CONTRACT_UNITS_DEFAULTS,
+        units: card.units?.toString() ?? '',
+        currentUnits: card.units ?? null,
+        hasScheduledChange: !!getScheduledUnitsChange(card),
+      },
+      { keepDefaultValues: true },
+    )
     void drawer.open({
-      title: translate('text_17849252278173fdc5gny30g'),
+      title: translate('text_17950691724841bhd45g69u8'),
       form: { id: 'contract-units-form', submit: form.handleSubmit },
       onEntered: focusFirstInput,
       cancelOrCloseText: 'cancel',
@@ -58,13 +76,9 @@ export const useContractUnitsDrawer = () => {
       children: <ContractUnitsDrawerContent form={form} card={card} />,
       mainAction: (
         <form.AppForm>
-          <form.Subscribe selector={(state) => hasNewUnits(state.values.units, card.units)}>
-            {(changed) => (
-              <form.SubmitButton disabled={!changed} dataTest="contract-units-save">
-                {translate('text_17295436903260tlyb1gp1i7')}
-              </form.SubmitButton>
-            )}
-          </form.Subscribe>
+          <form.SubmitButton dataTest="contract-units-save">
+            {translate('text_17295436903260tlyb1gp1i7')}
+          </form.SubmitButton>
         </form.AppForm>
       ),
     })

@@ -389,7 +389,7 @@ describe('AppliedRateCardDetailsView', () => {
         appliedRateCard: card,
       })
       expect(await screen.findByText(/0 on .*Feb.*1|0 on .*1.*Feb/)).toBeVisible()
-      await userEvent.click(screen.getByRole('button', { name: 'text_17849252278173fdc5gny30g' }))
+      await userEvent.click(screen.getByRole('button', { name: 'text_17950691724841bhd45g69u8' }))
       expect(mockOpenContractUnitsDrawer).toHaveBeenCalledWith(card)
       mockOpenContractUnitsDrawer.mockClear()
 

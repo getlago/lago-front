@@ -9,6 +9,7 @@ import { CatalogRelationsInfoGrid } from '~/pages/catalog/details/CatalogRelatio
 
 import { AppliedRateCardPhasesTable } from './AppliedRateCardPhasesTable'
 import { AppliedRateCardDetailsData } from './types'
+import { getScheduledUnitsChange } from './useContractAppliedRateCardForDetails'
 import { RatePhaseActions } from './useRatePhaseActions'
 
 export const APPLIED_RATE_CARD_OVERVIEW_TEST_ID = 'applied-rate-card-overview'
@@ -46,17 +47,10 @@ export const AppliedRateCardDetailsOverview = ({
     ? intlFormatDateTime(contractCard.effectiveDate, { timezone: TimezoneEnum.TzUtc }).date
     : undefined
 
+  const scheduledChange =
+    isFixedProduct && contractCard ? getScheduledUnitsChange(contractCard) : undefined
   const scheduledUnitsText =
-    isFixedProduct &&
-    typeof contractCard?.scheduledUnits === 'number' &&
-    contractCard.scheduledUnitsEffectiveAt
-      ? translate('text_1796991233987v6qcl7wn58v', {
-          units: contractCard.scheduledUnits,
-          date: intlFormatDateTime(contractCard.scheduledUnitsEffectiveAt, {
-            timezone: contractCard.contract.customer.applicableTimezone,
-          }).date,
-        })
-      : undefined
+    scheduledChange && translate('text_1796991233987v6qcl7wn58v', scheduledChange)
 
   return (
     <div className="flex flex-col gap-12" data-test={APPLIED_RATE_CARD_OVERVIEW_TEST_ID}>
@@ -66,7 +60,7 @@ export const AppliedRateCardDetailsOverview = ({
           description={translate('text_1789030049529jp760bke0x8')}
           action={
             editActiveUnits && {
-              label: translate('text_17849252278173fdc5gny30g'),
+              label: translate('text_17950691724841bhd45g69u8'),
               onClick: editActiveUnits,
             }
           }

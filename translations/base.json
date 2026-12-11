@@ -5896,5 +5896,8 @@
   "text_1796991233987bp7pyap6ij5": "Segment. Invoice separately when a new rate takes effect.",
   "text_1796991233987q6squ019x8f": "Scheduled change to units",
   "text_1796991233987v6qcl7wn58v": "{{units}} on {{date}}",
-  "text_1796991559355j0m72mzd1o5": "Determines whether rates are grouped by billing cycle or invoiced separately when a new rate takes effect."
+  "text_1796991559355j0m72mzd1o5": "Determines whether rates are grouped by billing cycle or invoiced separately when a new rate takes effect.",
+  "text_1797004875842qlfz87sc0u4": "Current units: {{units}}. Scheduled change: {{scheduledUnits}} on {{date}}.",
+  "text_179700487584226w0uih0fnq": "Enter units different from the current units",
+  "text_1797004875842bs4dih6rat6": "Units change scheduled"
 }
