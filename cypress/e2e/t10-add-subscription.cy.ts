@@ -7,11 +7,22 @@ import {
   SUBSCRIPTION_INFORMATION_FIELDS_TEST_ID,
 } from '~/components/subscriptions/subscriptionTestIds'
 
-import { customerName } from '../support/reusableConstants'
+import { createOrg, type E2eOrg, seedCustomer, seedPlan } from '../support/seed'
 
 describe('Subscriptions', () => {
+  let org: E2eOrg
+  const customerName = `Subscription customer ${Math.round(Math.random() * 10000)}`
+
+  before(() => {
+    createOrg().then((createdOrg) => {
+      org = createdOrg
+      seedPlan(org)
+      seedCustomer(org, { name: customerName })
+    })
+  })
+
   beforeEach(() => {
-    cy.login().visitApp('/customers')
+    cy.useOrg(org).visitApp('/customers')
     cy.get('[data-test="table-customers-list"] tr').contains(customerName).click()
   })
 

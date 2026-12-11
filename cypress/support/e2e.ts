@@ -8,6 +8,7 @@ import { SIGNUP_SUBMIT_BUTTON_TEST_ID } from '~/pages/auth/signUpTestIds'
 
 import { collectAppCoverage } from './coverage'
 import { userEmail, userPassword } from './reusableConstants'
+import { type E2eOrg } from './seed'
 
 /**
  * Paths that `cy.visitApp()` should not prefix with an organization slug.
@@ -83,6 +84,9 @@ const captureIsPremium = (): void => {
  */
 let capturedOrgSlug: string | undefined
 
+// Written to localStorage before the app boots, so a `cy.useOrg()` spec skips the login form.
+let orgSessionToken: string | undefined
+
 /**
  * Extracts the org slug from the current URL and stores it for subsequent
  * `cy.visitApp()` calls in the same spec.
@@ -103,6 +107,7 @@ Cypress.Commands.add('login', (email = userEmail, password = userPassword) => {
   cy.get('input[name="email"]').type(email)
   cy.get('input[name="password"]').type(password)
   cy.get('[data-test="submit"]').click()
+  orgSessionToken = undefined
   captureOrgSlugFromUrl()
   captureIsPremium()
 })
@@ -114,6 +119,7 @@ Cypress.Commands.add('logout', () => {
   // Clear the captured slug + premium — subsequent login/signup must re-capture.
   capturedOrgSlug = undefined
   capturedIsPremium = undefined
+  orgSessionToken = undefined
 })
 
 Cypress.Commands.add(
@@ -132,10 +138,17 @@ Cypress.Commands.add(
     cy.get('input[name="email"]').type(email)
     cy.get('input[name="password"]').type(password)
     cy.get(`[data-test="${SIGNUP_SUBMIT_BUTTON_TEST_ID}"]`).click()
+    orgSessionToken = undefined
     captureOrgSlugFromUrl()
     captureIsPremium()
   },
 )
+
+Cypress.Commands.add('useOrg', (org: E2eOrg) => {
+  capturedOrgSlug = org.slug
+  capturedIsPremium = org.isPremium
+  orgSessionToken = org.token
+})
 
 /**
  * Yields the running org's premium state captured during login/signup.
@@ -196,7 +209,13 @@ Cypress.Commands.add('visitApp', (path: string) => {
 
   const normalized = path.startsWith('/') ? path : `/${path}`
 
-  return cy.visit(`/${capturedOrgSlug}${normalized}`)
+  return cy.visit(`/${capturedOrgSlug}${normalized}`, {
+    onBeforeLoad: (win) => {
+      if (orgSessionToken && !win.localStorage.getItem(AUTH_TOKEN_LS_KEY)) {
+        win.localStorage.setItem(AUTH_TOKEN_LS_KEY, orgSessionToken)
+      }
+    },
+  })
 })
 
 collectAppCoverage()

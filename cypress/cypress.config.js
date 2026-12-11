@@ -14,6 +14,9 @@ dotenv.config({ path: '../.env' })
 export default defineConfig({
   projectId: 'u863yi',
   retries: 3,
+  expose: {
+    apiUrl: process.env.API_URL,
+  },
   e2e: {
     baseUrl: process.env.CYPRESS_APP_URL,
     experimentalRunAllSpecs: true,
