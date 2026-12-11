@@ -30,6 +30,7 @@ const PAYMENT_OPTIONS: ConnectionComboBoxDataItem[] = [
   },
   { value: 'adyen-conn', label: 'Adyen', subLabel: 'adyen-conn', group: 'adyen' },
   { value: 'moneyhash-conn', label: 'MoneyHash', subLabel: 'moneyhash-conn', group: 'moneyhash' },
+  { value: 'whop-conn', label: 'Whop', subLabel: 'whop-conn', group: 'whop' },
 ]
 
 const ACCOUNTING_OPTIONS: ConnectionComboBoxDataItem[] = [
@@ -203,7 +204,7 @@ describe('ProviderSelectionSection', () => {
 
   describe('GIVEN a payment provider with a dedicated info alert', () => {
     describe('WHEN that provider is selected', () => {
-      it.each([['gocardless-conn'], ['adyen-conn'], ['moneyhash-conn']])(
+      it.each([['gocardless-conn'], ['adyen-conn'], ['moneyhash-conn'], ['whop-conn']])(
         'THEN should display the info alert for %s',
         (code) => {
           render(

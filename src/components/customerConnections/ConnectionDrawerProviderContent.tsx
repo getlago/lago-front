@@ -53,6 +53,8 @@ type ConnectionDrawerProviderContentProps = {
   showDeferredSyncNotice: boolean
 }
 
+export const WHOP_SYNC_WITH_PROVIDER_LABEL_KEY = 'text_17969819231806gzizngi9h6'
+
 /**
  * Provider-specific body of the connection drawer, on the customer
  * create/edit surface: the provider-specific info alert, the shared
@@ -198,6 +200,7 @@ export const ConnectionDrawerProviderContent = ({
     if (resolvedProviderType === ProviderTypeEnum.Adyen) return 'text_645d0728ea0a5a7bbf76d5c7'
     if (resolvedProviderType === ProviderTypeEnum.Moneyhash) return 'text_1733992108437qlovqhjhqj4'
     if (resolvedProviderType === ProviderTypeEnum.Stripe) return 'text_635bdbda84c98758f9bba89e'
+    if (resolvedProviderType === ProviderTypeEnum.Whop) return WHOP_SYNC_WITH_PROVIDER_LABEL_KEY
 
     return 'text_66423cad72bbad009f2f569e'
   }

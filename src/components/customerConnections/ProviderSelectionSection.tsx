@@ -34,6 +34,7 @@ const PAYMENT_PROVIDER_INFO_ALERT_KEYS: Record<string, string> = {
   gocardless: 'text_635bdbda84c98758f9bba8ae',
   adyen: 'text_645d0728ea0a5a7bbf76d5c9',
   moneyhash: 'text_64aeb7b998c4322918c84214',
+  whop: 'text_1796981923180o9f85ccnhnm',
 }
 
 type ProviderSelectionSectionProps = {

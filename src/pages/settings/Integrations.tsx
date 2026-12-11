@@ -28,6 +28,7 @@ import { useAddNetsuiteDialog } from '~/components/settings/integrations/AddNets
 import { useAddQuickbooksDialog } from '~/components/settings/integrations/AddQuickbooksDialog'
 import { useAddSalesforceDialog } from '~/components/settings/integrations/AddSalesforceDialog'
 import { useAddStripeDialog } from '~/components/settings/integrations/AddStripeDialog'
+import { useAddWhopDialog } from '~/components/settings/integrations/AddWhopDialog'
 import { useAddX402Dialog } from '~/components/settings/integrations/AddX402Dialog'
 import { useAddXeroDialog } from '~/components/settings/integrations/AddXeroDialog'
 import { useAddAgentStorefrontDialog } from '~/components/settings/integrations/agentStorefront/AddAgentStorefrontDialog'
@@ -55,6 +56,7 @@ import {
   STRIPE_INTEGRATION_ROUTE,
   TAX_MANAGEMENT_INTEGRATION_ROUTE,
   useNavigate,
+  WHOP_INTEGRATION_ROUTE,
   X402_INTEGRATION_ROUTE,
   XERO_INTEGRATION_ROUTE,
 } from '~/core/router'
@@ -88,6 +90,7 @@ import Quickbooks from '~/public/images/quickbooks.svg'
 import Salesforce from '~/public/images/salesforce.svg'
 import Segment from '~/public/images/segment.svg'
 import Stripe from '~/public/images/stripe.svg'
+import Whop from '~/public/images/whop.svg'
 import Xero from '~/public/images/xero.svg'
 
 export const INTEGRATIONS_STRIPE_TEST_ID = 'integrations-stripe'
@@ -100,6 +103,7 @@ export const INTEGRATIONS_AGENT_STOREFRONT_TEST_ID = 'integrations-agent-storefr
 export const INTEGRATIONS_QUICKBOOKS_TEST_ID = 'integrations-quickbooks'
 export const INTEGRATIONS_GOCARDLESS_TEST_ID = 'integrations-gocardless'
 export const INTEGRATIONS_MONEYHASH_TEST_ID = 'integrations-moneyhash'
+export const INTEGRATIONS_WHOP_TEST_ID = 'integrations-whop'
 
 gql`
   query integrationsSetting($limit: Int, $withX402: Boolean!) {
@@ -132,6 +136,10 @@ gql`
         }
 
         ... on FlutterwaveProvider {
+          id
+        }
+
+        ... on WhopProvider {
           id
         }
       }
@@ -196,6 +204,7 @@ const Integrations = () => {
   const { openAddFlutterwaveDialog } = useAddFlutterwaveDialog()
   const { openAddHubspotDialog } = useAddHubspotDialog()
   const { openAddMoneyhashDialog } = useAddMoneyhashDialog()
+  const { openAddWhopDialog } = useAddWhopDialog()
   const { openAddAgentStorefrontDialog } = useAddAgentStorefrontDialog()
   const { openAddX402Dialog } = useAddX402Dialog()
   const { isSandbox } = useSandbox()
@@ -233,6 +242,9 @@ const Integrations = () => {
   )
   const hasFlutterwaveIntegration = data?.paymentProviders?.collection?.some(
     (provider) => provider?.__typename === 'FlutterwaveProvider',
+  )
+  const hasWhopIntegration = data?.paymentProviders?.collection?.some(
+    (provider) => provider?.__typename === 'WhopProvider',
   )
   const showGocardless = !isSandbox || !!hasGocardlessIntegration
   const showMoneyhash = !isSandbox || !!hasMoneyhashIntegration
@@ -1010,6 +1022,37 @@ const Integrations = () => {
                           fullWidth
                         />
                       )}
+                      <Selector
+                        data-test={INTEGRATIONS_WHOP_TEST_ID}
+                        title={translate('text_17969379157672lqjahn6hwg')}
+                        subtitle={translate('text_634ea0ecc6147de10ddb6631')}
+                        icon={
+                          <Avatar size="big" variant="connector-full" className="bg-white">
+                            <Whop />
+                          </Avatar>
+                        }
+                        endContent={getEndContent({
+                          showConnectedBadge: hasWhopIntegration,
+                        })}
+                        hoverActions={getHoverActions(
+                          hasWhopIntegration,
+                          generatePath(WHOP_INTEGRATION_ROUTE, {
+                            integrationGroup: IntegrationsTabsOptionsEnum.Community,
+                          }),
+                        )}
+                        onClick={() => {
+                          if (hasWhopIntegration) {
+                            navigate(
+                              generatePath(WHOP_INTEGRATION_ROUTE, {
+                                integrationGroup: IntegrationsTabsOptionsEnum.Community,
+                              }),
+                            )
+                          } else {
+                            openAddWhopDialog()
+                          }
+                        }}
+                        fullWidth
+                      />
                     </SettingsListItem>
                   )}
                 </SettingsListWrapper>

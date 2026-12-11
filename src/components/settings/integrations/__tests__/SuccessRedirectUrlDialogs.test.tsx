@@ -6,6 +6,7 @@ import {
   SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
   SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
   SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
+  SANDBOX_WHOP_CREDENTIALS_MESSAGE,
 } from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast } from '~/core/apolloClient'
 import { AllTheProviders } from '~/test-utils'
@@ -24,6 +25,7 @@ const mockUpdateFlutterwaveProvider = jest.fn()
 const mockUpdateGocardlessProvider = jest.fn()
 const mockUpdateStripeProvider = jest.fn()
 const mockUpdateMoneyhashProvider = jest.fn()
+const mockUpdateWhopProvider = jest.fn()
 
 jest.mock('~/components/dialogs/FormDialog', () => ({
   ...jest.requireActual('~/components/dialogs/FormDialog'),
@@ -53,6 +55,7 @@ jest.mock('~/generated/graphql', () => ({
   useUpdateGocardlessPaymentProviderMutation: () => [mockUpdateGocardlessProvider],
   useUpdateStripePaymentProviderMutation: () => [mockUpdateStripeProvider],
   useUpdateMoneyhashPaymentProviderMutation: () => [mockUpdateMoneyhashProvider],
+  useUpdateWhopPaymentProviderSuccessRedirectUrlMutation: () => [mockUpdateWhopProvider],
 }))
 
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -66,6 +69,7 @@ const PROVIDER_MUTATIONS = [
   { type: 'Cashfree' as const, mock: mockUpdateCashfreeProvider },
   { type: 'Flutterwave' as const, mock: mockUpdateFlutterwaveProvider },
   { type: 'Moneyhash' as const, mock: mockUpdateMoneyhashProvider },
+  { type: 'Whop' as const, mock: mockUpdateWhopProvider },
 ]
 
 describe('useAddEditSuccessRedirectUrlDialog', () => {
@@ -427,6 +431,12 @@ const SANDBOX_REFUSALS = [
     mock: mockUpdateMoneyhashProvider,
     field: null,
     message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+  },
+  {
+    type: 'Whop' as const,
+    mock: mockUpdateWhopProvider,
+    field: null,
+    message: SANDBOX_WHOP_CREDENTIALS_MESSAGE,
   },
 ]
 

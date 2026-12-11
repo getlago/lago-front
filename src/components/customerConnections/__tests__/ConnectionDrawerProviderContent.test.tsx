@@ -5,7 +5,10 @@ import { CustomerConnectionDrawerFormApi } from '~/components/customerConnection
 import { ConnectionCategory } from '~/components/customerConnections/types'
 import { useAppForm } from '~/hooks/forms/useAppform'
 
-import { ConnectionDrawerProviderContent } from '../ConnectionDrawerProviderContent'
+import {
+  ConnectionDrawerProviderContent,
+  WHOP_SYNC_WITH_PROVIDER_LABEL_KEY,
+} from '../ConnectionDrawerProviderContent'
 
 jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({ translate: (key: string) => key }),
@@ -17,6 +20,7 @@ const PAYMENT_PROVIDER_BY_CODE: Record<string, string> = {
   'stripe-conn': 'stripe',
   'moneyhash-conn': 'moneyhash',
   'cashfree-conn': 'cashfree',
+  'whop-conn': 'whop',
 }
 
 jest.mock('~/components/customerConnections/usePaymentProviders', () => ({
@@ -251,6 +255,24 @@ describe('ConnectionDrawerProviderContent — payment', () => {
         )
 
         expect(infoAlert(container)).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN a whop connection', () => {
+    describe('WHEN the content is rendered', () => {
+      it('THEN should label the sync checkbox with the Whop copy', () => {
+        const { container } = render(
+          <Harness
+            openedValues={{ ...EMPTY_DEFAULTS, providerCode: 'whop-conn' }}
+            hadInitialConnection={false}
+          />,
+        )
+
+        expect(externalIdInput(container)).toBeInTheDocument()
+        expect(
+          container.querySelector('[data-test="checkbox-syncWithProvider"]'),
+        ).toHaveTextContent(WHOP_SYNC_WITH_PROVIDER_LABEL_KEY)
       })
     })
   })
