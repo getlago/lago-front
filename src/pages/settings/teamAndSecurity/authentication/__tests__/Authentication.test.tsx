@@ -1019,28 +1019,118 @@ describe('Authentication', () => {
     })
   })
 
-  describe('GIVEN the sandbox environment', () => {
-    describe('WHEN the organization is not a sandbox', () => {
-      beforeEach(() => {
-        mockUseSandbox.mockReturnValue({ isSandbox: false, productionPath: null })
-      })
-
-      it('THEN should not display the managed in production alert', async () => {
-        await prepare()
-
-        expect(screen.queryByTestId(MANAGED_IN_PRODUCTION_ALERT_TEST_ID)).not.toBeInTheDocument()
-      })
+  describe('GIVEN the organization is a sandbox', () => {
+    beforeEach(() => {
+      mockIsPremium = true
+      mockUseSandbox.mockReturnValue({ isSandbox: true, productionPath: '/acme/' })
+      mockOrganizationData = {
+        premiumIntegrations: [PremiumIntegrationTypeEnum.Okta],
+        authenticationMethods: [AuthenticationMethodsEnum.EmailPassword],
+      }
     })
 
-    describe('WHEN the organization is a sandbox', () => {
-      beforeEach(() => {
-        mockUseSandbox.mockReturnValue({ isSandbox: true, productionPath: '/acme/' })
+    it('THEN should display the managed in production alert', async () => {
+      await prepare()
+
+      expect(screen.getByTestId(MANAGED_IN_PRODUCTION_ALERT_TEST_ID)).toBeInTheDocument()
+    })
+
+    describe('WHEN the member has the authenticationMethodsUpdate permission', () => {
+      it.each([
+        ['email and password', AuthenticationMethodsEnum.EmailPassword],
+        ['Google', AuthenticationMethodsEnum.GoogleOauth],
+        ['Okta', AuthenticationMethodsEnum.Okta],
+      ])('THEN should display the %s login method actions menu', async (_, method) => {
+        await prepare({ mocks: emptyIntegrationsMock })
+
+        expect(await screen.findByTestId(getSSOSelectorDotsTestId(method))).toBeInTheDocument()
       })
 
-      it('THEN should display the managed in production alert', async () => {
-        await prepare()
+      it.each([
+        ['Google', AuthenticationMethodsEnum.GoogleOauth],
+        ['Okta', AuthenticationMethodsEnum.Okta],
+      ])('THEN should open the dialog that turns on the %s login method', async (_, method) => {
+        const user = userEvent.setup()
 
-        expect(screen.getByTestId(MANAGED_IN_PRODUCTION_ALERT_TEST_ID)).toBeInTheDocument()
+        await prepare({ mocks: emptyIntegrationsMock })
+
+        await user.click(await screen.findByTestId(getSSOSelectorDotsTestId(method)))
+        await user.click(
+          (await screen.findByTestId(/plus\//)).closest('button') as HTMLButtonElement,
+        )
+
+        await waitFor(() => {
+          expect(document.querySelector('[class*="MuiDialog"]')).toBeInTheDocument()
+        })
+      })
+
+      it('THEN should hide the connect button of an SSO provider without integration', async () => {
+        await prepare({ mocks: emptyIntegrationsMock })
+
+        await screen.findByTestId(getSSOSelectorDotsTestId(AuthenticationMethodsEnum.Okta))
+
+        expect(
+          screen.queryByTestId(getSSOSelectorConnectTestId(AuthenticationMethodsEnum.Okta)),
+        ).not.toBeInTheDocument()
+      })
+
+      it('THEN should not open the add dialog when clicking an SSO provider without integration', async () => {
+        const user = userEvent.setup()
+
+        await prepare({ mocks: emptyIntegrationsMock })
+
+        await user.click(screen.getByTestId(getSSOSelectorTestId(AuthenticationMethodsEnum.Okta)))
+
+        expect(document.querySelector('[class*="MuiDialog"]')).not.toBeInTheDocument()
+        expect(testMockNavigateFn).not.toHaveBeenCalled()
+      })
+
+      describe('WHEN an SSO integration exists', () => {
+        beforeEach(() => {
+          mockOrganizationData = {
+            premiumIntegrations: [PremiumIntegrationTypeEnum.Okta],
+            authenticationMethods: [
+              AuthenticationMethodsEnum.EmailPassword,
+              AuthenticationMethodsEnum.Okta,
+            ],
+          }
+        })
+
+        it('THEN should hide the edit and delete actions of the integration', async () => {
+          const user = userEvent.setup()
+
+          await prepare({ mocks: oktaIntegrationsMock })
+
+          await waitFor(() => {
+            expect(screen.getAllByTestId(/validate-filled/).length).toBe(2)
+          })
+
+          await user.click(
+            screen.getByTestId(getSSOSelectorDotsTestId(AuthenticationMethodsEnum.Okta)),
+          )
+
+          expect(await screen.findByTestId(/eye-hidden\//)).toBeInTheDocument()
+          expect(
+            screen.queryByTestId(getSSOSelectorEditTestId(AuthenticationMethodsEnum.Okta)),
+          ).not.toBeInTheDocument()
+          expect(screen.queryByTestId(/trash\//)).not.toBeInTheDocument()
+        })
+
+        it('THEN should still navigate to the details of the integration', async () => {
+          const user = userEvent.setup()
+
+          await prepare({ mocks: oktaIntegrationsMock })
+
+          await waitFor(() => {
+            expect(screen.getAllByTestId(/validate-filled/).length).toBe(2)
+          })
+
+          await user.click(screen.getByTestId(getSSOSelectorTestId(AuthenticationMethodsEnum.Okta)))
+
+          await waitFor(() => {
+            expect(testMockNavigateFn).toHaveBeenCalled()
+          })
+        })
       })
     })
   })

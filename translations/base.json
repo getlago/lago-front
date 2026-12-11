@@ -5884,6 +5884,8 @@
   "text_17969065544056prwqurjc20": "Wallet or customer default connections",
   "text_1796839469591y16w5lqkbso": "Feature overview",
   "text_1796909300065ypi593ymmfo": "Logs reflecting this feature’s activity.",
+  "text_1796918053753bz27zw3d8xq": "Okta and Entra ID connections are managed in production.",
+  "text_1796919313999ojbtv34mv46": "Production doesn't sign users in with this method yet. Turn it on in production first.",
   "text_17969912339867j5vx5vtfyd": "Current units: {{units}}",
   "text_1796991233986kkd2h406c1l": "Apply unit change",
   "text_1796991233986fnqf4jcuriy": "Choose when unit changes take effect.",

@@ -24,6 +24,7 @@ export const typeDefs = gql`
     sandbox_managed_by_production
     sandbox_has_live_payment_provider
     sandbox_requires_test_credentials
+    not_served_by_production
     payment_provider_unavailable_in_sandbox
     unavailable_in_sandbox
     lock_acquisition_failed

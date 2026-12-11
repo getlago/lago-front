@@ -395,6 +395,20 @@ describe('OktaAuthenticationDetails', () => {
 
         expect(screen.getByTestId(MANAGED_IN_PRODUCTION_ALERT_TEST_ID)).toBeInTheDocument()
       })
+
+      // A sandbox admin holds the permission, yet the SSO connection stays managed in production.
+      it.each([
+        ['actions dropdown', SSO_DETAILS_ACTIONS_TEST_ID],
+        ['inline edit button', SSO_DETAILS_INLINE_EDIT_TEST_ID],
+      ])(
+        'THEN should hide the %s even with the authenticationMethodsUpdate permission',
+        async (_, testId) => {
+          await prepare()
+          await waitForDetails()
+
+          expect(screen.queryByTestId(testId)).not.toBeInTheDocument()
+        },
+      )
     })
   })
 })

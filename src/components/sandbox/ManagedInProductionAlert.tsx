@@ -9,8 +9,11 @@ export const MANAGED_IN_PRODUCTION_ALERT_TEST_ID = 'managed-in-production-alert'
 
 export const ManagedInProductionAlert = ({
   className,
+  message,
 }: {
   className?: string
+  // Names what production manages when only part of the page is managed there.
+  message?: string
 }): ReactElement | null => {
   const { translate } = useInternationalization()
   const navigate = useNavigate()
@@ -32,7 +35,7 @@ export const ManagedInProductionAlert = ({
           : undefined
       }
     >
-      {translate('text_17942211870635zfjx3ojmyy')}
+      {message ?? translate('text_17942211870635zfjx3ojmyy')}
     </Alert>
   )
 }

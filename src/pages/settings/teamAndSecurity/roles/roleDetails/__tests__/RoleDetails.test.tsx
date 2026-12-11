@@ -277,28 +277,29 @@ describe('RoleDetails', () => {
     })
   })
 
-  describe('GIVEN the sandbox environment', () => {
-    describe('WHEN the organization is not a sandbox', () => {
-      beforeEach(() => {
-        mockUseSandbox.mockReturnValue({ isSandbox: false, productionPath: null })
+  describe('GIVEN the organization is a sandbox', () => {
+    beforeEach(() => {
+      mockUseSandbox.mockReturnValue({ isSandbox: true, productionPath: '/acme/' })
+      mockHasOrganizationPremiumAddon.mockReturnValue(true)
+    })
+
+    describe('WHEN the member has the rolesCreate, rolesUpdate and rolesDelete permissions', () => {
+      it.each([
+        ['duplicate', ROLE_DETAILS_DUPLICATE_ACTION_TEST_ID],
+        ['edit', ROLE_DETAILS_EDIT_ACTION_TEST_ID],
+        ['delete', ROLE_DETAILS_DELETE_ACTION_TEST_ID],
+      ])('THEN should enable the %s action', async (_, testId) => {
+        await act(() => render(<RoleDetailsWithHeader />))
+
+        await userEvent.click(screen.getAllByTestId(ROLE_DETAILS_ACTIONS_DROPDOWN_TEST_ID)[0])
+
+        expect(screen.getByTestId(testId)).toBeEnabled()
       })
 
       it('THEN should not display the managed in production alert', async () => {
         await act(() => render(<RoleDetailsWithHeader />))
 
         expect(screen.queryByTestId(MANAGED_IN_PRODUCTION_ALERT_TEST_ID)).not.toBeInTheDocument()
-      })
-    })
-
-    describe('WHEN the organization is a sandbox', () => {
-      beforeEach(() => {
-        mockUseSandbox.mockReturnValue({ isSandbox: true, productionPath: '/acme/' })
-      })
-
-      it('THEN should display the managed in production alert', async () => {
-        await act(() => render(<RoleDetailsWithHeader />))
-
-        expect(screen.getByTestId(MANAGED_IN_PRODUCTION_ALERT_TEST_ID)).toBeInTheDocument()
       })
     })
   })

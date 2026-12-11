@@ -281,28 +281,35 @@ describe('RolesList', () => {
     })
   })
 
-  describe('GIVEN the sandbox environment', () => {
-    describe('WHEN the organization is not a sandbox', () => {
-      beforeEach(() => {
-        mockUseSandbox.mockReturnValue({ isSandbox: false, productionPath: null })
+  describe('GIVEN the organization is a sandbox', () => {
+    beforeEach(() => {
+      mockUseSandbox.mockReturnValue({ isSandbox: true, productionPath: '/acme/' })
+      mockHasOrganizationPremiumAddon.mockReturnValue(true)
+    })
+
+    describe('WHEN the member has the rolesCreate, rolesUpdate and rolesDelete permissions', () => {
+      it('THEN should display the create role button', async () => {
+        await act(() => render(<RolesList />))
+
+        expect(screen.getByTestId(ROLES_LIST_CREATE_ROLE_BUTTON_TEST_ID)).toBeInTheDocument()
+      })
+
+      it.each([
+        ['duplicate', ROLES_LIST_DUPLICATE_ACTION_TEST_ID],
+        ['edit', ROLES_LIST_EDIT_ACTION_TEST_ID],
+        ['delete', ROLES_LIST_DELETE_ACTION_TEST_ID],
+      ])('THEN should enable the %s action of a custom role', async (_, testId) => {
+        await act(() => render(<RolesList />))
+
+        fireEvent.click(screen.getAllByTestId(OPEN_ACTION_BUTTON_TEST_ID)[1])
+
+        expect(screen.getByTestId(testId)).toBeEnabled()
       })
 
       it('THEN should not display the managed in production alert', async () => {
         await act(() => render(<RolesList />))
 
         expect(screen.queryByTestId(MANAGED_IN_PRODUCTION_ALERT_TEST_ID)).not.toBeInTheDocument()
-      })
-    })
-
-    describe('WHEN the organization is a sandbox', () => {
-      beforeEach(() => {
-        mockUseSandbox.mockReturnValue({ isSandbox: true, productionPath: '/acme/' })
-      })
-
-      it('THEN should display the managed in production alert', async () => {
-        await act(() => render(<RolesList />))
-
-        expect(screen.getByTestId(MANAGED_IN_PRODUCTION_ALERT_TEST_ID)).toBeInTheDocument()
       })
     })
   })

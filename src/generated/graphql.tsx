@@ -6408,6 +6408,7 @@ export enum LagoApiError {
   NoActiveSubscription = 'no_active_subscription',
   NotFound = 'not_found',
   NotOrganizationMember = 'not_organization_member',
+  NotServedByProduction = 'not_served_by_production',
   NotVoidable = 'not_voidable',
   OktaLoginMethodNotAuthorized = 'okta_login_method_not_authorized',
   OktaUserinfoError = 'okta_userinfo_error',
