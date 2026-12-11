@@ -6,6 +6,12 @@ settings:
 
 catalogs:
   default:
+    '@base-ui/react':
+      specifier: 1.9.0
+      version: 1.9.0
+    '@tanstack/react-virtual':
+      specifier: 3.14.29
+      version: 3.14.29
     '@testing-library/dom':
       specifier: 10.4.2
       version: 10.4.2
@@ -48,6 +54,9 @@ catalogs:
     jest-environment-jsdom:
       specifier: 30.5.2
       version: 30.5.2
+    lucide-react:
+      specifier: 1.87.0
+      version: 1.87.0
     postcss:
       specifier: 8.5.33
       version: 8.5.33
@@ -407,8 +416,8 @@ importers:
         specifier: 'catalog:'
         version: 30.5.2(@babel/core@8.1.5)
       baseline-browser-mapping:
-        specifier: 2.11.41
-        version: 2.11.41
+        specifier: 2.11.42
+        version: 2.11.42
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1
@@ -4931,8 +4940,8 @@ packages:
   base64-js@1.5.1:
     resolution: {integrity: sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==}
 
-  baseline-browser-mapping@2.11.41:
-    resolution: {integrity: sha512-yjL/sZCpbpL0ocwmrUe1YFUelyMcifcByF4UYCBDyubFXQRs3lUjo9VoPKdjoFFhmzLAAGNJb1GBBCQJ6B4eyg==}
+  baseline-browser-mapping@2.11.42:
+    resolution: {integrity: sha512-zZavzWoNo65+3gcv5AQetEgQ86Rbsge3QPe3wjQFjl1D4/mYzqreOR6DkE0SMMBqYr95w0mLi+69+V0SSeOStQ==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
@@ -13576,7 +13585,7 @@ snapshots:
 
   base64-js@1.5.1: {}
 
-  baseline-browser-mapping@2.11.41: {}
+  baseline-browser-mapping@2.11.42: {}
 
   bcrypt-pbkdf@1.0.2:
     dependencies:
@@ -13609,7 +13618,7 @@ snapshots:
 
   browserslist@4.29.3:
     dependencies:
-      baseline-browser-mapping: 2.11.41
+      baseline-browser-mapping: 2.11.42
       caniuse-lite: 1.0.30001827
       electron-to-chromium: 1.5.439
       node-releases: 2.0.57
@@ -13617,7 +13626,7 @@ snapshots:
 
   browserslist@4.29.6:
     dependencies:
-      baseline-browser-mapping: 2.11.41
+      baseline-browser-mapping: 2.11.42
       caniuse-lite: 1.0.30001827
       electron-to-chromium: 1.5.492
       node-releases: 2.0.65
