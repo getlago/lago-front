@@ -3,15 +3,26 @@ import {
   ENTITY_SECTION_VIEW_NAME_TEST_ID,
 } from '~/components/MainHeader/mainHeaderTestIds'
 
-import { customerName } from '../../support/reusableConstants'
+import { createOrg, type E2eOrg, seedCustomer, seedPlan } from '../../support/seed'
 
 const randomId = Math.round(Math.random() * 10000)
 const couponName = `Coupon ${randomId}`
 const couponCode = `coupon_${randomId}`
+const customerName = `Coupon customer ${randomId}`
 
 describe('Coupons', () => {
+  let org: E2eOrg
+
+  before(() => {
+    createOrg().then((createdOrg) => {
+      org = createdOrg
+      seedPlan(org)
+      seedCustomer(org, { name: customerName })
+    })
+  })
+
   beforeEach(() => {
-    cy.login()
+    cy.useOrg(org)
   })
 
   it('should be able create a coupon with plan limitation', () => {

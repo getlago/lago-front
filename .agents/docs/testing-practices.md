@@ -295,6 +295,53 @@ describe('MyComponent', () => {
   set the same way. A negative offset is where an end-of-day or month-end date slips to the next
   day. Setting the `TZ` env var does nothing here: `Settings.defaultZone` overrides it
 
+### One org per Cypress spec
+
+Specs run in parallel shards, in any order. A spec that reads a customer, plan or coupon
+another spec created, or logs in as the shared `userEmail`, breaks the moment the two land
+in different shards or run in a different order. So every spec creates its own org and its
+own prerequisites through the API, and uses the UI only for the flow it tests:
+
+```ts
+import { createOrg, type E2eOrg, seedCustomer, seedPlan } from '../../support/seed'
+
+const customerName = `Coupon customer ${randomId}`
+
+describe('Coupons', () => {
+  let org: E2eOrg
+
+  before(() => {
+    createOrg().then((createdOrg) => {
+      org = createdOrg
+      seedPlan(org)
+      seedCustomer(org, { name: customerName })
+    })
+  })
+
+  beforeEach(() => {
+    cy.useOrg(org)
+  })
+
+  it('applies a coupon', () => {
+    cy.visitApp('/customers')
+    // ...
+  })
+})
+```
+
+- `createOrg()` signs up a new user and org through `registerUser`. `cy.useOrg(org)` sets the
+  slug and premium flag, and `cy.visitApp()` then boots the app already logged in, without
+  the login form.
+- The `seed*` helpers send the app's own generated mutations (`CreatePlanDocument`, …) with
+  their generated variable types, so a schema change fails the type check rather than the
+  run. A spec that needs a resource with no helper yet adds one next to the others, the same
+  way.
+- Inside its own org a spec knows exactly what exists, so picking `[data-option-index="0"]`
+  is deterministic. In the shared org it depends on what other specs created before it.
+- Create through the UI only the resource the spec is about. The spec that tests creating
+  that resource covers the form, and the e2e coverage gate (`scripts/e2e-coverage.js`)
+  fails a PR whose specs stop covering a file the baseline covered.
+
 ### Premium vs non-premium in Cypress e2e
 
 CI enables premium features by booting the API with the `LAGO_LICENSE` **secret**
@@ -310,7 +357,7 @@ on forks while passing internally — which is exactly what has blocked fork
 contributions before.
 
 **Rule: any step touching a premium-gated control must branch on premium.**
-`cy.login()` / `cy.signup()` capture the org's premium state from the
+`cy.useOrg()`, `cy.login()` and `cy.signup()` capture the org's premium state from the
 `getCurrentUserInfos` response; read it via the helpers in `cypress/support/e2e.ts`:
 
 ```ts

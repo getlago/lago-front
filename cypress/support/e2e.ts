@@ -8,6 +8,7 @@ import { SIGNUP_SUBMIT_BUTTON_TEST_ID } from '~/pages/auth/signUpTestIds'
 
 import { collectAppCoverage } from './coverage'
 import { userEmail, userPassword } from './reusableConstants'
+import { type E2eOrg, getApiUrl } from './seed'
 
 /**
  * Paths that `cy.visitApp()` should not prefix with an organization slug.
@@ -45,13 +46,13 @@ let capturedIsPremium: boolean | undefined
  * persists its Apollo cache to IndexedDB, so on the 2nd+ login within a spec it
  * is served from cache and never hits the network — an intercept+wait would
  * hang. A direct request is cache-independent and always returns fresh premium.
- * The `API_URL` the app itself uses is read off the window; `currentUser` is
+ * Same API as the seed helpers (`getApiUrl`); `currentUser` is
  * user-scoped so only the Bearer token (no org header) is required.
  */
 const captureIsPremium = (): void => {
   cy.window({ log: false }).then((win) => {
     const token = win.localStorage.getItem(AUTH_TOKEN_LS_KEY)
-    const apiUrl = (win as unknown as { API_URL?: string }).API_URL || 'http://localhost:3000'
+    const apiUrl = getApiUrl()
 
     if (!token) {
       capturedIsPremium = false
@@ -83,6 +84,9 @@ const captureIsPremium = (): void => {
  */
 let capturedOrgSlug: string | undefined
 
+// Written to localStorage before the app boots, so a `cy.useOrg()` spec skips the login form.
+let orgSessionToken: string | undefined
+
 /**
  * Extracts the org slug from the current URL and stores it for subsequent
  * `cy.visitApp()` calls in the same spec.
@@ -103,6 +107,7 @@ Cypress.Commands.add('login', (email = userEmail, password = userPassword) => {
   cy.get('input[name="email"]').type(email)
   cy.get('input[name="password"]').type(password)
   cy.get('[data-test="submit"]').click()
+  orgSessionToken = undefined
   captureOrgSlugFromUrl()
   captureIsPremium()
 })
@@ -114,6 +119,7 @@ Cypress.Commands.add('logout', () => {
   // Clear the captured slug + premium — subsequent login/signup must re-capture.
   capturedOrgSlug = undefined
   capturedIsPremium = undefined
+  orgSessionToken = undefined
 })
 
 Cypress.Commands.add(
@@ -132,10 +138,17 @@ Cypress.Commands.add(
     cy.get('input[name="email"]').type(email)
     cy.get('input[name="password"]').type(password)
     cy.get(`[data-test="${SIGNUP_SUBMIT_BUTTON_TEST_ID}"]`).click()
+    orgSessionToken = undefined
     captureOrgSlugFromUrl()
     captureIsPremium()
   },
 )
+
+Cypress.Commands.add('useOrg', (org: E2eOrg) => {
+  capturedOrgSlug = org.slug
+  capturedIsPremium = org.isPremium
+  orgSessionToken = org.token
+})
 
 /**
  * Yields the running org's premium state captured during login/signup.
@@ -178,7 +191,7 @@ Cypress.Commands.add('whenNotPremium', (fn: () => void) => {
  * `/${slug}/customers`. Public paths (login/signup/invitation/…) pass
  * through unchanged.
  *
- * Requires `cy.login()` or `cy.signup()` to have been called first so
+ * Requires `cy.useOrg()`, `cy.login()` or `cy.signup()` to have been called first so
  * the slug is available.
  */
 Cypress.Commands.add('visitApp', (path: string) => {
@@ -190,13 +203,19 @@ Cypress.Commands.add('visitApp', (path: string) => {
 
   if (!capturedOrgSlug) {
     throw new Error(
-      `cy.visitApp('${path}') called without a captured org slug. Call cy.login() or cy.signup() first.`,
+      `cy.visitApp('${path}') called without a captured org slug. Call cy.useOrg(), cy.login() or cy.signup() first.`,
     )
   }
 
   const normalized = path.startsWith('/') ? path : `/${path}`
 
-  return cy.visit(`/${capturedOrgSlug}${normalized}`)
+  return cy.visit(`/${capturedOrgSlug}${normalized}`, {
+    onBeforeLoad: (win) => {
+      if (orgSessionToken && !win.localStorage.getItem(AUTH_TOKEN_LS_KEY)) {
+        win.localStorage.setItem(AUTH_TOKEN_LS_KEY, orgSessionToken)
+      }
+    },
+  })
 })
 
 collectAppCoverage()
