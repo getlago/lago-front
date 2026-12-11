@@ -83,6 +83,13 @@ const DEFAULT_ITEMS: Array<
     mappingType: MappingTypeEnum.Account,
   },
   {
+    id: 'refund-account',
+    icon: 'box',
+    labelKey: 'text_1796820514540dfxacjy334f',
+    descriptionKey: 'text_1796820514540upuiiayd0wl',
+    mappingType: MappingTypeEnum.RefundAccount,
+  },
+  {
     id: 'prepaid-credit',
     icon: 'coupon',
     labelKey: 'text_637ccf8133d2c9a7d11ce6e1',

@@ -16,6 +16,7 @@ export const QUICKBOOKS_MAPPING_RELOAD_BUTTON_TEST_ID = 'quickbooks-mapping-relo
 
 const FIELD_LABEL_KEYS: Partial<Record<MappingTypeEnum | MappableTypeEnum, string>> = {
   [MappingTypeEnum.Account]: 'text_1795519180458zs30h9yzidm',
+  [MappingTypeEnum.RefundAccount]: 'text_1795519180458zs30h9yzidm',
   [MappingTypeEnum.Tax]: 'text_1796058854764kela2yv7n4m',
 }
 

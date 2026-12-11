@@ -1,3 +1,4 @@
+import { SelectedConnection } from '~/components/connectionSelection/types'
 import { InvoiceCustomSectionInput } from '~/components/invoceCustomFooter/types'
 import { SelectedPaymentMethod } from '~/components/paymentMethodSelection/types'
 import { CreateCustomerWalletTransactionInput } from '~/generated/graphql'
@@ -8,9 +9,13 @@ import { CreateCustomerWalletTransactionInput } from '~/generated/graphql'
 // (set by the settings selectors), not the raw GQL reference inputs
 export type TWalletTopUpDataForm = Omit<
   CreateCustomerWalletTransactionInput,
-  'walletId' | 'priority' | 'paymentMethod' | 'invoiceCustomSection'
+  'walletId' | 'priority' | 'paymentMethod' | 'invoiceCustomSection' | 'connections'
 > & {
   priority?: string
   paymentMethod?: SelectedPaymentMethod
   invoiceCustomSection?: InvoiceCustomSectionInput
+  paymentConnection?: SelectedConnection
+  accountingConnection?: SelectedConnection
+  crmConnection?: SelectedConnection
+  taxConnection?: SelectedConnection
 }

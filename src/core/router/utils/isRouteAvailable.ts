@@ -1,27 +1,39 @@
+import { isFeatureFlagActive } from '~/core/utils/featureFlags'
 import { isUsageGovernanceEnabled } from '~/core/utils/usageGovernance'
 import { FeatureFlagEnum, MainOrganizationInfosFragment } from '~/generated/graphql'
 
 import { CustomRouteObject, OrganizationCapability } from '../types'
 
+type FeatureFlagGate = Pick<
+  CustomRouteObject,
+  'featureFlag' | 'hiddenWithFeatureFlag' | 'revealedByLocalFeatureFlag'
+>
+
+const isRevealedLocally = (route: FeatureFlagGate): boolean =>
+  !!route.revealedByLocalFeatureFlag && isFeatureFlagActive(route.revealedByLocalFeatureFlag)
+
 const isRouteAvailable = (
-  route: Pick<CustomRouteObject, 'featureFlag' | 'hiddenWithFeatureFlag'>,
+  route: FeatureFlagGate,
   hasFeatureFlag: (flag: FeatureFlagEnum) => boolean,
 ): boolean => {
   if (route.featureFlag && !hasFeatureFlag(route.featureFlag)) return false
-  if (route.hiddenWithFeatureFlag && hasFeatureFlag(route.hiddenWithFeatureFlag)) return false
+  if (
+    route.hiddenWithFeatureFlag &&
+    hasFeatureFlag(route.hiddenWithFeatureFlag) &&
+    !isRevealedLocally(route)
+  ) {
+    return false
+  }
 
   return true
 }
 
-const isRouteGatedByFeatureFlag = (
-  route: Pick<CustomRouteObject, 'featureFlag' | 'hiddenWithFeatureFlag'>,
-): boolean => !!route.featureFlag || !!route.hiddenWithFeatureFlag
+const isRouteGatedByFeatureFlag = (route: FeatureFlagGate): boolean =>
+  !!route.featureFlag || !!route.hiddenWithFeatureFlag
 
 export const isRouteGated = (
-  route: Pick<
-    CustomRouteObject,
-    'featureFlag' | 'hiddenWithFeatureFlag' | 'requiresUsageGovernance' | 'organizationCapability'
-  >,
+  route: FeatureFlagGate &
+    Pick<CustomRouteObject, 'requiresUsageGovernance' | 'organizationCapability'>,
 ): boolean =>
   isRouteGatedByFeatureFlag(route) ||
   !!route.requiresUsageGovernance ||
@@ -35,10 +47,8 @@ export const isRouteUnlocked = ({
   hasFeatureFlag,
   organization,
 }: {
-  route: Pick<
-    CustomRouteObject,
-    'featureFlag' | 'hiddenWithFeatureFlag' | 'requiresUsageGovernance' | 'organizationCapability'
-  >
+  route: FeatureFlagGate &
+    Pick<CustomRouteObject, 'requiresUsageGovernance' | 'organizationCapability'>
   hasFeatureFlag: (flag: FeatureFlagEnum) => boolean
   organization?: RouteGateOrganization
 }): boolean => {

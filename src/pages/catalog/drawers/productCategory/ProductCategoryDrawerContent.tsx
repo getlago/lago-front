@@ -1,11 +1,8 @@
-import { useState } from 'react'
-
-import { Button } from '~/components/designSystem/Button'
-import { Tooltip } from '~/components/designSystem/Tooltip'
 import { Typography } from '~/components/designSystem/Typography'
 import { CreateMoreResetBoundary } from '~/components/drawers/createMore/CreateMoreResetBoundary'
 import { CreateMoreResetSignal } from '~/components/drawers/createMore/useCreateMore'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
+import OptionalDescriptionField from '~/components/form/OptionalDescriptionField/OptionalDescriptionField'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { withForm } from '~/hooks/forms/useAppform'
@@ -33,19 +30,6 @@ const ProductCategoryDrawerFormSections = withForm({
   props: productCategoryDrawerSectionsDefaultProps,
   render: function ProductCategoryDrawerFormSectionsRender({ form, isEdit, disableCodeInput }) {
     const { translate } = useInternationalization()
-    const [shouldDisplayDescription, setShouldDisplayDescription] = useState(
-      () => !!form.state.values.description,
-    )
-
-    const handleHideDescription = () => {
-      // Skip the write when already empty: setFieldValue always marks the
-      // field dirty, which would arm the discard-changes prompt after a
-      // no-op add-description -> trash round trip.
-      if (form.state.values.description) {
-        form.setFieldValue('description', '')
-      }
-      setShouldDisplayDescription(false)
-    }
 
     return (
       <>
@@ -80,44 +64,12 @@ const ProductCategoryDrawerFormSections = withForm({
               }}
             />
 
-            {shouldDisplayDescription && (
-              <div className="flex items-center">
-                <form.AppField name="description">
-                  {(field) => (
-                    <field.TextInputField
-                      multiline
-                      className="mr-3 flex-1"
-                      label={translate('text_629728388c4d2300e2d380f1')}
-                      placeholder={translate('text_1750257831368ae3rtaclhjy')}
-                      rows="3"
-                    />
-                  )}
-                </form.AppField>
-                <Tooltip
-                  className="mt-6"
-                  placement="top-end"
-                  title={translate('text_63aa085d28b8510cd46443ff')}
-                >
-                  <Button
-                    icon="trash"
-                    variant="quaternary"
-                    onClick={handleHideDescription}
-                    data-test={PRODUCT_DRAWER_REMOVE_DESCRIPTION_TEST_ID}
-                  />
-                </Tooltip>
-              </div>
-            )}
-            {!shouldDisplayDescription && (
-              <Button
-                fitContent
-                startIcon="plus"
-                variant="inline"
-                onClick={() => setShouldDisplayDescription(true)}
-                data-test={PRODUCT_DRAWER_SHOW_DESCRIPTION_TEST_ID}
-              >
-                {translate('text_642d5eb2783a2ad10d670324')}
-              </Button>
-            )}
+            <OptionalDescriptionField
+              form={form}
+              fields={{ description: 'description' }}
+              removeDataTest={PRODUCT_DRAWER_REMOVE_DESCRIPTION_TEST_ID}
+              showDataTest={PRODUCT_DRAWER_SHOW_DESCRIPTION_TEST_ID}
+            />
           </CenteredPage.PageSection>
 
           <CenteredPage.PageSection>

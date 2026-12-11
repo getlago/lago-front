@@ -1,3 +1,4 @@
+import { FeatureFlags } from '~/core/utils/featureFlags'
 import { FeatureFlagEnum } from '~/generated/graphql'
 
 import { CustomRouteObject } from './types'
@@ -239,6 +240,7 @@ export const objectListRoutes: CustomRouteObject[] = [
     element: <FeaturesList />,
     permissions: ['featuresView'],
     hiddenWithFeatureFlag: FeatureFlagEnum.ProductCatalog,
+    revealedByLocalFeatureFlag: FeatureFlags.ENTITLEMENTS_V2,
   },
   {
     path: [WALLET_DETAILS_ROUTE],
@@ -463,5 +465,6 @@ export const objectDetailsRoutes: CustomRouteObject[] = [
     element: <FeatureDetails />,
     permissions: ['featuresView'],
     hiddenWithFeatureFlag: FeatureFlagEnum.ProductCatalog,
+    revealedByLocalFeatureFlag: FeatureFlags.ENTITLEMENTS_V2,
   },
 ]

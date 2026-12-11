@@ -38,7 +38,7 @@
 - Use hooks and utilities in `src/hooks/`
 - GraphQL queries/mutations for API calls (generated types in `src/generated/`)
 - **After any GraphQL schema/query/fragment changes, run `pnpm codegen`**
-- Store translations in `translations/base.json` — **never manually create translation keys**, use `pnpm translations:add <number>`
+- Store translations in `translations/base.json` — **never manually create translation keys**, use `pnpm translations:add <number>`. A key always starts with `text_` (or `TZ_`); a string without that prefix is never translated (`TRANSLATION_KEY_PATTERN`, `src/core/translations/translationKey.ts`, enforced by `translations:ensure-consistency`)
 - Apollo Client reactive variables for global state (`src/core/apolloClient/reactiveVars/`)
 - Follow serialization patterns in `src/core/serializers/`
 

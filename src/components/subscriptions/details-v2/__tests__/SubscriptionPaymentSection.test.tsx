@@ -115,6 +115,7 @@ describe('SubscriptionPaymentSection', () => {
       expect(mockConnectionDrawer).toHaveBeenCalledWith({
         viewType: ViewTypeEnum.Subscription,
         customerId: 'cust_1',
+        parentConnections: null,
         onSave: mockSavePayment,
       })
       expect(mockOpenConnectionDrawer).toHaveBeenCalledWith({

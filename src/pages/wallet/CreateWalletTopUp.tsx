@@ -4,6 +4,9 @@ import { revalidateLogic, useStore } from '@tanstack/react-form'
 import { useCallback, useMemo, useState } from 'react'
 import { generatePath, useParams } from 'react-router'
 
+import { AdditionalIntegrationSettingsSelector } from '~/components/additionalIntegrationSettings/AdditionalIntegrationSettingsSelector'
+import { toParentConnections } from '~/components/connectionSelection/fromConnectionRouting'
+import { ConnectionCategory } from '~/components/customerConnections/types'
 import { Accordion } from '~/components/designSystem/Accordion'
 import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
@@ -11,6 +14,7 @@ import { Typography } from '~/components/designSystem/Typography'
 import { useCentralizedDialog } from '~/components/dialogs/CentralizedDialog'
 import { InvoicingSettingsSelector } from '~/components/invoicingSettings/InvoicingSettingsSelector'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
+import { ConnectionPaymentSettingsSelector } from '~/components/paymentSettings/connectionFirst/ConnectionPaymentSettingsSelector'
 import { PaymentSettingsSelector } from '~/components/paymentSettings/PaymentSettingsSelector'
 import { PurchaseOrderFormBlock } from '~/components/purchaseOrder/PurchaseOrderFormBlock'
 import {
@@ -22,6 +26,7 @@ import {
 } from '~/components/wallets/utils/dataTestConstants'
 import { addToast } from '~/core/apolloClient'
 import {
+  VIEW_TYPE_INTEGRATIONS_CAPTION_KEYS,
   VIEW_TYPE_INVOICING_CAPTION_KEYS,
   VIEW_TYPE_PAYMENT_CAPTION_KEYS,
   ViewTypeEnum,
@@ -32,6 +37,7 @@ import { CUSTOMER_DETAILS_TAB_ROUTE, useNavigate, WALLET_DETAILS_ROUTE } from '~
 import { deserializeAmount, getCurrencyPrecision } from '~/core/serializers/serializeAmount'
 import {
   CurrencyEnum,
+  FeatureFlagEnum,
   useCreateCustomerWalletTransactionMutation,
   useGetCustomerInfosForWalletFormQuery,
   useGetCustomerWalletListQuery,
@@ -94,6 +100,11 @@ gql`
     paidTopUpMinAmountCents
     paidTopUpMaxAmountCents
     priority
+    connections {
+      category
+      behavior
+      code
+    }
   }
 
   ${WalletDetailsFragmentDoc}
@@ -108,7 +119,8 @@ const CreateWalletTopUp = () => {
   // The API only accepts free credits and paid top-up limit overrides from users who can update the wallet
   const canGrantCredits = hasPermissions(['walletsUpdate'])
 
-  const { organization: { defaultCurrency } = {} } = useOrganizationInfos()
+  const { organization: { defaultCurrency } = {}, hasFeatureFlag } = useOrganizationInfos()
+  const isMultiConnectionEnabled = hasFeatureFlag(FeatureFlagEnum.MultiConnection)
   const { customerId = '', walletId = '', voidedInvoiceId = '' } = useParams()
   const centralizedDialog = useCentralizedDialog()
 
@@ -221,7 +233,7 @@ const CreateWalletTopUp = () => {
 
       await createWallet({
         variables: {
-          input: mapFormToCreateInput(value, { walletId: wallet.id }),
+          input: mapFormToCreateInput(value, { walletId: wallet.id, isMultiConnectionEnabled }),
         },
         refetchQueries: ['getCustomerWalletList', 'getWalletTransactions'],
         notifyOnNetworkStatusChange: true,
@@ -322,6 +334,38 @@ const CreateWalletTopUp = () => {
     skip: !!formValues.ignorePaidTopUpLimits,
     translate,
   })
+
+  const walletParentConnections = toParentConnections(wallet?.connections)
+
+  const renderPaymentSettingsSelector = (
+    customerIdForConnections: string,
+    externalCustomerId: string,
+  ): JSX.Element => {
+    if (!isMultiConnectionEnabled) {
+      return (
+        <PaymentSettingsSelector
+          viewType={ViewTypeEnum.WalletTransactionTopUp}
+          externalCustomerId={externalCustomerId}
+          value={formValues.paymentMethod ?? undefined}
+          onChange={(value) => form.setFieldValue('paymentMethod', value)}
+        />
+      )
+    }
+
+    return (
+      <ConnectionPaymentSettingsSelector
+        viewType={ViewTypeEnum.WalletTransactionTopUp}
+        customerId={customerIdForConnections}
+        parentConnections={walletParentConnections}
+        connection={formValues.paymentConnection}
+        paymentMethod={formValues.paymentMethod}
+        onChange={({ connection, paymentMethod }) => {
+          form.setFieldValue('paymentConnection', connection)
+          form.setFieldValue('paymentMethod', paymentMethod)
+        }}
+      />
+    )
+  }
 
   return (
     <CenteredPage.Wrapper>
@@ -590,17 +634,52 @@ const CreateWalletTopUp = () => {
               <section className="flex flex-col gap-6 pb-12 shadow-b">
                 <div className="flex flex-col gap-1">
                   <Typography variant="subhead1">
-                    {translate('text_1784888105056o78z8t3kjrg')}
+                    {translate(
+                      isMultiConnectionEnabled
+                        ? 'text_1789381469546g27fewh3r8c'
+                        : 'text_1784888105056o78z8t3kjrg',
+                    )}
                   </Typography>
                   <Typography variant="caption">
                     {translate(VIEW_TYPE_PAYMENT_CAPTION_KEYS[ViewTypeEnum.WalletTransactionTopUp])}
                   </Typography>
                 </div>
-                <PaymentSettingsSelector
+                {renderPaymentSettingsSelector(
+                  customerData.customer.id,
+                  customerData.customer.externalId,
+                )}
+              </section>
+            )}
+
+            {isMultiConnectionEnabled && customerData?.customer?.id && (
+              <section className="flex flex-col gap-6 pb-12 shadow-b">
+                <div className="flex flex-col gap-1">
+                  <Typography variant="subhead1">
+                    {translate('text_1789472252793twqbda38ec2')}
+                  </Typography>
+                  <Typography variant="caption">
+                    {translate(
+                      VIEW_TYPE_INTEGRATIONS_CAPTION_KEYS[ViewTypeEnum.WalletTransactionTopUp],
+                    )}
+                  </Typography>
+                </div>
+                <AdditionalIntegrationSettingsSelector
                   viewType={ViewTypeEnum.WalletTransactionTopUp}
-                  externalCustomerId={customerData.customer.externalId}
-                  value={formValues.paymentMethod ?? undefined}
-                  onChange={(value) => form.setFieldValue('paymentMethod', value)}
+                  customerId={customerData.customer.id}
+                  parentConnections={walletParentConnections}
+                  values={{
+                    [ConnectionCategory.Accounting]: formValues.accountingConnection,
+                    [ConnectionCategory.Crm]: formValues.crmConnection,
+                    [ConnectionCategory.Tax]: formValues.taxConnection,
+                  }}
+                  onChange={(values) => {
+                    form.setFieldValue(
+                      'accountingConnection',
+                      values[ConnectionCategory.Accounting],
+                    )
+                    form.setFieldValue('crmConnection', values[ConnectionCategory.Crm])
+                    form.setFieldValue('taxConnection', values[ConnectionCategory.Tax])
+                  }}
                 />
               </section>
             )}

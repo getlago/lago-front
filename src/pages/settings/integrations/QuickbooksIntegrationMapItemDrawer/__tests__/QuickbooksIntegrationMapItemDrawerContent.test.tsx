@@ -239,26 +239,32 @@ describe('QuickbooksIntegrationMapItemDrawerContent', () => {
         ])
       })
 
-      it('THEN should query the accounts catalog in an account context', async () => {
-        const { callsTo, catalogQueries } = renderDrawer({ formType: MappingTypeEnum.Account })
+      it.each([MappingTypeEnum.Account, MappingTypeEnum.RefundAccount])(
+        'THEN should query the accounts catalog in a %s context',
+        async (formType) => {
+          const { callsTo, catalogQueries } = renderDrawer({ formType })
 
-        await settle()
+          await settle()
 
-        expect(callsTo(ACCOUNTS_REFETCH_MUTATION)).toHaveLength(0)
-        expect(catalogQueries()).toEqual([
-          [ITEMS_QUERY, { integrationId: INTEGRATION_ID, itemType: 'account', limit: 1000 }],
-        ])
-      })
+          expect(callsTo(ACCOUNTS_REFETCH_MUTATION)).toHaveLength(0)
+          expect(catalogQueries()).toEqual([
+            [ITEMS_QUERY, { integrationId: INTEGRATION_ID, itemType: 'account', limit: 1000 }],
+          ])
+        },
+      )
     })
 
-    describe('WHEN it maps a payment account', () => {
-      it('THEN labels the field as a QuickBooks account', async () => {
-        renderDrawer({ formType: MappingTypeEnum.Account })
+    describe('WHEN it maps a payment or refund account', () => {
+      it.each([MappingTypeEnum.Account, MappingTypeEnum.RefundAccount])(
+        'THEN labels the %s field as a QuickBooks account',
+        async (formType) => {
+          renderDrawer({ formType })
 
-        await settle()
+          await settle()
 
-        expect(screen.getAllByText(QUICKBOOKS_ACCOUNT_LABEL_KEY).length).toBeGreaterThan(0)
-      })
+          expect(screen.getAllByText(QUICKBOOKS_ACCOUNT_LABEL_KEY).length).toBeGreaterThan(0)
+        },
+      )
     })
 
     describe('WHEN the reload button is clicked', () => {
@@ -275,18 +281,21 @@ describe('QuickbooksIntegrationMapItemDrawerContent', () => {
         expect(catalogQueries()).toHaveLength(2)
       })
 
-      it('THEN should trigger the accounts sync instead in an account context', async () => {
-        const { callsTo, user } = renderDrawer({ formType: MappingTypeEnum.Account })
+      it.each([MappingTypeEnum.Account, MappingTypeEnum.RefundAccount])(
+        'THEN should trigger the accounts sync instead in a %s context',
+        async (formType) => {
+          const { callsTo, user } = renderDrawer({ formType })
 
-        await settle()
-        await user.click(reloadButton())
-        await settle()
+          await settle()
+          await user.click(reloadButton())
+          await settle()
 
-        expect(callsTo(ACCOUNTS_REFETCH_MUTATION)).toEqual([
-          [ACCOUNTS_REFETCH_MUTATION, { input: { integrationId: INTEGRATION_ID } }],
-        ])
-        expect(callsTo(ITEMS_REFETCH_MUTATION)).toHaveLength(0)
-      })
+          expect(callsTo(ACCOUNTS_REFETCH_MUTATION)).toEqual([
+            [ACCOUNTS_REFETCH_MUTATION, { input: { integrationId: INTEGRATION_ID } }],
+          ])
+          expect(callsTo(ITEMS_REFETCH_MUTATION)).toHaveLength(0)
+        },
+      )
     })
 
     describe('WHEN it opens with its catalog loaded', () => {

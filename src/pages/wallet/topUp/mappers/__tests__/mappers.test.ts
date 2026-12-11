@@ -1,4 +1,4 @@
-import { GetWalletForTopUpQuery } from '~/generated/graphql'
+import { ConnectionBehaviorEnum, GetWalletForTopUpQuery } from '~/generated/graphql'
 import { TWalletTopUpDataForm } from '~/pages/wallet/topUp/types'
 
 import { emptyTopUpFormDefaultValues, mapFromApiToForm } from '../mapFromApiToForm'
@@ -78,6 +78,7 @@ describe('mapFormToCreateInput', () => {
       it('THEN should inject the walletId and stringify the credits', () => {
         const input = mapFormToCreateInput(baseForm({ grantedCredits: '5' }), {
           walletId: 'wallet_1',
+          isMultiConnectionEnabled: false,
         })
 
         expect(input.walletId).toBe('wallet_1')
@@ -95,7 +96,7 @@ describe('mapFormToCreateInput', () => {
             paymentMethod: { paymentMethodId: 'pm_1' },
             ignorePaidTopUpLimits: true,
           }),
-          { walletId: 'wallet_1' },
+          { walletId: 'wallet_1', isMultiConnectionEnabled: false },
         )
 
         expect(input.name).toBe('My top-up')
@@ -111,6 +112,7 @@ describe('mapFormToCreateInput', () => {
       it('THEN should send "0" for both', () => {
         const input = mapFormToCreateInput(baseForm({ paidCredits: '', grantedCredits: '' }), {
           walletId: 'wallet_1',
+          isMultiConnectionEnabled: false,
         })
 
         expect(input.paidCredits).toBe('0')
@@ -126,13 +128,21 @@ describe('mapFormToCreateInput', () => {
         ['zero', '0'],
         ['undefined', undefined],
       ])('THEN should fall back to the default 50 (%s)', (_, priority) => {
-        expect(mapFormToCreateInput(baseForm({ priority }), { walletId: 'w' }).priority).toBe(50)
+        expect(
+          mapFormToCreateInput(baseForm({ priority }), {
+            walletId: 'w',
+            isMultiConnectionEnabled: false,
+          }).priority,
+        ).toBe(50)
       })
 
       it('THEN should keep an explicit priority', () => {
-        expect(mapFormToCreateInput(baseForm({ priority: '7' }), { walletId: 'w' }).priority).toBe(
-          7,
-        )
+        expect(
+          mapFormToCreateInput(baseForm({ priority: '7' }), {
+            walletId: 'w',
+            isMultiConnectionEnabled: false,
+          }).priority,
+        ).toBe(7)
       })
     })
   })
@@ -142,6 +152,7 @@ describe('mapFormToCreateInput', () => {
       it('THEN should trim the value on the way out', () => {
         const input = mapFormToCreateInput(baseForm({ purchaseOrderNumber: '  PO-9  ' }), {
           walletId: 'wallet_1',
+          isMultiConnectionEnabled: false,
         })
 
         expect(input.purchaseOrderNumber).toBe('PO-9')
@@ -155,6 +166,7 @@ describe('mapFormToCreateInput', () => {
       ])('THEN should send an explicit null when cleared (%s)', (_, purchaseOrderNumber) => {
         const input = mapFormToCreateInput(baseForm({ purchaseOrderNumber }), {
           walletId: 'wallet_1',
+          isMultiConnectionEnabled: false,
         })
 
         expect(input.purchaseOrderNumber).toBeNull()
@@ -172,7 +184,7 @@ describe('mapFormToCreateInput', () => {
               skipInvoiceCustomSections: false,
             } as unknown as TWalletTopUpDataForm['invoiceCustomSection'],
           }),
-          { walletId: 'w' },
+          { walletId: 'w', isMultiConnectionEnabled: false },
         )
 
         expect(input.invoiceCustomSection).toEqual({
@@ -183,8 +195,53 @@ describe('mapFormToCreateInput', () => {
 
       it('THEN should keep an unset section undefined', () => {
         expect(
-          mapFormToCreateInput(baseForm(), { walletId: 'w' }).invoiceCustomSection,
+          mapFormToCreateInput(baseForm(), { walletId: 'w', isMultiConnectionEnabled: false })
+            .invoiceCustomSection,
         ).toBeUndefined()
+      })
+    })
+  })
+
+  describe('GIVEN connection choices on the form', () => {
+    const withConnections = baseForm({
+      paymentConnection: { code: 'stripe_eu' },
+      taxConnection: { behavior: ConnectionBehaviorEnum.Skip },
+    })
+
+    describe('WHEN the multi_connection flag is ON', () => {
+      it('THEN should send only the touched categories under connections', () => {
+        const input = mapFormToCreateInput(withConnections, {
+          walletId: 'w',
+          isMultiConnectionEnabled: true,
+        })
+
+        expect(input.connections).toEqual({
+          payment: { code: 'stripe_eu' },
+          tax: { behavior: ConnectionBehaviorEnum.Skip },
+        })
+        expect(input).not.toHaveProperty('paymentConnection')
+        expect(input).not.toHaveProperty('taxConnection')
+      })
+
+      it('THEN should omit connections when no category was touched', () => {
+        const input = mapFormToCreateInput(baseForm(), {
+          walletId: 'w',
+          isMultiConnectionEnabled: true,
+        })
+
+        expect(input).not.toHaveProperty('connections')
+      })
+    })
+
+    describe('WHEN the multi_connection flag is OFF', () => {
+      it('THEN should never send connections', () => {
+        const input = mapFormToCreateInput(withConnections, {
+          walletId: 'w',
+          isMultiConnectionEnabled: false,
+        })
+
+        expect(input).not.toHaveProperty('connections')
+        expect(input).not.toHaveProperty('paymentConnection')
       })
     })
   })

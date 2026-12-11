@@ -100,6 +100,7 @@ gql`
       einvoicing
     }
     payments {
+      id
       createdAt
       paymentMethodId
     }
