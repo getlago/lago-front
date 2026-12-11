@@ -13,7 +13,9 @@ export const collectAppCoverage = (): void => {
   const flushCurrentWindow = (): void => {
     if (!currentWindowCoverage) return
 
-    specCoverage.merge(currentWindowCoverage)
+    // A copy: merge keeps a reference, and a live page keeps bumping its counters, which
+    // breaks `cy.task`'s argument hash ("must only be invoked from the spec file").
+    specCoverage.merge(JSON.parse(JSON.stringify(currentWindowCoverage)))
     currentWindowCoverage = undefined
   }
 
