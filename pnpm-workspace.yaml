@@ -22,7 +22,7 @@ catalog:
   lucide-react: 1.87.0
   postcss: 8.5.33
   postcss-preset-env: 11.6.3
-  prettier: 3.10.1
+  prettier: 3.10.2
   prettier-plugin-tailwindcss: 0.8.1
   react: 18.3.1
   react-dom: 18.3.1
