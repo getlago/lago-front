@@ -34,7 +34,7 @@ const E2E_PASSWORD = 'E2e-P@ssw0rd'
 
 const uniqueSuffix = (): string => `${Date.now()}-${Math.round(Math.random() * 100000)}`
 
-const getApiUrl = (): string => Cypress.expose('apiUrl') || 'http://localhost:3000'
+export const getApiUrl = (): string => Cypress.expose('apiUrl') || 'http://localhost:3000'
 
 const graphqlRequest = <TData extends object, TVariables>(
   document: DocumentNode,
