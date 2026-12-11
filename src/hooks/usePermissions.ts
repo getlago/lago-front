@@ -61,6 +61,7 @@ gql`
       featuresView
       invoiceCustomSectionsCreate
       invoiceCustomSectionsUpdate
+      invoiceCustomSectionsDelete
       invoicesCreate
       invoicesDelete
       invoicesSend
