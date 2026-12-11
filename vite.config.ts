@@ -204,7 +204,7 @@ export default defineConfig(({ mode }) => {
         output: {
           // Prefix Shiki language/theme chunks with `shiki-lang-` /
           // `shiki-theme-` so the Sentry uploader can ignore them via a
-          // single glob (see `uploadLegacySourcemaps.ignore` above). This
+          // single glob (see `sourcemaps.ignore` above). This
           // does NOT change runtime behavior — chunks remain individually
           // code-split and lazy-loaded, only the output filename changes.
           chunkFileNames: (chunkInfo) => {
@@ -218,16 +218,8 @@ export default defineConfig(({ mode }) => {
             return 'assets/[name].[hash].js'
           },
           entryFileNames: 'assets/[name].[hash].js',
-          sourcemapFileNames: (chunkInfo) => {
-            const id = chunkInfo.facadeModuleId || ''
-            if (/[\\/]shiki[\\/](?:dist[\\/])?langs[\\/]/.test(id) || /@shikijs[\\/]langs[\\/]/.test(id)) {
-              return 'assets/shiki-lang-[name].[hash].js.map'
-            }
-            if (/[\\/]shiki[\\/](?:dist[\\/])?themes[\\/]/.test(id) || /@shikijs[\\/]themes[\\/]/.test(id)) {
-              return 'assets/shiki-theme-[name].[hash].js.map'
-            }
-            return 'assets/[name].[hash].js.map'
-          },
+          // No `sourcemapFileNames`: Vite only patches a map named `<chunk>.js.map` after it
+          // prepends `__vite__mapDeps`, so a custom name ships maps shifted by one line.
           manualChunks: {
             'vendor-react': ['react', 'react-dom', 'react-router'],
             'vendor-apollo': ['@apollo/client', 'graphql'],
