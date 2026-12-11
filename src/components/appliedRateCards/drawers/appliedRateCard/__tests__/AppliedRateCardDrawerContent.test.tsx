@@ -7,6 +7,7 @@ import { COMBOBOX_ADD_VALUE_ITEM_TEST_ID } from '~/components/form/ComboBox/Comb
 import { ComboBoxProps } from '~/components/form/ComboBox/types'
 import {
   AggregationTypeEnum,
+  ContractAppliedRateCardBillingScopeEnum,
   CurrencyEnum,
   GetProductFiltersForAppliedRateCardDrawerDocument,
   GetProductsForAppliedRateCardDrawerDocument,
@@ -201,6 +202,7 @@ const CONTRACT_PARENT: AppliedRateCardParent = { context: 'contract', contractId
 const RATE_CARD_ID_PROBE_TEST_ID = 'rate-card-id-probe'
 const PRODUCT_FILTER_ID_PROBE_TEST_ID = 'product-filter-id-probe'
 const RATE_PHASES_LENGTH_PROBE_TEST_ID = 'rate-phases-length-probe'
+const BILLING_SCOPE_PROBE_TEST_ID = 'billing-scope-probe'
 const RATE_PHASE_CODES_PROBE_TEST_ID = 'rate-phase-codes-probe'
 
 const Host = ({ parent }: { parent: AppliedRateCardParent }): JSX.Element => {
@@ -221,6 +223,9 @@ const Host = ({ parent }: { parent: AppliedRateCardParent }): JSX.Element => {
         {(productFilterId) => (
           <output data-test={PRODUCT_FILTER_ID_PROBE_TEST_ID}>{productFilterId}</output>
         )}
+      </form.Subscribe>
+      <form.Subscribe selector={(state) => state.values.billingScope}>
+        {(billingScope) => <output data-test={BILLING_SCOPE_PROBE_TEST_ID}>{billingScope}</output>}
       </form.Subscribe>
       <form.Subscribe selector={(state) => state.values.ratePhases.length}>
         {(length) => <output data-test={RATE_PHASES_LENGTH_PROBE_TEST_ID}>{length}</output>}
@@ -1080,6 +1085,26 @@ describe('AppliedRateCardDrawerContent, billing scope', () => {
 
     expect(within(billingScope).getByText(/^Cycle/)).toBeInTheDocument()
     expect(within(billingScope).getByText(/^Segment/)).toBeInTheDocument()
+  })
+
+  it('GIVEN Segment is picked WHEN the product changes THEN the billing scope resets to Cycle', async () => {
+    renderContent([productsMock([PRODUCT, FIXED_PRODUCT]), rateCardsMock(() => undefined)])
+
+    await userEvent.click(screen.getByRole('button', { name: 'select product' }))
+    await selectRateCard()
+
+    const billingScope = await screen.findByTestId(APPLIED_RATE_CARD_DRAWER_BILLING_SCOPE_TEST_ID)
+
+    await userEvent.click(within(billingScope).getByText(/^Segment/))
+    expect(screen.getByTestId(BILLING_SCOPE_PROBE_TEST_ID)).toHaveTextContent(
+      ContractAppliedRateCardBillingScopeEnum.Segment,
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'select fixed product' }))
+
+    expect(screen.getByTestId(BILLING_SCOPE_PROBE_TEST_ID)).toHaveTextContent(
+      ContractAppliedRateCardBillingScopeEnum.Cycle,
+    )
   })
 })
 

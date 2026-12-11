@@ -51,6 +51,8 @@ export const AppliedRateCardDetailsOverview = ({
   const { appliedRateCard } = data
 
   const isFixedProduct = appliedRateCard.product.productType === ProductTypeEnum.Fixed
+  const billingScopeKey: string | undefined =
+    BILLING_SCOPE_TRANSLATION_KEY[appliedRateCard.billingScope]
   const effectiveDate =
     data.context === 'contract'
       ? intlFormatDateTime(data.appliedRateCard.effectiveDate, { timezone: TimezoneEnum.TzUtc })
@@ -117,7 +119,7 @@ export const AppliedRateCardDetailsOverview = ({
                 label: translate('text_17968328066333wz8yk5f3zz'),
                 value: (
                   <span data-test={APPLIED_RATE_CARD_OVERVIEW_BILLING_SCOPE_TEST_ID}>
-                    {translate(BILLING_SCOPE_TRANSLATION_KEY[appliedRateCard.billingScope])}
+                    {billingScopeKey ? translate(billingScopeKey) : '-'}
                   </span>
                 ),
               },

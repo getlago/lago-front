@@ -277,6 +277,19 @@ describe('AppliedRateCardDetailsView', () => {
       ).toHaveTextContent(labelKey)
     })
 
+    it('GIVEN a billing scope the front does not know yet THEN shows a dash', async () => {
+      renderView({
+        ...PLAN_DATA,
+        appliedRateCard: buildPlanAppliedRateCard({
+          billingScope: 'unknown_scope' as ContractAppliedRateCardBillingScopeEnum,
+        }),
+      })
+
+      expect(
+        await screen.findByTestId(APPLIED_RATE_CARD_OVERVIEW_BILLING_SCOPE_TEST_ID),
+      ).toHaveTextContent(/^-$/)
+    })
+
     it('GIVEN no units THEN shows a dash', async () => {
       renderView({
         ...PLAN_DATA,

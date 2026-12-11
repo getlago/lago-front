@@ -358,7 +358,7 @@ export const AppliedRateCardDrawerContent = withForm({
       fields: Array<
         keyof Pick<
           typeof APPLIED_RATE_CARD_FORM_DEFAULTS,
-          'productFilterId' | 'rateCardId' | 'units'
+          'productFilterId' | 'rateCardId' | 'units' | 'billingScope'
         >
       >,
     ): void => {
@@ -379,7 +379,7 @@ export const AppliedRateCardDrawerContent = withForm({
       )?.productType
 
       form.setFieldValue('productType', newProductType ?? undefined)
-      resetFields(['productFilterId', 'rateCardId', 'units'])
+      resetFields(['productFilterId', 'rateCardId', 'units', 'billingScope'])
       resetRatePhases()
       setShouldDisplayFilter(false)
     }
