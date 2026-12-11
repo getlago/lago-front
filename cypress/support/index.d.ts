@@ -49,6 +49,8 @@ declare namespace Cypress {
      */
     visitApp(path: string): Chainable<Cypress.AUTWindow>
 
+    useOrg(org: import('./seed').E2eOrg): Chainable<unknown>
+
     /**
      * Yields the running org's premium state, captured from the
      * `getCurrentUserInfos` response during `cy.login()` / `cy.signup()`.
