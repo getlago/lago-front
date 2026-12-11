@@ -9,7 +9,8 @@ export default {
 
   // Jest transformations -- using babel-jest for both TS and JS files
   transform: {
-    '^.+\\.(ts|tsx|js|jsx)$': 'babel-jest',
+    // A bare `'babel-jest'` resolves from `jest-config`, whose copy is bound to Babel 7.
+    '^.+\\.(ts|tsx|js|jsx)$': '<rootDir>/node_modules/babel-jest',
     'designSystem[\\\\/]Icon[\\\\/]icons[\\\\/].+\\.svg$': [
       '<rootDir>/__mocks__/svgMock.cjs',
       { filenameProp: 'data-filename' },
