@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url'
 const config = {
   roots: ['<rootDir>/src'],
   transform: {
-    '^.+\\.(ts|tsx|js|jsx)$': ['babel-jest', { rootMode: 'upward' }],
+    // A bare `'babel-jest'` resolves from `jest-config`, whose copy is bound to Babel 7.
+    '^.+\\.(ts|tsx|js|jsx)$': ['<rootDir>/node_modules/babel-jest', { rootMode: 'upward' }],
   },
   testEnvironment: 'jsdom',
   setupFilesAfterEnv: ['<rootDir>/jest-setup.ts'],
