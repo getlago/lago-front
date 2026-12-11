@@ -1,4 +1,5 @@
 import { AppliedRateCardUnitsField } from '~/components/appliedRateCards/AppliedRateCardUnitsField'
+import { getScheduledUnitsChange } from '~/components/appliedRateCards/details/useContractAppliedRateCardForDetails'
 import { ComboBox } from '~/components/form/ComboBox'
 import { Radio } from '~/components/form/Radio/Radio'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
@@ -10,27 +11,27 @@ import {
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { withForm } from '~/hooks/forms/useAppform'
 
-export const CONTRACT_UNITS_DEFAULTS = {
-  units: '',
-  applyUnits: ContractAppliedRateCardApplyUnitsEnum.Now,
-}
-
-export const hasNewUnits = (input: string, current: number | null | undefined): boolean => {
-  const units = Number(input)
-
-  return input.trim() !== '' && Number.isFinite(units) && units >= 0 && units !== current
-}
+import { CONTRACT_UNITS_DEFAULTS, showsApplyUnits } from './validationSchema'
 
 export const ContractUnitsDrawerContent = withForm({
   defaultValues: CONTRACT_UNITS_DEFAULTS,
   props: {} as { card: ContractAppliedRateCardForDetailsFragment },
   render: function ContractUnitsDrawerContentRender({ form, card }) {
     const { translate } = useInternationalization()
+    const scheduledChange = getScheduledUnitsChange(card)
+    const currentUnits = card.units ?? '-'
+    const unitsHelperText = scheduledChange
+      ? translate('text_1797004875842qlfz87sc0u4', {
+          units: currentUnits,
+          scheduledUnits: scheduledChange.units,
+          date: scheduledChange.date,
+        })
+      : translate('text_17969912339867j5vx5vtfyd', { units: currentUnits })
 
     return (
       <CenteredPage.SectionWrapper>
         <CenteredPage.PageTitle
-          title={translate('text_17849252278173fdc5gny30g')}
+          title={translate('text_17950691724841bhd45g69u8')}
           description={translate('text_1789030049529jp760bke0x8')}
         />
         <CenteredPage.PageSection>
@@ -50,11 +51,11 @@ export const ContractUnitsDrawerContent = withForm({
             form={form}
             fields={{ units: 'units' }}
             dataTest="contract-units-input"
-            helperText={translate('text_17969912339867j5vx5vtfyd', { units: card.units ?? '-' })}
+            helperText={unitsHelperText}
           />
-          <form.Subscribe selector={(state) => hasNewUnits(state.values.units, card.units)}>
-            {(changed) =>
-              changed && (
+          <form.Subscribe selector={(state) => showsApplyUnits(state.values)}>
+            {(showsTiming) =>
+              showsTiming && (
                 <form.AppField name="applyUnits">
                   {(field) => (
                     <field.RadioGroupField

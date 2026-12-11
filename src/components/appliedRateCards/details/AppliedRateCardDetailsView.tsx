@@ -99,7 +99,7 @@ const AppliedRateCardDetailsContent = ({
     appliedRateCard.product.productType !== ProductTypeEnum.Fixed ||
     !hasPermissions([APPLIED_RATE_CARD_CONTEXT_CONFIG[context].updatePermission])
 
-  const openUnitsEditor = () => {
+  const openUnitsEditor = (): void => {
     if (activeContractCard) {
       openContractUnitsDrawer(activeContractCard)
     } else {
@@ -121,11 +121,11 @@ const AppliedRateCardDetailsContent = ({
       dataTest: APPLIED_RATE_CARD_DETAILS_ACTIONS_TEST_ID,
       items: [
         {
-          label: translate(
-            activeContractCard ? 'text_17849252278173fdc5gny30g' : 'text_17950691724841bhd45g69u8',
-          ),
+          label: translate('text_17950691724841bhd45g69u8'),
           dataTest: APPLIED_RATE_CARD_DETAILS_EDIT_UNITS_TEST_ID,
           hidden: isEditUnitsHidden,
+          // `PlanRateCards::UpdateService` rejects a plan attached to contracts (`plan_locked`), and
+          // `ContractRateCards::UpdateService` a non-pending contract unless `applyUnits` targets an active one.
           disabled: parent.isLocked && !activeContractCard,
           onClick: (closePopper) => {
             openUnitsEditor()

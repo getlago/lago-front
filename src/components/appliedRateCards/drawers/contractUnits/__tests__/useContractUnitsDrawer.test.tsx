@@ -6,6 +6,7 @@ import {
   FIXED_PRODUCT,
 } from '~/components/appliedRateCards/details/__tests__/fixtures'
 import { FormDrawerProps } from '~/components/drawers/FormDrawer'
+import { ContractAppliedRateCardForDetailsFragment } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
 import { useContractUnitsDrawer } from '../useContractUnitsDrawer'
@@ -23,14 +24,20 @@ jest.mock('~/generated/graphql', () => ({
 }))
 
 const card = buildContractAppliedRateCard({ product: FIXED_PRODUCT, units: 10 })
-const Host = () => {
+const scheduledCard = buildContractAppliedRateCard({
+  product: FIXED_PRODUCT,
+  units: 10,
+  scheduledUnits: 20,
+  scheduledUnitsEffectiveAt: '2027-02-01T00:00:00Z',
+})
+const Host = ({ target }: { target: ContractAppliedRateCardForDetailsFragment }) => {
   const { openDrawer } = useContractUnitsDrawer()
 
-  return <button onClick={() => openDrawer(card)}>Open</button>
+  return <button onClick={() => openDrawer(target)}>Open</button>
 }
 
-const openEditor = async () => {
-  render(<Host />)
+const openEditor = async (target = card) => {
+  render(<Host target={target} />)
   await userEvent.click(screen.getByRole('button', { name: 'Open' }))
   const [drawer] = mockOpen.mock.calls[0]
 
@@ -56,7 +63,6 @@ describe('active contract units', () => {
     const { input, submit } = await openEditor()
 
     expect(input).toHaveValue('10')
-    expect(screen.getByTestId('contract-units-save')).toBeDisabled()
     expect(screen.queryByText(/apply on save/i)).not.toBeInTheDocument()
 
     await userEvent.clear(input)
@@ -94,5 +100,61 @@ describe('active contract units', () => {
     expect(mockUpdate).toHaveBeenCalled()
     expect(mockClose).not.toHaveBeenCalled()
     expect(input).toHaveValue('15')
+  })
+
+  describe('WHEN the units are not changed', () => {
+    it('THEN it shows an error and does not save', async () => {
+      const { submit } = await openEditor()
+
+      await act(async () => {
+        await submit()
+      })
+
+      expect(screen.getByText('Enter units different from the current units')).toBeVisible()
+      expect(mockUpdate).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('WHEN the units are cleared', () => {
+    it('THEN it shows the field is required and does not save', async () => {
+      const { input, submit } = await openEditor()
+
+      await userEvent.clear(input)
+      await act(async () => {
+        await submit()
+      })
+
+      expect(screen.getByText('Field is required')).toBeVisible()
+      expect(mockUpdate).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('WHEN a change is scheduled', () => {
+    it('THEN it shows the scheduled change and cancels it with the current units on the next cycle', async () => {
+      const { submit } = await openEditor(scheduledCard)
+
+      expect(screen.getByText(/Scheduled change: 20 on .*2027/)).toBeVisible()
+      await userEvent.click(screen.getByRole('radio', { name: /^Next billing cycle\./ }))
+      await act(async () => {
+        await submit()
+      })
+
+      expect(mockUpdate).toHaveBeenCalledWith({
+        variables: {
+          input: { id: scheduledCard.id, units: 10, applyUnits: 'next_billing_cycle' },
+        },
+      })
+    })
+
+    it('THEN keeping the current units now is rejected', async () => {
+      const { submit } = await openEditor(scheduledCard)
+
+      await act(async () => {
+        await submit()
+      })
+
+      expect(screen.getByText('Enter units different from the current units')).toBeVisible()
+      expect(mockUpdate).not.toHaveBeenCalled()
+    })
   })
 })
