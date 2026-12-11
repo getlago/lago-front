@@ -23,8 +23,8 @@
 # Current pins: build lago-packages b24fd68 (20261023-r69, Node 24 since
 # lago-packages#33), runtime e2374ae (20261023-r68). Both ship
 # ca-certificates-bundle 20260909-r3, without the eMudhra/emSign roots.
-ARG BUILD_IMAGE=ghcr.io/getlago/lago-front-build:20261210-r3354@sha256:d1ed0dd11ba52d243d3961434aa8e3eaebf05e5764f9af294518b257b0044cc4
-ARG RUNTIME_IMAGE=ghcr.io/getlago/lago-front-base:20261210-r3353@sha256:98a1cf42da305d0d057799f1abf0c885ac5b10893091e5e4f0b6d87c6ffcd06a
+ARG BUILD_IMAGE=ghcr.io/getlago/lago-front-build:20261211-r3413@sha256:e6e0c6425c0038e3b018b92149527bedb498656a6f098682d7143a7d9b821dd5
+ARG RUNTIME_IMAGE=ghcr.io/getlago/lago-front-base:20261211-r3412@sha256:36132c9b9091bea80dfa6a36e45d0dfa3682378a5a0a8dc93e838b4716a7fc68
 
 # --- deps stage --------------------------------------------------------------
 FROM ${BUILD_IMAGE} AS deps
