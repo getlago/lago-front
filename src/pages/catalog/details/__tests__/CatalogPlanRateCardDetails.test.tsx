@@ -30,6 +30,10 @@ jest.setTimeout(15000)
 
 const mockHasPermissions = jest.fn()
 
+jest.mock('~/components/appliedRateCards/drawers/contractUnits/useContractUnitsDrawer', () => ({
+  useContractUnitsDrawer: () => ({ openDrawer: jest.fn() }),
+}))
+
 jest.mock('~/components/appliedRateCards/drawers/ratePhase/useRatePhaseDrawer', () => ({
   useRatePhaseDrawer: () => ({ openDrawer: jest.fn() }),
 }))
