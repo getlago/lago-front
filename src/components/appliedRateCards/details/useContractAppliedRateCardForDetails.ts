@@ -17,12 +17,19 @@ gql`
   fragment ContractAppliedRateCardForDetails on ContractAppliedRateCard {
     id
     units
+    billingScope
+    scheduledUnits
+    scheduledUnitsEffectiveAt
     effectiveDate
     contract {
       id
       name
       externalId
       status
+      customer {
+        id
+        applicableTimezone
+      }
       plan {
         id
         name

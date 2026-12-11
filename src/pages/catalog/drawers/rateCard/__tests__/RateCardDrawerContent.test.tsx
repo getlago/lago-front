@@ -867,7 +867,8 @@ describe('invoicing strategy selection', () => {
       'regroupPaidFees',
     )
 
-    const [arrearsRadio, advanceRadio] = screen.getAllByRole('radio', { name: 'billingTiming' })
+    const arrearsRadio = screen.getByRole('radio', { name: 'text_6682c52081acea90520743ac' })
+    const advanceRadio = screen.getByRole('radio', { name: 'text_6682c52081acea90520743ae' })
 
     await userEvent.click(arrearsRadio)
     expect(screen.getByTestId(INVOICING_STRATEGY_PROBE_TEST_ID)).toHaveTextContent('invoiceable')

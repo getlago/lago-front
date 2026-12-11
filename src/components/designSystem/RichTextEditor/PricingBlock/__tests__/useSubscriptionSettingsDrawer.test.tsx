@@ -222,13 +222,10 @@ describe('useSubscriptionSettingsDrawer', () => {
       it('THEN should display anniversary as the selected billing time', () => {
         openAndRenderDrawer()
 
-        // Radio inputs have aria-label="billingTime" and value="anniversary"/"calendar"
-        const radios = screen.getAllByRole('radio', { name: 'billingTime' })
-
-        expect(radios).toHaveLength(2)
-        // The anniversary radio (value="anniversary") is rendered first
-        expect(radios[0]).toHaveAttribute('value', 'anniversary')
-        expect(radios[1]).toHaveAttribute('value', 'calendar')
+        expect(screen.getByRole('radio', { name: 'text_1776883338722o7e5us2iq7h' })).toBeChecked()
+        expect(
+          screen.getByRole('radio', { name: 'text_177688333872224m25xpq3m2' }),
+        ).not.toBeChecked()
       })
     })
 
@@ -238,13 +235,11 @@ describe('useSubscriptionSettingsDrawer', () => {
 
         openAndRenderDrawer()
 
-        const radios = screen.getAllByRole('radio', { name: 'billingTime' })
-        const calendarRadio = radios[1]
+        const calendarRadio = screen.getByRole('radio', { name: 'text_177688333872224m25xpq3m2' })
 
         await user.click(calendarRadio)
 
-        // After clicking, the calendar radio should be present and interactable
-        expect(calendarRadio).toHaveAttribute('value', 'calendar')
+        expect(calendarRadio).toBeChecked()
       })
     })
   })

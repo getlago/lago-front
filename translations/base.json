@@ -5883,5 +5883,16 @@
   "text_1796906554405bgwnmdl7g9h": "Use wallet or customer default connection",
   "text_17969065544056prwqurjc20": "Wallet or customer default connections",
   "text_1796839469591y16w5lqkbso": "Feature overview",
-  "text_1796909300065ypi593ymmfo": "Logs reflecting this feature’s activity."
+  "text_1796909300065ypi593ymmfo": "Logs reflecting this feature’s activity.",
+  "text_17969912339867j5vx5vtfyd": "Current units: {{units}}",
+  "text_1796991233986kkd2h406c1l": "Apply unit change",
+  "text_1796991233986fnqf4jcuriy": "Choose when unit changes take effect.",
+  "text_179699123398640u73x3jn7l": "Now. Apply on save. An increase may trigger an invoice for items billed in advance.",
+  "text_1796991233986gnpnys06csh": "Next billing cycle. Apply when the next cycle or price starts, whichever comes first.",
+  "text_1796991233986xhg5bydrkpp": "Billing scope",
+  "text_1796991233986mtkson3410j": "Cycle. Group rates in the same billing cycle on one invoice.",
+  "text_1796991233987bp7pyap6ij5": "Segment. Invoice separately when a new rate takes effect.",
+  "text_1796991233987q6squ019x8f": "Scheduled change to units",
+  "text_1796991233987v6qcl7wn58v": "{{units}} on {{date}}",
+  "text_1796991559355j0m72mzd1o5": "Determines whether rates are grouped by billing cycle or invoiced separately when a new rate takes effect."
 }
