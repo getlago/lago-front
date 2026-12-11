@@ -14,7 +14,6 @@ import {
   SettingsListWrapper,
   SettingsWithTabsPaddedContainer,
 } from '~/components/layouts/Settings'
-import { ManagedInProductionAlert } from '~/components/sandbox/ManagedInProductionAlert'
 import { isSystemRole, RoleItem } from '~/core/constants/roles'
 import { ROLE_CREATE_ROUTE, ROLE_DETAILS_ROUTE } from '~/core/router'
 import { PremiumIntegrationTypeEnum } from '~/generated/graphql'
@@ -179,7 +178,6 @@ const RolesList = () => {
   return (
     <SettingsWithTabsPaddedContainer>
       <SettingsListWrapper>
-        <ManagedInProductionAlert />
         {isLoadingRoles && <SettingsListItemLoadingSkeleton />}
         {!isLoadingRoles && (
           <SettingsListItem className="[box-shadow:none]">

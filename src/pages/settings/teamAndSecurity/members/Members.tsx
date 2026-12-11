@@ -8,7 +8,6 @@ import {
   SettingsListWrapper,
   SettingsWithTabsPaddedContainer,
 } from '~/components/layouts/Settings'
-import { ManagedInProductionAlert } from '~/components/sandbox/ManagedInProductionAlert'
 import { TEAM_AND_SECURITY_GROUP_ROUTE, TEAM_AND_SECURITY_TAB_ROUTE } from '~/core/router'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { usePermissions } from '~/hooks/usePermissions'
@@ -33,7 +32,6 @@ const Members = () => {
     <SettingsWithTabsPaddedContainer className="min-h-0 flex-1 pb-0">
       <SettingsListWrapper className="min-h-0 flex-1">
         <SettingsListItem className="min-h-0 flex-1 [box-shadow:none]">
-          <ManagedInProductionAlert />
           <SettingsListItemHeader
             label={translate('text_63208b630aaf8df6bbfb2657')}
             sublabel={translate('text_63208b630aaf8df6bbfb2659')}

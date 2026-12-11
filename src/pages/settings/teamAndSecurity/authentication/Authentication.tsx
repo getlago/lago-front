@@ -48,6 +48,7 @@ import { useAddOktaDialog } from './dialogs/AddOktaDialog'
 import { useDeleteEntraIdIntegrationDialog } from './dialogs/DeleteEntraIdIntegrationDialog'
 import { useDeleteOktaIntegrationDialog } from './dialogs/DeleteOktaIntegrationDialog'
 import { useUpdateLoginMethodDialog } from './dialogs/UpdateLoginMethodDialog'
+import { useCanManageSSOIntegrations } from './hooks/useCanManageSSOIntegrations'
 
 gql`
   query GetAuthIntegrations($limit: Int!) {
@@ -115,6 +116,7 @@ const Authentication = () => {
   const navigate = useNavigate()
   const { hasPermissions } = usePermissions()
   const canUpdateAuthenticationMethods = hasPermissions(['authenticationMethodsUpdate'])
+  const canManageSSOIntegrations = useCanManageSSOIntegrations()
 
   const premiumWarningDialog = usePremiumWarningDialog()
   const { openAddOktaDialog } = useAddOktaDialog()
@@ -184,7 +186,7 @@ const Authentication = () => {
   const getSSOSelectorClickHandler = (
     provider: (typeof ssoProviders)[number],
   ): (() => unknown) | undefined => {
-    if (!canUpdateAuthenticationMethods && !provider.integrationId) return undefined
+    if (!canManageSSOIntegrations && !provider.integrationId) return undefined
 
     return () => {
       if (!provider.shouldSee) {
@@ -222,7 +224,7 @@ const Authentication = () => {
     if (providerConfig && !providerConfig.shouldSee) {
       isPopperVisible = false
       icon = <Icon name="sparkles" size="medium" />
-    } else if (providerConfig && !providerConfig.integrationId && canUpdateAuthenticationMethods) {
+    } else if (providerConfig && !providerConfig.integrationId && canManageSSOIntegrations) {
       isPopperVisible = false
       icon = undefined
     } else if (type === 'enabled') {
@@ -258,7 +260,7 @@ const Authentication = () => {
         <div className="flex items-center gap-2">
           {icon}
 
-          {canUpdateAuthenticationMethods &&
+          {canManageSSOIntegrations &&
             providerConfig &&
             providerConfig.shouldSee &&
             !providerConfig.integrationId && (
@@ -337,7 +339,7 @@ const Authentication = () => {
                       {translate('text_1752158016616mbk432yu9oz')}
                     </Button>
                   )}
-                  {providerConfig?.integrationId && (
+                  {canManageSSOIntegrations && providerConfig?.integrationId && (
                     <>
                       <Button
                         startIcon="pen"
@@ -398,7 +400,7 @@ const Authentication = () => {
   return (
     <SettingsWithTabsPaddedContainer>
       <SettingsListWrapper>
-        <ManagedInProductionAlert />
+        <ManagedInProductionAlert message={translate('text_1796918053753bz27zw3d8xq')} />
         <SettingsListItemHeader
           label={translate('text_664c732c264d7eed1c74fd96')}
           sublabel={translate('text_664c732c264d7eed1c74fd9c')}

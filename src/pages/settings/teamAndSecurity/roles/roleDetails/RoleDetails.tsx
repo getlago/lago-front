@@ -7,7 +7,6 @@ import { usePremiumWarningDialog } from '~/components/dialogs/PremiumWarningDial
 import { DetailsPage } from '~/components/layouts/DetailsPage'
 import { SettingsListItemLoadingSkeleton } from '~/components/layouts/Settings'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
-import { ManagedInProductionAlert } from '~/components/sandbox/ManagedInProductionAlert'
 import { MEMBERS_PAGE_ROLE_FILTER_KEY } from '~/core/constants/roles'
 import { TEAM_AND_SECURITY_GROUP_ROUTE, TEAM_AND_SECURITY_TAB_ROUTE } from '~/core/router'
 import { PremiumIntegrationTypeEnum } from '~/generated/graphql'
@@ -144,7 +143,6 @@ const RoleDetails = () => {
       />
       <DetailsPage.Container className="max-w-192">
         <div className="flex flex-col gap-8">
-          <ManagedInProductionAlert />
           {isLoadingRole && <SettingsListItemLoadingSkeleton count={2} />}
 
           {!isLoadingRole && (

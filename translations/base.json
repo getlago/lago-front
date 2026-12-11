@@ -5883,5 +5883,7 @@
   "text_1796906554405bgwnmdl7g9h": "Use wallet or customer default connection",
   "text_17969065544056prwqurjc20": "Wallet or customer default connections",
   "text_1796839469591y16w5lqkbso": "Feature overview",
-  "text_1796909300065ypi593ymmfo": "Logs reflecting this feature’s activity."
+  "text_1796909300065ypi593ymmfo": "Logs reflecting this feature’s activity.",
+  "text_1796918053753bz27zw3d8xq": "Okta and Entra ID connections are managed in production.",
+  "text_1796919313999ojbtv34mv46": "Production doesn't sign users in with this method yet. Turn it on in production first."
 }

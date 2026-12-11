@@ -93,27 +93,23 @@ describe('Members', () => {
     })
   })
 
-  describe('GIVEN the organization is not a sandbox', () => {
-    beforeEach(() => {
-      mockUseSandbox.mockReturnValue({ isSandbox: false, productionPath: null })
-    })
-
-    it('THEN should not display the managed in production alert', async () => {
-      await act(() => render(<Members />))
-
-      expect(screen.queryByTestId(MANAGED_IN_PRODUCTION_ALERT_TEST_ID)).not.toBeInTheDocument()
-    })
-  })
-
   describe('GIVEN the organization is a sandbox', () => {
     beforeEach(() => {
       mockUseSandbox.mockReturnValue({ isSandbox: true, productionPath: '/acme/' })
     })
 
-    it('THEN should display the managed in production alert', async () => {
-      await act(() => render(<Members />))
+    describe('WHEN the member has the organizationMembersCreate permission', () => {
+      it('THEN should display the create invite button', async () => {
+        await act(() => render(<Members />))
 
-      expect(screen.getByTestId(MANAGED_IN_PRODUCTION_ALERT_TEST_ID)).toBeInTheDocument()
+        expect(screen.getByTestId(MEMBERS_CREATE_INVITE_BUTTON_TEST_ID)).toBeInTheDocument()
+      })
+
+      it('THEN should not display the managed in production alert', async () => {
+        await act(() => render(<Members />))
+
+        expect(screen.queryByTestId(MANAGED_IN_PRODUCTION_ALERT_TEST_ID)).not.toBeInTheDocument()
+      })
     })
   })
 

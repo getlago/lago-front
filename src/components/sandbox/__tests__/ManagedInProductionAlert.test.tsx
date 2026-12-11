@@ -70,6 +70,19 @@ describe('ManagedInProductionAlert', () => {
       })
     })
 
+    describe('WHEN a message is given', () => {
+      it('THEN should show that message instead of the default one', () => {
+        mockUseSandbox.mockReturnValue({ isSandbox: true, productionPath: null })
+
+        render(<ManagedInProductionAlert message="Scoped message" />)
+
+        const alert = screen.getByTestId(MANAGED_IN_PRODUCTION_ALERT_TEST_ID)
+
+        expect(alert).toHaveTextContent('Scoped message')
+        expect(alert).not.toHaveTextContent('text_17942211870635zfjx3ojmyy')
+      })
+    })
+
     describe('WHEN no production path is available', () => {
       it('THEN should render the alert without the switch button', () => {
         mockUseSandbox.mockReturnValue({ isSandbox: true, productionPath: null })
