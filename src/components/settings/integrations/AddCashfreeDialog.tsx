@@ -49,6 +49,9 @@ gql`
       ... on FlutterwaveProvider {
         id
       }
+      ... on WhopProvider {
+        id
+      }
       ... on AdyenProvider {
         id
       }

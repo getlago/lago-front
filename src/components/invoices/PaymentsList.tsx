@@ -72,6 +72,9 @@ gql`
       ... on StripeProvider {
         name
       }
+      ... on WhopProvider {
+        name
+      }
     }
     reference
     customer {

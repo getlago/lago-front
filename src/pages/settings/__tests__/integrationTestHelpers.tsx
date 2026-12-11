@@ -9,7 +9,7 @@ export function createPaymentProviderListMock(
   document: DocumentNode,
   providerType: ProviderTypeEnum,
   typename: string,
-  connections: Array<{ id: string; name: string; code: string }> = [
+  connections: Array<{ id: string; name: string; code: string } & Record<string, unknown>> = [
     { id: 'test-id-1', name: 'Test Connection', code: 'test-code' },
   ],
 ): TestMocksType {

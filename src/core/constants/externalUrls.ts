@@ -145,6 +145,20 @@ export const buildStripePaymentUrl = (stripePaymentId: string) => {
 export const buildGoCardlessPaymentUrl = (goCardlessPaymentId: string) => {
   return `https://manage.gocardless.com/payments/${goCardlessPaymentId}`
 }
+
+export const buildWhopPaymentUrl = ({
+  accountId,
+  providerPaymentId,
+  sandbox,
+}: {
+  accountId: string
+  providerPaymentId: string
+  sandbox: boolean
+}): string => {
+  const host = sandbox ? 'sandbox.whop.com' : 'whop.com'
+
+  return `https://${host}/dashboard/${accountId}/payments/${providerPaymentId}`
+}
 export const buildAvalaraObjectId = ({
   accountId,
   companyId,
