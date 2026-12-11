@@ -1,6 +1,7 @@
 import { APPLIED_RATE_CARD_CONTEXT_CONFIG } from '~/components/appliedRateCards/appliedRateCardContextConfig'
 import { buildRateCardForRatePhaseFields } from '~/components/appliedRateCards/buildRateCardForRatePhaseFields'
 import { useEditAppliedRateCardUnitsDialog } from '~/components/appliedRateCards/dialogs/useEditAppliedRateCardUnitsDialog'
+import { useContractUnitsDrawer } from '~/components/appliedRateCards/drawers/contractUnits/useContractUnitsDrawer'
 import { AppliedRateCardContext } from '~/components/appliedRateCards/types'
 import { useAppliedRateCardRowActions } from '~/components/appliedRateCards/useAppliedRateCardRowActions'
 import { DetailsPage } from '~/components/layouts/DetailsPage'
@@ -14,6 +15,7 @@ import {
 import { AppliedRateCardDetailsTabsOptionsEnum } from '~/core/constants/tabsOptions'
 import { useNavigate } from '~/core/router'
 import {
+  ContractStatusEnum,
   CopyToProductionItemTypeEnum,
   ProductTypeEnum,
   RatePhaseForDrawerFragment,
@@ -85,11 +87,29 @@ const AppliedRateCardDetailsContent = ({
   })
 
   const { openEditAppliedRateCardUnitsDialog } = useEditAppliedRateCardUnitsDialog()
+  const { openDrawer: openContractUnitsDrawer } = useContractUnitsDrawer()
+  const activeContractCard =
+    data.context === 'contract' &&
+    data.appliedRateCard.contract.status === ContractStatusEnum.Active
+      ? data.appliedRateCard
+      : undefined
   const { canCopyToProduction, copyToProduction } = useCopyToProduction()
 
   const isEditUnitsHidden =
     appliedRateCard.product.productType !== ProductTypeEnum.Fixed ||
     !hasPermissions([APPLIED_RATE_CARD_CONTEXT_CONFIG[context].updatePermission])
+
+  const openUnitsEditor = (): void => {
+    if (activeContractCard) {
+      openContractUnitsDrawer(activeContractCard)
+    } else {
+      openEditAppliedRateCardUnitsDialog({
+        context,
+        appliedRateCardId: appliedRateCard.id,
+        units: appliedRateCard.units,
+      })
+    }
+  }
 
   const getPhaseHref = (phase: RatePhaseForDrawerFragment): string =>
     config.buildPhasePath({ ...cardPathParams, phaseId: phase.id })
@@ -104,15 +124,11 @@ const AppliedRateCardDetailsContent = ({
           label: translate('text_17950691724841bhd45g69u8'),
           dataTest: APPLIED_RATE_CARD_DETAILS_EDIT_UNITS_TEST_ID,
           hidden: isEditUnitsHidden,
-          // `PlanRateCards::UpdateService` rejects a plan attached to contracts (`plan_locked`),
-          // `ContractRateCards::UpdateService` a non-pending contract (`contract_locked`).
-          disabled: parent.isLocked,
+          // `PlanRateCards::UpdateService` rejects a plan attached to contracts (`plan_locked`), and
+          // `ContractRateCards::UpdateService` a non-pending contract unless `applyUnits` targets an active one.
+          disabled: parent.isLocked && !activeContractCard,
           onClick: (closePopper) => {
-            openEditAppliedRateCardUnitsDialog({
-              context,
-              appliedRateCardId: appliedRateCard.id,
-              units: appliedRateCard.units,
-            })
+            openUnitsEditor()
             closePopper()
           },
         },
@@ -160,7 +176,7 @@ const AppliedRateCardDetailsContent = ({
     <>
       <MainHeader.Configure
         // The header re-pushes its tab content and action closures only when this key changes.
-        snapshotKey={JSON.stringify(data)}
+        snapshotKey={JSON.stringify([data, isEditUnitsHidden])}
         breadcrumb={[
           { label: translate(config.rootLabelKey), path: config.rootPath },
           { label: parent.name, path: parentRateCardsPath },
@@ -181,6 +197,9 @@ const AppliedRateCardDetailsContent = ({
               <DetailsPage.Container className="pt-12">
                 <AppliedRateCardDetailsOverview
                   data={data}
+                  editActiveUnits={
+                    activeContractCard && !isEditUnitsHidden ? openUnitsEditor : undefined
+                  }
                   rateCard={rateCard}
                   createPhase={createPhase}
                   getPhaseActions={getPhaseActions}

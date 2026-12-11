@@ -32,9 +32,7 @@ describe('RadioFieldForTanstack', () => {
 
         const radio = screen.getByRole('radio')
 
-        // The RadioIcon component shows checked state visually
-        // The actual input is hidden but we can verify the component renders
-        expect(radio).toBeInTheDocument()
+        expect(radio).toBeChecked()
       })
     })
 
@@ -44,7 +42,7 @@ describe('RadioFieldForTanstack', () => {
 
         const radio = screen.getByRole('radio')
 
-        expect(radio).toBeInTheDocument()
+        expect(radio).not.toBeChecked()
       })
     })
 
@@ -60,7 +58,9 @@ describe('RadioFieldForTanstack', () => {
       it('THEN should display the sublabel text', () => {
         render(<RadioField value="option1" label="Label" sublabel="Test Sublabel" />)
 
-        expect(screen.getByText('Test Sublabel')).toBeInTheDocument()
+        expect(screen.getByRole('radio', { name: 'Label' })).toHaveAccessibleDescription(
+          'Test Sublabel',
+        )
       })
     })
   })
@@ -131,7 +131,8 @@ describe('RadioFieldForTanstack', () => {
 
         const radio = screen.getByRole('radio')
 
-        expect(radio).toHaveAttribute('aria-label', 'testField')
+        expect(radio).toHaveAttribute('name', 'testField')
+        expect(radio).toHaveAccessibleName('Test')
       })
     })
   })

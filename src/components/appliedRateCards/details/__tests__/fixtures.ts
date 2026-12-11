@@ -1,5 +1,6 @@
 import {
   AggregationTypeEnum,
+  ContractAppliedRateCardBillingScopeEnum,
   ContractAppliedRateCardForDetailsFragment,
   ContractStatusEnum,
   CurrencyEnum,
@@ -7,6 +8,7 @@ import {
   ProductTypeEnum,
   RateCardBillingTimingEnum,
   RatePhaseForDrawerFragment,
+  TimezoneEnum,
 } from '~/generated/graphql'
 
 export const APPLIED_RATE_CARD_ID = 'applied-rate-card-1'
@@ -106,6 +108,9 @@ export const buildContractAppliedRateCard = (
   __typename: 'ContractAppliedRateCard',
   id: APPLIED_RATE_CARD_ID,
   units: 12,
+  billingScope: ContractAppliedRateCardBillingScopeEnum.Cycle,
+  scheduledUnits: null,
+  scheduledUnitsEffectiveAt: null,
   effectiveDate: '2026-03-01T00:00:00Z',
   ratePhasesCount: 2,
   contract: {
@@ -113,6 +118,7 @@ export const buildContractAppliedRateCard = (
     id: CONTRACT_ID,
     name: 'Acme contract',
     externalId: 'acme_contract',
+    customer: { __typename: 'Customer', id: 'customer', applicableTimezone: TimezoneEnum.TzUtc },
     status: ContractStatusEnum.Pending,
     plan: { __typename: 'CatalogPlan', id: CATALOG_PLAN_ID, name: 'Enterprise plan' },
   },

@@ -5885,5 +5885,19 @@
   "text_1796839469591y16w5lqkbso": "Feature overview",
   "text_1796909300065ypi593ymmfo": "Logs reflecting this feature’s activity.",
   "text_1796918053753bz27zw3d8xq": "Okta and Entra ID connections are managed in production.",
-  "text_1796919313999ojbtv34mv46": "Production doesn't sign users in with this method yet. Turn it on in production first."
+  "text_1796919313999ojbtv34mv46": "Production doesn't sign users in with this method yet. Turn it on in production first.",
+  "text_17969912339867j5vx5vtfyd": "Current units: {{units}}",
+  "text_1796991233986kkd2h406c1l": "Apply unit change",
+  "text_1796991233986fnqf4jcuriy": "Choose when unit changes take effect.",
+  "text_179699123398640u73x3jn7l": "Now. Apply on save. An increase may trigger an invoice for items billed in advance.",
+  "text_1796991233986gnpnys06csh": "Next billing cycle. Apply when the next cycle or price starts, whichever comes first.",
+  "text_1796991233986xhg5bydrkpp": "Billing scope",
+  "text_1796991233986mtkson3410j": "Cycle. Group rates in the same billing cycle on one invoice.",
+  "text_1796991233987bp7pyap6ij5": "Segment. Invoice separately when a new rate takes effect.",
+  "text_1796991233987q6squ019x8f": "Scheduled change to units",
+  "text_1796991233987v6qcl7wn58v": "{{units}} on {{date}}",
+  "text_1796991559355j0m72mzd1o5": "Determines whether rates are grouped by billing cycle or invoiced separately when a new rate takes effect.",
+  "text_1797004875842qlfz87sc0u4": "Current units: {{units}}. Scheduled change: {{scheduledUnits}} on {{date}}.",
+  "text_179700487584226w0uih0fnq": "Enter units different from the current units",
+  "text_1797004875842bs4dih6rat6": "Units change scheduled"
 }

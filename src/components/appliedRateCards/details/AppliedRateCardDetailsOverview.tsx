@@ -9,6 +9,7 @@ import { CatalogRelationsInfoGrid } from '~/pages/catalog/details/CatalogRelatio
 
 import { AppliedRateCardPhasesTable } from './AppliedRateCardPhasesTable'
 import { AppliedRateCardDetailsData } from './types'
+import { getScheduledUnitsChange } from './useContractAppliedRateCardForDetails'
 import { RatePhaseActions } from './useRatePhaseActions'
 
 export const APPLIED_RATE_CARD_OVERVIEW_TEST_ID = 'applied-rate-card-overview'
@@ -22,6 +23,7 @@ export const APPLIED_RATE_CARD_OVERVIEW_ADD_PHASE_TEST_ID = 'applied-rate-card-o
 
 type AppliedRateCardDetailsOverviewProps = {
   data: AppliedRateCardDetailsData
+  editActiveUnits?: () => void
   rateCard: RateCardForRatePhaseFields | undefined
   createPhase: RatePhaseActions['createPhase']
   getPhaseActions: RatePhaseActions['getPhaseActions']
@@ -30,6 +32,7 @@ type AppliedRateCardDetailsOverviewProps = {
 
 export const AppliedRateCardDetailsOverview = ({
   data,
+  editActiveUnits,
   rateCard,
   createPhase,
   getPhaseActions,
@@ -39,11 +42,15 @@ export const AppliedRateCardDetailsOverview = ({
   const { appliedRateCard } = data
 
   const isFixedProduct = appliedRateCard.product.productType === ProductTypeEnum.Fixed
-  const effectiveDate =
-    data.context === 'contract'
-      ? intlFormatDateTime(data.appliedRateCard.effectiveDate, { timezone: TimezoneEnum.TzUtc })
-          .date
-      : undefined
+  const contractCard = data.context === 'contract' ? data.appliedRateCard : undefined
+  const effectiveDate = contractCard
+    ? intlFormatDateTime(contractCard.effectiveDate, { timezone: TimezoneEnum.TzUtc }).date
+    : undefined
+
+  const scheduledChange =
+    isFixedProduct && contractCard ? getScheduledUnitsChange(contractCard) : undefined
+  const scheduledUnitsText =
+    scheduledChange && translate('text_1796991233987v6qcl7wn58v', scheduledChange)
 
   return (
     <div className="flex flex-col gap-12" data-test={APPLIED_RATE_CARD_OVERVIEW_TEST_ID}>
@@ -51,6 +58,12 @@ export const AppliedRateCardDetailsOverview = ({
         <SectionHeader
           title={translate('text_628cf761cbe6820138b8f2e4')}
           description={translate('text_1789030049529jp760bke0x8')}
+          action={
+            editActiveUnits && {
+              label: translate('text_17950691724841bhd45g69u8'),
+              onClick: editActiveUnits,
+            }
+          }
           contentClassName="gap-2"
         />
 
@@ -95,12 +108,20 @@ export const AppliedRateCardDetailsOverview = ({
             <DetailsPage.InfoGrid
               grid={[
                 isFixedProduct && {
-                  label: translate('text_65771fa3f4ab9a00720726ce'),
+                  label: translate(
+                    data.context === 'contract'
+                      ? 'text_1753095789277t9kbe8y5pmh'
+                      : 'text_65771fa3f4ab9a00720726ce',
+                  ),
                   value: (
                     <span data-test={APPLIED_RATE_CARD_OVERVIEW_UNITS_TEST_ID}>
                       {appliedRateCard.units ?? '-'}
                     </span>
                   ),
+                },
+                !!scheduledUnitsText && {
+                  label: translate('text_1796991233987q6squ019x8f'),
+                  value: scheduledUnitsText,
                 },
                 !!effectiveDate && {
                   label: translate('text_1787737220227bfxpshdo133'),

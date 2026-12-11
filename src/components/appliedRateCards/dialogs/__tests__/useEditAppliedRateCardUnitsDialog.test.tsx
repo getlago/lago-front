@@ -116,7 +116,16 @@ const buildMock = (context: AppliedRateCardContext, units: number): MockedRespon
 
   return {
     request: { query: UpdateContractAppliedRateCardDocument, variables },
-    result: { data: { updateContractAppliedRateCard: { id: APPLIED_RATE_CARD_ID, units } } },
+    result: {
+      data: {
+        updateContractAppliedRateCard: {
+          id: APPLIED_RATE_CARD_ID,
+          units,
+          scheduledUnits: null,
+          scheduledUnitsEffectiveAt: null,
+        },
+      },
+    },
   }
 }
 
