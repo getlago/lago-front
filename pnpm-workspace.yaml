@@ -42,6 +42,27 @@ minimumReleaseAgeExclude:
   # Security fix for OSS release, GHSA-ghv9-86vm-4v8m (CVE-2026-137199)
   - cross-spawn@7.1.2
 
+# Until the pinned codegen plugins accept @graphql-tools/utils 12, they pull
+# 10.x and 11.x, which carry the Dependabot alerts this clears.
+overrides:
+  '@graphql-tools/utils': ^12.1.0
+
+# Denied: each script only fetches a binary that pnpm already installs, and
+# CI runs `pnpm cypress install` explicitly.
+permissions:
+  '@parcel/watcher':
+    build: false
+  '@swc/core':
+    build: false
+  cypress:
+    build: false
+  esbuild:
+    build: false
+  unrs-resolver:
+    build: false
+  '@tanstack/react-table':
+    skills: false
+
 # Patch maintenance and removal criteria: patches/README.md
 patchedDependencies:
   '@base-ui/react@1.9.0': patches/@base-ui__react@1.9.0.patch

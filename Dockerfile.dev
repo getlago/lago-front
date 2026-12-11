@@ -3,7 +3,7 @@ FROM node:24.22.3-alpine
 WORKDIR /app
 
 RUN apk add --no-cache bash && \
-    corepack enable && corepack prepare pnpm@latest --activate
+    corepack enable && corepack prepare pnpm@12.27.0 --activate
 
 # Increase Node.js memory limit to 8GB for development
 ENV NODE_OPTIONS="--max-old-space-size=8192"
