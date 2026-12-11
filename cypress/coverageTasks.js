@@ -1,4 +1,5 @@
 import libCoverage from 'istanbul-lib-coverage'
+import { createSourceMapStore } from 'istanbul-lib-source-maps'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -26,10 +27,18 @@ export const registerE2eCoverage = (on, outputFile) => {
     },
   })
 
-  on('after:run', () => {
+  on('after:run', async () => {
     if (!runCoverage.files().length) return
 
+    // Istanbul instruments the code SWC already compiled: positions only match the
+    // `.tsx` source once mapped back through each file's `inputSourceMap`.
+    const sourceCoverage = await createSourceMapStore().transformCoverage(runCoverage)
+
     fs.mkdirSync(path.dirname(outputFile), { recursive: true })
-    fs.writeFileSync(outputFile, JSON.stringify(runCoverage.toJSON()))
+    const sourceCoverageData = Object.fromEntries(
+      sourceCoverage.files().map((file) => [file, sourceCoverage.fileCoverageFor(file).data]),
+    )
+
+    fs.writeFileSync(outputFile, JSON.stringify(normalize(sourceCoverageData)))
   })
 }

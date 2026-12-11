@@ -99,6 +99,7 @@
     "globals": "17.15.0",
     "husky": "9.1.7",
     "istanbul-lib-coverage": "3.2.2",
+    "istanbul-lib-source-maps": "5.0.6",
     "jest": "catalog:",
     "jest-environment-jsdom": "catalog:",
     "jest-junit": "17.0.0",
