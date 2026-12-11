@@ -19,9 +19,33 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.draft == false && !contains(github.event.pull_request.labels.*.name, 'automerge'))
     name: Run Test E2E
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - name: Check out Git repository
         uses: actions/checkout@v7.0.1
+
+      # Instrumenting slows the build and the run: measure coverage only when the
+      # e2e suite itself changes, which is when a scenario can be lost.
+      - name: Decide e2e coverage
+        id: coverage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files=$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename')
+          if grep -qE '^(cypress/|\.github/workflows/cypress\.yml$|scripts/e2e-coverage\.js$)' <<<"$files"; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Checkout API Git repository
         uses: actions/checkout@v7.0.1
@@ -39,6 +63,8 @@ jobs:
           context: ./
           tags: getlago/front:ci
           load: true
+          build-args: |
+            E2E_COVERAGE=${{ steps.coverage.outputs.enabled }}
           cache-from: type=gha,scope=front
           cache-to: type=gha,mode=max,scope=front
 
@@ -117,6 +143,18 @@ jobs:
             cypress/e2e/t20-*
             cypress/e2e/t30-*
             cypress/e2e/t50-*
+
+      - name: Check e2e coverage against the baseline
+        if: steps.coverage.outputs.enabled == 'true'
+        run: node scripts/e2e-coverage.js check cypress/coverage-baseline.json coverage-e2e/coverage.json
+
+      - name: Upload e2e coverage
+        uses: actions/upload-artifact@v7.0.2
+        if: always() && steps.coverage.outputs.enabled == 'true'
+        with:
+          name: e2e-coverage
+          path: coverage-e2e
+          if-no-files-found: ignore
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v7.0.2
