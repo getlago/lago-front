@@ -1,10 +1,11 @@
+import { ConnectionCategory } from '~/components/customerConnections/types'
 import {
   ConnectionBehaviorEnum,
   ConnectionCategoryEnum,
   ConnectionResolvedBehaviorEnum,
 } from '~/generated/graphql'
 
-import { SelectedConnection } from './types'
+import { ParentConnections, SelectedConnection } from './types'
 
 type ConnectionRoutingRow = {
   category: ConnectionCategoryEnum
@@ -34,3 +35,27 @@ export const toSelectedConnection = (
 
   return undefined
 }
+
+const CATEGORY_ENUM_BY_CATEGORY: Record<ConnectionCategory, ConnectionCategoryEnum> = {
+  [ConnectionCategory.Payment]: ConnectionCategoryEnum.Payment,
+  [ConnectionCategory.Accounting]: ConnectionCategoryEnum.Accounting,
+  [ConnectionCategory.Crm]: ConnectionCategoryEnum.Crm,
+  [ConnectionCategory.Tax]: ConnectionCategoryEnum.Tax,
+}
+
+export const toParentConnections = (
+  connections: ConnectionRoutingRow[] | null | undefined,
+): ParentConnections => ({
+  [ConnectionCategory.Payment]: toSelectedConnection(
+    findConnectionRouting(connections, CATEGORY_ENUM_BY_CATEGORY[ConnectionCategory.Payment]),
+  ),
+  [ConnectionCategory.Accounting]: toSelectedConnection(
+    findConnectionRouting(connections, CATEGORY_ENUM_BY_CATEGORY[ConnectionCategory.Accounting]),
+  ),
+  [ConnectionCategory.Crm]: toSelectedConnection(
+    findConnectionRouting(connections, CATEGORY_ENUM_BY_CATEGORY[ConnectionCategory.Crm]),
+  ),
+  [ConnectionCategory.Tax]: toSelectedConnection(
+    findConnectionRouting(connections, CATEGORY_ENUM_BY_CATEGORY[ConnectionCategory.Tax]),
+  ),
+})

@@ -3,6 +3,7 @@ import { revalidateLogic, useStore } from '@tanstack/react-form'
 import { DateTime } from 'luxon'
 
 import { AdditionalIntegrationSettingsSelector } from '~/components/additionalIntegrationSettings/AdditionalIntegrationSettingsSelector'
+import { ParentConnections } from '~/components/connectionSelection/types'
 import { ConnectionCategory } from '~/components/customerConnections/types'
 import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
@@ -113,6 +114,13 @@ const RecurringRuleDrawerContent = withForm({
 
     const isMultiConnectionEnabled = hasFeatureFlag(FeatureFlagEnum.MultiConnection)
 
+    const walletParentConnections: ParentConnections = {
+      [ConnectionCategory.Payment]: walletValues.paymentConnection,
+      [ConnectionCategory.Accounting]: walletValues.accountingConnection,
+      [ConnectionCategory.Crm]: walletValues.crmConnection,
+      [ConnectionCategory.Tax]: walletValues.taxConnection,
+    }
+
     const renderPaymentSettingsSelector = (customerId: string, externalCustomerId: string) => {
       if (!isMultiConnectionEnabled) {
         return (
@@ -130,6 +138,7 @@ const RecurringRuleDrawerContent = withForm({
         <ConnectionPaymentSettingsSelector
           viewType={ViewTypeEnum.WalletRecurringTopUp}
           customerId={customerId}
+          parentConnections={walletParentConnections}
           connection={rule.paymentConnection}
           paymentMethod={rule.paymentMethod}
           onChange={({ connection, paymentMethod }) => {
@@ -145,6 +154,7 @@ const RecurringRuleDrawerContent = withForm({
       <AdditionalIntegrationSettingsSelector
         viewType={ViewTypeEnum.WalletRecurringTopUp}
         customerId={customerId}
+        parentConnections={walletParentConnections}
         values={{
           [ConnectionCategory.Accounting]: rule.accountingConnection,
           [ConnectionCategory.Crm]: rule.crmConnection,

@@ -1,5 +1,6 @@
 import { useStore } from '@tanstack/react-form'
 
+import { ParentConnections } from '~/components/connectionSelection/types'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
 import {
   VIEW_TYPE_INTEGRATIONS_CAPTION_KEYS,
@@ -17,11 +18,13 @@ import { AdditionalIntegrationSettingsSection } from './AdditionalIntegrationSet
 interface AdditionalIntegrationSettingsDrawerContentExtraProps {
   customerId: string
   viewType: ViewTypeEnum
+  parentConnections: ParentConnections | null
 }
 
 const contentDefaultProps: AdditionalIntegrationSettingsDrawerContentExtraProps = {
   customerId: '',
   viewType: ViewTypeEnum.WalletTopUp,
+  parentConnections: null,
 }
 
 export const AdditionalIntegrationSettingsDrawerContent = withForm({
@@ -31,6 +34,7 @@ export const AdditionalIntegrationSettingsDrawerContent = withForm({
     form,
     customerId,
     viewType,
+    parentConnections,
   }) {
     const { translate } = useInternationalization()
 
@@ -52,6 +56,8 @@ export const AdditionalIntegrationSettingsDrawerContent = withForm({
               key={category}
               category={category}
               customerId={customerId}
+              viewType={viewType}
+              parentConnections={parentConnections}
               value={values[category]}
               onChange={(value) => form.setFieldValue(category, value)}
               error={errorKey ? translate(errorKey) : undefined}

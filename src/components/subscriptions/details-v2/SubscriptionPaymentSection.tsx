@@ -59,6 +59,7 @@ export const SubscriptionPaymentSection = ({
   const { openDrawer: openConnectionPaymentDrawer } = useConnectionPaymentSettingsDrawer({
     viewType: ViewTypeEnum.Subscription,
     customerId: subscription.customer?.id ?? '',
+    parentConnections: null,
     onSave: savePayment,
   })
 

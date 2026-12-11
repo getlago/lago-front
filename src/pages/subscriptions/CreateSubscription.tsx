@@ -647,6 +647,7 @@ const CreateSubscription = () => {
                               <AdditionalIntegrationSettingsSelector
                                 viewType={ViewTypeEnum.Subscription}
                                 customerId={customer.id}
+                                parentConnections={null}
                                 values={values}
                                 onChange={({ accounting, crm, tax }) => {
                                   subscriptionForm.setFieldValue('accountingConnection', accounting)
