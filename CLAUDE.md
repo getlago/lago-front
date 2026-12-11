@@ -118,8 +118,11 @@ Applies to every agent, inside the loop pipeline or not.
 
 ## Cypress e2e tests
 
+- A spec owns its data: `createOrg()` and the `seed*` helpers (`cypress/support/seed.ts`)
+  in `before()`, then `cy.useOrg(org)`. Never read another spec's records or the shared
+  login user: specs run in parallel. See `.agents/docs/testing-practices.md`.
 - Authenticated navigation goes through `cy.visitApp(path)`, not `cy.visit(path)`.
-  `cy.visitApp` prepends `/${orgSlug}` captured by `cy.login()` / `cy.signup()`
+  `cy.visitApp` prepends `/${orgSlug}` captured by `cy.useOrg()`, `cy.login()` or `cy.signup()`
   so spec files write paths as they would look without the slug (e.g.
   `cy.visitApp('/customers')` lands on `/${slug}/customers`).
   ```typescript
