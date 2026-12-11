@@ -1,5 +1,8 @@
 {
-  "extends": ["config:recommended", "github>getlago/lago-packages//renovate/lago-bases"],
+  "extends": [
+    "config:recommended",
+    "github>getlago/lago-packages//renovate/lago-bases"
+  ],
   "prConcurrentLimit": 20,
   "prHourlyLimit": 20,
   "branchConcurrentLimit": 20,
@@ -8,9 +11,11 @@
   "rangeStrategy": "pin",
   "addLabels": ["🔗 dependencies"],
   "schedule": ["every weekend", "before 5am every weekday"],
-  "dependencyDashboardTitle": "👷‍♀️ Dependency Dashboard",
-  "dependencyDashboardHeader": "[👮‍♂️ Do not close]. This issue provides visibility into Renovate updates and their statuses. [Learn more](https://docs.renovatebot.com/key-concepts/dashboard/)",
-  "dependencyDashboardLabels": ["🙅 Don't close"],
+  "dependencyDashboard": {
+    "title": "👷‍♀️ Dependency Dashboard",
+    "header": "[👮‍♂️ Do not close]. This issue provides visibility into Renovate updates and their statuses. [Learn more](https://docs.renovatebot.com/key-concepts/dashboard/)",
+    "labels": ["🙅 Don't close"]
+  },
   "vulnerabilityAlerts": {
     "enabled": true,
     "schedule": "at any time"
