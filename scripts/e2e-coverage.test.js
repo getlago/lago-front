@@ -130,7 +130,7 @@ describe('scripts/e2e-coverage.js', () => {
 })
 
 describe('cypress/coverageTasks.js', () => {
-  it('GIVEN per-spec coverage keyed by Docker paths WHEN the run ends THEN it writes one map keyed by src/ paths', () => {
+  it('GIVEN per-spec coverage keyed by Docker paths WHEN the run ends THEN it writes one map keyed by src/ paths', async () => {
     const handlers = {}
     const on = (event, handler) => {
       handlers[event] = handler
@@ -140,7 +140,7 @@ describe('cypress/coverageTasks.js', () => {
     registerE2eCoverage(on, outputFile)
     handlers.task.e2eCoverageMerge(coverageMap({ '/app/src/a.ts': 1 }))
     handlers.task.e2eCoverageMerge(coverageMap({ '/app/src/a.ts': 2 }))
-    handlers['after:run']()
+    await handlers['after:run']()
 
     const written = JSON.parse(fs.readFileSync(outputFile, 'utf8'))
 
@@ -150,15 +150,44 @@ describe('cypress/coverageTasks.js', () => {
     assert.equal(written['src/a.ts'].s[1], 1)
   })
 
-  it('GIVEN no instrumented spec WHEN the run ends THEN it writes nothing', () => {
+  it('GIVEN no instrumented spec WHEN the run ends THEN it writes nothing', async () => {
     const handlers = {}
     const outputFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-task-')), 'out.json')
 
     registerE2eCoverage((event, handler) => {
       handlers[event] = handler
     }, outputFile)
-    handlers['after:run']()
+    await handlers['after:run']()
 
     assert.equal(fs.existsSync(outputFile), false)
+  })
+
+  it('GIVEN coverage of compiled code WHEN the run ends THEN positions point at the source lines', async () => {
+    const handlers = {}
+    const outputFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-task-')), 'out.json')
+    const compiled = {
+      ...fileCoverage('/app/src/a.ts', 1),
+      statementMap: { 0: { start: { line: 1, column: 0 }, end: { line: 1, column: 5 } } },
+      s: { 0: 1 },
+      // Compiled line 1, columns 0 and 5, come from source line 3.
+      inputSourceMap: {
+        version: 3,
+        sources: ['/app/src/a.ts'],
+        names: [],
+        mappings: 'AAEA,KAAK',
+      },
+    }
+
+    registerE2eCoverage((event, handler) => {
+      handlers[event] = handler
+    }, outputFile)
+    handlers.task.e2eCoverageMerge({ '/app/src/a.ts': compiled })
+    await handlers['after:run']()
+
+    const written = JSON.parse(fs.readFileSync(outputFile, 'utf8'))
+
+    assert.deepEqual(Object.keys(written), ['src/a.ts'])
+    assert.equal(written['src/a.ts'].statementMap[0].start.line, 3)
+    assert.equal(written['src/a.ts'].s[0], 1)
   })
 })
