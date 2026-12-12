@@ -52,6 +52,11 @@ const mockSetIntegrationDefault = jest.fn(() =>
   }),
 )
 const mockHasFeatureFlag = jest.fn(() => false)
+const mockHasPermissions = jest.fn<boolean, [string[]]>(() => true)
+
+jest.mock('~/hooks/usePermissions', () => ({
+  usePermissions: () => ({ hasPermissions: mockHasPermissions }),
+}))
 
 jest.mock('~/hooks/useOrganizationInfos', () => ({
   ...jest.requireActual('~/hooks/useOrganizationInfos'),
@@ -355,6 +360,28 @@ describe('CustomerConnectionsSection', () => {
 
         expect(screen.queryByTestId(PAYMENT_METHODS_LIST_TEST_ID)).not.toBeInTheDocument()
         expect(screen.getByTestId(CONNECTION_DETAILS_EDIT_TEST_ID)).toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the user lacks customersUpdate', () => {
+      beforeEach(() => {
+        mockHasPermissions.mockImplementation(
+          (permissions) => !permissions.includes('customersUpdate'),
+        )
+      })
+
+      afterEach(() => {
+        mockHasPermissions.mockImplementation(() => true)
+      })
+
+      it('THEN should hide every action that changes a connection', () => {
+        render(<CustomerConnectionsSection customer={customer} />)
+
+        expect(screen.queryByRole('button', { name: /add a connection/i })).not.toBeInTheDocument()
+        expect(screen.queryByTestId(CONNECTION_DETAILS_EDIT_TEST_ID)).not.toBeInTheDocument()
+        expect(
+          screen.queryByTestId(getCustomerConnectionMenuTestId('tax-anrok-1')),
+        ).not.toBeInTheDocument()
       })
     })
 
