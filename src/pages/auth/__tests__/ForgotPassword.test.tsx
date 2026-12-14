@@ -3,11 +3,13 @@ import { act, render, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 
-import { CreatePasswordResetDocument } from '~/generated/graphql'
+import { loadRecaptcha, unloadRecaptcha } from '~/core/utils/recaptcha'
+import { CreatePasswordResetDocument, LagoApiError } from '~/generated/graphql'
 
 import ForgotPassword, {
   FORGOT_PASSWORD_BACK_TO_LOGIN_TEST_ID,
   FORGOT_PASSWORD_SUBMIT_BUTTON_TEST_ID,
+  getForgotPasswordError,
 } from '../ForgotPassword'
 
 const getByDataTest = (testId: string) => document.querySelector(`[data-test="${testId}"]`)
@@ -76,6 +78,12 @@ jest.mock('~/hooks/forms/useAppform', () => ({
   }),
 }))
 
+jest.mock('~/core/utils/recaptcha', () => ({
+  loadRecaptcha: jest.fn(),
+  unloadRecaptcha: jest.fn(),
+  getRecaptchaToken: jest.fn(),
+}))
+
 jest.mock('@tanstack/react-form', () => ({
   revalidateLogic: jest.fn(() => ({})),
   useStore: jest.fn(),
@@ -110,6 +118,33 @@ const renderForgotPassword = async (mocks: MockedResponse[] = []) => {
 describe('ForgotPassword', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+  })
+
+  describe('GIVEN the page opens and closes', () => {
+    it('THEN should load reCAPTCHA while open and unload it on leave', async () => {
+      const { unmount } = (await renderForgotPassword()) as unknown as { unmount: () => void }
+
+      expect(loadRecaptcha).toHaveBeenCalledTimes(1)
+
+      unmount()
+
+      expect(unloadRecaptcha).toHaveBeenCalled()
+    })
+  })
+
+  describe('GIVEN the API answers an error code', () => {
+    it.each([
+      [LagoApiError.NotFound, 'text_642707b0da1753a9bb6672ac'],
+      [LagoApiError.CaptchaFailed, 'text_1793903925179h1k5w55ih95'],
+      [LagoApiError.CaptchaUnavailable, 'text_1793898059309m0mmb7g8tw4'],
+      [LagoApiError.TooManyRequests, 'text_1793898059309ltbe60gt6pd'],
+    ])('THEN %s shows %s under the email field', (code, key) => {
+      expect(getForgotPasswordError(code)).toBe(key)
+    })
+
+    it.each([[undefined], [LagoApiError.InternalError], [42]])('THEN %s shows nothing', (code) => {
+      expect(getForgotPasswordError(code)).toBeUndefined()
+    })
   })
 
   describe('GIVEN the form is rendered', () => {

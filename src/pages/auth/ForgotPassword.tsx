@@ -3,14 +3,16 @@ import { revalidateLogic } from '@tanstack/react-form'
 import { useState } from 'react'
 
 import { ButtonLink } from '~/components/designSystem/ButtonLink'
-import { hasDefinedGQLError } from '~/core/apolloClient'
 import { LOGIN_ROUTE } from '~/core/router'
+import { getRecaptchaToken } from '~/core/utils/recaptcha'
 import { LagoApiError, useCreatePasswordResetMutation } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { Card, Page, StyledLogo, Subtitle, Title } from '~/styles/auth'
 
+import { RecaptchaNotice } from './common/RecaptchaNotice'
+import { useRecaptcha } from './common/useRecaptcha'
 import {
   forgotPasswordDefaultValues,
   forgotPasswordValidationSchema,
@@ -18,6 +20,22 @@ import {
 
 export const FORGOT_PASSWORD_SUBMIT_BUTTON_TEST_ID = 'forgot-password-submit-button'
 export const FORGOT_PASSWORD_BACK_TO_LOGIN_TEST_ID = 'forgot-password-back-to-login'
+
+const GENERIC_ERROR = 'text_1793898059309m0mmb7g8tw4'
+
+const ERRORS: Record<string, string> = {
+  [LagoApiError.NotFound]: 'text_642707b0da1753a9bb6672ac',
+  [LagoApiError.CaptchaFailed]: 'text_1793903925179h1k5w55ih95',
+  [LagoApiError.CaptchaUnavailable]: GENERIC_ERROR,
+  [LagoApiError.TooManyRequests]: 'text_1793898059309ltbe60gt6pd',
+}
+
+// The translation key to show under the email field for an API error code, if any
+export const getForgotPasswordError = (code: unknown): string | undefined => {
+  if (typeof code !== 'string') return undefined
+
+  return ERRORS[code]
+}
 
 gql`
   mutation createPasswordReset($input: CreatePasswordResetInput!) {
@@ -35,8 +53,18 @@ const ForgotPassword = () => {
     translate(hasSubmitted ? 'text_642707b0da1753a9bb66728e' : 'text_642707b0da1753a9bb66728c'),
   ])
 
+  // Loads reCAPTCHA only when this install has a site key (Lago Cloud), and only while the page is open
+  useRecaptcha()
+
   const [createPasswordReset] = useCreatePasswordResetMutation({
-    context: { silentErrorCodes: [LagoApiError.NotFound] },
+    context: {
+      silentErrorCodes: [
+        LagoApiError.NotFound,
+        LagoApiError.CaptchaFailed,
+        LagoApiError.CaptchaUnavailable,
+        LagoApiError.TooManyRequests,
+      ],
+    },
     onCompleted(data) {
       if (data && data.createPasswordReset) {
         setHasSubmitted(true)
@@ -55,18 +83,20 @@ const ForgotPassword = () => {
         variables: {
           input: {
             email: value.email,
+            // null without a site key: self-hosted APIs have no reCAPTCHA key and ignore it
+            captchaToken: await getRecaptchaToken('password_reset'),
           },
         },
       })
 
-      const { errors } = answer
+      const error = getForgotPasswordError(answer.errors?.[0]?.extensions?.code)
 
-      if (hasDefinedGQLError('NotFound', errors)) {
+      if (error) {
         formApi.setErrorMap({
           onDynamic: {
             fields: {
               email: {
-                message: translate('text_642707b0da1753a9bb6672ac'),
+                message: translate(error),
                 path: ['email'],
               },
             },
@@ -126,6 +156,7 @@ const ForgotPassword = () => {
                 </form.SubmitButton>
               </form.AppForm>
             </form>
+            <RecaptchaNotice />
           </>
         )}
       </Card>
