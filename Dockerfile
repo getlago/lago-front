@@ -57,8 +57,12 @@ ARG SENTRY_ORG
 ARG SENTRY_FRONT_PROJECT
 ARG APP_VERSION
 ENV APP_VERSION=$APP_VERSION
+# `true` only in the e2e workflow: instruments the bundle for e2e coverage, which
+# runs out of the default 4 GB heap.
+ARG E2E_COVERAGE
 
 RUN --mount=type=secret,id=sentry_auth_token,env=SENTRY_AUTH_TOKEN \
+    if [ "$E2E_COVERAGE" = "true" ]; then export NODE_OPTIONS="--max-old-space-size=8192"; fi; \
     pnpm build
 
 

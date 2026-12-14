@@ -6,6 +6,7 @@ import { AUTH_TOKEN_LS_KEY } from '~/core/apolloClient/reactiveVars/authTokenVar
 import { NEVER_SLUG_PREFIXES } from '~/core/router/slugPrefixes'
 import { SIGNUP_SUBMIT_BUTTON_TEST_ID } from '~/pages/auth/signUpTestIds'
 
+import { collectAppCoverage } from './coverage'
 import { userEmail, userPassword } from './reusableConstants'
 
 /**
@@ -197,6 +198,8 @@ Cypress.Commands.add('visitApp', (path: string) => {
 
   return cy.visit(`/${capturedOrgSlug}${normalized}`)
 })
+
+collectAppCoverage()
 
 // https://docs.cypress.io/api/cypress-api/custom-commands#Overwrite-type-command
 // @ts-expect-error custom command
