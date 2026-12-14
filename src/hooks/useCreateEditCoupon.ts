@@ -11,6 +11,7 @@ import {
   CouponExpiration,
   CouponFrequency,
   CouponItemFragmentDoc,
+  CouponLimitationFeeTypesEnum,
   CouponTypeEnum,
   CreateCouponInput,
   CurrencyEnum,
@@ -48,7 +49,9 @@ gql`
     expirationAt
     frequency
     frequencyDuration
+    feeTypes
     limitedBillableMetrics
+    limitedFeeTypes
     limitedPlans
     name
     percentageRate
@@ -93,6 +96,8 @@ type CouponFormInput = CreateCouponInput &
     limitPlansList?: CouponLimitItem[]
     hasBillableMetricLimit?: boolean
     limitBillableMetricsList?: CouponLimitItem[]
+    hasFeeTypeLimit?: boolean
+    limitFeeTypesList?: CouponLimitationFeeTypesEnum[]
   }
 
 type UseCreateEditCouponReturn = {
@@ -114,6 +119,8 @@ const formatCouponInput = (values: CouponFormInput) => {
     limitPlansList,
     hasBillableMetricLimit,
     limitBillableMetricsList,
+    hasFeeTypeLimit,
+    limitFeeTypesList,
     ...others
   } = values
 
@@ -135,6 +142,7 @@ const formatCouponInput = (values: CouponFormInput) => {
         hasBillableMetricLimit && limitBillableMetricsList?.length
           ? limitBillableMetricsList.map((b) => b.id)
           : [],
+      feeTypes: hasFeeTypeLimit && limitFeeTypesList?.length ? limitFeeTypesList : [],
     },
     ...others,
   }

@@ -304,5 +304,8 @@
   "text_1793265036704k3gcjfhp5lo": "Det här fältet innehåller tecken som inte är tillåtna, till exempel radbrytningar, tabbar eller osynliga tecken.",
   "text_1796047506370tgiinbudj9w": "Testläge:",
   "text_1796047506370z66jvkajfhj": "den här portalen visar endast sandlådedata. Fakturor och betalningar här är varken giltiga eller förenliga med regelverket.",
-  "text_1796323200000x7k2m9p4q1": "Om du redigerar den här anslutningen kan det påverka din befintliga konfiguration. Kontrollera att den fortfarande fungerar efter att du har sparat ändringarna."
+  "text_1796323200000x7k2m9p4q1": "Om du redigerar den här anslutningen kan det påverka din befintliga konfiguration. Kontrollera att den fortfarande fungerar efter att du har sparat ändringarna.",
+  "text_1797258953772wb9gwsztrf8": "Begränsa kupongen till specifika avgiftstyper",
+  "text_179725895377279xm8o9vbyo": "Lägg till en begränsning per avgiftstyp",
+  "text_1797258953773aguzzdk5xe6": "Sök och välj en avgiftstyp"
 }
