@@ -92,6 +92,14 @@ export const buildQuickbooksCreditMemoUrl = (
 
   return `https://${host}/app/creditmemo?txnId=${quickbooksCreditMemoId}`
 }
+export const buildQuickbooksRefundReceiptUrl = (
+  quickbooksRefundReceiptId?: string | null,
+  sandbox?: boolean | null,
+) => {
+  const host = sandbox ? 'app.sandbox.qbo.intuit.com' : 'app.qbo.intuit.com'
+
+  return `https://${host}/app/refundreceipt?txnId=${quickbooksRefundReceiptId}`
+}
 export const buildHubspotObjectUrl = ({
   portalId,
   objectId,

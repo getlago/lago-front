@@ -11,6 +11,7 @@ import {
   buildAvalaraObjectId,
   buildNetsuiteCreditNoteUrl,
   buildQuickbooksCreditMemoUrl,
+  buildQuickbooksRefundReceiptUrl,
   buildXeroCreditNoteUrl,
 } from '~/core/constants/externalUrls'
 import { Link } from '~/core/router'
@@ -19,6 +20,7 @@ import { getConnectedIntegration, getQuickbooksOnlyIntegrationId } from '~/core/
 import {
   AnrokIntegration,
   AvalaraIntegration,
+  CreditNoteExternalIntegrationResourceTypeEnum,
   NetsuiteIntegration,
   QuickbooksIntegration,
   useGetCreditNoteForDetailsExternalSyncQuery,
@@ -62,6 +64,7 @@ gql`
       taxProviderId
       taxProviderSyncable
       externalIntegrationId
+      externalIntegrationResourceType
       customer {
         ...CustomerForCreditNoteDetailsExternalSync
       }
@@ -226,6 +229,11 @@ export const CreditNoteDetailsExternalSync: FC<CreditNoteDetailsExternalSyncProp
       (!!creditNote?.taxProviderId || !!creditNote?.taxProviderSyncable),
   }
 
+  // The ID is a Refund Receipt when the credit note has no Credit Memo in QuickBooks
+  const isQuickbooksRefundReceipt =
+    creditNote?.externalIntegrationResourceType ===
+    CreditNoteExternalIntegrationResourceTypeEnum.RefundReceipt
+
   return (
     <div>
       <Typography variant="subhead1" className="mb-6 mt-8">
@@ -250,8 +258,14 @@ export const CreditNoteDetailsExternalSync: FC<CreditNoteDetailsExternalSyncProp
       )}
       {hasIntegration.quickbooks && (
         <OverviewLine
-          title={translate('text_1796316868189t3y4hdwme03')}
-          link={buildQuickbooksCreditMemoUrl(
+          title={translate(
+            isQuickbooksRefundReceipt
+              ? 'text_1797278440522lbo2cq4b4g6'
+              : 'text_1796316868189t3y4hdwme03',
+          )}
+          link={(isQuickbooksRefundReceipt
+            ? buildQuickbooksRefundReceiptUrl
+            : buildQuickbooksCreditMemoUrl)(
             creditNote?.externalIntegrationId,
             connectedQuickbooksIntegration?.sandbox,
           )}
