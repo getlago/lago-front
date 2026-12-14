@@ -12,6 +12,10 @@ import { CREATE_MORE_SWITCH_TEST_ID } from '~/components/drawers/createMore/Crea
 import { FormDrawerProps } from '~/components/drawers/FormDrawer'
 import { ComboBoxProps } from '~/components/form/ComboBox/types'
 import {
+  PAGE_TITLE_DESCRIPTION_TEST_ID,
+  PAGE_TITLE_TEST_ID,
+} from '~/components/layouts/CenteredPage'
+import {
   SCOPE_ROW_ADD_FILTERS_TEST_ID,
   SCOPE_ROW_ALL_FILTERS_TEST_ID,
   SCOPE_ROW_ERROR_TEST_ID,
@@ -373,6 +377,16 @@ describe('useContractAlertDrawer', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockSetDrawerArgs(null)
+  })
+
+  describe('GIVEN the drawer body is rendered', () => {
+    it('THEN should render the shared page title header', async () => {
+      await renderHost([scopeOptionsMock(), existingAlertsMock()])
+      await openDrawer()
+
+      expect(screen.getByTestId(PAGE_TITLE_TEST_ID)).toBeInTheDocument()
+      expect(screen.getByTestId(PAGE_TITLE_DESCRIPTION_TEST_ID)).not.toBeEmptyDOMElement()
+    })
   })
 
   describe('GIVEN the create drawer is opened', () => {

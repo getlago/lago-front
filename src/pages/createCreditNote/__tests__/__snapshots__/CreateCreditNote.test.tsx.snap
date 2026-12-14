@@ -163,6 +163,7 @@ exports[`CreateCreditNote snapshots matches snapshot with invoice data 1`] = `
     >
       <div
         class="flex flex-col gap-1"
+        data-test="page-title"
       >
         <div
           class=MuiTypography-root MuiTypography-headline whitespace-pre-line css-hash-MuiTypography-root
@@ -172,7 +173,7 @@ exports[`CreateCreditNote snapshots matches snapshot with invoice data 1`] = `
         </div>
         <div
           class=MuiTypography-root MuiTypography-body whitespace-pre-line css-hash-MuiTypography-root
-          data-test="body"
+          data-test="page-title-description"
         >
           Adjust or refund finalized invoices with credit notes.
         </div>
@@ -1095,6 +1096,7 @@ exports[`CreateCreditNote snapshots matches snapshot with no payment (credit onl
     >
       <div
         class="flex flex-col gap-1"
+        data-test="page-title"
       >
         <div
           class=MuiTypography-root MuiTypography-headline whitespace-pre-line css-hash-MuiTypography-root
@@ -1104,7 +1106,7 @@ exports[`CreateCreditNote snapshots matches snapshot with no payment (credit onl
         </div>
         <div
           class=MuiTypography-root MuiTypography-body whitespace-pre-line css-hash-MuiTypography-root
-          data-test="body"
+          data-test="page-title-description"
         >
           Adjust or refund finalized invoices with credit notes.
         </div>
@@ -1982,6 +1984,7 @@ exports[`CreateCreditNote snapshots matches snapshot with payment dispute lost 1
     >
       <div
         class="flex flex-col gap-1"
+        data-test="page-title"
       >
         <div
           class=MuiTypography-root MuiTypography-headline whitespace-pre-line css-hash-MuiTypography-root
@@ -1991,7 +1994,7 @@ exports[`CreateCreditNote snapshots matches snapshot with payment dispute lost 1
         </div>
         <div
           class=MuiTypography-root MuiTypography-body whitespace-pre-line css-hash-MuiTypography-root
-          data-test="body"
+          data-test="page-title-description"
         >
           Adjust or refund finalized invoices with credit notes.
         </div>

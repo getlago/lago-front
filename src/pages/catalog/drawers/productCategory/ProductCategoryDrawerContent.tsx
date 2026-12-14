@@ -1,4 +1,3 @@
-import { Typography } from '~/components/designSystem/Typography'
 import { CreateMoreResetBoundary } from '~/components/drawers/createMore/CreateMoreResetBoundary'
 import { CreateMoreResetSignal } from '~/components/drawers/createMore/useCreateMore'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
@@ -33,14 +32,12 @@ const ProductCategoryDrawerFormSections = withForm({
 
     return (
       <>
-        <div className="flex flex-col gap-2">
-          <Typography variant="headline" color="grey700">
-            {translate(isEdit ? 'text_1783627031283awv8tgambrd' : 'text_1783622030703h5vhmp73muk')}
-          </Typography>
-          <Typography variant="body" color="grey600">
-            {translate('text_1783627031282jq9sg0b691l')}
-          </Typography>
-        </div>
+        <CenteredPage.PageTitle
+          title={translate(
+            isEdit ? 'text_1783627031283awv8tgambrd' : 'text_1783622030703h5vhmp73muk',
+          )}
+          description={translate('text_1783627031282jq9sg0b691l')}
+        />
 
         <CenteredPage.SubsectionWrapper>
           <CenteredPage.PageSection>

@@ -152,14 +152,10 @@ export const RatePhaseFormFields = withForm({
 
     return (
       <div className="flex flex-col gap-12">
-        <div className="flex flex-col gap-2">
-          <Typography variant="headline" color="grey700">
-            {title}
-          </Typography>
-          <Typography variant="body" color="grey600">
-            {translate('text_1791833366840abmtqvj371f')}
-          </Typography>
-        </div>
+        <CenteredPage.PageTitle
+          title={title}
+          description={translate('text_1791833366840abmtqvj371f')}
+        />
 
         <CenteredPage.PageSection>
           <CenteredPage.PageSectionTitle title={translate('text_17918352599291fjtlpy6o9t')} />

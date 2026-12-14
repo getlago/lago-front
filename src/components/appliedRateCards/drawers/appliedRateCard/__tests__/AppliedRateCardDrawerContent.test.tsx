@@ -6,6 +6,10 @@ import { COMBOBOX_LOADING_TEST_ID } from '~/components/form/ComboBox/ComboBoxInp
 import { COMBOBOX_ADD_VALUE_ITEM_TEST_ID } from '~/components/form/ComboBox/ComboBoxItemWrapper'
 import { ComboBoxProps } from '~/components/form/ComboBox/types'
 import {
+  PAGE_TITLE_DESCRIPTION_TEST_ID,
+  PAGE_TITLE_TEST_ID,
+} from '~/components/layouts/CenteredPage'
+import {
   AggregationTypeEnum,
   CurrencyEnum,
   GetProductFiltersForAppliedRateCardDrawerDocument,
@@ -269,6 +273,13 @@ describe('AppliedRateCardDrawerContent, product/filter/rate-card cascade', () =>
   beforeEach(() => {
     jest.clearAllMocks()
     mockHasPermissions.mockImplementation(() => true)
+  })
+
+  it('GIVEN the drawer body is rendered THEN the shared page title header renders', () => {
+    renderContent([productsMock()])
+
+    expect(screen.getByTestId(PAGE_TITLE_TEST_ID)).toBeInTheDocument()
+    expect(screen.getByTestId(PAGE_TITLE_DESCRIPTION_TEST_ID)).toBeInTheDocument()
   })
 
   it('GIVEN no product selected THEN only the product combobox renders', () => {

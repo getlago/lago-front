@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 
-import { Typography } from '~/components/designSystem/Typography'
 import { CreateMoreResetBoundary } from '~/components/drawers/createMore/CreateMoreResetBoundary'
 import { CreateMoreResetSignal } from '~/components/drawers/createMore/useCreateMore'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
@@ -48,16 +47,12 @@ const CatalogPlanDrawerFormSections = withForm({
 
     return (
       <>
-        <div className="flex flex-col gap-2">
-          <Typography variant="headline" color="grey700">
-            {translate(
-              isEdit ? CATALOG_PLAN_DRAWER_TITLE_EDIT_KEY : CATALOG_PLAN_DRAWER_TITLE_CREATE_KEY,
-            )}
-          </Typography>
-          <Typography variant="body" color="grey600">
-            {translate('text_17890300495297g290y7et77')}
-          </Typography>
-        </div>
+        <CenteredPage.PageTitle
+          title={translate(
+            isEdit ? CATALOG_PLAN_DRAWER_TITLE_EDIT_KEY : CATALOG_PLAN_DRAWER_TITLE_CREATE_KEY,
+          )}
+          description={translate('text_17890300495297g290y7et77')}
+        />
 
         <CenteredPage.SubsectionWrapper>
           <CenteredPage.PageSection>

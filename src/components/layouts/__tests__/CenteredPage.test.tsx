@@ -6,11 +6,55 @@ import {
   CenteredPage,
   PAGE_SECTION_TITLE_DESCRIPTION_TEST_ID,
   PAGE_SECTION_TITLE_TEST_ID,
+  PAGE_TITLE_DESCRIPTION_TEST_ID,
+  PAGE_TITLE_TEST_ID,
   SUBSECTION_TITLE_DESCRIPTION_TEST_ID,
   SUBSECTION_TITLE_TEST_ID,
 } from '../CenteredPage'
 
 describe('CenteredPage', () => {
+  describe('PageTitle', () => {
+    describe('GIVEN a PageTitle with a title and a description', () => {
+      describe('WHEN it is rendered', () => {
+        it('THEN should match snapshot', () => {
+          const { container } = render(
+            <CenteredPage.PageTitle title="My Page" description="Some description text" />,
+          )
+
+          expect(container).toMatchSnapshot()
+        })
+
+        it('THEN should render the title text', () => {
+          render(<CenteredPage.PageTitle title="My Page" description="Some description text" />)
+
+          const container = screen.getByTestId(PAGE_TITLE_TEST_ID)
+
+          expect(container).toBeInTheDocument()
+          expect(container).toHaveTextContent('My Page')
+        })
+
+        it('THEN should render the description text', () => {
+          render(<CenteredPage.PageTitle title="My Page" description="Some description text" />)
+
+          const description = screen.getByTestId(PAGE_TITLE_DESCRIPTION_TEST_ID)
+
+          expect(description).toBeInTheDocument()
+          expect(description).toHaveTextContent('Some description text')
+        })
+      })
+    })
+
+    describe('GIVEN a PageTitle with only a title', () => {
+      describe('WHEN it is rendered', () => {
+        it('THEN should render an empty description', () => {
+          render(<CenteredPage.PageTitle title="My Page" />)
+
+          expect(screen.getByTestId(PAGE_TITLE_DESCRIPTION_TEST_ID)).toBeEmptyDOMElement()
+        })
+      })
+    })
+  })
+
   describe('PageSectionTitle', () => {
     describe('GIVEN a PageSectionTitle with only a title', () => {
       describe('WHEN it is rendered', () => {

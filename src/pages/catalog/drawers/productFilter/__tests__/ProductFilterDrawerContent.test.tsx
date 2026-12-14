@@ -3,6 +3,10 @@ import { revalidateLogic } from '@tanstack/react-form'
 import { act, screen, within } from '@testing-library/react'
 import { useEffect } from 'react'
 
+import {
+  PAGE_TITLE_DESCRIPTION_TEST_ID,
+  PAGE_TITLE_TEST_ID,
+} from '~/components/layouts/CenteredPage'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { render } from '~/test-utils'
 
@@ -107,6 +111,15 @@ const codeInput = () =>
     .querySelector('input') as HTMLInputElement
 
 describe('ProductFilterDrawerContent', () => {
+  describe('GIVEN the drawer body is rendered', () => {
+    it('THEN should render the shared page title header', () => {
+      renderContent()
+
+      expect(screen.getByTestId(PAGE_TITLE_TEST_ID)).toBeInTheDocument()
+      expect(screen.getByTestId(PAGE_TITLE_DESCRIPTION_TEST_ID)).not.toBeEmptyDOMElement()
+    })
+  })
+
   describe('GIVEN edit mode with an attached filter', () => {
     it('locks the code input and the attached product selector', () => {
       renderContent({

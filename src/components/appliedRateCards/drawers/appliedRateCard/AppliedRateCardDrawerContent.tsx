@@ -17,7 +17,6 @@ import { RatePhaseTable } from '~/components/appliedRateCards/RatePhaseTable'
 import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
 import { Tooltip } from '~/components/designSystem/Tooltip'
-import { Typography } from '~/components/designSystem/Typography'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
 import { SectionHeader } from '~/components/plans/details-v2/shared/SectionHeader'
 import { buildProductsComboboxData } from '~/components/products/buildProductsComboboxData'
@@ -403,14 +402,10 @@ export const AppliedRateCardDrawerContent = withForm({
 
     return (
       <>
-        <div className="flex flex-col gap-2">
-          <Typography variant="headline" color="grey700">
-            {translate('text_1791833366840i00h4qnyjbw')}
-          </Typography>
-          <Typography variant="body" color="grey600">
-            {translate('text_1791833366840xz4ct9r0a0b')}
-          </Typography>
-        </div>
+        <CenteredPage.PageTitle
+          title={translate('text_1791833366840i00h4qnyjbw')}
+          description={translate('text_1791833366840xz4ct9r0a0b')}
+        />
 
         <CenteredPage.SubsectionWrapper>
           <CenteredPage.PageSection>

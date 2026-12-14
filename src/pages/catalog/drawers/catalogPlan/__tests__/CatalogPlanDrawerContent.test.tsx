@@ -2,6 +2,10 @@ import { revalidateLogic } from '@tanstack/react-form'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
+import {
+  PAGE_TITLE_DESCRIPTION_TEST_ID,
+  PAGE_TITLE_TEST_ID,
+} from '~/components/layouts/CenteredPage'
 import { CurrencyEnum } from '~/generated/graphql'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { AllTheProviders } from '~/test-utils'
@@ -68,6 +72,15 @@ const invoiceDisplayNameInput = (): HTMLElement =>
 const descriptionInput = (): HTMLElement => screen.getByLabelText(DESCRIPTION_LABEL_KEY)
 
 describe('CatalogPlanDrawerContent', () => {
+  describe('GIVEN the drawer body is rendered', () => {
+    it('THEN should render the shared page title header', () => {
+      renderHost()
+
+      expect(screen.getByTestId(PAGE_TITLE_TEST_ID)).toBeInTheDocument()
+      expect(screen.getByTestId(PAGE_TITLE_DESCRIPTION_TEST_ID)).not.toBeEmptyDOMElement()
+    })
+  })
+
   describe('lock matrix', () => {
     it('GIVEN no lock THEN every field is editable', () => {
       renderHost()

@@ -330,14 +330,12 @@ const RateCardDrawerFormSections = withForm({
 
     return (
       <>
-        <div className="flex flex-col gap-2">
-          <Typography variant="headline" color="grey700">
-            {translate(isEdit ? 'text_17849252278173fdc5gny30g' : 'text_1784925227817k72h5sd0wyu')}
-          </Typography>
-          <Typography variant="body" color="grey600">
-            {translate('text_178492522781766xwbos8bso')}
-          </Typography>
-        </div>
+        <CenteredPage.PageTitle
+          title={translate(
+            isEdit ? 'text_17849252278173fdc5gny30g' : 'text_1784925227817k72h5sd0wyu',
+          )}
+          description={translate('text_178492522781766xwbos8bso')}
+        />
         <CenteredPage.SubsectionWrapper>
           <CenteredPage.PageSection>
             <CenteredPage.PageSectionTitle

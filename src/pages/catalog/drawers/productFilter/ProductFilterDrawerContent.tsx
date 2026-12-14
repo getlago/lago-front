@@ -2,7 +2,6 @@ import { useStore } from '@tanstack/react-form'
 import { useMemo } from 'react'
 
 import { Alert } from '~/components/designSystem/Alert'
-import { Typography } from '~/components/designSystem/Typography'
 import { CreateMoreResetBoundary } from '~/components/drawers/createMore/CreateMoreResetBoundary'
 import { CreateMoreResetSignal } from '~/components/drawers/createMore/useCreateMore'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
@@ -123,14 +122,12 @@ const ProductFilterDrawerFormSections = withForm({
 
     return (
       <>
-        <div className="flex flex-col gap-2">
-          <Typography variant="headline" color="grey700">
-            {translate(isEdit ? 'text_1784579021079qarjon667xy' : 'text_178603116671032mnf3wr3e3')}
-          </Typography>
-          <Typography variant="body" color="grey600">
-            {translate('text_17860311667104powasrjvad')}
-          </Typography>
-        </div>
+        <CenteredPage.PageTitle
+          title={translate(
+            isEdit ? 'text_1784579021079qarjon667xy' : 'text_178603116671032mnf3wr3e3',
+          )}
+          description={translate('text_17860311667104powasrjvad')}
+        />
 
         <CenteredPage.SubsectionWrapper>
           <CenteredPage.PageSection>
