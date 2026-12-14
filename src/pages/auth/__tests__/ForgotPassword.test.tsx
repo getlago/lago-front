@@ -1,12 +1,13 @@
 import { MockedProvider, MockedResponse } from '@apollo/client/testing'
-import { act, render, waitFor } from '@testing-library/react'
+import { act, render, RenderResult, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 
-import { loadRecaptcha, unloadRecaptcha } from '~/core/utils/recaptcha'
+import { getRecaptchaToken, loadRecaptcha, unloadRecaptcha } from '~/core/utils/recaptcha'
 import { CreatePasswordResetDocument, LagoApiError } from '~/generated/graphql'
 
 import ForgotPassword, {
+  buildPasswordResetVariables,
   FORGOT_PASSWORD_BACK_TO_LOGIN_TEST_ID,
   FORGOT_PASSWORD_SUBMIT_BUTTON_TEST_ID,
   getForgotPasswordError,
@@ -99,8 +100,8 @@ const successMock: MockedResponse = {
   },
 }
 
-const renderForgotPassword = async (mocks: MockedResponse[] = []) => {
-  let result
+const renderForgotPassword = async (mocks: MockedResponse[] = []): Promise<RenderResult> => {
+  let result!: RenderResult
 
   await act(async () => {
     result = render(
@@ -122,7 +123,7 @@ describe('ForgotPassword', () => {
 
   describe('GIVEN the page opens and closes', () => {
     it('THEN should load reCAPTCHA while open and unload it on leave', async () => {
-      const { unmount } = (await renderForgotPassword()) as unknown as { unmount: () => void }
+      const { unmount } = await renderForgotPassword()
 
       expect(loadRecaptcha).toHaveBeenCalledTimes(1)
 
@@ -163,6 +164,17 @@ describe('ForgotPassword', () => {
 
         expect(getByDataTest(FORGOT_PASSWORD_BACK_TO_LOGIN_TEST_ID)).not.toBeInTheDocument()
       })
+    })
+  })
+
+  describe('GIVEN a reset is submitted', () => {
+    it('THEN includes the password_reset reCAPTCHA token in the mutation input', async () => {
+      ;(getRecaptchaToken as jest.Mock).mockResolvedValue('token-abc')
+
+      const variables = await buildPasswordResetVariables('test@example.com')
+
+      expect(getRecaptchaToken).toHaveBeenCalledWith('password_reset')
+      expect(variables).toEqual({ input: { email: 'test@example.com', captchaToken: 'token-abc' } })
     })
   })
 

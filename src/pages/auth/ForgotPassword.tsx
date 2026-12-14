@@ -37,6 +37,15 @@ export const getForgotPasswordError = (code: unknown): string | undefined => {
   return ERRORS[code]
 }
 
+// Builds the createPasswordReset input, including the reCAPTCHA token for the password_reset action.
+// The token is null without a site key: self-hosted APIs have no reCAPTCHA key and ignore it.
+export const buildPasswordResetVariables = async (email: string) => ({
+  input: {
+    email,
+    captchaToken: await getRecaptchaToken('password_reset'),
+  },
+})
+
 gql`
   mutation createPasswordReset($input: CreatePasswordResetInput!) {
     createPasswordReset(input: $input) {
@@ -80,13 +89,7 @@ const ForgotPassword = () => {
     },
     onSubmit: async ({ value, formApi }) => {
       const answer = await createPasswordReset({
-        variables: {
-          input: {
-            email: value.email,
-            // null without a site key: self-hosted APIs have no reCAPTCHA key and ignore it
-            captchaToken: await getRecaptchaToken('password_reset'),
-          },
-        },
+        variables: await buildPasswordResetVariables(value.email),
       })
 
       const error = getForgotPasswordError(answer.errors?.[0]?.extensions?.code)
