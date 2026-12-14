@@ -25,8 +25,8 @@
     "brand"
   ],
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "5.3.0",
-    "@fontsource/inter": "5.3.0"
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/inter": "5.3.1"
   },
   "peerDependencies": {
     "@eslint/js": "9.39.5",
