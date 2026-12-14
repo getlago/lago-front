@@ -6,6 +6,10 @@ import { GraphQLError } from 'graphql'
 import { ComponentProps, ReactNode } from 'react'
 
 import { CREATE_MORE_SWITCH_TEST_ID } from '~/components/drawers/createMore/CreateMoreControl'
+import {
+  PAGE_TITLE_DESCRIPTION_TEST_ID,
+  PAGE_TITLE_TEST_ID,
+} from '~/components/layouts/CenteredPage'
 import { addToast } from '~/core/apolloClient'
 import {
   CreateGovernanceEntityDocument,
@@ -305,6 +309,16 @@ describe('useGovernanceEntityDrawer', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     lastDrawerArgs = null
+  })
+
+  describe('GIVEN the drawer body is rendered', () => {
+    it('THEN should render the shared page title header', () => {
+      renderDrawer()
+      renderDrawerBody()
+
+      expect(screen.getByTestId(PAGE_TITLE_TEST_ID)).toBeInTheDocument()
+      expect(screen.getByTestId(PAGE_TITLE_DESCRIPTION_TEST_ID)).not.toBeEmptyDOMElement()
+    })
   })
 
   describe('GIVEN the drawer is opened', () => {
