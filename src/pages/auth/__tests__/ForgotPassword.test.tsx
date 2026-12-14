@@ -115,7 +115,11 @@ const renderForgotPassword = async (mocks: MockedResponse[] = []): Promise<Rende
 
   await act(async () => {
     result = render(
-      <MockedProvider mocks={mocks} addTypename={false}>
+      <MockedProvider
+        mocks={mocks}
+        addTypename={false}
+        defaultOptions={{ mutate: { errorPolicy: 'all' } }}
+      >
         <MemoryRouter initialEntries={['/forgot-password']}>
           <ForgotPassword />
         </MemoryRouter>
@@ -149,7 +153,7 @@ describe('ForgotPassword', () => {
       [LagoApiError.CaptchaFailed, 'text_1793903925179h1k5w55ih95'],
       [LagoApiError.CaptchaUnavailable, 'text_1793898059309m0mmb7g8tw4'],
       [LagoApiError.TooManyRequests, 'text_1793898059309ltbe60gt6pd'],
-    ])('THEN %s shows %s under the email field', (code, key) => {
+    ])('THEN %s maps to %s', (code, key) => {
       expect(getForgotPasswordError(code)).toBe(key)
     })
 
@@ -210,6 +214,32 @@ describe('ForgotPassword', () => {
       })
 
       expect(getRecaptchaToken).toHaveBeenCalledWith('password_reset')
+      expect(getByDataTest('forgot-password-error')).not.toBeInTheDocument()
+    })
+
+    it('THEN shows a general error (not a field error) on a retryable API error, so submit stays enabled', async () => {
+      ;(getRecaptchaToken as jest.Mock).mockResolvedValue('tok')
+
+      const email = 'test@example.com'
+      const mock: MockedResponse = {
+        request: {
+          query: CreatePasswordResetDocument,
+          variables: { input: { email, captchaToken: 'tok' } },
+        },
+        result: {
+          errors: [{ message: 'captcha', extensions: { code: LagoApiError.CaptchaFailed } }],
+        },
+      }
+
+      await renderForgotPassword([mock])
+
+      const setErrorMap = jest.fn()
+
+      await act(async () => {
+        await mockFormConfig.onSubmit?.({ value: { email }, formApi: { setErrorMap } })
+      })
+
+      expect(getByDataTest('forgot-password-error')).toBeInTheDocument()
       expect(setErrorMap).not.toHaveBeenCalled()
     })
   })

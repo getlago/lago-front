@@ -2,6 +2,7 @@ import { gql } from '@apollo/client'
 import { revalidateLogic } from '@tanstack/react-form'
 import { useState } from 'react'
 
+import { Alert } from '~/components/designSystem/Alert'
 import { ButtonLink } from '~/components/designSystem/ButtonLink'
 import { LOGIN_ROUTE } from '~/core/router'
 import { getRecaptchaToken } from '~/core/utils/recaptcha'
@@ -30,7 +31,7 @@ const ERRORS: Record<string, string> = {
   [LagoApiError.TooManyRequests]: 'text_1793898059309ltbe60gt6pd',
 }
 
-// The translation key to show under the email field for an API error code, if any
+// The translation key for the general error message to show for an API error code, if any
 export const getForgotPasswordError = (code: unknown): string | undefined => {
   if (typeof code !== 'string') return undefined
 
@@ -57,6 +58,7 @@ gql`
 const ForgotPassword = () => {
   const { translate } = useInternationalization()
   const [hasSubmitted, setHasSubmitted] = useState<boolean>(false)
+  const [formError, setFormError] = useState<string>()
 
   useAppDocumentTitle([
     translate(hasSubmitted ? 'text_642707b0da1753a9bb66728e' : 'text_642707b0da1753a9bb66728c'),
@@ -87,7 +89,11 @@ const ForgotPassword = () => {
     validators: {
       onDynamic: forgotPasswordValidationSchema,
     },
-    onSubmit: async ({ value, formApi }) => {
+    onSubmit: async ({ value }) => {
+      // A retryable API error (captcha_failed/unavailable, too_many_requests) is shown as a general error, not an
+      // email-field error: a field error turns canSubmit false and disables the button, blocking the retry the copy invites.
+      setFormError(undefined)
+
       const answer = await createPasswordReset({
         variables: await buildPasswordResetVariables(value.email),
       })
@@ -95,16 +101,7 @@ const ForgotPassword = () => {
       const error = getForgotPasswordError(answer.errors?.[0]?.extensions?.code)
 
       if (error) {
-        formApi.setErrorMap({
-          onDynamic: {
-            fields: {
-              email: {
-                message: translate(error),
-                path: ['email'],
-              },
-            },
-          },
-        })
+        setFormError(translate(error))
       }
     },
   })
@@ -135,6 +132,11 @@ const ForgotPassword = () => {
           <>
             <Title>{translate('text_642707b0da1753a9bb66728c')}</Title>
             <Subtitle>{translate('text_642707b0da1753a9bb667296')}</Subtitle>
+            {formError && (
+              <Alert className="mb-8" type="danger" data-test="forgot-password-error">
+                {formError}
+              </Alert>
+            )}
             <form onSubmit={handleSubmit}>
               <form.AppField name="email">
                 {(field) => (
