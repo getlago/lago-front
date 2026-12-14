@@ -24,59 +24,69 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
 const FORGOT_PASSWORD_EMAIL_FIELD_TEST_ID = 'forgot-password-email-field'
 
 const mockHandleSubmit = jest.fn()
+const mockFormConfig: {
+  onSubmit?: (args: {
+    value: { email: string }
+    formApi: { setErrorMap: jest.Mock }
+  }) => Promise<void>
+} = {}
 
 jest.mock('~/hooks/forms/useAppform', () => ({
-  useAppForm: () => ({
-    store: {
-      subscribe: jest.fn(() => jest.fn()),
-      getState: () => ({
-        values: { email: '' },
-        canSubmit: true,
-      }),
-    },
-    handleSubmit: mockHandleSubmit,
-    setErrorMap: jest.fn(),
-    AppField: ({
-      name,
-      children,
-    }: {
-      name: string
-      children: (field: unknown) => React.ReactNode
-    }) => {
-      const fieldProps = {
-        TextInputField: ({
-          label,
-        }: {
-          label?: string
-          placeholder?: string
-          className?: string
-          beforeChangeFormatter?: string[]
-          autoFocus?: boolean
-        }) => (
-          <div>
-            {label && <label>{label}</label>}
-            <input type="text" data-test={FORGOT_PASSWORD_EMAIL_FIELD_TEST_ID} name={name} />
-          </div>
-        ),
-      }
+  useAppForm: (config: typeof mockFormConfig) => {
+    mockFormConfig.onSubmit = config.onSubmit
 
-      return <>{children(fieldProps)}</>
-    },
-    AppForm: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-    SubmitButton: ({
-      children,
-      dataTest,
-    }: {
-      children: React.ReactNode
-      dataTest?: string
-      size?: string
-      fullWidth?: boolean
-    }) => (
-      <button type="submit" data-test={dataTest}>
-        {children}
-      </button>
-    ),
-  }),
+    return {
+      store: {
+        subscribe: jest.fn(() => jest.fn()),
+        getState: () => ({
+          values: { email: '' },
+          canSubmit: true,
+        }),
+      },
+      handleSubmit: mockHandleSubmit,
+      setErrorMap: jest.fn(),
+      AppField: ({
+        name,
+        children,
+      }: {
+        name: string
+        children: (field: unknown) => React.ReactNode
+      }) => {
+        const fieldProps = {
+          TextInputField: ({
+            label,
+          }: {
+            label?: string
+            placeholder?: string
+            className?: string
+            beforeChangeFormatter?: string[]
+            autoFocus?: boolean
+          }) => (
+            <div>
+              {label && <label>{label}</label>}
+              <input type="text" data-test={FORGOT_PASSWORD_EMAIL_FIELD_TEST_ID} name={name} />
+            </div>
+          ),
+        }
+
+        return <>{children(fieldProps)}</>
+      },
+      AppForm: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+      SubmitButton: ({
+        children,
+        dataTest,
+      }: {
+        children: React.ReactNode
+        dataTest?: string
+        size?: string
+        fullWidth?: boolean
+      }) => (
+        <button type="submit" data-test={dataTest}>
+          {children}
+        </button>
+      ),
+    }
+  },
 }))
 
 jest.mock('~/core/utils/recaptcha', () => ({
@@ -175,6 +185,32 @@ describe('ForgotPassword', () => {
 
       expect(getRecaptchaToken).toHaveBeenCalledWith('password_reset')
       expect(variables).toEqual({ input: { email: 'test@example.com', captchaToken: 'token-abc' } })
+    })
+  })
+
+  describe('GIVEN onSubmit runs', () => {
+    it('THEN runs the mutation with the password_reset token and shows no error on success', async () => {
+      ;(getRecaptchaToken as jest.Mock).mockResolvedValue('tok')
+
+      const email = 'test@example.com'
+      const mock: MockedResponse = {
+        request: {
+          query: CreatePasswordResetDocument,
+          variables: { input: { email, captchaToken: 'tok' } },
+        },
+        result: { data: { createPasswordReset: { id: '1' } } },
+      }
+
+      await renderForgotPassword([mock])
+
+      const setErrorMap = jest.fn()
+
+      await act(async () => {
+        await mockFormConfig.onSubmit?.({ value: { email }, formApi: { setErrorMap } })
+      })
+
+      expect(getRecaptchaToken).toHaveBeenCalledWith('password_reset')
+      expect(setErrorMap).not.toHaveBeenCalled()
     })
   })
 
