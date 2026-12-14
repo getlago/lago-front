@@ -697,11 +697,11 @@ importers:
         specifier: 9.39.5
         version: 9.39.5
       '@fontsource/ibm-plex-mono':
-        specifier: 5.3.0
-        version: 5.3.0
+        specifier: 5.3.2
+        version: 5.3.2
       '@fontsource/inter':
-        specifier: 5.3.0
-        version: 5.3.0
+        specifier: 5.3.1
+        version: 5.3.1
       '@trivago/prettier-plugin-sort-imports':
         specifier: 6.0.3
         version: 6.0.3(prettier@3.10.2)(supports-color@8.1.1)
@@ -2384,11 +2384,11 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource/ibm-plex-mono@5.3.0':
-    resolution: {integrity: sha512-eTgnZjZEGk1QtD3ZstF+Vclo2HLAni8YMy34/DxllwZvyz1lR/1RF/xTiAquOBO7MvqBx8D2Ig2WCPMVfdZu7Q==}
+  '@fontsource/ibm-plex-mono@5.3.2':
+    resolution: {integrity: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==}
 
-  '@fontsource/inter@5.3.0':
-    resolution: {integrity: sha512-RofMylZmjlJEfELXeNHFWBRcSs75rGU/6bV2S2jfnvv/3rPXPGe0LgUJTklcHZ9lM4OZmAVFhcJPnACfb91A3g==}
+  '@fontsource/inter@5.3.1':
+    resolution: {integrity: sha512-RaUCOltVCcHt10SO6RK5+93r+TfQkvgqZNetztdxEfEwb/+nLNGrDryDKg3giaDv5w5b9jL3WGFh4PIBUHhRHw==}
 
   '@fragaria/address-formatter@7.1.2':
     resolution: {integrity: sha512-qI546dGrgj2aesdI7A3841ZSYDeLffZNHzzTWPiVf+KH9uLy5eutu1OPUu5AT3yUnyN0aTqnsRuCjDfIhe0s6w==}
@@ -10856,9 +10856,9 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource/ibm-plex-mono@5.3.0': {}
+  '@fontsource/ibm-plex-mono@5.3.2': {}
 
-  '@fontsource/inter@5.3.0': {}
+  '@fontsource/inter@5.3.1': {}
 
   '@fragaria/address-formatter@7.1.2':
     dependencies:
