@@ -31,7 +31,7 @@
       "dependencyDashboardApproval": true
     },
     {
-      "matchDepTypes": ["overrides", "pnpm.overrides"],
+      "matchDepTypes": ["overrides", "pnpm.overrides", "pnpm-workspace.overrides"],
       "enabled": false,
       "description": "Disable updates for pnpm overrides used to pin transitive security patches"
     },
