@@ -30,6 +30,7 @@ gql`
   query getRealtimeUsageBillableMetrics(
     $page: Int
     $limit: Int
+    $externalContractId: String
     $externalCustomerId: String
     $externalSubscriptionId: String
     $fromDatetime: ISO8601DateTime
@@ -38,6 +39,7 @@ gql`
     realtimeUsageBillableMetrics(
       page: $page
       limit: $limit
+      externalContractId: $externalContractId
       externalCustomerId: $externalCustomerId
       externalSubscriptionId: $externalSubscriptionId
       fromDatetime: $fromDatetime

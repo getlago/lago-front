@@ -290,6 +290,8 @@ export const FILTER_VALUE_MAP: Record<AvailableFiltersEnum, Function> = {
   [AvailableFiltersEnum.billingEntityCode]: (value: string) => value,
   [AvailableFiltersEnum.contractAffiliatedEntityIds]: (value: string) =>
     value.split(',').map((v) => v.split(filterDataInlineSeparator)[0]),
+  [AvailableFiltersEnum.contractExternalId]: (value: string) =>
+    value.split(filterDataInlineSeparator)[0],
   [AvailableFiltersEnum.contractPlanCode]: (value: string) =>
     value.split(filterDataInlineSeparator)[0],
   [AvailableFiltersEnum.contractRateOverrides]: (value: string) => value === 'true',
@@ -1363,6 +1365,7 @@ export const formatActiveFilterValueDisplay = (
     case AvailableFiltersEnum.rateCardProduct:
     case AvailableFiltersEnum.rateCardProductFilter:
     case AvailableFiltersEnum.realtimeDimensions:
+    case AvailableFiltersEnum.contractExternalId:
     case AvailableFiltersEnum.subscriptionExternalId:
       return value
         .split(',')
