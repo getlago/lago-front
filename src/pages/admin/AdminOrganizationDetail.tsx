@@ -8,6 +8,7 @@ import { ReasonModalProps } from '~/components/admin/ReasonModal'
 import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
 import { Spinner } from '~/components/designSystem/Spinner'
+import { Status, StatusType } from '~/components/designSystem/Status'
 import { Typography } from '~/components/designSystem/Typography'
 import { Switch } from '~/components/form/Switch/Switch'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
@@ -17,16 +18,22 @@ import {
   ADMIN_ORGANIZATIONS_ROUTE,
   useNavigate,
 } from '~/core/router'
+import { DateFormat, intlFormatDateTime } from '~/core/timezone'
 import {
   AdminFeatureTypeEnum,
+  AdminOrganizationActivationFragmentDoc,
   FeatureFlagEnum,
+  OrganizationActivationStatusEnum,
   OrganizationEnvironmentEnum,
   PremiumIntegrationTypeEnum,
   useAdminOrganizationQuery,
   useAdminToggleFeatureMutation,
 } from '~/generated/graphql'
 
+import { DEACTIVATION_REASONS } from './adminOrganizationDetail/deactivationReasons'
+import { useDeactivateOrganizationDialog } from './adminOrganizationDetail/useDeactivateOrganizationDialog'
 import { useLinkSandboxDialog } from './adminOrganizationDetail/useLinkSandboxDialog'
+import { useReactivateOrganizationDialog } from './adminOrganizationDetail/useReactivateOrganizationDialog'
 
 gql`
   query AdminOrganization($organizationId: ID!) {
@@ -46,6 +53,7 @@ gql`
         id
         name
       }
+      ...AdminOrganizationActivation
     }
   }
 
@@ -54,6 +62,8 @@ gql`
       id
     }
   }
+
+  ${AdminOrganizationActivationFragmentDoc}
 `
 
 const KNOWN_PREMIUM_INTEGRATIONS = Object.values(PremiumIntegrationTypeEnum)
@@ -67,6 +77,28 @@ export const ADMIN_ORGANIZATION_DETAIL_MANAGED_BY_PRODUCTION_TEST_ID =
 export const ADMIN_ORGANIZATION_DETAIL_LINK_SANDBOX_BUTTON_TEST_ID =
   'admin-organization-detail-link-sandbox-button'
 export const ADMIN_ORGANIZATION_DETAIL_SAVE_BUTTON_TEST_ID = 'admin-organization-detail-save-button'
+export const ADMIN_ORGANIZATION_DETAIL_STATUS_TEST_ID = 'admin-organization-detail-status'
+export const ADMIN_ORGANIZATION_DETAIL_DEACTIVATION_TEST_ID =
+  'admin-organization-detail-deactivation'
+export const ADMIN_ORGANIZATION_DETAIL_DEACTIVATE_BUTTON_TEST_ID =
+  'admin-organization-detail-deactivate-button'
+export const ADMIN_ORGANIZATION_DETAIL_REACTIVATE_BUTTON_TEST_ID =
+  'admin-organization-detail-reactivate-button'
+
+const ACTIVATION_STATUSES: Record<
+  OrganizationActivationStatusEnum,
+  { label: string; type: StatusType }
+> = {
+  [OrganizationActivationStatusEnum.Active]: { label: 'Active', type: StatusType.success },
+  [OrganizationActivationStatusEnum.PendingPaymentMethod]: {
+    label: 'Waiting for payment method',
+    type: StatusType.default,
+  },
+  [OrganizationActivationStatusEnum.Deactivated]: {
+    label: 'Deactivated',
+    type: StatusType.danger,
+  },
+}
 
 const AdminOrganizationDetail = () => {
   const { organizationId } = useParams<{ organizationId: string }>()
@@ -83,6 +115,9 @@ const AdminOrganizationDetail = () => {
       void refetch()
     },
   })
+
+  const { openDeactivateOrganizationDialog } = useDeactivateOrganizationDialog()
+  const { openReactivateOrganizationDialog } = useReactivateOrganizationDialog()
 
   const [toggleFeature] = useAdminToggleFeatureMutation()
   const [isSaving, setIsSaving] = useState(false)
@@ -250,12 +285,50 @@ const AdminOrganizationDetail = () => {
   }
 
   const isSandbox = org.environment === OrganizationEnvironmentEnum.Sandbox
+  const isDeactivated = org.activationStatus === OrganizationActivationStatusEnum.Deactivated
+  const activationStatus = ACTIVATION_STATUSES[org.activationStatus]
   const counterpart = isSandbox ? org.productionOrganization : org.sandboxOrganization
 
   const openOrganization = (id: string): void => {
     navigate(generatePath(ADMIN_ORGANIZATION_DETAIL_ROUTE, { organizationId: id }), {
       skipSlugPrepend: true,
     })
+  }
+
+  const renderDeactivation = (): JSX.Element | null => {
+    if (!isDeactivated) return null
+
+    const deactivatedAt = org.deactivatedAt
+      ? intlFormatDateTime(org.deactivatedAt, { formatDate: DateFormat.DATE_MED })
+      : null
+    const rows = [
+      {
+        label: 'Reason',
+        value: org.deactivationReason ? DEACTIVATION_REASONS[org.deactivationReason].label : '-',
+      },
+      { label: 'Note', value: org.deactivationNote || '-' },
+      {
+        label: 'Deactivated on',
+        value: deactivatedAt ? `${deactivatedAt.date} ${deactivatedAt.time}` : '-',
+      },
+      { label: 'Deactivated by', value: org.deactivatedByEmail ?? '-' },
+    ]
+
+    return (
+      <div data-test={ADMIN_ORGANIZATION_DETAIL_DEACTIVATION_TEST_ID}>
+        {rows.map(({ label, value }) => (
+          <div
+            key={label}
+            className="flex items-center justify-between gap-4 border-b border-grey-300 py-3"
+          >
+            <Typography variant="body">{label}</Typography>
+            <Typography variant="body" color="grey700" className="text-right">
+              {value}
+            </Typography>
+          </div>
+        ))}
+      </div>
+    )
   }
 
   const getEntityMetadata = () => {
@@ -269,6 +342,7 @@ const AdminOrganizationDetail = () => {
   return (
     <>
       <MainHeader.Configure
+        snapshotKey={`${org.id}-${org.name}-${org.activationStatus}`}
         breadcrumb={[
           {
             label: 'Organizations',
@@ -281,6 +355,22 @@ const AdminOrganizationDetail = () => {
         }}
         actions={{
           items: [
+            {
+              type: 'action',
+              label: 'Deactivate organization',
+              variant: 'secondary',
+              dataTest: ADMIN_ORGANIZATION_DETAIL_DEACTIVATE_BUTTON_TEST_ID,
+              hidden: !selfServeEnabled || isSandbox || isDeactivated,
+              onClick: () => openDeactivateOrganizationDialog({ id: org.id, name: org.name }),
+            },
+            {
+              type: 'action',
+              label: 'Reactivate organization',
+              variant: 'secondary',
+              dataTest: ADMIN_ORGANIZATION_DETAIL_REACTIVATE_BUTTON_TEST_ID,
+              hidden: !selfServeEnabled || isSandbox || !isDeactivated,
+              onClick: () => openReactivateOrganizationDialog({ id: org.id, name: org.name }),
+            },
             {
               type: 'action',
               label: 'Link a sandbox',
@@ -306,6 +396,17 @@ const AdminOrganizationDetail = () => {
               </Typography>
             </div>
           )}
+          {selfServeEnabled && !isSandbox && (
+            <div className="flex items-center justify-between border-b border-grey-300 py-3">
+              <Typography variant="body">Status</Typography>
+              <Status
+                type={activationStatus.type}
+                label={activationStatus.label}
+                data-test={ADMIN_ORGANIZATION_DETAIL_STATUS_TEST_ID}
+              />
+            </div>
+          )}
+          {renderDeactivation()}
           {!!counterpart && (
             <div className="flex items-center justify-between border-b border-grey-300 py-3">
               <Typography variant="body">
