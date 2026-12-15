@@ -11205,6 +11205,7 @@ export type QueryRateCardsArgs = {
 export type QueryRealtimeUsageBillableMetricArgs = {
   billableMetricCode: Scalars['String']['input'];
   dimensionKeys?: InputMaybe<Array<Scalars['String']['input']>>;
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -11213,6 +11214,7 @@ export type QueryRealtimeUsageBillableMetricArgs = {
 
 
 export type QueryRealtimeUsageBillableMetricsArgs = {
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -11224,6 +11226,7 @@ export type QueryRealtimeUsageBillableMetricsArgs = {
 
 export type QueryRealtimeUsageDimensionNamesArgs = {
   billableMetricCode: Scalars['String']['input'];
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -11235,6 +11238,7 @@ export type QueryRealtimeUsageDimensionNamesArgs = {
 export type QueryRealtimeUsageDimensionsArgs = {
   billableMetricCode: Scalars['String']['input'];
   dimensionKeys?: InputMaybe<Array<Scalars['String']['input']>>;
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -11245,6 +11249,7 @@ export type QueryRealtimeUsageDimensionsArgs = {
 
 
 export type QueryRealtimeUsageEventsArgs = {
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -14644,6 +14649,15 @@ export type GetProductFiltersForFilterItemAppliedRateCardProductFilterQueryVaria
 
 
 export type GetProductFiltersForFilterItemAppliedRateCardProductFilterQuery = { __typename?: 'Query', productFilters: { __typename?: 'ProductFilterCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number }, collection: Array<{ __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null }> } };
+
+export type GetContractsForFilterItemContractQueryVariables = Exact<{
+  page?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type GetContractsForFilterItemContractQuery = { __typename?: 'Query', contracts: { __typename?: 'ContractCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number }, collection: Array<{ __typename?: 'Contract', id: string, externalId: string, customer: { __typename?: 'Customer', id: string, displayName: string } }> } };
 
 export type GetCatalogPlansForFiltersItemContractPlanQueryVariables = Exact<{
   page?: InputMaybe<Scalars['Int']['input']>;
@@ -20562,6 +20576,7 @@ export type UpdateQuoteMutation = { __typename?: 'Mutation', updateQuote?: { __t
 export type GetRealtimeUsageBillableMetricQueryVariables = Exact<{
   billableMetricCode: Scalars['String']['input'];
   dimensionKeys?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -20576,6 +20591,7 @@ export type GetRealtimeUsageDimensionsQueryVariables = Exact<{
   dimensionKeys?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
   page?: InputMaybe<Scalars['Int']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -20590,6 +20606,7 @@ export type RealtimeUsageBarChartReportFragment = { __typename?: 'RealtimeUsageB
 export type GetRealtimeUsageBillableMetricsQueryVariables = Exact<{
   page?: InputMaybe<Scalars['Int']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -20600,6 +20617,7 @@ export type GetRealtimeUsageBillableMetricsQueryVariables = Exact<{
 export type GetRealtimeUsageBillableMetricsQuery = { __typename?: 'Query', realtimeUsageBillableMetrics: { __typename?: 'RealtimeUsageBillableMetricCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'RealtimeUsageBillableMetric', billableMetricId: string, billableMetricCode: string, billableMetricName: string, units: number, aggregationType: AggregationTypeEnum, timeGranularity: RealtimeUsageTimeGranularityEnum, timezone: TimezoneEnum, dimensions: Array<{ __typename?: 'RealtimeUsageDimension', key: string, name?: string | null, other: boolean }>, points: Array<{ __typename?: 'RealtimeUsagePoint', time: any, breakdown: Array<{ __typename?: 'RealtimeUsagePointBreakdown', dimensionKey: string, units: number }> }> }> } };
 
 export type GetRealtimeUsageEventsQueryVariables = Exact<{
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -30009,6 +30027,62 @@ export type GetProductFiltersForFilterItemAppliedRateCardProductFilterQueryHookR
 export type GetProductFiltersForFilterItemAppliedRateCardProductFilterLazyQueryHookResult = ReturnType<typeof useGetProductFiltersForFilterItemAppliedRateCardProductFilterLazyQuery>;
 export type GetProductFiltersForFilterItemAppliedRateCardProductFilterSuspenseQueryHookResult = ReturnType<typeof useGetProductFiltersForFilterItemAppliedRateCardProductFilterSuspenseQuery>;
 export type GetProductFiltersForFilterItemAppliedRateCardProductFilterQueryResult = Apollo.QueryResult<GetProductFiltersForFilterItemAppliedRateCardProductFilterQuery, GetProductFiltersForFilterItemAppliedRateCardProductFilterQueryVariables>;
+export const GetContractsForFilterItemContractDocument = gql`
+    query getContractsForFilterItemContract($page: Int, $limit: Int, $searchTerm: String) {
+  contracts(page: $page, limit: $limit, searchTerm: $searchTerm) {
+    metadata {
+      currentPage
+      totalPages
+    }
+    collection {
+      id
+      externalId
+      customer {
+        id
+        displayName
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetContractsForFilterItemContractQuery__
+ *
+ * To run a query within a React component, call `useGetContractsForFilterItemContractQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetContractsForFilterItemContractQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetContractsForFilterItemContractQuery({
+ *   variables: {
+ *      page: // value for 'page'
+ *      limit: // value for 'limit'
+ *      searchTerm: // value for 'searchTerm'
+ *   },
+ * });
+ */
+export function useGetContractsForFilterItemContractQuery(baseOptions?: Apollo.QueryHookOptions<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>(GetContractsForFilterItemContractDocument, options);
+      }
+export function useGetContractsForFilterItemContractLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>(GetContractsForFilterItemContractDocument, options);
+        }
+// @ts-ignore
+export function useGetContractsForFilterItemContractSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>;
+export function useGetContractsForFilterItemContractSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractsForFilterItemContractQuery | undefined, GetContractsForFilterItemContractQueryVariables>;
+export function useGetContractsForFilterItemContractSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>(GetContractsForFilterItemContractDocument, options);
+        }
+export type GetContractsForFilterItemContractQueryHookResult = ReturnType<typeof useGetContractsForFilterItemContractQuery>;
+export type GetContractsForFilterItemContractLazyQueryHookResult = ReturnType<typeof useGetContractsForFilterItemContractLazyQuery>;
+export type GetContractsForFilterItemContractSuspenseQueryHookResult = ReturnType<typeof useGetContractsForFilterItemContractSuspenseQuery>;
+export type GetContractsForFilterItemContractQueryResult = Apollo.QueryResult<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>;
 export const GetCatalogPlansForFiltersItemContractPlanDocument = gql`
     query getCatalogPlansForFiltersItemContractPlan($page: Int, $limit: Int, $searchTerm: String) {
   catalogPlans(page: $page, limit: $limit, searchTerm: $searchTerm) {
@@ -56870,10 +56944,11 @@ export type UpdateQuoteMutationHookResult = ReturnType<typeof useUpdateQuoteMuta
 export type UpdateQuoteMutationResult = Apollo.MutationResult<UpdateQuoteMutation>;
 export type UpdateQuoteMutationOptions = Apollo.BaseMutationOptions<UpdateQuoteMutation, UpdateQuoteMutationVariables>;
 export const GetRealtimeUsageBillableMetricDocument = gql`
-    query getRealtimeUsageBillableMetric($billableMetricCode: String!, $dimensionKeys: [String!], $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
+    query getRealtimeUsageBillableMetric($billableMetricCode: String!, $dimensionKeys: [String!], $externalContractId: String, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
   realtimeUsageBillableMetric(
     billableMetricCode: $billableMetricCode
     dimensionKeys: $dimensionKeys
+    externalContractId: $externalContractId
     externalCustomerId: $externalCustomerId
     externalSubscriptionId: $externalSubscriptionId
     fromDatetime: $fromDatetime
@@ -56901,6 +56976,7 @@ export const GetRealtimeUsageBillableMetricDocument = gql`
  *   variables: {
  *      billableMetricCode: // value for 'billableMetricCode'
  *      dimensionKeys: // value for 'dimensionKeys'
+ *      externalContractId: // value for 'externalContractId'
  *      externalCustomerId: // value for 'externalCustomerId'
  *      externalSubscriptionId: // value for 'externalSubscriptionId'
  *      fromDatetime: // value for 'fromDatetime'
@@ -56928,12 +57004,13 @@ export type GetRealtimeUsageBillableMetricLazyQueryHookResult = ReturnType<typeo
 export type GetRealtimeUsageBillableMetricSuspenseQueryHookResult = ReturnType<typeof useGetRealtimeUsageBillableMetricSuspenseQuery>;
 export type GetRealtimeUsageBillableMetricQueryResult = Apollo.QueryResult<GetRealtimeUsageBillableMetricQuery, GetRealtimeUsageBillableMetricQueryVariables>;
 export const GetRealtimeUsageDimensionsDocument = gql`
-    query getRealtimeUsageDimensions($billableMetricCode: String!, $dimensionKeys: [String!], $page: Int, $limit: Int, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
+    query getRealtimeUsageDimensions($billableMetricCode: String!, $dimensionKeys: [String!], $page: Int, $limit: Int, $externalContractId: String, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
   realtimeUsageDimensions(
     billableMetricCode: $billableMetricCode
     dimensionKeys: $dimensionKeys
     page: $page
     limit: $limit
+    externalContractId: $externalContractId
     externalCustomerId: $externalCustomerId
     externalSubscriptionId: $externalSubscriptionId
     fromDatetime: $fromDatetime
@@ -56972,6 +57049,7 @@ export const GetRealtimeUsageDimensionsDocument = gql`
  *      dimensionKeys: // value for 'dimensionKeys'
  *      page: // value for 'page'
  *      limit: // value for 'limit'
+ *      externalContractId: // value for 'externalContractId'
  *      externalCustomerId: // value for 'externalCustomerId'
  *      externalSubscriptionId: // value for 'externalSubscriptionId'
  *      fromDatetime: // value for 'fromDatetime'
@@ -56999,10 +57077,11 @@ export type GetRealtimeUsageDimensionsLazyQueryHookResult = ReturnType<typeof us
 export type GetRealtimeUsageDimensionsSuspenseQueryHookResult = ReturnType<typeof useGetRealtimeUsageDimensionsSuspenseQuery>;
 export type GetRealtimeUsageDimensionsQueryResult = Apollo.QueryResult<GetRealtimeUsageDimensionsQuery, GetRealtimeUsageDimensionsQueryVariables>;
 export const GetRealtimeUsageBillableMetricsDocument = gql`
-    query getRealtimeUsageBillableMetrics($page: Int, $limit: Int, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
+    query getRealtimeUsageBillableMetrics($page: Int, $limit: Int, $externalContractId: String, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
   realtimeUsageBillableMetrics(
     page: $page
     limit: $limit
+    externalContractId: $externalContractId
     externalCustomerId: $externalCustomerId
     externalSubscriptionId: $externalSubscriptionId
     fromDatetime: $fromDatetime
@@ -57038,6 +57117,7 @@ export const GetRealtimeUsageBillableMetricsDocument = gql`
  *   variables: {
  *      page: // value for 'page'
  *      limit: // value for 'limit'
+ *      externalContractId: // value for 'externalContractId'
  *      externalCustomerId: // value for 'externalCustomerId'
  *      externalSubscriptionId: // value for 'externalSubscriptionId'
  *      fromDatetime: // value for 'fromDatetime'
@@ -57065,8 +57145,9 @@ export type GetRealtimeUsageBillableMetricsLazyQueryHookResult = ReturnType<type
 export type GetRealtimeUsageBillableMetricsSuspenseQueryHookResult = ReturnType<typeof useGetRealtimeUsageBillableMetricsSuspenseQuery>;
 export type GetRealtimeUsageBillableMetricsQueryResult = Apollo.QueryResult<GetRealtimeUsageBillableMetricsQuery, GetRealtimeUsageBillableMetricsQueryVariables>;
 export const GetRealtimeUsageEventsDocument = gql`
-    query getRealtimeUsageEvents($externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
+    query getRealtimeUsageEvents($externalContractId: String, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
   realtimeUsageEvents(
+    externalContractId: $externalContractId
     externalCustomerId: $externalCustomerId
     externalSubscriptionId: $externalSubscriptionId
     fromDatetime: $fromDatetime
@@ -57095,6 +57176,7 @@ export const GetRealtimeUsageEventsDocument = gql`
  * @example
  * const { data, loading, error } = useGetRealtimeUsageEventsQuery({
  *   variables: {
+ *      externalContractId: // value for 'externalContractId'
  *      externalCustomerId: // value for 'externalCustomerId'
  *      externalSubscriptionId: // value for 'externalSubscriptionId'
  *      fromDatetime: // value for 'fromDatetime'

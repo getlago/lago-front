@@ -22,6 +22,7 @@ jest.mock('~/hooks/useOrganizationInfos', () => ({
     organization: { realtimeUsageEnabled: mockRealtimeUsageEnabled() },
     timezone: 'TZ_UTC',
     timezoneConfig: { name: 'UTC' },
+    hasFeatureFlag: () => false,
   }),
 }))
 

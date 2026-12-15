@@ -2,12 +2,16 @@ import { DateTime } from 'luxon'
 import { useSearchParams } from 'react-router'
 
 import { formatFiltersForQuery } from '~/components/Filters/graphql/utils'
-import { AvailableFiltersEnum } from '~/components/Filters/presentation/types'
+import {
+  AvailableFiltersEnum,
+  getRealtimeUsageEntityFilter,
+} from '~/components/Filters/presentation/types'
 import { TIME_RANGE_HOURS } from '~/components/realtimeUsage/constants'
 import { ReportFetching } from '~/components/realtimeUsage/RealtimeUsageFetchingContext'
 import { useRealtimeUsageClock } from '~/components/realtimeUsage/useRealtimeUsageClock'
 import { isTimeRangePreset, windowStartOf } from '~/components/realtimeUsage/utils'
 import { REALTIME_USAGE_FILTER_PREFIX } from '~/core/constants/filters'
+import { FeatureFlagEnum } from '~/generated/graphql'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
 import { RealtimeUsageQueryFilters } from './types'
@@ -22,11 +26,13 @@ type UseRealtimeUsageFilters = () => {
   setAutoRefreshSeconds: (seconds: number) => void
   reportFetching: ReportFetching
   isEnabled: boolean
+  isProductCatalog: boolean
 }
 
 export const useRealtimeUsageFilters: UseRealtimeUsageFilters = () => {
   const [searchParams] = useSearchParams()
-  const { organization, timezone } = useOrganizationInfos()
+  const { organization, timezone, hasFeatureFlag } = useOrganizationInfos()
+  const isProductCatalog = hasFeatureFlag(FeatureFlagEnum.ProductCatalog)
   const { autoRefreshSeconds, setAutoRefreshSeconds, timeRange } = useRealtimeUsageControls()
 
   const resetParams = new URLSearchParams(searchParams)
@@ -40,18 +46,23 @@ export const useRealtimeUsageFilters: UseRealtimeUsageFilters = () => {
   })
 
   const { dimensionKeys, ...filters } = formatFiltersForQuery<
-    Pick<RealtimeUsageQueryFilters, 'externalCustomerId' | 'externalSubscriptionId'> & {
+    Pick<
+      RealtimeUsageQueryFilters,
+      'externalContractId' | 'externalCustomerId' | 'externalSubscriptionId'
+    > & {
       dimensionKeys?: string[]
     }
   >({
     searchParams,
+    // A filter kept in the URL from the other entity is left out of the query.
     availableFilters: [
       AvailableFiltersEnum.customerExternalId,
-      AvailableFiltersEnum.subscriptionExternalId,
+      getRealtimeUsageEntityFilter(isProductCatalog),
       AvailableFiltersEnum.realtimeDimensions,
     ],
     filtersNamePrefix: REALTIME_USAGE_FILTER_PREFIX,
     keyMap: {
+      [AvailableFiltersEnum.contractExternalId]: 'externalContractId',
       [AvailableFiltersEnum.customerExternalId]: 'externalCustomerId',
       [AvailableFiltersEnum.subscriptionExternalId]: 'externalSubscriptionId',
       [AvailableFiltersEnum.realtimeDimensions]: 'dimensionKeys',
@@ -86,5 +97,6 @@ export const useRealtimeUsageFilters: UseRealtimeUsageFilters = () => {
     setAutoRefreshSeconds,
     reportFetching,
     isEnabled: !!organization?.realtimeUsageEnabled,
+    isProductCatalog,
   }
 }

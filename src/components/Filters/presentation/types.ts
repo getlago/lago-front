@@ -75,6 +75,7 @@ export enum AvailableFiltersEnum {
   billingEntityId = 'billingEntityId',
   billingEntityCode = 'billingEntityCode',
   contractAffiliatedEntityIds = 'contractAffiliatedEntityIds',
+  contractExternalId = 'contractExternalId',
   contractPlanCode = 'contractPlanCode',
   contractRateOverrides = 'contractRateOverrides',
   contractStatus = 'contractStatus',
@@ -291,15 +292,24 @@ export const UsageBreakdownRecurringAvailableFilters = [
   AvailableFiltersEnum.subscriptionExternalId,
 ]
 
-export const RealtimeUsageAvailableFilters = [
-  AvailableFiltersEnum.customerExternalId,
-  AvailableFiltersEnum.subscriptionExternalId,
-  AvailableFiltersEnum.timeRange,
-]
+// A product catalog organization bills its usage through contracts, which the API filters on
+// instead of subscriptions: it refuses the subscription filter for such an organization.
+export const getRealtimeUsageEntityFilter = (isProductCatalog: boolean): AvailableFiltersEnum =>
+  isProductCatalog
+    ? AvailableFiltersEnum.contractExternalId
+    : AvailableFiltersEnum.subscriptionExternalId
 
-export const RealtimeUsageBillableMetricAvailableFilters = [
-  ...RealtimeUsageAvailableFilters,
-  AvailableFiltersEnum.realtimeDimensions,
+export const getRealtimeUsageAvailableFilters = ({
+  isProductCatalog,
+  withDimensions,
+}: {
+  isProductCatalog: boolean
+  withDimensions: boolean
+}): AvailableFiltersEnum[] => [
+  AvailableFiltersEnum.customerExternalId,
+  getRealtimeUsageEntityFilter(isProductCatalog),
+  AvailableFiltersEnum.timeRange,
+  ...(withDimensions ? [AvailableFiltersEnum.realtimeDimensions] : []),
 ]
 
 export const UsageBillableMetricAvailableFilters = [
@@ -452,6 +462,7 @@ const translationMap: Record<AvailableFiltersEnum, string> = {
   [AvailableFiltersEnum.billingEntityId]: 'text_17791856837133nbboq5tcxi',
   [AvailableFiltersEnum.billingEntityCode]: 'text_1747986368158jgf5jdvfsey',
   [AvailableFiltersEnum.contractAffiliatedEntityIds]: 'text_1743611497157teaa1zu8l24',
+  [AvailableFiltersEnum.contractExternalId]: 'text_17891318128636r6g9igqqeq',
   [AvailableFiltersEnum.contractPlanCode]: 'text_625434c7bb2cb40124c81a29',
   [AvailableFiltersEnum.contractRateOverrides]: 'text_1789752288687t0rx0w5b4d5',
   [AvailableFiltersEnum.contractStatus]: 'text_63ac86d797f728a87b2f9fa7',

@@ -4,6 +4,7 @@ import { RealtimeUsageTimeGranularityEnum } from '~/generated/graphql'
 export type DimensionSeries = Series & { dimensionKey: string }
 
 export type RealtimeUsageQueryFilters = {
+  externalContractId?: string
   externalCustomerId?: string
   externalSubscriptionId?: string
   fromDatetime?: string
