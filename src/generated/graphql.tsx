@@ -20183,7 +20183,7 @@ export type GetCreditNoteForDetailsQueryVariables = Exact<{
 }>;
 
 
-export type GetCreditNoteForDetailsQuery = { __typename?: 'Query', creditNote?: { __typename?: 'CreditNote', id: string, number: string, canBeVoided: boolean, totalAmountCents: any, creditAmountCents: any, refundAmountCents: any, offsetAmountCents: any, currency: CurrencyEnum, integrationSyncable: boolean, taxProviderSyncable: boolean, externalIntegrationId?: string | null, taxProviderId?: string | null, xmlUrl?: string | null, refundStatus?: CreditNoteRefundStatusEnum | null, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, name: string, email?: string | null, einvoicing: boolean, emailSettings?: Array<BillingEntityEmailSettingsEnum> | null, logoUrl?: string | null }, customer: { __typename?: 'Customer', id: string, email?: string | null, anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
+export type GetCreditNoteForDetailsQuery = { __typename?: 'Query', creditNote?: { __typename?: 'CreditNote', id: string, number: string, canBeVoided: boolean, totalAmountCents: any, creditAmountCents: any, refundAmountCents: any, offsetAmountCents: any, currency: CurrencyEnum, integrationSyncable: boolean, taxProviderSyncable: boolean, externalIntegrationId?: string | null, externalIntegrationResourceType?: CreditNoteExternalIntegrationResourceTypeEnum | null, taxProviderId?: string | null, xmlUrl?: string | null, refundStatus?: CreditNoteRefundStatusEnum | null, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, name: string, email?: string | null, einvoicing: boolean, emailSettings?: Array<BillingEntityEmailSettingsEnum> | null, logoUrl?: string | null }, customer: { __typename?: 'Customer', id: string, email?: string | null, anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
         | { __typename?: 'AnrokCustomer' }
         | { __typename?: 'AvalaraCustomer' }
         | { __typename?: 'HubspotCustomer' }
@@ -54831,6 +54831,7 @@ export const GetCreditNoteForDetailsDocument = gql`
     integrationSyncable
     taxProviderSyncable
     externalIntegrationId
+    externalIntegrationResourceType
     taxProviderId
     xmlUrl
     refundStatus

@@ -65,6 +65,7 @@ gql`
       integrationSyncable
       taxProviderSyncable
       externalIntegrationId
+      externalIntegrationResourceType
       taxProviderId
       xmlUrl
       refundStatus
