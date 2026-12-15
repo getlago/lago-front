@@ -5885,5 +5885,12 @@
   "text_1796839469591y16w5lqkbso": "Feature overview",
   "text_1796909300065ypi593ymmfo": "Logs reflecting this feature’s activity.",
   "text_1796918053753bz27zw3d8xq": "Okta and Entra ID connections are managed in production.",
-  "text_1796919313999ojbtv34mv46": "Production doesn't sign users in with this method yet. Turn it on in production first."
+  "text_1796919313999ojbtv34mv46": "Production doesn't sign users in with this method yet. Turn it on in production first.",
+  "text_1797335935820ik7ntgbrzvb": "Contract wallets",
+  "text_1797335935820rbggd91zw7j": "Plan wallets",
+  "text_1797335935820ev6ihtbv0w8": "Usage attribution types",
+  "text_17973359358209jv1h8mg2j0": "x402 payments",
+  "text_1797335935820h99byyrarsr": "x402 connections",
+  "text_17973359358207zhgczhav6s": "Agent gate checks",
+  "text_17973359358201twatc2ff19": "Agent storefronts"
 }

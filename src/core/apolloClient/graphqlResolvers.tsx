@@ -146,6 +146,8 @@ export const typeDefs = gql`
   enum ApiKeysPermissionsEnum {
     activity_log
     add_on
+    agent
+    agent_storefront
     alert
     analytic
     api_log
@@ -155,6 +157,7 @@ export const typeDefs = gql`
     billing_entity
     contract
     contract_rate_card
+    contract_wallet
     coupon
     credit_note
     customer
@@ -165,6 +168,8 @@ export const typeDefs = gql`
     invoice
     invoice_custom_section
     lifetime_usage
+    order
+    order_form
     organization
     payment
     payment_receipt
@@ -172,16 +177,21 @@ export const typeDefs = gql`
     payment_method
     plan
     plan_rate_card
+    plan_wallet
     product
     product_category
+    quote
     rate_card
     security_log
     subscription
     tax
+    usage_attribution_type
     wallet
     wallet_transaction
     webhook_endpoint
     webhook_jwt_public_key
+    x402
+    x402_connection
   }
 `
 

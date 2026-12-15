@@ -58,7 +58,15 @@ const canOnlyRead = (permission: ApiKeysPermissionsEnum): boolean =>
   permission === ApiKeysPermissionsEnum.SecurityLog
 
 type PermissionAvailability =
-  'all' | 'withoutProductCatalog' | 'withProductCatalog' | 'withUsageGovernance'
+  | 'all'
+  | 'withoutProductCatalog'
+  | 'withProductCatalog'
+  | 'withUsageGovernance'
+  | 'withAccountTree'
+  | 'withCatalogWallets'
+  | 'withOrderForms'
+  | 'withX402Payments'
+  | 'withAgentStorefront'
 
 // With the product catalog: the `resource_name` of the v2 controllers, plus the v1 one of each
 // endpoint v2 keeps but does not serve yet; payment receipts authorize with `invoice`.
@@ -73,6 +81,14 @@ const PERMISSION_RESOURCES: Record<
   [ApiKeysPermissionsEnum.AddOn]: {
     translationKey: 'text_1732894820485oyybtfh5rgv',
     availability: 'withoutProductCatalog',
+  },
+  [ApiKeysPermissionsEnum.Agent]: {
+    translationKey: 'text_17973359358207zhgczhav6s',
+    availability: 'withAgentStorefront',
+  },
+  [ApiKeysPermissionsEnum.AgentStorefront]: {
+    translationKey: 'text_17973359358201twatc2ff19',
+    availability: 'withAgentStorefront',
   },
   [ApiKeysPermissionsEnum.Alert]: {
     translationKey: 'text_17465238490269pahbvl3s2m',
@@ -105,6 +121,10 @@ const PERMISSION_RESOURCES: Record<
   [ApiKeysPermissionsEnum.ContractRateCard]: {
     translationKey: 'text_17925800162109zo2h16ap37',
     availability: 'withProductCatalog',
+  },
+  [ApiKeysPermissionsEnum.ContractWallet]: {
+    translationKey: 'text_1797335935820ik7ntgbrzvb',
+    availability: 'withCatalogWallets',
   },
   [ApiKeysPermissionsEnum.Coupon]: {
     translationKey: 'text_637ccf8133d2c9a7d11ce705',
@@ -146,6 +166,14 @@ const PERMISSION_RESOURCES: Record<
     translationKey: 'text_1726481163322ntor50xdm8k',
     availability: 'withoutProductCatalog',
   },
+  [ApiKeysPermissionsEnum.Order]: {
+    translationKey: 'text_17823920587596x5e6nes7qv',
+    availability: 'withOrderForms',
+  },
+  [ApiKeysPermissionsEnum.OrderForm]: {
+    translationKey: 'text_17757461968258p4ij8g74zp',
+    availability: 'withOrderForms',
+  },
   [ApiKeysPermissionsEnum.Organization]: {
     translationKey: 'text_173289482048511y9ieyywq5',
     availability: 'all',
@@ -174,6 +202,10 @@ const PERMISSION_RESOURCES: Record<
     translationKey: 'text_1792580016209ml8r6ycj2vu',
     availability: 'withProductCatalog',
   },
+  [ApiKeysPermissionsEnum.PlanWallet]: {
+    translationKey: 'text_1797335935820rbggd91zw7j',
+    availability: 'withCatalogWallets',
+  },
   [ApiKeysPermissionsEnum.Product]: {
     translationKey: 'text_17831042398250iwa2xp8pba',
     availability: 'withProductCatalog',
@@ -181,6 +213,10 @@ const PERMISSION_RESOURCES: Record<
   [ApiKeysPermissionsEnum.ProductCategory]: {
     translationKey: 'text_17831042398244jk9iv71lra',
     availability: 'withProductCatalog',
+  },
+  [ApiKeysPermissionsEnum.Quote]: {
+    translationKey: 'text_17757391860814p20fr87x9g',
+    availability: 'withOrderForms',
   },
   [ApiKeysPermissionsEnum.RateCard]: {
     translationKey: 'text_1783104239825nxqno33u945',
@@ -202,6 +238,10 @@ const PERMISSION_RESOURCES: Record<
     translationKey: 'text_17943010994335qi05xrijso',
     availability: 'withUsageGovernance',
   },
+  [ApiKeysPermissionsEnum.UsageAttributionType]: {
+    translationKey: 'text_1797335935820ev6ihtbv0w8',
+    availability: 'withAccountTree',
+  },
   [ApiKeysPermissionsEnum.Wallet]: {
     translationKey: 'text_62d175066d2dbf1d50bc937c',
     availability: 'withoutProductCatalog',
@@ -218,25 +258,44 @@ const PERMISSION_RESOURCES: Record<
     translationKey: 'text_1732894820485vwy7ic1o84g',
     availability: 'all',
   },
+  [ApiKeysPermissionsEnum.X402]: {
+    translationKey: 'text_17973359358209jv1h8mg2j0',
+    availability: 'withX402Payments',
+  },
+  [ApiKeysPermissionsEnum.X402Connection]: {
+    translationKey: 'text_1797335935820h99byyrarsr',
+    availability: 'withX402Payments',
+  },
 }
 
-const getAvailablePermissions = ({
-  hasProductCatalog,
-  hasUsageGovernance,
-}: {
+type PermissionGates = {
   hasProductCatalog: boolean
   hasUsageGovernance: boolean
-}): ApiKeysPermissionsEnum[] => {
-  const hiddenAvailabilities: PermissionAvailability[] = []
-
-  if (hasProductCatalog) hiddenAvailabilities.push('withoutProductCatalog')
-  if (!hasProductCatalog) hiddenAvailabilities.push('withProductCatalog')
-  if (!hasUsageGovernance) hiddenAvailabilities.push('withUsageGovernance')
-
-  return (Object.keys(PERMISSION_RESOURCES) as ApiKeysPermissionsEnum[]).filter(
-    (permission) => !hiddenAvailabilities.includes(PERMISSION_RESOURCES[permission].availability),
-  )
+  hasAccountTree: boolean
+  hasCatalogWallets: boolean
+  hasOrderForms: boolean
+  hasX402Payments: boolean
+  hasAgentStorefront: boolean
 }
+
+// Each gate is the one lago-api checks on the resource's controllers, so the table never hides a
+// resource the API would accept. Agent endpoints are v1 only: v2 answers 404 on them.
+const AVAILABILITY_CHECKS: Record<PermissionAvailability, (gates: PermissionGates) => boolean> = {
+  all: () => true,
+  withoutProductCatalog: (gates) => !gates.hasProductCatalog,
+  withProductCatalog: (gates) => gates.hasProductCatalog,
+  withUsageGovernance: (gates) => gates.hasUsageGovernance,
+  withAccountTree: (gates) => gates.hasAccountTree,
+  withCatalogWallets: (gates) => gates.hasProductCatalog && gates.hasCatalogWallets,
+  withOrderForms: (gates) => gates.hasOrderForms,
+  withX402Payments: (gates) => gates.hasX402Payments,
+  withAgentStorefront: (gates) => !gates.hasProductCatalog && gates.hasAgentStorefront,
+}
+
+const getAvailablePermissions = (gates: PermissionGates): ApiKeysPermissionsEnum[] =>
+  (Object.keys(PERMISSION_RESOURCES) as ApiKeysPermissionsEnum[]).filter((permission) =>
+    AVAILABILITY_CHECKS[PERMISSION_RESOURCES[permission].availability](gates),
+  )
 
 const DEFAULT_PERMISSIONS: Record<ApiKeysPermissionsEnum, string[]> = Object.values(
   ApiKeysPermissionsEnum,
@@ -386,6 +445,13 @@ const ApiKeysForm = () => {
         getAvailablePermissions({
           hasProductCatalog: hasFeatureFlag(FeatureFlagEnum.ProductCatalog),
           hasUsageGovernance: isUsageGovernanceEnabled({ organization, hasFeatureFlag }),
+          hasAccountTree: hasFeatureFlag(FeatureFlagEnum.AccountTree),
+          hasCatalogWallets: hasFeatureFlag(FeatureFlagEnum.CatalogWallets),
+          hasOrderForms: hasFeatureFlag(FeatureFlagEnum.OrderForms),
+          hasX402Payments: hasFeatureFlag(FeatureFlagEnum.X402Payments),
+          hasAgentStorefront: !!premiumIntegrations?.includes(
+            PremiumIntegrationTypeEnum.AgentStorefront,
+          ),
         }),
         apiKey?.permissions || DEFAULT_PERMISSIONS,
       ),

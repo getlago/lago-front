@@ -722,6 +722,205 @@ describe('ApiKeysForm', () => {
       )
     })
 
+    describe('WHEN a resource is only reachable through the API with its own feature', () => {
+      type GatedResources = {
+        feature: string
+        resources: ApiKeysPermissionsEnum[]
+        featureFlags: FeatureFlagEnum[]
+        premiumIntegrations: PremiumIntegrationTypeEnum[]
+      }
+
+      const GATED_RESOURCES: GatedResources[] = [
+        {
+          feature: 'catalog wallets',
+          resources: [ApiKeysPermissionsEnum.ContractWallet, ApiKeysPermissionsEnum.PlanWallet],
+          featureFlags: [FeatureFlagEnum.ProductCatalog, FeatureFlagEnum.CatalogWallets],
+          premiumIntegrations: [],
+        },
+        {
+          feature: 'account tree',
+          resources: [ApiKeysPermissionsEnum.UsageAttributionType],
+          featureFlags: [FeatureFlagEnum.AccountTree],
+          premiumIntegrations: [],
+        },
+        {
+          feature: 'order forms',
+          resources: [
+            ApiKeysPermissionsEnum.Order,
+            ApiKeysPermissionsEnum.OrderForm,
+            ApiKeysPermissionsEnum.Quote,
+          ],
+          featureFlags: [FeatureFlagEnum.OrderForms],
+          premiumIntegrations: [],
+        },
+        {
+          feature: 'x402 payments',
+          resources: [ApiKeysPermissionsEnum.X402, ApiKeysPermissionsEnum.X402Connection],
+          featureFlags: [FeatureFlagEnum.X402Payments],
+          premiumIntegrations: [],
+        },
+        {
+          feature: 'agent storefront',
+          resources: [ApiKeysPermissionsEnum.Agent, ApiKeysPermissionsEnum.AgentStorefront],
+          featureFlags: [],
+          premiumIntegrations: [PremiumIntegrationTypeEnum.AgentStorefront],
+        },
+      ]
+
+      const mockOrganization = ({
+        featureFlags,
+        premiumIntegrations = [],
+        eventsStore = EventsStoreEnum.Clickhouse,
+      }: {
+        featureFlags: FeatureFlagEnum[]
+        premiumIntegrations?: PremiumIntegrationTypeEnum[]
+        eventsStore?: EventsStoreEnum
+      }) => {
+        mockHasFeatureFlag.mockImplementation((flag: FeatureFlagEnum) =>
+          featureFlags.includes(flag),
+        )
+        mockUseOrganizationInfos.mockReturnValue({
+          organization: {
+            premiumIntegrations: [
+              PremiumIntegrationTypeEnum.ApiPermissions,
+              ...premiumIntegrations,
+            ],
+            eventsStore,
+          },
+          hasFeatureFlag: mockHasFeatureFlag,
+        })
+      }
+
+      const expectRows = (permissions: ApiKeysPermissionsEnum[], displayed: boolean) => {
+        permissions.forEach((permission) => {
+          const row = screen.queryByTestId(getApiKeysFormPermissionRowTestId(permission))
+
+          if (displayed) {
+            expect(row).toBeInTheDocument()
+          } else {
+            expect(row).not.toBeInTheDocument()
+          }
+        })
+      }
+
+      it.each(GATED_RESOURCES)(
+        'THEN should display the $feature rows when the feature is on',
+        async ({ resources, featureFlags, premiumIntegrations }) => {
+          mockOrganization({ featureFlags, premiumIntegrations })
+
+          render(<ApiKeysForm />)
+
+          await waitFor(() => {
+            expect(screen.getByTestId(API_KEYS_FORM_PERMISSIONS_TABLE_TEST_ID)).toBeInTheDocument()
+          })
+
+          expectRows(resources, true)
+        },
+      )
+
+      it.each([
+        ['without the product catalog', []],
+        ['with the product catalog', [FeatureFlagEnum.ProductCatalog]],
+      ])('THEN should display none of them when their features are off, %s', async (_, flags) => {
+        mockOrganization({ featureFlags: flags })
+
+        render(<ApiKeysForm />)
+
+        await waitFor(() => {
+          expect(screen.getByTestId(API_KEYS_FORM_PERMISSIONS_TABLE_TEST_ID)).toBeInTheDocument()
+        })
+
+        expectRows(
+          GATED_RESOURCES.flatMap(({ resources }) => resources),
+          false,
+        )
+      })
+
+      it('THEN should not display the catalog wallet rows without the product catalog', async () => {
+        mockOrganization({ featureFlags: [FeatureFlagEnum.CatalogWallets] })
+
+        render(<ApiKeysForm />)
+
+        await waitFor(() => {
+          expect(screen.getByTestId(API_KEYS_FORM_PERMISSIONS_TABLE_TEST_ID)).toBeInTheDocument()
+        })
+
+        expectRows(
+          [ApiKeysPermissionsEnum.ContractWallet, ApiKeysPermissionsEnum.PlanWallet],
+          false,
+        )
+      })
+
+      it('THEN should not display the agent rows with the product catalog', async () => {
+        mockOrganization({
+          featureFlags: [FeatureFlagEnum.ProductCatalog],
+          premiumIntegrations: [PremiumIntegrationTypeEnum.AgentStorefront],
+        })
+
+        render(<ApiKeysForm />)
+
+        await waitFor(() => {
+          expect(screen.getByTestId(API_KEYS_FORM_PERMISSIONS_TABLE_TEST_ID)).toBeInTheDocument()
+        })
+
+        expectRows([ApiKeysPermissionsEnum.Agent, ApiKeysPermissionsEnum.AgentStorefront], false)
+      })
+
+      it('THEN should display the usage attribution types row on a Postgres events store', async () => {
+        mockOrganization({
+          featureFlags: [FeatureFlagEnum.AccountTree],
+          eventsStore: EventsStoreEnum.Postgres,
+        })
+
+        render(<ApiKeysForm />)
+
+        await waitFor(() => {
+          expect(screen.getByTestId(API_KEYS_FORM_PERMISSIONS_TABLE_TEST_ID)).toBeInTheDocument()
+        })
+
+        expectRows([ApiKeysPermissionsEnum.UsageAttributionType], true)
+        expectRows([ApiKeysPermissionsEnum.AttributedUsage], false)
+      })
+
+      it('THEN should grant read and write on the contract wallets to a new key', async () => {
+        const user = userEvent.setup()
+        let submittedPermissions: Record<string, string[]> = {}
+
+        const createApiKeyWithPermissionsMock: MockedResponse = {
+          request: { query: CreateApiKeyDocument },
+          variableMatcher: (variables) => {
+            submittedPermissions = variables.input.permissions
+
+            return true
+          },
+          result: { data: { createApiKey: { id: 'new-api-key-456' } } },
+        }
+
+        mockOrganization({
+          featureFlags: [FeatureFlagEnum.ProductCatalog, FeatureFlagEnum.CatalogWallets],
+        })
+
+        render(<ApiKeysForm />, { mocks: [createApiKeyWithPermissionsMock] })
+
+        await waitFor(() => {
+          expect(screen.getByTestId(API_KEYS_FORM_PERMISSIONS_TABLE_TEST_ID)).toBeInTheDocument()
+        })
+
+        await user.type(screen.getByRole('textbox'), 'New API Key')
+        await user.click(screen.getByRole('button', { name: /add api key/i }))
+
+        await waitFor(() => {
+          expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
+        })
+
+        expect(submittedPermissions[ApiKeysPermissionsEnum.ContractWallet]).toEqual([
+          'read',
+          'write',
+        ])
+        expect(submittedPermissions[ApiKeysPermissionsEnum.PlanWallet]).toEqual(['read', 'write'])
+      })
+    })
+
     describe('WHEN editing a key whose stored permissions include resources the table does not display', () => {
       beforeEach(() => {
         const useParamsMock = jest.requireMock('react-router').useParams as jest.Mock
