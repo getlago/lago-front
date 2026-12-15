@@ -775,6 +775,8 @@ export type ApiKey = {
 export enum ApiKeysPermissionsEnum {
   ActivityLog = 'activity_log',
   AddOn = 'add_on',
+  Agent = 'agent',
+  AgentStorefront = 'agent_storefront',
   Alert = 'alert',
   Analytic = 'analytic',
   ApiLog = 'api_log',
@@ -784,6 +786,7 @@ export enum ApiKeysPermissionsEnum {
   BillingEntity = 'billing_entity',
   Contract = 'contract',
   ContractRateCard = 'contract_rate_card',
+  ContractWallet = 'contract_wallet',
   Coupon = 'coupon',
   CreditNote = 'credit_note',
   Customer = 'customer',
@@ -794,6 +797,8 @@ export enum ApiKeysPermissionsEnum {
   Invoice = 'invoice',
   InvoiceCustomSection = 'invoice_custom_section',
   LifetimeUsage = 'lifetime_usage',
+  Order = 'order',
+  OrderForm = 'order_form',
   Organization = 'organization',
   Payment = 'payment',
   PaymentMethod = 'payment_method',
@@ -801,16 +806,21 @@ export enum ApiKeysPermissionsEnum {
   PaymentRequest = 'payment_request',
   Plan = 'plan',
   PlanRateCard = 'plan_rate_card',
+  PlanWallet = 'plan_wallet',
   Product = 'product',
   ProductCategory = 'product_category',
+  Quote = 'quote',
   RateCard = 'rate_card',
   SecurityLog = 'security_log',
   Subscription = 'subscription',
   Tax = 'tax',
+  UsageAttributionType = 'usage_attribution_type',
   Wallet = 'wallet',
   WalletTransaction = 'wallet_transaction',
   WebhookEndpoint = 'webhook_endpoint',
-  WebhookJwtPublicKey = 'webhook_jwt_public_key'
+  WebhookJwtPublicKey = 'webhook_jwt_public_key',
+  X402 = 'x402',
+  X402Connection = 'x402_connection'
 }
 
 /** Base api log */
