@@ -1,5 +1,6 @@
 import {
   AggregationTypeEnum,
+  ContractAppliedRateCardBillingScopeEnum,
   ContractAppliedRateCardForDetailsFragment,
   ContractStatusEnum,
   CurrencyEnum,
@@ -87,6 +88,7 @@ export const buildPlanAppliedRateCard = (
   __typename: 'PlanAppliedRateCard',
   id: APPLIED_RATE_CARD_ID,
   units: 12,
+  billingScope: ContractAppliedRateCardBillingScopeEnum.Cycle,
   ratePhasesCount: 2,
   catalogPlan: {
     __typename: 'CatalogPlan',
@@ -106,6 +108,7 @@ export const buildContractAppliedRateCard = (
   __typename: 'ContractAppliedRateCard',
   id: APPLIED_RATE_CARD_ID,
   units: 12,
+  billingScope: ContractAppliedRateCardBillingScopeEnum.Cycle,
   effectiveDate: '2026-03-01T00:00:00Z',
   ratePhasesCount: 2,
   contract: {
