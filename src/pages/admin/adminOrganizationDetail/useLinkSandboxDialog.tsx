@@ -103,6 +103,7 @@ type LinkRefusalCode =
   | LagoApiError.SandboxHasOtherMemberRoles
   | LagoApiError.SandboxHasLivePaymentProvider
   | LagoApiError.LockAcquisitionFailed
+  | LagoApiError.OrganizationPendingDeletion
 
 const LINK_REFUSAL_MESSAGES: Record<LinkRefusalCode, string> = {
   [LagoApiError.SelfServeDisabled]:
@@ -136,6 +137,8 @@ const LINK_REFUSAL_MESSAGES: Record<LinkRefusalCode, string> = {
   [LagoApiError.SandboxHasLivePaymentProvider]:
     'This organization has a live payment provider, or one a sandbox cannot use. Remove it before linking.',
   [LagoApiError.LockAcquisitionFailed]: 'Another link is in progress. Try again in a moment.',
+  [LagoApiError.OrganizationPendingDeletion]:
+    'One of these organizations is pending deletion, so they cannot be linked.',
 }
 
 const isLinkRefusalCode = (code: string): code is LinkRefusalCode =>

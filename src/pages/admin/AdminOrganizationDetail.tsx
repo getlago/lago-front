@@ -8,6 +8,7 @@ import { ReasonModalProps } from '~/components/admin/ReasonModal'
 import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
 import { Spinner } from '~/components/designSystem/Spinner'
+import { Status, StatusType } from '~/components/designSystem/Status'
 import { Typography } from '~/components/designSystem/Typography'
 import { Switch } from '~/components/form/Switch/Switch'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
@@ -17,8 +18,10 @@ import {
   ADMIN_ORGANIZATIONS_ROUTE,
   useNavigate,
 } from '~/core/router'
+import { DateFormat, intlFormatDateTime } from '~/core/timezone'
 import {
   AdminFeatureTypeEnum,
+  AdminOrganizationDeletionRequestStatusEnum,
   FeatureFlagEnum,
   OrganizationEnvironmentEnum,
   PremiumIntegrationTypeEnum,
@@ -27,6 +30,7 @@ import {
 } from '~/generated/graphql'
 
 import { useLinkSandboxDialog } from './adminOrganizationDetail/useLinkSandboxDialog'
+import { useRequestDeletionDialog } from './adminOrganizationDetail/useRequestDeletionDialog'
 
 gql`
   query AdminOrganization($organizationId: ID!) {
@@ -45,6 +49,15 @@ gql`
       sandboxOrganization {
         id
         name
+      }
+      deletionRequest {
+        id
+        status
+        requestedAt
+        purgeAt
+        purgedAt
+        failedAt
+        lastError
       }
     }
   }
@@ -67,6 +80,37 @@ export const ADMIN_ORGANIZATION_DETAIL_MANAGED_BY_PRODUCTION_TEST_ID =
 export const ADMIN_ORGANIZATION_DETAIL_LINK_SANDBOX_BUTTON_TEST_ID =
   'admin-organization-detail-link-sandbox-button'
 export const ADMIN_ORGANIZATION_DETAIL_SAVE_BUTTON_TEST_ID = 'admin-organization-detail-save-button'
+export const ADMIN_ORGANIZATION_DETAIL_REQUEST_DELETION_BUTTON_TEST_ID =
+  'admin-organization-detail-request-deletion-button'
+export const ADMIN_ORGANIZATION_DETAIL_DELETION_REQUEST_TEST_ID =
+  'admin-organization-detail-deletion-request'
+export const ADMIN_ORGANIZATION_DETAIL_DELETION_ERROR_TEST_ID =
+  'admin-organization-detail-deletion-error'
+
+const DELETION_STATUSES: Record<
+  AdminOrganizationDeletionRequestStatusEnum,
+  { label: string; type: StatusType }
+> = {
+  [AdminOrganizationDeletionRequestStatusEnum.Pending]: {
+    label: 'Pending',
+    type: StatusType.default,
+  },
+  [AdminOrganizationDeletionRequestStatusEnum.Purging]: {
+    label: 'Purging',
+    type: StatusType.warning,
+  },
+  [AdminOrganizationDeletionRequestStatusEnum.Purged]: {
+    label: 'Purged',
+    type: StatusType.disabled,
+  },
+  [AdminOrganizationDeletionRequestStatusEnum.Failed]: { label: 'Failed', type: StatusType.danger },
+}
+
+const formatDeletionDate = (date: string): string => {
+  const formatted = intlFormatDateTime(date, { formatDate: DateFormat.DATE_MED })
+
+  return `${formatted.date} ${formatted.time}`
+}
 
 const AdminOrganizationDetail = () => {
   const { organizationId } = useParams<{ organizationId: string }>()
@@ -80,6 +124,12 @@ const AdminOrganizationDetail = () => {
 
   const { openLinkSandboxDialog } = useLinkSandboxDialog({
     onLinked: () => {
+      void refetch()
+    },
+  })
+
+  const { openRequestDeletionDialog } = useRequestDeletionDialog({
+    onRequested: () => {
       void refetch()
     },
   })
@@ -251,6 +301,15 @@ const AdminOrganizationDetail = () => {
 
   const isSandbox = org.environment === OrganizationEnvironmentEnum.Sandbox
   const counterpart = isSandbox ? org.productionOrganization : org.sandboxOrganization
+  const { deletionRequest } = org
+  const deletionDates = deletionRequest
+    ? [
+        { label: 'Requested on', date: deletionRequest.requestedAt },
+        { label: 'Purge scheduled for', date: deletionRequest.purgeAt },
+        { label: 'Purged on', date: deletionRequest.purgedAt },
+        { label: 'Failed on', date: deletionRequest.failedAt },
+      ]
+    : []
 
   const openOrganization = (id: string): void => {
     navigate(generatePath(ADMIN_ORGANIZATION_DETAIL_ROUTE, { organizationId: id }), {
@@ -269,6 +328,7 @@ const AdminOrganizationDetail = () => {
   return (
     <>
       <MainHeader.Configure
+        snapshotKey={JSON.stringify(org)}
         breadcrumb={[
           {
             label: 'Organizations',
@@ -285,8 +345,21 @@ const AdminOrganizationDetail = () => {
               type: 'action',
               label: 'Link a sandbox',
               dataTest: ADMIN_ORGANIZATION_DETAIL_LINK_SANDBOX_BUTTON_TEST_ID,
-              hidden: !selfServeEnabled || isSandbox || !!counterpart,
+              hidden: !selfServeEnabled || isSandbox || !!counterpart || !!deletionRequest,
               onClick: () => openLinkSandboxDialog({ id: org.id, name: org.name }),
+            },
+            {
+              type: 'action',
+              label: 'Request deletion',
+              dataTest: ADMIN_ORGANIZATION_DETAIL_REQUEST_DELETION_BUTTON_TEST_ID,
+              hidden: isSandbox,
+              disabled: !!deletionRequest,
+              onClick: () =>
+                openRequestDeletionDialog({
+                  id: org.id,
+                  name: org.name,
+                  hasSandbox: !!org.sandboxOrganization,
+                }),
             },
           ],
         }}
@@ -322,6 +395,54 @@ const AdminOrganizationDetail = () => {
             </div>
           )}
         </div>
+
+        {!!deletionRequest && (
+          <div className="mb-8" data-test={ADMIN_ORGANIZATION_DETAIL_DELETION_REQUEST_TEST_ID}>
+            <Typography variant="subhead1" className="mb-4">
+              Deletion request
+            </Typography>
+            {isSandbox && (
+              <Typography variant="caption" color="grey600" className="mb-2">
+                Requested on the production organization: the sandbox is deleted with it.
+              </Typography>
+            )}
+            <div className="flex items-center justify-between border-b border-grey-300 py-3">
+              <Typography variant="body">Status</Typography>
+              <Status
+                {...(DELETION_STATUSES[deletionRequest.status] ?? {
+                  label: deletionRequest.status,
+                  type: StatusType.default,
+                })}
+              />
+            </div>
+            {deletionDates.map(
+              ({ label, date }) =>
+                !!date && (
+                  <div
+                    key={label}
+                    className="flex items-center justify-between border-b border-grey-300 py-3"
+                  >
+                    <Typography variant="body">{label}</Typography>
+                    <Typography variant="body" color="grey700">
+                      {formatDeletionDate(date)}
+                    </Typography>
+                  </div>
+                ),
+            )}
+            {deletionRequest.status === AdminOrganizationDeletionRequestStatusEnum.Failed &&
+              !!deletionRequest.lastError && (
+                <Alert
+                  type="danger"
+                  className="mt-4"
+                  data-test={ADMIN_ORGANIZATION_DETAIL_DELETION_ERROR_TEST_ID}
+                >
+                  <Typography variant="body" color="inherit" className="whitespace-pre-wrap">
+                    {JSON.stringify(deletionRequest.lastError, null, 2)}
+                  </Typography>
+                </Alert>
+              )}
+          </div>
+        )}
 
         {isSandbox && (
           <Alert

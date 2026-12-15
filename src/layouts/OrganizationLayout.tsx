@@ -11,6 +11,7 @@ import {
   currentOrganizationVar,
   getPersistedOrganizationSlug,
   locationHistoryVar,
+  pendingDeletionOrganizationIdsVar,
   setCurrentOrganizationId,
   setPersistedOrganizationSlug,
 } from '~/core/apolloClient/reactiveVars'
@@ -91,6 +92,7 @@ const OrganizationLayout = () => {
   const client = useApolloClient()
 
   const currentOrgId = useReactiveVar(currentOrganizationVar)
+  const pendingDeletionOrganizationIds = useReactiveVar(pendingDeletionOrganizationIdsVar)
 
   useActivatePendingProductionOrganizations()
 
@@ -103,6 +105,7 @@ const OrganizationLayout = () => {
   // reach `currentOrganizationVar`, which every org-scoped query sends.
   const isPendingOrg =
     org?.activationStatus === OrganizationActivationStatusEnum.PendingPaymentMethod
+  const isPendingDeletionOrg = !!org && pendingDeletionOrganizationIds.includes(org.id)
 
   // Auto-recovery for legacy pre-migration paths (e.g. `/customers`).
   const isLegacyPath = LEGACY_APP_PATH_SEGMENTS.has(organizationSlug ?? '')
@@ -226,7 +229,7 @@ const OrganizationLayout = () => {
 
   if (loading && !org) return <Spinner />
 
-  if ((membershipOrg && !org) || hasNoAccessibleOrgForLegacyPath) {
+  if ((membershipOrg && !org) || hasNoAccessibleOrgForLegacyPath || isPendingDeletionOrg) {
     return (
       <Suspense fallback={<Spinner />}>
         <Forbidden />

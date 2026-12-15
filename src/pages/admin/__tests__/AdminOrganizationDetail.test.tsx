@@ -6,6 +6,7 @@ import { MainHeader } from '~/components/MainHeader/MainHeader'
 import { addToast, envGlobalVar } from '~/core/apolloClient'
 import {
   AdminFeatureTypeEnum,
+  AdminOrganizationDeletionRequestStatusEnum,
   AdminOrganizationQuery,
   FeatureFlagEnum,
   OrganizationEnvironmentEnum,
@@ -15,23 +16,31 @@ import { render } from '~/test-utils'
 
 import AdminOrganizationDetail, {
   ADMIN_ORGANIZATION_DETAIL_COUNTERPART_LINK_TEST_ID,
+  ADMIN_ORGANIZATION_DETAIL_DELETION_ERROR_TEST_ID,
+  ADMIN_ORGANIZATION_DETAIL_DELETION_REQUEST_TEST_ID,
   ADMIN_ORGANIZATION_DETAIL_ENVIRONMENT_TEST_ID,
   ADMIN_ORGANIZATION_DETAIL_LINK_SANDBOX_BUTTON_TEST_ID,
   ADMIN_ORGANIZATION_DETAIL_MANAGED_BY_PRODUCTION_TEST_ID,
+  ADMIN_ORGANIZATION_DETAIL_REQUEST_DELETION_BUTTON_TEST_ID,
   ADMIN_ORGANIZATION_DETAIL_SAVE_BUTTON_TEST_ID,
 } from '../AdminOrganizationDetail'
 import { useLinkSandboxDialog } from '../adminOrganizationDetail/useLinkSandboxDialog'
+import { useRequestDeletionDialog } from '../adminOrganizationDetail/useRequestDeletionDialog'
 
 type AdminOrganization = NonNullable<AdminOrganizationQuery['adminOrganization']>
+type DeletionRequest = NonNullable<AdminOrganization['deletionRequest']>
 
 const mockToggle = jest.fn()
 const mockNavigate = jest.fn()
 const mockRefetch = jest.fn()
 const mockOpenLinkSandboxDialog = jest.fn()
+const mockOpenRequestDeletionDialog = jest.fn()
 
 type UseLinkSandboxDialogProps = Parameters<typeof useLinkSandboxDialog>[0]
+type UseRequestDeletionDialogProps = Parameters<typeof useRequestDeletionDialog>[0]
 
 const mockLinkSandboxDialogProps: Partial<UseLinkSandboxDialogProps> = {}
+const mockRequestDeletionDialogProps: Partial<UseRequestDeletionDialogProps> = {}
 const integration = Object.values(PremiumIntegrationTypeEnum)[0]
 const flag = Object.values(FeatureFlagEnum)[0]
 const mockOrg: AdminOrganization = {
@@ -44,6 +53,16 @@ const mockOrg: AdminOrganization = {
   environment: OrganizationEnvironmentEnum.Production,
   productionOrganization: null,
   sandboxOrganization: null,
+  deletionRequest: null,
+}
+const PENDING_DELETION_REQUEST: DeletionRequest = {
+  id: 'deletion-request',
+  status: AdminOrganizationDeletionRequestStatusEnum.Pending,
+  requestedAt: '2026-12-15T10:30:00Z',
+  purgeAt: '2027-03-15T10:30:00Z',
+  purgedAt: null,
+  failedAt: null,
+  lastError: null,
 }
 const PRODUCTION_LINK = { id: 'production-org', name: 'Acme' }
 const SANDBOX_LINK = { id: 'sandbox-org', name: 'Acme Sandbox' }
@@ -72,6 +91,13 @@ jest.mock('../adminOrganizationDetail/useLinkSandboxDialog', () => ({
     mockLinkSandboxDialogProps.onLinked = props.onLinked
 
     return { openLinkSandboxDialog: mockOpenLinkSandboxDialog }
+  },
+}))
+jest.mock('../adminOrganizationDetail/useRequestDeletionDialog', () => ({
+  useRequestDeletionDialog: (props: UseRequestDeletionDialogProps) => {
+    mockRequestDeletionDialogProps.onRequested = props.onRequested
+
+    return { openRequestDeletionDialog: mockOpenRequestDeletionDialog }
   },
 }))
 
@@ -416,6 +442,15 @@ describe('AdminOrganizationDetail', () => {
             sandboxOrganization: null,
           },
         ],
+        [
+          'a production organization pending deletion',
+          {
+            environment: OrganizationEnvironmentEnum.Production,
+            productionOrganization: null,
+            sandboxOrganization: null,
+            deletionRequest: PENDING_DELETION_REQUEST,
+          },
+        ],
       ])('THEN should hide the action for %s', (_, overrides) => {
         setSelfServeEnabled(true)
         renderWithOrganization(overrides)
@@ -423,6 +458,197 @@ describe('AdminOrganizationDetail', () => {
         expect(
           screen.queryByTestId(ADMIN_ORGANIZATION_DETAIL_LINK_SANDBOX_BUTTON_TEST_ID),
         ).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN the request deletion header action', () => {
+    describe('WHEN the production organization has no deletion request', () => {
+      it.each([
+        ['without a sandbox', null, false],
+        ['with a sandbox', SANDBOX_LINK, true],
+      ])(
+        'THEN should open the request deletion dialog for this organization %s',
+        (_, sandboxOrganization, hasSandbox) => {
+          renderWithOrganization({
+            environment: OrganizationEnvironmentEnum.Production,
+            sandboxOrganization,
+          })
+
+          const action = screen.getByTestId(
+            ADMIN_ORGANIZATION_DETAIL_REQUEST_DELETION_BUTTON_TEST_ID,
+          )
+
+          expect(action).toBeEnabled()
+          fireEvent.click(action)
+          expect(mockOpenRequestDeletionDialog).toHaveBeenCalledWith({
+            id: 'org',
+            name: 'Acme',
+            hasSandbox,
+          })
+        },
+      )
+
+      it('THEN should refetch the organization once the deletion is requested', () => {
+        renderWithOrganization({})
+
+        act(() => mockRequestDeletionDialogProps.onRequested?.())
+
+        expect(mockRefetch).toHaveBeenCalledTimes(1)
+      })
+    })
+
+    describe('WHEN the production organization already has a deletion request', () => {
+      it('THEN should disable the action', () => {
+        renderWithOrganization({ deletionRequest: PENDING_DELETION_REQUEST })
+
+        expect(
+          screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_REQUEST_DELETION_BUTTON_TEST_ID),
+        ).toBeDisabled()
+      })
+    })
+
+    describe('WHEN the organization is a sandbox', () => {
+      it('THEN should hide the action', () => {
+        renderWithOrganization({
+          environment: OrganizationEnvironmentEnum.Sandbox,
+          productionOrganization: PRODUCTION_LINK,
+        })
+
+        expect(
+          screen.queryByTestId(ADMIN_ORGANIZATION_DETAIL_REQUEST_DELETION_BUTTON_TEST_ID),
+        ).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN the deletion request block', () => {
+    describe('WHEN the organization has no deletion request', () => {
+      it('THEN should not display the block', () => {
+        renderWithOrganization({})
+
+        expect(
+          screen.queryByTestId(ADMIN_ORGANIZATION_DETAIL_DELETION_REQUEST_TEST_ID),
+        ).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the deletion request is pending', () => {
+      beforeEach(() => {
+        renderWithOrganization({ deletionRequest: PENDING_DELETION_REQUEST })
+      })
+
+      it('THEN should display the status, the request date and the purge date', () => {
+        const block = screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_DELETION_REQUEST_TEST_ID)
+
+        expect(block).toHaveTextContent('Pending')
+        expect(block).toHaveTextContent('Requested onDec 15, 2026 10:30 AM')
+        expect(block).toHaveTextContent('Purge scheduled forMar 15, 2027 10:30 AM')
+      })
+
+      it('THEN should not display the purged or failed dates nor an error', () => {
+        const block = screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_DELETION_REQUEST_TEST_ID)
+
+        expect(block).not.toHaveTextContent('Purged on')
+        expect(block).not.toHaveTextContent('Failed on')
+        expect(
+          screen.queryByTestId(ADMIN_ORGANIZATION_DETAIL_DELETION_ERROR_TEST_ID),
+        ).not.toBeInTheDocument()
+      })
+
+      it('THEN should not say the request belongs to the production organization', () => {
+        expect(
+          screen.queryByText(
+            'Requested on the production organization: the sandbox is deleted with it.',
+          ),
+        ).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the organization was purged', () => {
+      it('THEN should display the purged status and date', () => {
+        renderWithOrganization({
+          deletionRequest: {
+            ...PENDING_DELETION_REQUEST,
+            status: AdminOrganizationDeletionRequestStatusEnum.Purged,
+            purgedAt: '2027-03-15T11:00:00Z',
+          },
+        })
+
+        const block = screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_DELETION_REQUEST_TEST_ID)
+
+        expect(block).toHaveTextContent('Purged')
+        expect(block).toHaveTextContent('Purged onMar 15, 2027 11:00 AM')
+      })
+    })
+
+    describe('WHEN the purge failed', () => {
+      it('THEN should display the failed status, date and the last error', () => {
+        renderWithOrganization({
+          deletionRequest: {
+            ...PENDING_DELETION_REQUEST,
+            status: AdminOrganizationDeletionRequestStatusEnum.Failed,
+            failedAt: '2027-03-15T11:00:00Z',
+            lastError: { error: 'ActiveRecord::StatementInvalid', message: 'timeout' },
+          },
+        })
+
+        const block = screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_DELETION_REQUEST_TEST_ID)
+
+        expect(block).toHaveTextContent('Failed')
+        expect(block).toHaveTextContent('Failed onMar 15, 2027 11:00 AM')
+        expect(
+          screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_DELETION_ERROR_TEST_ID),
+        ).toHaveTextContent('"error": "ActiveRecord::StatementInvalid"')
+      })
+
+      it('THEN should not display an error block when the API sent no error', () => {
+        renderWithOrganization({
+          deletionRequest: {
+            ...PENDING_DELETION_REQUEST,
+            status: AdminOrganizationDeletionRequestStatusEnum.Failed,
+            failedAt: '2027-03-15T11:00:00Z',
+            lastError: null,
+          },
+        })
+
+        expect(
+          screen.queryByTestId(ADMIN_ORGANIZATION_DETAIL_DELETION_ERROR_TEST_ID),
+        ).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the API sends a status this page does not know yet', () => {
+      it('THEN should still render the page with the raw status', () => {
+        renderWithOrganization({
+          deletionRequest: {
+            ...PENDING_DELETION_REQUEST,
+            status: 'archived' as AdminOrganizationDeletionRequestStatusEnum,
+          },
+        })
+
+        expect(
+          screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_DELETION_REQUEST_TEST_ID),
+        ).toHaveTextContent('archived')
+      })
+    })
+
+    describe('WHEN a sandbox returns the deletion request of its production', () => {
+      it('THEN should display the request and say it belongs to the production organization', () => {
+        renderWithOrganization({
+          environment: OrganizationEnvironmentEnum.Sandbox,
+          productionOrganization: PRODUCTION_LINK,
+          deletionRequest: PENDING_DELETION_REQUEST,
+        })
+
+        expect(
+          screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_DELETION_REQUEST_TEST_ID),
+        ).toBeInTheDocument()
+        expect(
+          screen.getByText(
+            'Requested on the production organization: the sandbox is deleted with it.',
+          ),
+        ).toBeInTheDocument()
       })
     })
   })

@@ -23,6 +23,7 @@ const mockGetCurrentOrganizationId = jest.fn()
 const mockGetPersistedOrganizationSlug = jest.fn()
 const mockSetPersistedOrganizationSlug = jest.fn()
 const mockLocationHistoryVar = jest.fn()
+const mockPendingDeletionOrganizationIdsVar = jest.fn()
 const mockUseSandbox = jest.fn()
 const mockOutletMount = jest.fn()
 const mockPendingOrganizationShell = jest.fn()
@@ -84,6 +85,7 @@ jest.mock('~/core/apolloClient/reactiveVars', () => ({
   getPersistedOrganizationSlug: () => mockGetPersistedOrganizationSlug(),
   setPersistedOrganizationSlug: (...args: unknown[]) => mockSetPersistedOrganizationSlug(...args),
   locationHistoryVar: () => mockLocationHistoryVar(),
+  pendingDeletionOrganizationIdsVar: () => mockPendingDeletionOrganizationIdsVar(),
 }))
 
 jest.mock('~/hooks/useSandbox', () => ({
@@ -160,6 +162,7 @@ describe('OrganizationLayout', () => {
       hash: '',
     })
     mockLocationHistoryVar.mockReturnValue([])
+    mockPendingDeletionOrganizationIdsVar.mockReturnValue([])
     window.history.replaceState(null, '')
     mockGetCurrentOrganizationId.mockReturnValue(TEST_ORG_ID)
     // Persisted last-used slug (read by the missed-migration detection).
@@ -522,6 +525,50 @@ describe('OrganizationLayout', () => {
         container.querySelector('[data-test="pending-organization-shell"]'),
       ).not.toBeInTheDocument()
       expect(mockSetCurrentOrganizationId).toHaveBeenCalledWith(TEST_ORG_ID)
+    })
+  })
+
+  describe('GIVEN the slug matches an organization the API refused as pending deletion', () => {
+    beforeEach(() => {
+      mockUseParams.mockReturnValue({ organizationSlug: TEST_ORG_SLUG })
+      mockCurrentOrganizationVar.mockReturnValue(TEST_ORG_ID)
+      mockUseCurrentUser.mockReturnValue({
+        currentUser: { memberships: defaultMemberships },
+        loading: false,
+      })
+    })
+
+    describe('WHEN the organization is the URL organization', () => {
+      it('THEN should render the forbidden page instead of the outlet', async () => {
+        mockPendingDeletionOrganizationIdsVar.mockReturnValue([TEST_ORG_ID])
+
+        const { container } = render(<OrganizationLayout />)
+
+        await waitFor(() => {
+          expect(container.querySelector('[data-test="forbidden"]')).toBeInTheDocument()
+        })
+        expect(container.querySelector('[data-test="outlet"]')).not.toBeInTheDocument()
+        expect(mockOutletMount).not.toHaveBeenCalled()
+      })
+
+      it('THEN should not report it as an organization refused by the session', () => {
+        mockPendingDeletionOrganizationIdsVar.mockReturnValue([TEST_ORG_ID])
+
+        render(<OrganizationLayout />)
+
+        expect(Sentry.captureException).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN the organization is another one', () => {
+      it('THEN should render the outlet', () => {
+        mockPendingDeletionOrganizationIdsVar.mockReturnValue([OTHER_ORG_ID])
+
+        const { container } = render(<OrganizationLayout />)
+
+        expect(container.querySelector('[data-test="outlet"]')).toBeInTheDocument()
+        expect(container.querySelector('[data-test="forbidden"]')).not.toBeInTheDocument()
+      })
     })
   })
 
