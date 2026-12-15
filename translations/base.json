@@ -5892,5 +5892,13 @@
   "text_1796909300065ypi593ymmfo": "Logs reflecting this feature’s activity.",
   "text_1796918053753bz27zw3d8xq": "Okta and Entra ID connections are managed in production.",
   "text_1796919313999ojbtv34mv46": "Production doesn't sign users in with this method yet. Turn it on in production first.",
-  "text_1797278440522lbo2cq4b4g6": "QuickBooks refund receipt url"
+  "text_1797278440522lbo2cq4b4g6": "QuickBooks refund receipt url",
+  "text_1797366120131kwad0pwk5t0": "Contract wallet credit allocation created",
+  "text_1797366120132ykvclhp92cy": "Contract wallet credit allocation deleted",
+  "text_1797366120132jzbshd3wngz": "Contract wallet credit allocation updated",
+  "text_1797366120132ypzcsc3sraa": "Plan wallet credit allocation created",
+  "text_17973661201322zeu3fg5e9z": "Plan wallet credit allocation deleted",
+  "text_17973661201324bh22acoh9u": "Plan wallet credit allocation updated",
+  "text_1797366120132lbupp8qimsr": "Contract wallet credit allocation",
+  "text_17973661201327s4a1m6n83w": "Plan wallet credit allocation"
 }
