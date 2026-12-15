@@ -1,7 +1,7 @@
 import { gql, useApolloClient } from '@apollo/client'
 import { captureException } from '@sentry/react'
 import { revalidateLogic } from '@tanstack/react-form'
-import { forwardRef, useId, useImperativeHandle, useRef, useState } from 'react'
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import { generatePath } from 'react-router'
 import { z } from 'zod'
 
@@ -10,7 +10,7 @@ import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeni
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
-import { addToast, envGlobalVar, hasDefinedGQLError } from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
 import { applyExistingCodeError } from '~/core/form/existingCodeError'
@@ -19,6 +19,7 @@ import {
   AddAvalaraIntegrationDialogFragment,
   AvalaraIntegrationDetailsFragmentDoc,
   GetAvalaraIntegrationsListDocument,
+  IntegrationTypeEnum,
   LagoApiError,
   useCreateAvalaraIntegrationMutation,
   useDestroyNangoIntegrationMutation,
@@ -27,6 +28,8 @@ import {
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { AvalaraIntegrationDetailsTabs } from '~/pages/settings/AvalaraIntegrationDetails'
+
+import { useNangoConnect } from './useNangoConnect'
 
 gql`
   fragment AddAvalaraIntegrationDialog on AvalaraIntegration {
@@ -105,10 +108,9 @@ const NangoErrorAlert = forwardRef<NangoErrorHandle>((_, ref) => {
 NangoErrorAlert.displayName = 'NangoErrorAlert'
 
 export const useAddAvalaraDialog = () => {
-  const componentId = useId()
   const navigate = useNavigate()
   const client = useApolloClient()
-  const { nangoPublicKey } = envGlobalVar()
+  const { connect } = useNangoConnect()
   const { translate } = useInternationalization()
   const formDialogOpeningDialog = useFormDialogOpeningDialog()
 
@@ -184,16 +186,17 @@ export const useAddAvalaraDialog = () => {
         return
       }
 
-      const { default: Nango, AuthError } = await import('@nangohq/frontend')
-      const connectionId = `avalara-${componentId.replaceAll(':', '')}-${Date.now()}`
-      const nango = new Nango({ publicKey: nangoPublicKey })
+      const { AuthError } = await import('@nangohq/frontend')
 
       try {
-        const nangoApiKeyConnection = await nango.auth('avalara-sandbox', connectionId, {
-          params: { avalaraClient: 'asd' },
-          credentials: {
-            username: value.accountId,
-            password: value.licenseKey,
+        const connectionId = await connect({
+          integrationType: IntegrationTypeEnum.Avalara,
+          options: {
+            params: { avalaraClient: 'asd' },
+            credentials: {
+              username: value.accountId,
+              password: value.licenseKey,
+            },
           },
         })
 
@@ -201,7 +204,7 @@ export const useAddAvalaraDialog = () => {
           variables: {
             input: {
               ...value,
-              connectionId: nangoApiKeyConnection?.connectionId || '',
+              connectionId,
             },
           },
         })

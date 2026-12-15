@@ -1,13 +1,13 @@
 import { FetchResult, gql, useApolloClient } from '@apollo/client'
 import { revalidateLogic } from '@tanstack/react-form'
-import { useId, useRef } from 'react'
+import { useRef } from 'react'
 import { generatePath } from 'react-router'
 import { z } from 'zod'
 
 import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeningDialog'
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
-import { addToast, envGlobalVar, hasDefinedGQLError } from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
 import { EXISTING_CODE_FIELD_ERRORS } from '~/core/form/existingCodeError'
@@ -17,6 +17,7 @@ import {
   AnrokIntegrationDetailsFragmentDoc,
   CreateAnrokIntegrationMutation,
   GetAnrokIntegrationsListDocument,
+  IntegrationTypeEnum,
   LagoApiError,
   UpdateAnrokIntegrationMutation,
   useCreateAnrokIntegrationMutation,
@@ -33,6 +34,7 @@ import {
   INTEGRATION_CONNECTION_SILENT_ERROR_CODES,
   shouldShowIntegrationConnectionGlobalError,
 } from './integrationConnectionSubmitErrors'
+import { useNangoConnect } from './useNangoConnect'
 
 gql`
   fragment AddAnrokIntegrationDialog on AnrokIntegration {
@@ -92,8 +94,7 @@ type OpenAddAnrokDialogData = {
 }
 
 export const useAddAnrokDialog = () => {
-  const componentId = useId()
-  const { nangoPublicKey } = envGlobalVar()
+  const { connect } = useNangoConnect()
   const navigate = useNavigate()
   const formDialogOpeningDialog = useFormDialogOpeningDialog()
   const { translate } = useInternationalization()
@@ -168,15 +169,10 @@ export const useAddAnrokDialog = () => {
           formApi.setFieldValue('showGlobalError', true)
         }
       } else {
-        const Nango = (await import('@nangohq/frontend')).default
-        const connectionId = `anrok-${componentId.replaceAll(':', '')}-${Date.now()}`
-        const nango = new Nango({ publicKey: nangoPublicKey })
-
         try {
-          const nangoApiKeyConnection = await nango.auth('anrok', connectionId, {
-            credentials: {
-              apiKey,
-            },
+          const connectionId = await connect({
+            integrationType: IntegrationTypeEnum.Anrok,
+            options: { credentials: { apiKey } },
           })
 
           res = await addAnrok({
@@ -184,7 +180,7 @@ export const useAddAnrokDialog = () => {
               input: {
                 ...values,
                 apiKey,
-                connectionId: nangoApiKeyConnection?.connectionId || '',
+                connectionId,
               },
             },
             context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },

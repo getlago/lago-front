@@ -1,7 +1,7 @@
 import { gql, useApolloClient } from '@apollo/client'
 import { revalidateLogic } from '@tanstack/react-form'
 import { GraphQLFormattedError } from 'graphql'
-import { useId, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { generatePath } from 'react-router'
 import { z } from 'zod'
 
@@ -11,7 +11,7 @@ import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeni
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import { Checkbox } from '~/components/form'
-import { addToast, envGlobalVar, hasDefinedGQLError } from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { getHubspotTargetedObjectTranslationKey } from '~/core/constants/form'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
@@ -21,6 +21,7 @@ import {
   GetHubspotIntegrationsListDocument,
   HubspotForCreateDialogFragment,
   HubspotTargetedObjectsEnum,
+  IntegrationTypeEnum,
   useCreateHubspotIntegrationMutation,
   useDestroyNangoIntegrationMutation,
   useUpdateHubspotIntegrationMutation,
@@ -29,6 +30,7 @@ import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 
 import { IntegrationConnectionHeader } from './IntegrationConnectionHeader'
+import { useNangoConnect } from './useNangoConnect'
 
 gql`
   fragment HubspotForCreateDialog on HubspotIntegration {
@@ -85,8 +87,7 @@ type OpenAddHubspotDialogData = {
 }
 
 export const useAddHubspotDialog = () => {
-  const componentId = useId()
-  const { nangoPublicKey } = envGlobalVar()
+  const { connect } = useNangoConnect()
 
   const { translate } = useInternationalization()
   const navigate = useNavigate()
@@ -169,23 +170,16 @@ export const useAddHubspotDialog = () => {
           handleError(res.errors)
         }
       } else {
-        const connectionId = `hubspot-${componentId.replaceAll(':', '')}-${Date.now()}`
-        const Nango = (await import('@nangohq/frontend')).default
-        const nango = new Nango({ publicKey: nangoPublicKey })
-
         try {
-          const nangoAuthResult = await nango.auth('hubspot', connectionId)
+          const connectionId = await connect({ integrationType: IntegrationTypeEnum.Hubspot })
+          const res = await createIntegration({
+            variables: {
+              input: { ...value, connectionId },
+            },
+          })
 
-          if (!!nangoAuthResult) {
-            const res = await createIntegration({
-              variables: {
-                input: { ...value, connectionId },
-              },
-            })
-
-            if (res.errors) {
-              handleError(res.errors)
-            }
+          if (res.errors) {
+            handleError(res.errors)
           }
         } catch {
           setShowGlobalError(true)

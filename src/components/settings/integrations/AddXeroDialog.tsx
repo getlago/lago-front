@@ -1,7 +1,7 @@
 import { gql, useApolloClient } from '@apollo/client'
 import { revalidateLogic } from '@tanstack/react-form'
 import { GraphQLFormattedError } from 'graphql'
-import { useId, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { generatePath } from 'react-router'
 import { z } from 'zod'
 
@@ -11,13 +11,14 @@ import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeni
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import { Checkbox } from '~/components/form'
-import { addToast, envGlobalVar, hasDefinedGQLError } from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
 import { applyExistingCodeError } from '~/core/form/existingCodeError'
 import { useNavigate, XERO_INTEGRATION_DETAILS_ROUTE } from '~/core/router'
 import {
   GetXeroIntegrationsListDocument,
+  IntegrationTypeEnum,
   useCreateXeroIntegrationMutation,
   useDestroyNangoIntegrationMutation,
   useUpdateXeroIntegrationMutation,
@@ -28,6 +29,7 @@ import { useAppForm } from '~/hooks/forms/useAppform'
 import { XeroIntegrationDetailsTabs } from '~/pages/settings/XeroIntegrationDetails'
 
 import { IntegrationConnectionHeader } from './IntegrationConnectionHeader'
+import { useNangoConnect } from './useNangoConnect'
 
 gql`
   fragment XeroForCreateDialogDialog on XeroIntegration {
@@ -86,8 +88,7 @@ type OpenAddXeroDialogData = {
 }
 
 export const useAddXeroDialog = () => {
-  const componentId = useId()
-  const { nangoPublicKey } = envGlobalVar()
+  const { connect } = useNangoConnect()
 
   const { translate } = useInternationalization()
   const navigate = useNavigate()
@@ -172,23 +173,16 @@ export const useAddXeroDialog = () => {
           handleError(res.errors)
         }
       } else {
-        const connectionId = `xero-${componentId.replaceAll(':', '')}-${Date.now()}`
-        const Nango = (await import('@nangohq/frontend')).default
-        const nango = new Nango({ publicKey: nangoPublicKey })
-
         try {
-          const nangoAuthResult = await nango.auth('xero', connectionId)
+          const connectionId = await connect({ integrationType: IntegrationTypeEnum.Xero })
+          const res = await createIntegration({
+            variables: {
+              input: { ...value, connectionId },
+            },
+          })
 
-          if (!!nangoAuthResult) {
-            const res = await createIntegration({
-              variables: {
-                input: { ...value, connectionId },
-              },
-            })
-
-            if (res.errors) {
-              handleError(res.errors)
-            }
+          if (res.errors) {
+            handleError(res.errors)
           }
         } catch {
           setShowGlobalError(true)

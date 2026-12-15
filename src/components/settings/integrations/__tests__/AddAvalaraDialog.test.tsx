@@ -26,6 +26,7 @@ const mockCreate = jest.fn()
 const mockUpdate = jest.fn()
 const mockDestroyNango = jest.fn()
 const mockNangoAuth = jest.fn()
+const mockCreateSession = jest.fn()
 
 jest.mock('@nangohq/frontend', () => ({
   __esModule: true,
@@ -50,6 +51,7 @@ jest.mock('~/generated/graphql', () => ({
   useCreateAvalaraIntegrationMutation: () => [mockCreate],
   useUpdateAvalaraIntegrationMutation: () => [mockUpdate],
   useDestroyNangoIntegrationMutation: () => [mockDestroyNango],
+  useCreateNangoConnectSessionMutation: () => [mockCreateSession],
 }))
 
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -78,6 +80,11 @@ describe('useAddAvalaraDialog', () => {
     // Keep the dialog pending so the `.then` cleanup does not reset the form mid-test
     mockDialogOpen.mockImplementation(() => new Promise(() => {}))
     mockNangoAuth.mockResolvedValue({ connectionId: 'nango-connection-id' })
+    mockCreateSession.mockResolvedValue({
+      data: {
+        createNangoConnectSession: { token: 'session-token', providerConfigKey: 'avalara-sandbox' },
+      },
+    })
   })
 
   describeDuplicateRejectionRouting(

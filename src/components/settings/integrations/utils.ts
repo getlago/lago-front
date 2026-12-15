@@ -25,8 +25,20 @@ const getAuthErrorType = (error: unknown): string | undefined =>
     ? error.type
     : undefined
 
-// Opens the QuickBooks login for a Nango connection and resolves whether it succeeded. Closing the
-// window is not an error, a blocked window asks for pop-ups, any other failure gets the error toast.
+// Shows the toast of a failed QuickBooks login. Closing the window is not an error, a blocked window
+// asks for pop-ups, any other failure gets the error toast.
+export const notifyQuickbooksAuthError = (error: unknown): void => {
+  const type = getAuthErrorType(error)
+
+  if (type === 'blocked_by_browser') {
+    addToast({ severity: 'danger', translateKey: QUICKBOOKS_POPUP_BLOCKED_KEY })
+  } else if (type !== 'window_closed') {
+    addToast({ severity: 'danger', translateKey: QUICKBOOKS_LOGIN_ERROR_KEY })
+  }
+}
+
+// Opens the QuickBooks login again for an existing Nango connection and resolves whether it succeeded.
+// A new connection goes through useQuickbooksAuthorization and a connect session instead.
 export const authorizeQuickbooksConnection = async ({
   sandbox,
   connectionId,
@@ -42,13 +54,7 @@ export const authorizeQuickbooksConnection = async ({
 
     return true
   } catch (error) {
-    const type = getAuthErrorType(error)
-
-    if (type === 'blocked_by_browser') {
-      addToast({ severity: 'danger', translateKey: QUICKBOOKS_POPUP_BLOCKED_KEY })
-    } else if (type !== 'window_closed') {
-      addToast({ severity: 'danger', translateKey: QUICKBOOKS_LOGIN_ERROR_KEY })
-    }
+    notifyQuickbooksAuthError(error)
 
     return false
   }
