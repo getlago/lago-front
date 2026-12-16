@@ -54,10 +54,11 @@ const FetchableIntegrationItemList = ({
         : undefined
 
     const formattedItems: Array<IntegrationItem> = itemsToDisplay.map((itemToDisplay) => {
-      let icon: 'box' | 'pulse' | 'puzzle' = 'pulse'
+      let icon: 'box' | 'percentage' | 'pulse' | 'puzzle' = 'pulse'
 
       if (mappableType === MappableTypeEnum.AddOn) icon = 'puzzle'
       if (mappableType === MappableTypeEnum.Product) icon = 'box'
+      if (mappableType === MappableTypeEnum.Tax) icon = 'percentage'
 
       return {
         id: itemToDisplay.id,

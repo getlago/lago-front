@@ -5893,6 +5893,14 @@
   "text_1796918053753bz27zw3d8xq": "Okta and Entra ID connections are managed in production.",
   "text_1796919313999ojbtv34mv46": "Production doesn't sign users in with this method yet. Turn it on in production first.",
   "text_1797278440522lbo2cq4b4g6": "QuickBooks refund receipt url",
+  "text_1797417654278n1v0r21844z": "Map {{taxName}} with a {{integrationType}} tax type",
+  "text_1797417654278wf7iugk31kh": "Enter the {{integrationType}} tax type to send on invoices and credit notes where this is the only tax. Without it, {{integrationType}} uses the default tax rate of the account.",
+  "text_1797417654278sm4e6vc05qm": "Xero tax type",
+  "text_17974176542782c7hb998niz": "Enter a Xero tax type, e.g. OUTPUT2",
+  "text_1797417654278292cdzvpn78": "Search taxes",
+  "text_1797417654278tno3be283wj": "This tax cannot be found",
+  "text_1797417654278dfltau39ddg": "Add your first tax",
+  "text_1797417654279mewpl07b0nh": "Create a tax in Lago to map it with your integration.",
   "text_1797419729413vks97x7j3jh": "Request access to premium QuickBooks add-on",
   "text_17974197294131ycljjou1x5": "Hello, I would like to access your QuickBooks add-on. \nPlease let me know if you need more info!",
   "text_1797366120131kwad0pwk5t0": "Contract wallet credit allocation created",
@@ -5902,5 +5910,6 @@
   "text_17973661201322zeu3fg5e9z": "Plan wallet credit allocation deleted",
   "text_17973661201324bh22acoh9u": "Plan wallet credit allocation updated",
   "text_1797366120132lbupp8qimsr": "Contract wallet credit allocation",
-  "text_17973661201327s4a1m6n83w": "Plan wallet credit allocation"
+  "text_17973661201327s4a1m6n83w": "Plan wallet credit allocation",
+  "text_1797433330400rkhh6zm3s8b": "Enter a valid tax type code, with letters and numbers only"
 }
