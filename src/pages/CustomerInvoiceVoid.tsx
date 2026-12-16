@@ -8,7 +8,7 @@ import { Status } from '~/components/designSystem/Status'
 import { Table } from '~/components/designSystem/Table/Table'
 import { Typography } from '~/components/designSystem/Typography'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
-import { addToast, hasDefinedGQLError, onNetworkError } from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { paymentStatusMapping } from '~/core/constants/statusInvoiceMapping'
 import { CustomerInvoiceDetailsTabsOptionsEnum } from '~/core/constants/tabsOptions'
 import { intlFormatNumber } from '~/core/formats/intlFormatNumber'
@@ -27,7 +27,6 @@ import {
   InvoiceListItemFragmentDoc,
   LagoApiError,
   useGetInvoiceDetailsQuery,
-  useVoidInvoiceMutation,
   VoidInvoiceInput,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
@@ -36,6 +35,7 @@ import { useCustomerHasActiveWallet } from '~/hooks/customer/useCustomerHasActiv
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { usePermissionsInvoiceActions } from '~/hooks/usePermissionsInvoiceActions'
+import { useVoidInvoice } from '~/hooks/useVoidInvoice'
 import EmptyImage from '~/public/images/maneki/empty.svg'
 import ErrorImage from '~/public/images/maneki/error.svg'
 import { FormLoadingSkeleton } from '~/styles/mainObjectsForm'
@@ -82,7 +82,7 @@ const CustomerInvoiceVoid = () => {
     customerId,
   })
 
-  const [voidInvoice, { loading: voidLoading }] = useVoidInvoiceMutation({
+  const { voidInvoice, loading: voidLoading } = useVoidInvoice({
     context: { silentErrorCodes: [LagoApiError.NotVoidable] },
     update(cache, { data: invoiceData }) {
       if (!invoiceData?.voidInvoice) return
@@ -124,19 +124,9 @@ const CustomerInvoiceVoid = () => {
       generateCreditNote: false,
     }
 
-    let result: Awaited<ReturnType<typeof voidInvoice>>
+    const result = await voidInvoice(input)
 
-    try {
-      result = await voidInvoice({
-        variables: {
-          input,
-        },
-      })
-    } catch (voidError) {
-      if (voidError instanceof Error) onNetworkError(voidError)
-
-      return
-    }
+    if (!result) return
 
     if (!result.data?.voidInvoice) {
       if (hasDefinedGQLError('NotVoidable', result.errors)) {

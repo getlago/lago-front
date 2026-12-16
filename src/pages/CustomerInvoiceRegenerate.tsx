@@ -12,7 +12,7 @@ import { useEditFeeDrawer } from '~/components/invoices/details/editFeeDrawer/us
 import { InvoiceDetailsTable } from '~/components/invoices/details/InvoiceDetailsTable'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
 import { normalizePurchaseOrderNumber } from '~/components/purchaseOrder/PO'
-import { addToast, hasDefinedGQLError, onNetworkError } from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { LocalTaxProviderErrorsEnum } from '~/core/constants/form'
 import {
   CustomerDetailsTabsOptions,
@@ -45,11 +45,11 @@ import {
   useGetOriginalFeeLazyQuery,
   usePreviewAdjustedFeeMutation,
   useRegenerateInvoiceMutation,
-  useVoidInvoiceMutation,
   VoidedInvoiceFeeInput,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useLocationHistory } from '~/hooks/core/useLocationHistory'
+import { useVoidInvoice } from '~/hooks/useVoidInvoice'
 import { useInvoiceBuildRegenerationPreview } from '~/pages/invoiceDetails/common/useInvoiceBuildRegenerationPreview'
 import { InvoiceQuickInfo } from '~/pages/InvoiceOverview'
 import ErrorImage from '~/public/images/maneki/error.svg'
@@ -246,7 +246,7 @@ const CustomerInvoiceRegenerate = () => {
     },
   })
 
-  const [voidInvoice] = useVoidInvoiceMutation()
+  const { voidInvoice } = useVoidInvoice()
   const [previewAdjustedFee] = usePreviewAdjustedFeeMutation()
   const [getOriginalFee] = useGetOriginalFeeLazyQuery({
     context: { silentError: true },
@@ -368,20 +368,9 @@ const CustomerInvoiceRegenerate = () => {
     }
 
     if (!invoice?.voidedAt) {
-      try {
-        await voidInvoice({
-          variables: {
-            input: {
-              id: invoiceId,
-              generateCreditNote: false,
-            },
-          },
-        })
-      } catch (voidError) {
-        if (voidError instanceof Error) onNetworkError(voidError)
+      const voidResult = await voidInvoice({ id: invoiceId, generateCreditNote: false })
 
-        return
-      }
+      if (!voidResult) return
     }
 
     const feesInput: VoidedInvoiceFeeInput[] = fees.map((fee) => ({

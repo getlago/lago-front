@@ -24,7 +24,7 @@ import {
   INVOICE_REQUIRES_SUCCESSFUL_PAYMENT_SWITCH_DATA_TEST,
   SUBMIT_WALLET_DATA_TEST,
 } from '~/components/wallets/utils/dataTestConstants'
-import { addToast, onNetworkError } from '~/core/apolloClient'
+import { addToast } from '~/core/apolloClient'
 import {
   VIEW_TYPE_INTEGRATIONS_CAPTION_KEYS,
   VIEW_TYPE_INVOICING_CAPTION_KEYS,
@@ -43,7 +43,6 @@ import {
   useGetCustomerWalletListQuery,
   useGetInvoiceStatusQuery,
   useGetWalletForTopUpQuery,
-  useVoidInvoiceMutation,
   WalletDetailsFragmentDoc,
   WalletStatusEnum,
 } from '~/generated/graphql'
@@ -53,6 +52,7 @@ import { useAppForm } from '~/hooks/forms/useAppform'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { usePermissions } from '~/hooks/usePermissions'
 import { usePermissionsInvoiceActions } from '~/hooks/usePermissionsInvoiceActions'
+import { useVoidInvoice } from '~/hooks/useVoidInvoice'
 import TopUpTypeSelector, {
   WalletTransactionType,
 } from '~/pages/wallet/components/TopUpTypeSelector'
@@ -170,7 +170,7 @@ const CreateWalletTopUp = () => {
     },
   })
 
-  const [voidInvoice] = useVoidInvoiceMutation({})
+  const { voidInvoice } = useVoidInvoice()
 
   const paidTopUpMinAmountCents = wallet?.paidTopUpMinAmountCents
     ? deserializeAmount(wallet?.paidTopUpMinAmountCents, currency)?.toString()
@@ -217,22 +217,7 @@ const CreateWalletTopUp = () => {
         voidedInvoice?.invoice?.id &&
         actions.canVoid(voidedInvoice?.invoice)
       ) {
-        let res: Awaited<ReturnType<typeof voidInvoice>>
-
-        try {
-          res = await voidInvoice({
-            variables: {
-              input: {
-                id: voidedInvoiceId,
-                generateCreditNote: false,
-              },
-            },
-          })
-        } catch (voidError) {
-          if (voidError instanceof Error) onNetworkError(voidError)
-
-          return
-        }
+        const res = await voidInvoice({ id: voidedInvoiceId, generateCreditNote: false })
 
         if (!res?.data?.voidInvoice?.id) {
           return
