@@ -22,6 +22,8 @@ describe('usePaymentMethodsTableColumns', () => {
         usePaymentMethodsTableColumns({
           setPaymentMethodAsDefault: mockSetPaymentMethodAsDefault,
           onDeletePaymentMethod: mockOnDeletePaymentMethod,
+          canSetDefault: true,
+          canDelete: true,
         }),
       )
 

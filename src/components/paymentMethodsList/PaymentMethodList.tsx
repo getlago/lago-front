@@ -12,6 +12,7 @@ import {
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useConnectionPaymentMethodsList } from '~/hooks/customer/useConnectionPaymentMethodsList'
 import { PaymentMethodItem } from '~/hooks/customer/usePaymentMethodsList'
+import { usePermissions } from '~/hooks/usePermissions'
 
 import { useDeletePaymentMethodDialog } from './DeletePaymentMethodDialog'
 import { usePaymentMethodsTableColumns } from './usePaymentMethodsTableColumns'
@@ -36,6 +37,7 @@ interface Props {
 }
 
 export const PaymentMethodsList = ({ customerId, connectionId }: Props) => {
+  const { hasPermissions } = usePermissions()
   const { translate } = useInternationalization()
   const { openDeletePaymentMethodDialog } = useDeletePaymentMethodDialog()
 
@@ -84,6 +86,8 @@ export const PaymentMethodsList = ({ customerId, connectionId }: Props) => {
   const { columns, actionColumn } = usePaymentMethodsTableColumns({
     setPaymentMethodAsDefault,
     onDeletePaymentMethod,
+    canSetDefault: hasPermissions(['paymentMethodsUpdate']),
+    canDelete: hasPermissions(['paymentMethodsDelete']),
   })
 
   const hasError = hasErrorPaymentMethods || errorSetAsDefault || errorDestroyPaymentMethod
