@@ -17,6 +17,7 @@ import {
   GetBillableMetricsForXeroItemsListQuery,
   GetProductsForAnrokItemsListQuery,
   GetProductsForAvalaraItemsListQuery,
+  GetTaxesForXeroItemsListQuery,
   IntegrationTypeEnum,
   MappableTypeEnum,
   MappingTypeEnum,
@@ -69,6 +70,7 @@ export type FetchableIntegrationItemsListData =
   | GetBillableMetricsForQuickbooksItemsListQuery['billableMetrics']
   | GetProductsForAnrokItemsListQuery['products']
   | GetProductsForAvalaraItemsListQuery['products']
+  | GetTaxesForXeroItemsListQuery['taxes']
   | undefined
 
 export type MappableIntegrationProvider = PickEnum<

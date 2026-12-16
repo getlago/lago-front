@@ -28,6 +28,8 @@ const mockExecs: Record<'anrok' | 'avalara' | 'netsuite' | 'quickbooks' | 'xero'
   xero: createExecs(),
 }
 
+const mockGetXeroTaxesList = jest.fn()
+
 const mockQueryResult = {
   data: undefined,
   loading: false,
@@ -104,6 +106,7 @@ jest.mock('~/generated/graphql', () => ({
     mockExecs.xero.getBillableMetricsList,
     mockQueryResult,
   ]),
+  useGetTaxesForXeroItemsListLazyQuery: jest.fn(() => [mockGetXeroTaxesList, mockQueryResult]),
 }))
 
 jest.mock('~/components/settings/integrations/AnrokIntegrationItemsListDefault', () => ({

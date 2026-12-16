@@ -140,6 +140,12 @@ export enum ActivityTypeEnum {
   ContractUpdated = 'contract_updated',
   /** contract_wallet.created */
   ContractWalletCreated = 'contract_wallet_created',
+  /** contract_wallet_credit_allocation.created */
+  ContractWalletCreditAllocationCreated = 'contract_wallet_credit_allocation_created',
+  /** contract_wallet_credit_allocation.deleted */
+  ContractWalletCreditAllocationDeleted = 'contract_wallet_credit_allocation_deleted',
+  /** contract_wallet_credit_allocation.updated */
+  ContractWalletCreditAllocationUpdated = 'contract_wallet_credit_allocation_updated',
   /** contract_wallet.deleted */
   ContractWalletDeleted = 'contract_wallet_deleted',
   /** contract_wallet.updated */
@@ -246,6 +252,12 @@ export enum ActivityTypeEnum {
   PlanUpdated = 'plan_updated',
   /** plan_wallet.created */
   PlanWalletCreated = 'plan_wallet_created',
+  /** plan_wallet_credit_allocation.created */
+  PlanWalletCreditAllocationCreated = 'plan_wallet_credit_allocation_created',
+  /** plan_wallet_credit_allocation.deleted */
+  PlanWalletCreditAllocationDeleted = 'plan_wallet_credit_allocation_deleted',
+  /** plan_wallet_credit_allocation.updated */
+  PlanWalletCreditAllocationUpdated = 'plan_wallet_credit_allocation_updated',
   /** plan_wallet.deleted */
   PlanWalletDeleted = 'plan_wallet_deleted',
   /** plan_wallet.updated */
@@ -6598,7 +6610,8 @@ export type LoseInvoiceDisputeInput = {
 export enum MappableTypeEnum {
   AddOn = 'AddOn',
   BillableMetric = 'BillableMetric',
-  Product = 'Product'
+  Product = 'Product',
+  Tax = 'Tax'
 }
 
 export type Mapping = {
@@ -12186,6 +12199,8 @@ export enum ResourceTypeEnum {
   ContractRateCard = 'contract_rate_card',
   /** CatalogWallet */
   ContractWallet = 'contract_wallet',
+  /** CatalogWalletCreditAllocation */
+  ContractWalletCreditAllocation = 'contract_wallet_credit_allocation',
   /** Coupon */
   Coupon = 'coupon',
   /** CreditNote */
@@ -12210,6 +12225,8 @@ export enum ResourceTypeEnum {
   PlanRateCard = 'plan_rate_card',
   /** PlanWallet */
   PlanWallet = 'plan_wallet',
+  /** PlanWalletCreditAllocation */
+  PlanWalletCreditAllocation = 'plan_wallet_credit_allocation',
   /** Product */
   Product = 'product',
   /** ProductCategory */
@@ -12779,12 +12796,18 @@ export type Tax = {
   customersCount: Scalars['Int']['output'];
   description?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
+  integrationMappings?: Maybe<Array<Mapping>>;
   name: Scalars['String']['output'];
   organization?: Maybe<Organization>;
   /** Number of plans using this tax */
   plansCount: Scalars['Int']['output'];
   rate: Scalars['Float']['output'];
   updatedAt: Scalars['ISO8601DateTime']['output'];
+};
+
+
+export type TaxIntegrationMappingsArgs = {
+  integrationId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type TaxBreakdownObject = {
@@ -17566,11 +17589,23 @@ export type GetBillableMetricsForXeroItemsListQueryVariables = Exact<{
 
 export type GetBillableMetricsForXeroItemsListQuery = { __typename?: 'Query', billableMetrics: { __typename?: 'BillableMetricCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'BillableMetric', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null, mappableId: string }> | null }> } };
 
+export type GetTaxesForXeroItemsListQueryVariables = Exact<{
+  page?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
+  integrationId: Scalars['ID']['input'];
+}>;
+
+
+export type GetTaxesForXeroItemsListQuery = { __typename?: 'Query', taxes: { __typename?: 'TaxCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'Tax', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null, mappableId: string }> | null }> } };
+
 export type XeroIntegrationItemsListAddonsFragment = { __typename?: 'AddOn', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null, mappableId: string }> | null };
 
 export type XeroIntegrationItemsListBillableMetricsFragment = { __typename?: 'BillableMetric', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null, mappableId: string }> | null };
 
 export type XeroIntegrationItemsListDefaultFragment = { __typename?: 'CollectionMapping', id: string, mappingType: MappingTypeEnum, externalId?: string | null, externalAccountCode?: string | null, externalName?: string | null, billingEntityId?: string | null };
+
+export type XeroIntegrationItemsListTaxesFragment = { __typename?: 'Tax', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null, mappableId: string }> | null };
 
 export type XeroIntegrationSettingsFragment = { __typename?: 'XeroIntegration', id: string, code: string, connectionId: string, hasMappingsConfigured?: boolean | null, name: string, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null };
 
@@ -25553,6 +25588,22 @@ export const XeroIntegrationItemsListDefaultFragmentDoc = gql`
   externalAccountCode
   externalName
   billingEntityId
+}
+    `;
+export const XeroIntegrationItemsListTaxesFragmentDoc = gql`
+    fragment XeroIntegrationItemsListTaxes on Tax {
+  id
+  name
+  code
+  integrationMappings(integrationId: $integrationId) {
+    id
+    externalId
+    externalAccountCode
+    externalName
+    mappableType
+    billingEntityId
+    mappableId
+  }
 }
     `;
 export const XeroIntegrationSettingsFragmentDoc = gql`
@@ -42485,6 +42536,60 @@ export type GetBillableMetricsForXeroItemsListQueryHookResult = ReturnType<typeo
 export type GetBillableMetricsForXeroItemsListLazyQueryHookResult = ReturnType<typeof useGetBillableMetricsForXeroItemsListLazyQuery>;
 export type GetBillableMetricsForXeroItemsListSuspenseQueryHookResult = ReturnType<typeof useGetBillableMetricsForXeroItemsListSuspenseQuery>;
 export type GetBillableMetricsForXeroItemsListQueryResult = Apollo.QueryResult<GetBillableMetricsForXeroItemsListQuery, GetBillableMetricsForXeroItemsListQueryVariables>;
+export const GetTaxesForXeroItemsListDocument = gql`
+    query getTaxesForXeroItemsList($page: Int, $limit: Int, $searchTerm: String, $integrationId: ID!) {
+  taxes(page: $page, limit: $limit, searchTerm: $searchTerm) {
+    metadata {
+      currentPage
+      totalPages
+      totalCount
+    }
+    collection {
+      id
+      ...XeroIntegrationItemsListTaxes
+    }
+  }
+}
+    ${XeroIntegrationItemsListTaxesFragmentDoc}`;
+
+/**
+ * __useGetTaxesForXeroItemsListQuery__
+ *
+ * To run a query within a React component, call `useGetTaxesForXeroItemsListQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetTaxesForXeroItemsListQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetTaxesForXeroItemsListQuery({
+ *   variables: {
+ *      page: // value for 'page'
+ *      limit: // value for 'limit'
+ *      searchTerm: // value for 'searchTerm'
+ *      integrationId: // value for 'integrationId'
+ *   },
+ * });
+ */
+export function useGetTaxesForXeroItemsListQuery(baseOptions: Apollo.QueryHookOptions<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables> & ({ variables: GetTaxesForXeroItemsListQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>(GetTaxesForXeroItemsListDocument, options);
+      }
+export function useGetTaxesForXeroItemsListLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>(GetTaxesForXeroItemsListDocument, options);
+        }
+// @ts-ignore
+export function useGetTaxesForXeroItemsListSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>): Apollo.UseSuspenseQueryResult<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>;
+export function useGetTaxesForXeroItemsListSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>): Apollo.UseSuspenseQueryResult<GetTaxesForXeroItemsListQuery | undefined, GetTaxesForXeroItemsListQueryVariables>;
+export function useGetTaxesForXeroItemsListSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>(GetTaxesForXeroItemsListDocument, options);
+        }
+export type GetTaxesForXeroItemsListQueryHookResult = ReturnType<typeof useGetTaxesForXeroItemsListQuery>;
+export type GetTaxesForXeroItemsListLazyQueryHookResult = ReturnType<typeof useGetTaxesForXeroItemsListLazyQuery>;
+export type GetTaxesForXeroItemsListSuspenseQueryHookResult = ReturnType<typeof useGetTaxesForXeroItemsListSuspenseQuery>;
+export type GetTaxesForXeroItemsListQueryResult = Apollo.QueryResult<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>;
 export const GetXeroIntegrationsSettingsDocument = gql`
     query getXeroIntegrationsSettings($id: ID!, $limit: Int, $integrationsType: [IntegrationTypeEnum!]) {
   integration(id: $id) {

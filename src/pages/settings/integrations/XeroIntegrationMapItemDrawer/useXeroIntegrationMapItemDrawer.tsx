@@ -5,7 +5,7 @@ import { useFormDrawer } from '~/components/drawers/useDrawer'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import { addToast } from '~/core/apolloClient'
 import { scrollToFirstInputError } from '~/core/form/scrollToFirstInputError'
-import { IntegrationTypeEnum } from '~/generated/graphql'
+import { IntegrationTypeEnum, MappableTypeEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import {
@@ -19,9 +19,9 @@ import { XeroIntegrationMapItemDrawerProps } from './types'
 import { useXeroIntegrationMappingCRUD } from './useXeroIntegrationMappingCRUD'
 import { useXeroIntegrationTitleAndDescriptionMapping } from './useXeroIntegrationTitleAndDescriptionMapping'
 import {
+  getXeroMappingValidationSchema,
   xeroMappingDefaultValues,
   XeroMappingFormValues,
-  xeroMappingValidationSchema,
 } from './validationSchema'
 import { XeroIntegrationMapItemDrawerContent } from './XeroIntegrationMapItemDrawerContent'
 
@@ -29,6 +29,15 @@ const XERO_INTEGRATION_MAP_ITEM_FORM_ID = 'xero-integration-map-item-drawer-form
 
 type UseXeroIntegrationMapItemDrawerReturn = {
   openDrawer: (drawerProps: XeroIntegrationMapItemDrawerProps) => void
+}
+
+const formatElementValue = (
+  value: string | undefined,
+  type: XeroIntegrationMapItemDrawerProps['type'] | undefined,
+): string => {
+  const trimmedValue = value?.trim() ?? ''
+
+  return type === MappableTypeEnum.Tax ? trimmedValue.toUpperCase() : trimmedValue
 }
 
 const getFormInitialValues = (
@@ -49,6 +58,12 @@ const getFormInitialValues = (
 
     const { itemExternalId, itemExternalName, itemExternalCode } =
       drawerProps.itemMappings[billingEntityKey]
+
+    if (drawerProps.type === MappableTypeEnum.Tax) {
+      acc[billingEntityKey] = { selectedElementValue: itemExternalId ?? '' }
+
+      return acc
+    }
 
     acc[billingEntityKey] = {
       selectedElementValue:
@@ -78,14 +93,14 @@ export const useXeroIntegrationMapItemDrawer = (): UseXeroIntegrationMapItemDraw
     defaultValues: xeroMappingDefaultValues,
     validationLogic: revalidateLogic(),
     validators: {
-      onDynamic: xeroMappingValidationSchema,
+      onDynamic: getXeroMappingValidationSchema(localData?.type),
     },
     onSubmit: async ({ value }) => {
       const { success, itemMappings } = await submitIntegrationMapItemMappings({
         values: Object.fromEntries(
           Object.entries(value).map(([billingEntityKey, { selectedElementValue }]) => [
             billingEntityKey,
-            { selectedElementValue: selectedElementValue ?? '' },
+            { selectedElementValue: formatElementValue(selectedElementValue, localData?.type) },
           ]),
         ),
         drawerData: localData,
