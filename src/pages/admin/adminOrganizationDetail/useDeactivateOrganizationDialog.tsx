@@ -16,6 +16,7 @@ import { useAppForm, withForm } from '~/hooks/forms/useAppform'
 import { DEACTIVATION_REASONS, isDeactivationReason } from './deactivationReasons'
 import {
   ACTIVATION_SILENT_ERROR_CODES,
+  isOutdatedActivationState,
   reportActivationErrors,
   toastActivationNetworkError,
 } from './organizationActivationErrors'
@@ -90,7 +91,13 @@ const DeactivateOrganizationForm = withForm({
 
 type DeactivatedOrganization = { id: string; name: string }
 
-export const useDeactivateOrganizationDialog = (): {
+type UseDeactivateOrganizationDialogProps = {
+  onOutdated: () => Promise<unknown>
+}
+
+export const useDeactivateOrganizationDialog = ({
+  onOutdated,
+}: UseDeactivateOrganizationDialogProps): {
   openDeactivateOrganizationDialog: (organization: DeactivatedOrganization) => void
 } => {
   const formDialog = useFormDialog()
@@ -123,6 +130,12 @@ export const useDeactivateOrganizationDialog = (): {
         reportActivationErrors(result.errors, (message) =>
           formApi.setErrorMap({ onDynamic: { fields: { note: { message, path: ['note'] } } } }),
         )
+
+        if (isOutdatedActivationState(result.errors)) {
+          await onOutdated()
+
+          return
+        }
 
         throw new Error('Deactivation refused')
       }

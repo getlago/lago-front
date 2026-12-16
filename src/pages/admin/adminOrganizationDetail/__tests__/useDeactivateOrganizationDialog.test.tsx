@@ -47,12 +47,17 @@ jest.mock('~/generated/graphql', () => ({
   useAdminDeactivateOrganizationMutation: () => [mockDeactivate],
 }))
 
+const mockOnOutdated = jest.fn().mockResolvedValue(undefined)
+
 const getDialogProps = (): FormDialogProps => mockFormDialogOpen.mock.calls[0][0] as FormDialogProps
 
 const openDialog = (): void => {
-  const { result } = renderHook(() => useDeactivateOrganizationDialog(), {
-    wrapper: AllTheProviders,
-  })
+  const { result } = renderHook(
+    () => useDeactivateOrganizationDialog({ onOutdated: mockOnOutdated }),
+    {
+      wrapper: AllTheProviders,
+    },
+  )
 
   act(() => result.current.openDeactivateOrganizationDialog(ORGANIZATION))
   render(<>{getDialogProps().children}</>)
@@ -176,7 +181,7 @@ describe('useDeactivateOrganizationDialog', () => {
         errors: [
           {
             message: 'Forbidden',
-            extensions: { code: LagoApiError.OrganizationAlreadyDeactivated },
+            extensions: { code: LagoApiError.SandboxCannotBeDeactivated },
           },
         ],
       })
@@ -186,9 +191,34 @@ describe('useDeactivateOrganizationDialog', () => {
       expect(await submit()).toBeInstanceOf(Error)
       expect(addToast).toHaveBeenCalledWith({
         severity: 'danger',
-        message: 'This organization is already deactivated.',
+        message: 'A sandbox cannot be deactivated. Deactivate its production organization instead.',
       })
       expect(getDialogProps().form.didSubmitSucceed?.()).toBe(false)
+      expect(mockOnOutdated).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('WHEN the organization was deactivated meanwhile', () => {
+    it('THEN should show the refusal, refresh the page and close the dialog', async () => {
+      mockDeactivate.mockResolvedValue({
+        data: { adminDeactivateOrganization: null },
+        errors: [
+          {
+            message: 'Forbidden',
+            extensions: { code: LagoApiError.OrganizationAlreadyDeactivated },
+          },
+        ],
+      })
+      openDialog()
+      await pickReason('Fraud')
+
+      expect(await submit()).toBeNull()
+      expect(addToast).toHaveBeenCalledWith({
+        severity: 'danger',
+        message: 'This organization is already deactivated.',
+      })
+      expect(mockOnOutdated).toHaveBeenCalledTimes(1)
+      expect(getDialogProps().form.didSubmitSucceed?.()).toBe(true)
     })
   })
 

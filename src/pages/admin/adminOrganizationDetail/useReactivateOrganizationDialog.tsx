@@ -13,6 +13,7 @@ import { useAppForm } from '~/hooks/forms/useAppform'
 
 import {
   ACTIVATION_SILENT_ERROR_CODES,
+  isOutdatedActivationState,
   reportActivationErrors,
   toastActivationNetworkError,
 } from './organizationActivationErrors'
@@ -40,7 +41,13 @@ export const REACTIVATE_ORGANIZATION_SUBMIT_BUTTON_TEST_ID =
 
 type ReactivatedOrganization = { id: string; name: string }
 
-export const useReactivateOrganizationDialog = (): {
+type UseReactivateOrganizationDialogProps = {
+  onOutdated: () => Promise<unknown>
+}
+
+export const useReactivateOrganizationDialog = ({
+  onOutdated,
+}: UseReactivateOrganizationDialogProps): {
   openReactivateOrganizationDialog: (organization: ReactivatedOrganization) => void
 } => {
   const formDialog = useFormDialog()
@@ -65,6 +72,12 @@ export const useReactivateOrganizationDialog = (): {
         reportActivationErrors(result.errors, (message) =>
           formApi.setErrorMap({ onDynamic: { fields: { note: { message, path: ['note'] } } } }),
         )
+
+        if (isOutdatedActivationState(result.errors)) {
+          await onOutdated()
+
+          return
+        }
 
         throw new Error('Reactivation refused')
       }

@@ -162,8 +162,12 @@ const AdminOrganizationDetail = () => {
     },
   })
 
-  const { openDeactivateOrganizationDialog } = useDeactivateOrganizationDialog()
-  const { openReactivateOrganizationDialog } = useReactivateOrganizationDialog()
+  const { openDeactivateOrganizationDialog } = useDeactivateOrganizationDialog({
+    onOutdated: refetch,
+  })
+  const { openReactivateOrganizationDialog } = useReactivateOrganizationDialog({
+    onOutdated: refetch,
+  })
 
   const { openRequestDeletionDialog } = useRequestDeletionDialog({
     onRequested: () => {
