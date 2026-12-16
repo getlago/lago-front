@@ -140,6 +140,12 @@ export enum ActivityTypeEnum {
   ContractUpdated = 'contract_updated',
   /** contract_wallet.created */
   ContractWalletCreated = 'contract_wallet_created',
+  /** contract_wallet_credit_allocation.created */
+  ContractWalletCreditAllocationCreated = 'contract_wallet_credit_allocation_created',
+  /** contract_wallet_credit_allocation.deleted */
+  ContractWalletCreditAllocationDeleted = 'contract_wallet_credit_allocation_deleted',
+  /** contract_wallet_credit_allocation.updated */
+  ContractWalletCreditAllocationUpdated = 'contract_wallet_credit_allocation_updated',
   /** contract_wallet.deleted */
   ContractWalletDeleted = 'contract_wallet_deleted',
   /** contract_wallet.updated */
@@ -246,6 +252,12 @@ export enum ActivityTypeEnum {
   PlanUpdated = 'plan_updated',
   /** plan_wallet.created */
   PlanWalletCreated = 'plan_wallet_created',
+  /** plan_wallet_credit_allocation.created */
+  PlanWalletCreditAllocationCreated = 'plan_wallet_credit_allocation_created',
+  /** plan_wallet_credit_allocation.deleted */
+  PlanWalletCreditAllocationDeleted = 'plan_wallet_credit_allocation_deleted',
+  /** plan_wallet_credit_allocation.updated */
+  PlanWalletCreditAllocationUpdated = 'plan_wallet_credit_allocation_updated',
   /** plan_wallet.deleted */
   PlanWalletDeleted = 'plan_wallet_deleted',
   /** plan_wallet.updated */
@@ -12214,6 +12226,8 @@ export enum ResourceTypeEnum {
   ContractRateCard = 'contract_rate_card',
   /** CatalogWallet */
   ContractWallet = 'contract_wallet',
+  /** CatalogWalletCreditAllocation */
+  ContractWalletCreditAllocation = 'contract_wallet_credit_allocation',
   /** Coupon */
   Coupon = 'coupon',
   /** CreditNote */
@@ -12238,6 +12252,8 @@ export enum ResourceTypeEnum {
   PlanRateCard = 'plan_rate_card',
   /** PlanWallet */
   PlanWallet = 'plan_wallet',
+  /** PlanWalletCreditAllocation */
+  PlanWalletCreditAllocation = 'plan_wallet_credit_allocation',
   /** Product */
   Product = 'product',
   /** ProductCategory */

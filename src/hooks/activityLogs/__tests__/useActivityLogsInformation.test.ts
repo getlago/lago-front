@@ -82,6 +82,9 @@ describe('useActivityLogsInformation', () => {
       [ActivityTypeEnum.ContractWalletCreated, 'text_1795454086814mzvn73ebgux'],
       [ActivityTypeEnum.ContractWalletDeleted, 'text_1795454086814j2ad501cmlx'],
       [ActivityTypeEnum.ContractWalletUpdated, 'text_1795454086814egs32zmws65'],
+      [ActivityTypeEnum.ContractWalletCreditAllocationCreated, 'text_1797366120131kwad0pwk5t0'],
+      [ActivityTypeEnum.ContractWalletCreditAllocationDeleted, 'text_1797366120132ykvclhp92cy'],
+      [ActivityTypeEnum.ContractWalletCreditAllocationUpdated, 'text_1797366120132jzbshd3wngz'],
       [ActivityTypeEnum.PlanEntitlementCreated, 'text_1795681244642hq1kpnc87as'],
       [ActivityTypeEnum.PlanEntitlementDeleted, 'text_1795681244642pqdx58sovxo'],
       [ActivityTypeEnum.PlanEntitlementUpdated, 'text_1795681244642rjqw91vilsx'],
@@ -90,6 +93,9 @@ describe('useActivityLogsInformation', () => {
       [ActivityTypeEnum.PlanWalletCreated, 'text_1795093921133goym1lmktoq'],
       [ActivityTypeEnum.PlanWalletDeleted, 'text_1795093921133a8yyd8l1i37'],
       [ActivityTypeEnum.PlanWalletUpdated, 'text_1795093921133stwkpx4uv8x'],
+      [ActivityTypeEnum.PlanWalletCreditAllocationCreated, 'text_1797366120132ypzcsc3sraa'],
+      [ActivityTypeEnum.PlanWalletCreditAllocationDeleted, 'text_17973661201322zeu3fg5e9z'],
+      [ActivityTypeEnum.PlanWalletCreditAllocationUpdated, 'text_17973661201324bh22acoh9u'],
       [ActivityTypeEnum.RateCardRateDeleted, 'text_1791921974803zghgbb7drn4'],
     ])('should return translation key for %s', (activityType, key) => {
       const { result } = renderHook(() => useActivityLogsInformation())
