@@ -20,7 +20,7 @@ import {
 } from '~/components/invoicingSettings/InvoicingSettingsSelector'
 import { PaymentSettingsSelector } from '~/components/paymentSettings/PaymentSettingsSelector'
 import { PurchaseOrder } from '~/components/purchaseOrder/PO'
-import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError, onNetworkError } from '~/core/apolloClient'
 import {
   VIEW_TYPE_INVOICING_CAPTION_KEYS,
   VIEW_TYPE_PAYMENT_CAPTION_KEYS,
@@ -356,14 +356,22 @@ const CreateInvoice = () => {
     },
     onSubmit: async ({ value }) => {
       if (voidedInvoiceId && prefillInvoice?.id && actions.canVoid(prefillInvoice)) {
-        const res = await voidInvoice({
-          variables: {
-            input: {
-              id: voidedInvoiceId,
-              generateCreditNote: false,
+        let res: Awaited<ReturnType<typeof voidInvoice>>
+
+        try {
+          res = await voidInvoice({
+            variables: {
+              input: {
+                id: voidedInvoiceId,
+                generateCreditNote: false,
+              },
             },
-          },
-        })
+          })
+        } catch (voidError) {
+          if (voidError instanceof Error) onNetworkError(voidError)
+
+          return
+        }
 
         if (!res.data?.voidInvoice?.id) {
           return

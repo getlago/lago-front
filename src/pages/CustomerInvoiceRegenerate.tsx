@@ -12,7 +12,7 @@ import { useEditFeeDrawer } from '~/components/invoices/details/editFeeDrawer/us
 import { InvoiceDetailsTable } from '~/components/invoices/details/InvoiceDetailsTable'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
 import { normalizePurchaseOrderNumber } from '~/components/purchaseOrder/PO'
-import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError, onNetworkError } from '~/core/apolloClient'
 import { LocalTaxProviderErrorsEnum } from '~/core/constants/form'
 import {
   CustomerDetailsTabsOptions,
@@ -368,14 +368,20 @@ const CustomerInvoiceRegenerate = () => {
     }
 
     if (!invoice?.voidedAt) {
-      await voidInvoice({
-        variables: {
-          input: {
-            id: invoiceId,
-            generateCreditNote: false,
+      try {
+        await voidInvoice({
+          variables: {
+            input: {
+              id: invoiceId,
+              generateCreditNote: false,
+            },
           },
-        },
-      })
+        })
+      } catch (voidError) {
+        if (voidError instanceof Error) onNetworkError(voidError)
+
+        return
+      }
     }
 
     const feesInput: VoidedInvoiceFeeInput[] = fees.map((fee) => ({

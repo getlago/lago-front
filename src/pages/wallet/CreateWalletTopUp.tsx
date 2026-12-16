@@ -24,7 +24,7 @@ import {
   INVOICE_REQUIRES_SUCCESSFUL_PAYMENT_SWITCH_DATA_TEST,
   SUBMIT_WALLET_DATA_TEST,
 } from '~/components/wallets/utils/dataTestConstants'
-import { addToast } from '~/core/apolloClient'
+import { addToast, onNetworkError } from '~/core/apolloClient'
 import {
   VIEW_TYPE_INTEGRATIONS_CAPTION_KEYS,
   VIEW_TYPE_INVOICING_CAPTION_KEYS,
@@ -217,14 +217,22 @@ const CreateWalletTopUp = () => {
         voidedInvoice?.invoice?.id &&
         actions.canVoid(voidedInvoice?.invoice)
       ) {
-        const res = await voidInvoice({
-          variables: {
-            input: {
-              id: voidedInvoiceId,
-              generateCreditNote: false,
+        let res: Awaited<ReturnType<typeof voidInvoice>>
+
+        try {
+          res = await voidInvoice({
+            variables: {
+              input: {
+                id: voidedInvoiceId,
+                generateCreditNote: false,
+              },
             },
-          },
-        })
+          })
+        } catch (voidError) {
+          if (voidError instanceof Error) onNetworkError(voidError)
+
+          return
+        }
 
         if (!res?.data?.voidInvoice?.id) {
           return
