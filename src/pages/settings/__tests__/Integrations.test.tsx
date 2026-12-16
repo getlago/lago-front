@@ -130,6 +130,7 @@ let mockOrganizationData:
   premiumIntegrations: [
     PremiumIntegrationTypeEnum.Netsuite,
     PremiumIntegrationTypeEnum.Xero,
+    PremiumIntegrationTypeEnum.Quickbooks,
     PremiumIntegrationTypeEnum.Hubspot,
     PremiumIntegrationTypeEnum.Salesforce,
     PremiumIntegrationTypeEnum.Avalara,
@@ -365,6 +366,7 @@ describe('Integrations', () => {
       premiumIntegrations: [
         PremiumIntegrationTypeEnum.Netsuite,
         PremiumIntegrationTypeEnum.Xero,
+        PremiumIntegrationTypeEnum.Quickbooks,
         PremiumIntegrationTypeEnum.Hubspot,
         PremiumIntegrationTypeEnum.Salesforce,
         PremiumIntegrationTypeEnum.Avalara,
