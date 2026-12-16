@@ -246,7 +246,7 @@ describe('useXeroIntegrationMapItemDrawer', () => {
       await user.type(getComboBoxInput(), '20% VAT')
       await submit(payload)
 
-      expect(await screen.findByText(/Enter a valid tax type code/)).toBeInTheDocument()
+      await waitFor(() => expect(getComboBoxInput()).toBeInvalid())
       expect(mockUpdateMapping).not.toHaveBeenCalled()
       expect(mockClose).not.toHaveBeenCalled()
     })

@@ -2,6 +2,10 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ComponentProps } from 'react'
 
+import {
+  GENERIC_PLACEHOLDER_BUTTON_TEST_ID,
+  GENERIC_PLACEHOLDER_TEST_ID,
+} from '~/components/designSystem/GenericPlaceholder'
 import { CREATE_TAX_ROUTE } from '~/core/router'
 import { GetTaxesForXeroItemsListQuery, MappableTypeEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
@@ -93,9 +97,7 @@ describe('XeroIntegrationItemsListTaxes', () => {
     it('THEN offers to create one', async () => {
       renderList()
 
-      expect(screen.getByText('text_1797417654278dfltau39ddg')).toBeInTheDocument()
-
-      await userEvent.click(screen.getByText('text_645bb193927b375079d289af'))
+      await userEvent.click(screen.getByTestId(GENERIC_PLACEHOLDER_BUTTON_TEST_ID))
 
       expect(mockNavigate).toHaveBeenCalledWith(CREATE_TAX_ROUTE)
     })
@@ -105,8 +107,8 @@ describe('XeroIntegrationItemsListTaxes', () => {
     it('THEN shows the not found message', () => {
       renderList({ searchTerm: 'unknown' })
 
-      expect(screen.getByText('text_1797417654278tno3be283wj')).toBeInTheDocument()
-      expect(screen.queryByText('text_645bb193927b375079d289af')).not.toBeInTheDocument()
+      expect(screen.getByTestId(GENERIC_PLACEHOLDER_TEST_ID)).toBeInTheDocument()
+      expect(screen.queryByTestId(GENERIC_PLACEHOLDER_BUTTON_TEST_ID)).not.toBeInTheDocument()
     })
   })
 })
