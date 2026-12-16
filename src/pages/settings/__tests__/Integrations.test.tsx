@@ -5,6 +5,7 @@ import {
   render as rtlRender,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ReactElement } from 'react'
@@ -862,14 +863,20 @@ describe('Integrations', () => {
   describe('QuickBooks card', () => {
     beforeEach(() => mockHasPermissions.mockReturnValue(true))
 
-    it('is hidden when the organization has no QuickBooks premium integration', async () => {
+    it('opens the premium warning dialog when the organization has no QuickBooks premium integration', async () => {
+      mockOrganizationData = { premiumIntegrations: [] }
+
       await prepare()
 
-      await waitFor(() => {
-        expect(screen.getByTestId(INTEGRATIONS_STRIPE_TEST_ID)).toBeInTheDocument()
-      })
+      const card = await screen.findByTestId(INTEGRATIONS_QUICKBOOKS_TEST_ID)
 
-      expect(screen.queryByTestId(INTEGRATIONS_QUICKBOOKS_TEST_ID)).not.toBeInTheDocument()
+      expect(within(card).getByTestId('sparkles/medium')).toBeInTheDocument()
+
+      await userEvent.click(card)
+
+      expect(mockOpenPremiumWarningDialog).toHaveBeenCalledTimes(1)
+      expect(mockOpenAddQuickbooksDialog).not.toHaveBeenCalled()
+      expect(testMockNavigateFn).not.toHaveBeenCalled()
     })
 
     it('opens the connect dialog when the organization has the QuickBooks premium integration', async () => {
