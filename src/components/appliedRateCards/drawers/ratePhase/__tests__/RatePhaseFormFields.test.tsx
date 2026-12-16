@@ -3,6 +3,10 @@ import userEvent from '@testing-library/user-event'
 
 import { ComboBoxProps } from '~/components/form/ComboBox/types'
 import {
+  PAGE_TITLE_DESCRIPTION_TEST_ID,
+  PAGE_TITLE_TEST_ID,
+} from '~/components/layouts/CenteredPage'
+import {
   CurrencyEnum,
   ProductTypeEnum,
   RateCardBillingTimingEnum,
@@ -118,6 +122,13 @@ const getCycleCountInput = (): HTMLInputElement =>
     .querySelector('input') as HTMLInputElement
 
 describe('RatePhaseFormFields', () => {
+  it('GIVEN the drawer body is rendered THEN the shared page title header renders', () => {
+    render(<Host />)
+
+    expect(screen.getByTestId(PAGE_TITLE_TEST_ID)).toHaveTextContent('Create a phase')
+    expect(screen.getByTestId(PAGE_TITLE_DESCRIPTION_TEST_ID)).toBeInTheDocument()
+  })
+
   it('GIVEN override toggle OFF THEN the rate fields show the active rate, read-only', () => {
     render(<Host />)
 

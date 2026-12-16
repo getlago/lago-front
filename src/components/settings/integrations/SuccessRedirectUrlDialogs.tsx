@@ -25,6 +25,7 @@ import {
   CashfreeForCreateAndEditSuccessRedirectUrlFragment,
   FlutterwaveForCreateAndEditSuccessRedirectUrlFragment,
   GocardlessForCreateAndEditSuccessRedirectUrlFragment,
+  LagoApiError,
   MoneyhashForCreateAndEditSuccessRedirectUrlFragment,
   StripeForCreateAndEditSuccessRedirectUrlFragment,
   useUpdateAdyenPaymentProviderMutation,
@@ -160,9 +161,14 @@ const SANDBOX_REFUSAL_MESSAGES: Partial<Record<SuccessRedirectUrlProviderTypeKey
 }
 
 const useSuccessRedirectUrlMutations = () => {
-  const mutationOptions = { context: SANDBOX_CREDENTIALS_ERROR_CONTEXT }
+  const mutationOptions = {
+    context: {
+      ...SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+      silentErrorDetails: [LagoApiError.UrlIsInvalid],
+    },
+  }
   const [updateAdyenProvider] = useUpdateAdyenPaymentProviderMutation(mutationOptions)
-  const [updateCashfreeProvider] = useUpdateCashfreePaymentProviderMutation()
+  const [updateCashfreeProvider] = useUpdateCashfreePaymentProviderMutation(mutationOptions)
   const [updateFlutterwaveProvider] =
     useUpdateFlutterwavePaymentProviderSuccessRedirectUrlMutation(mutationOptions)
   const [updateGocardlessProvider] = useUpdateGocardlessPaymentProviderMutation(mutationOptions)
@@ -206,7 +212,7 @@ const useSuccessRedirectUrlMutations = () => {
 }
 
 const validationSchema = z.object({
-  successRedirectUrl: zodRequiredUrl,
+  successRedirectUrl: z.string().trim().pipe(zodRequiredUrl),
 })
 
 type FormValues = { successRedirectUrl: string }
@@ -232,7 +238,7 @@ export const useAddEditSuccessRedirectUrlDialog = () => {
       const res = await submit({
         type: currentData.type,
         id: currentData.provider?.id ?? '',
-        successRedirectUrl: value.successRedirectUrl,
+        successRedirectUrl: value.successRedirectUrl.trim(),
       })
 
       if (res.errors) {

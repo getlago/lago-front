@@ -109,7 +109,11 @@ describe('CreditNoteDetailsExternalSync', () => {
   })
 
   describe('GIVEN a credit note synced to an accounting provider', () => {
-    const mockAccountingSync = (customer: Record<string, unknown>, sandbox = false) => {
+    const mockAccountingSync = (
+      customer: Record<string, unknown>,
+      sandbox = false,
+      externalIntegrationResourceType = 'credit_note',
+    ) => {
       mockCreditNoteQuery.mockReturnValue({
         data: {
           creditNote: {
@@ -117,6 +121,7 @@ describe('CreditNoteDetailsExternalSync', () => {
             taxProviderId: null,
             taxProviderSyncable: false,
             externalIntegrationId: CREDIT_MEMO_ID,
+            externalIntegrationResourceType,
             customer: {
               anrokCustomer: null,
               avalaraCustomer: null,
@@ -176,6 +181,28 @@ describe('CreditNoteDetailsExternalSync', () => {
         expect(renderAndGetLink()).toHaveAttribute(
           'href',
           `https://app.sandbox.qbo.intuit.com/app/creditmemo?txnId=${CREDIT_MEMO_ID}`,
+        )
+      })
+    })
+
+    describe('WHEN the QuickBooks document is a refund receipt', () => {
+      it('THEN should link to the refund receipt in QuickBooks', () => {
+        mockAccountingSync({ integrationCustomers: [QUICKBOOKS_LINK] }, false, 'refund_receipt')
+
+        expect(renderAndGetLink()).toHaveAttribute(
+          'href',
+          `https://app.qbo.intuit.com/app/refundreceipt?txnId=${CREDIT_MEMO_ID}`,
+        )
+        expect(screen.getByText('text_1797278440522lbo2cq4b4g6')).toBeInTheDocument()
+        expect(screen.queryByText('text_1796316868189t3y4hdwme03')).not.toBeInTheDocument()
+      })
+
+      it('THEN should link to the sandbox refund receipt for a sandbox connection', () => {
+        mockAccountingSync({ integrationCustomers: [QUICKBOOKS_LINK] }, true, 'refund_receipt')
+
+        expect(renderAndGetLink()).toHaveAttribute(
+          'href',
+          `https://app.sandbox.qbo.intuit.com/app/refundreceipt?txnId=${CREDIT_MEMO_ID}`,
         )
       })
     })

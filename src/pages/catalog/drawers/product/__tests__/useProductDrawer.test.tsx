@@ -3,6 +3,10 @@ import { act, renderHook, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ReactNode } from 'react'
 
+import {
+  PAGE_TITLE_DESCRIPTION_TEST_ID,
+  PAGE_TITLE_TEST_ID,
+} from '~/components/layouts/CenteredPage'
 import { addToast } from '~/core/apolloClient'
 import {
   ProductForDrawerFragment,
@@ -113,6 +117,18 @@ describe('useProductDrawer', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     lastDrawerArgs = null
+  })
+
+  describe('GIVEN the drawer body is rendered', () => {
+    it('THEN should render the shared page title header', () => {
+      const { result } = renderDrawerHook()
+
+      act(() => result.current.openDrawer())
+      renderDrawerBody()
+
+      expect(screen.getByTestId(PAGE_TITLE_TEST_ID)).toBeInTheDocument()
+      expect(screen.getByTestId(PAGE_TITLE_DESCRIPTION_TEST_ID)).not.toBeEmptyDOMElement()
+    })
   })
 
   describe('GIVEN create mode (no product argument)', () => {

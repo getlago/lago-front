@@ -3,11 +3,13 @@ import { ReactNode } from 'react'
 
 import {
   SANDBOX_ADYEN_TEST_ENVIRONMENT_MESSAGE,
+  SANDBOX_CREDENTIALS_ERROR_CONTEXT,
   SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
   SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
   SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
 } from '~/components/settings/integrations/sandboxCredentialsError'
-import { addToast } from '~/core/apolloClient'
+import { addToast, isSilencedGQLError } from '~/core/apolloClient'
+import { LagoApiError } from '~/generated/graphql'
 import { AllTheProviders } from '~/test-utils'
 
 import {
@@ -24,6 +26,13 @@ const mockUpdateFlutterwaveProvider = jest.fn()
 const mockUpdateGocardlessProvider = jest.fn()
 const mockUpdateStripeProvider = jest.fn()
 const mockUpdateMoneyhashProvider = jest.fn()
+
+let mockUpdateAdyenProviderOptions: unknown
+let mockUpdateCashfreeProviderOptions: unknown
+let mockUpdateFlutterwaveProviderOptions: unknown
+let mockUpdateGocardlessProviderOptions: unknown
+let mockUpdateStripeProviderOptions: unknown
+let mockUpdateMoneyhashProviderOptions: unknown
 
 jest.mock('~/components/dialogs/FormDialog', () => ({
   ...jest.requireActual('~/components/dialogs/FormDialog'),
@@ -45,14 +54,30 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
 
 jest.mock('~/generated/graphql', () => ({
   ...jest.requireActual('~/generated/graphql'),
-  useUpdateAdyenPaymentProviderMutation: () => [mockUpdateAdyenProvider],
-  useUpdateCashfreePaymentProviderMutation: () => [mockUpdateCashfreeProvider],
-  useUpdateFlutterwavePaymentProviderSuccessRedirectUrlMutation: () => [
-    mockUpdateFlutterwaveProvider,
-  ],
-  useUpdateGocardlessPaymentProviderMutation: () => [mockUpdateGocardlessProvider],
-  useUpdateStripePaymentProviderMutation: () => [mockUpdateStripeProvider],
-  useUpdateMoneyhashPaymentProviderMutation: () => [mockUpdateMoneyhashProvider],
+  useUpdateAdyenPaymentProviderMutation: (options: unknown) => {
+    mockUpdateAdyenProviderOptions = options
+    return [mockUpdateAdyenProvider]
+  },
+  useUpdateCashfreePaymentProviderMutation: (options: unknown) => {
+    mockUpdateCashfreeProviderOptions = options
+    return [mockUpdateCashfreeProvider]
+  },
+  useUpdateFlutterwavePaymentProviderSuccessRedirectUrlMutation: (options: unknown) => {
+    mockUpdateFlutterwaveProviderOptions = options
+    return [mockUpdateFlutterwaveProvider]
+  },
+  useUpdateGocardlessPaymentProviderMutation: (options: unknown) => {
+    mockUpdateGocardlessProviderOptions = options
+    return [mockUpdateGocardlessProvider]
+  },
+  useUpdateStripePaymentProviderMutation: (options: unknown) => {
+    mockUpdateStripeProviderOptions = options
+    return [mockUpdateStripeProvider]
+  },
+  useUpdateMoneyhashPaymentProviderMutation: (options: unknown) => {
+    mockUpdateMoneyhashProviderOptions = options
+    return [mockUpdateMoneyhashProvider]
+  },
 }))
 
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -98,6 +123,45 @@ describe('useAddEditSuccessRedirectUrlDialog', () => {
         expect(callArgs.closeOnError).toBe(false)
         expect(callArgs.form.id).toBe('success-redirect-url-form')
         expect(typeof callArgs.form.submit).toBe('function')
+      })
+
+      it('THEN should silence only the handled invalid URL error for every provider mutation', () => {
+        renderHook(() => useAddEditSuccessRedirectUrlDialog(), { wrapper })
+
+        const expectedOptions = {
+          context: {
+            ...SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+            silentErrorDetails: [LagoApiError.UrlIsInvalid],
+          },
+        }
+
+        expect([
+          mockUpdateAdyenProviderOptions,
+          mockUpdateCashfreeProviderOptions,
+          mockUpdateFlutterwaveProviderOptions,
+          mockUpdateGocardlessProviderOptions,
+          mockUpdateStripeProviderOptions,
+          mockUpdateMoneyhashProviderOptions,
+        ]).toEqual(Array(6).fill(expectedOptions))
+      })
+
+      it('THEN should keep an unhandled validation error visible', () => {
+        renderHook(() => useAddEditSuccessRedirectUrlDialog(), { wrapper })
+
+        const { context } = mockUpdateStripeProviderOptions as {
+          context: typeof SANDBOX_CREDENTIALS_ERROR_CONTEXT & { silentErrorDetails: string[] }
+        }
+        const isSilenced = (detail: LagoApiError): boolean =>
+          isSilencedGQLError({
+            extensions: {
+              code: LagoApiError.UnprocessableEntity,
+              details: { successRedirectUrl: [detail] },
+            },
+            ...context,
+          })
+
+        expect(isSilenced(LagoApiError.UrlIsInvalid)).toBe(true)
+        expect(isSilenced(LagoApiError.ValueIsTooLong)).toBe(false)
       })
     })
 
@@ -169,6 +233,35 @@ describe('useAddEditSuccessRedirectUrlDialog', () => {
         })
 
         expect(mockUpdateStripeProvider).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN submitting a successRedirectUrl padded with whitespace', () => {
+      it('THEN should send the trimmed URL', async () => {
+        mockUpdateStripeProvider.mockResolvedValue({ data: {}, errors: undefined })
+        mockFormDialogOpen.mockImplementation(async (config) => {
+          await config.form.submit()
+          return { reason: 'success' }
+        })
+
+        const { result } = renderHook(() => useAddEditSuccessRedirectUrlDialog(), { wrapper })
+
+        await act(async () => {
+          result.current.openAddEditSuccessRedirectUrlDialog({
+            mode: 'Edit',
+            type: 'Stripe',
+            provider: {
+              id: 'provider-1',
+              successRedirectUrl: '  https://example.com/redirect  ',
+            },
+          })
+        })
+
+        expect(mockUpdateStripeProvider).toHaveBeenCalledWith({
+          variables: {
+            input: { id: 'provider-1', successRedirectUrl: 'https://example.com/redirect' },
+          },
+        })
       })
     })
 

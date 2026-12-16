@@ -103,6 +103,18 @@ export const useXeroIntegrationTitleAndDescriptionMapping = () => {
             integrationType: translate('text_6672ebb8b1b50be550eccaf8'),
           }),
         }
+      case MappableTypeEnum.Tax:
+        return {
+          title: translate('text_1797417654278n1v0r21844z', {
+            integrationType: translate('text_6672ebb8b1b50be550eccaf8'),
+            taxName: isDefaultMappingInMappableContext(dataToTest)
+              ? dataToTest.itemMappings.default.lagoMappableName
+              : '',
+          }),
+          description: translate('text_1797417654278wf7iugk31kh', {
+            integrationType: translate('text_6672ebb8b1b50be550eccaf8'),
+          }),
+        }
       default:
         return { title: '', description: '' }
     }

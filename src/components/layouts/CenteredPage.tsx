@@ -8,6 +8,8 @@ import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { tw } from '~/styles/utils'
 
 // Test ID constants
+export const PAGE_TITLE_TEST_ID = 'page-title'
+export const PAGE_TITLE_DESCRIPTION_TEST_ID = 'page-title-description'
 export const PAGE_SECTION_TITLE_TEST_ID = 'page-section-title'
 export const PAGE_SECTION_TITLE_DESCRIPTION_TEST_ID = 'page-section-title-description'
 export const SUBSECTION_TITLE_TEST_ID = 'subsection-title'
@@ -108,11 +110,13 @@ const CenteredStickyFooter = ({ children }: PropsWithChildren) => {
 
 const PageTitle = ({ title, description }: { title: string; description?: string }) => {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1" data-test={PAGE_TITLE_TEST_ID}>
       <Typography variant="headline" color="textSecondary">
         {title}
       </Typography>
-      <Typography variant="body">{description}</Typography>
+      <Typography variant="body" data-test={PAGE_TITLE_DESCRIPTION_TEST_ID}>
+        {description}
+      </Typography>
     </div>
   )
 }

@@ -140,6 +140,12 @@ export enum ActivityTypeEnum {
   ContractUpdated = 'contract_updated',
   /** contract_wallet.created */
   ContractWalletCreated = 'contract_wallet_created',
+  /** contract_wallet_credit_allocation.created */
+  ContractWalletCreditAllocationCreated = 'contract_wallet_credit_allocation_created',
+  /** contract_wallet_credit_allocation.deleted */
+  ContractWalletCreditAllocationDeleted = 'contract_wallet_credit_allocation_deleted',
+  /** contract_wallet_credit_allocation.updated */
+  ContractWalletCreditAllocationUpdated = 'contract_wallet_credit_allocation_updated',
   /** contract_wallet.deleted */
   ContractWalletDeleted = 'contract_wallet_deleted',
   /** contract_wallet.updated */
@@ -246,6 +252,12 @@ export enum ActivityTypeEnum {
   PlanUpdated = 'plan_updated',
   /** plan_wallet.created */
   PlanWalletCreated = 'plan_wallet_created',
+  /** plan_wallet_credit_allocation.created */
+  PlanWalletCreditAllocationCreated = 'plan_wallet_credit_allocation_created',
+  /** plan_wallet_credit_allocation.deleted */
+  PlanWalletCreditAllocationDeleted = 'plan_wallet_credit_allocation_deleted',
+  /** plan_wallet_credit_allocation.updated */
+  PlanWalletCreditAllocationUpdated = 'plan_wallet_credit_allocation_updated',
   /** plan_wallet.deleted */
   PlanWalletDeleted = 'plan_wallet_deleted',
   /** plan_wallet.updated */
@@ -2954,6 +2966,7 @@ export type CreatePaymentProviderCustomerInput = {
 
 /** Apply rate card to plan input arguments */
 export type CreatePlanAppliedRateCardInput = {
+  billingScope?: InputMaybe<ContractAppliedRateCardBillingScopeEnum>;
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   planId: Scalars['ID']['input'];
@@ -3278,6 +3291,8 @@ export type CreditNote = {
   description?: Maybe<Scalars['String']['output']>;
   errorDetails?: Maybe<Array<ErrorDetail>>;
   externalIntegrationId?: Maybe<Scalars['String']['output']>;
+  /** Accounting document that external_integration_id points to: a credit memo, or a QuickBooks refund receipt */
+  externalIntegrationResourceType?: Maybe<CreditNoteExternalIntegrationResourceTypeEnum>;
   fileUrl?: Maybe<Scalars['String']['output']>;
   fileUrlExpiresAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
   id: Scalars['ID']['output'];
@@ -3356,6 +3371,11 @@ export type CreditNoteEstimate = {
 export enum CreditNoteExportTypeEnum {
   CreditNoteItems = 'credit_note_items',
   CreditNotes = 'credit_notes'
+}
+
+export enum CreditNoteExternalIntegrationResourceTypeEnum {
+  CreditNote = 'credit_note',
+  RefundReceipt = 'refund_receipt'
 }
 
 export type CreditNoteItem = {
@@ -6591,7 +6611,8 @@ export type LoseInvoiceDisputeInput = {
 export enum MappableTypeEnum {
   AddOn = 'AddOn',
   BillableMetric = 'BillableMetric',
-  Product = 'Product'
+  Product = 'Product',
+  Tax = 'Tax'
 }
 
 export type Mapping = {
@@ -9424,6 +9445,7 @@ export type Plan = {
 /** Rate card applied to a plan */
 export type PlanAppliedRateCard = {
   __typename?: 'PlanAppliedRateCard';
+  billingScope: ContractAppliedRateCardBillingScopeEnum;
   catalogPlan: CatalogPlan;
   createdAt: Scalars['ISO8601DateTime']['output'];
   id: Scalars['ID']['output'];
@@ -11212,6 +11234,7 @@ export type QueryRateCardsArgs = {
 export type QueryRealtimeUsageBillableMetricArgs = {
   billableMetricCode: Scalars['String']['input'];
   dimensionKeys?: InputMaybe<Array<Scalars['String']['input']>>;
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -11220,6 +11243,7 @@ export type QueryRealtimeUsageBillableMetricArgs = {
 
 
 export type QueryRealtimeUsageBillableMetricsArgs = {
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -11231,6 +11255,7 @@ export type QueryRealtimeUsageBillableMetricsArgs = {
 
 export type QueryRealtimeUsageDimensionNamesArgs = {
   billableMetricCode: Scalars['String']['input'];
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -11242,6 +11267,7 @@ export type QueryRealtimeUsageDimensionNamesArgs = {
 export type QueryRealtimeUsageDimensionsArgs = {
   billableMetricCode: Scalars['String']['input'];
   dimensionKeys?: InputMaybe<Array<Scalars['String']['input']>>;
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -11252,6 +11278,7 @@ export type QueryRealtimeUsageDimensionsArgs = {
 
 
 export type QueryRealtimeUsageEventsArgs = {
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -12157,6 +12184,8 @@ export enum ResourceTypeEnum {
   ContractRateCard = 'contract_rate_card',
   /** CatalogWallet */
   ContractWallet = 'contract_wallet',
+  /** CatalogWalletCreditAllocation */
+  ContractWalletCreditAllocation = 'contract_wallet_credit_allocation',
   /** Coupon */
   Coupon = 'coupon',
   /** CreditNote */
@@ -12181,6 +12210,8 @@ export enum ResourceTypeEnum {
   PlanRateCard = 'plan_rate_card',
   /** PlanWallet */
   PlanWallet = 'plan_wallet',
+  /** PlanWalletCreditAllocation */
+  PlanWalletCreditAllocation = 'plan_wallet_credit_allocation',
   /** Product */
   Product = 'product',
   /** ProductCategory */
@@ -12750,12 +12781,18 @@ export type Tax = {
   customersCount: Scalars['Int']['output'];
   description?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
+  integrationMappings?: Maybe<Array<Mapping>>;
   name: Scalars['String']['output'];
   organization?: Maybe<Organization>;
   /** Number of plans using this tax */
   plansCount: Scalars['Int']['output'];
   rate: Scalars['Float']['output'];
   updatedAt: Scalars['ISO8601DateTime']['output'];
+};
+
+
+export type TaxIntegrationMappingsArgs = {
+  integrationId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type TaxBreakdownObject = {
@@ -13765,6 +13802,7 @@ export type UpdatePaymentProviderCustomerInput = {
 
 /** Update plan applied rate card input arguments */
 export type UpdatePlanAppliedRateCardInput = {
+  billingScope?: InputMaybe<ContractAppliedRateCardBillingScopeEnum>;
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
@@ -14651,6 +14689,15 @@ export type GetProductFiltersForFilterItemAppliedRateCardProductFilterQueryVaria
 
 export type GetProductFiltersForFilterItemAppliedRateCardProductFilterQuery = { __typename?: 'Query', productFilters: { __typename?: 'ProductFilterCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number }, collection: Array<{ __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null }> } };
 
+export type GetContractsForFilterItemContractQueryVariables = Exact<{
+  page?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type GetContractsForFilterItemContractQuery = { __typename?: 'Query', contracts: { __typename?: 'ContractCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number }, collection: Array<{ __typename?: 'Contract', id: string, externalId: string, customer: { __typename?: 'Customer', id: string, displayName: string } }> } };
+
 export type GetCatalogPlansForFiltersItemContractPlanQueryVariables = Exact<{
   page?: InputMaybe<Scalars['Int']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -14948,23 +14995,23 @@ export type AppliedRateCardActivityLogsQueryVariables = Exact<{
 
 export type AppliedRateCardActivityLogsQuery = { __typename?: 'Query', activityLogs?: { __typename?: 'ActivityLogCollection', collection: Array<{ __typename?: 'ActivityLog', activityId: string, activityType: ActivityTypeEnum, activityObject?: any | null, loggedAt: any, externalCustomerId?: string | null, externalSubscriptionId?: string | null }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } | null };
 
-export type ContractAppliedRateCardForDetailsFragment = { __typename?: 'ContractAppliedRateCard', id: string, units?: number | null, effectiveDate: any, ratePhasesCount: number, contract: { __typename?: 'Contract', id: string, name?: string | null, externalId: string, status: ContractStatusEnum, plan?: { __typename?: 'CatalogPlan', id: string, name: string } | null }, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, billableMetric?: { __typename?: 'BillableMetric', id: string, aggregationType: AggregationTypeEnum, recurring: boolean } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, currency: CurrencyEnum, billingTiming: RateCardBillingTimingEnum, appliedPricingUnitCode?: string | null, proration: boolean, ratesCount: number, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null, nextPendingRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, code: string, name?: string | null, position: number, billingIntervalCycleCount?: number | null, rateOverride?: { __typename?: 'RateOverride', rateModel: RateCardRateModelEnum, billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null, minAmountCents: any, pricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }> };
+export type ContractAppliedRateCardForDetailsFragment = { __typename?: 'ContractAppliedRateCard', id: string, units?: number | null, billingScope: ContractAppliedRateCardBillingScopeEnum, effectiveDate: any, ratePhasesCount: number, contract: { __typename?: 'Contract', id: string, name?: string | null, externalId: string, status: ContractStatusEnum, plan?: { __typename?: 'CatalogPlan', id: string, name: string } | null }, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, billableMetric?: { __typename?: 'BillableMetric', id: string, aggregationType: AggregationTypeEnum, recurring: boolean } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, currency: CurrencyEnum, billingTiming: RateCardBillingTimingEnum, appliedPricingUnitCode?: string | null, proration: boolean, ratesCount: number, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null, nextPendingRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, code: string, name?: string | null, position: number, billingIntervalCycleCount?: number | null, rateOverride?: { __typename?: 'RateOverride', rateModel: RateCardRateModelEnum, billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null, minAmountCents: any, pricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }> };
 
 export type GetContractAppliedRateCardForDetailsQueryVariables = Exact<{
   appliedRateCardId: Scalars['ID']['input'];
 }>;
 
 
-export type GetContractAppliedRateCardForDetailsQuery = { __typename?: 'Query', contractAppliedRateCard?: { __typename?: 'ContractAppliedRateCard', id: string, units?: number | null, effectiveDate: any, ratePhasesCount: number, contract: { __typename?: 'Contract', id: string, name?: string | null, externalId: string, status: ContractStatusEnum, plan?: { __typename?: 'CatalogPlan', id: string, name: string } | null }, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, billableMetric?: { __typename?: 'BillableMetric', id: string, aggregationType: AggregationTypeEnum, recurring: boolean } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, currency: CurrencyEnum, billingTiming: RateCardBillingTimingEnum, appliedPricingUnitCode?: string | null, proration: boolean, ratesCount: number, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null, nextPendingRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, code: string, name?: string | null, position: number, billingIntervalCycleCount?: number | null, rateOverride?: { __typename?: 'RateOverride', rateModel: RateCardRateModelEnum, billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null, minAmountCents: any, pricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }> } | null };
+export type GetContractAppliedRateCardForDetailsQuery = { __typename?: 'Query', contractAppliedRateCard?: { __typename?: 'ContractAppliedRateCard', id: string, units?: number | null, billingScope: ContractAppliedRateCardBillingScopeEnum, effectiveDate: any, ratePhasesCount: number, contract: { __typename?: 'Contract', id: string, name?: string | null, externalId: string, status: ContractStatusEnum, plan?: { __typename?: 'CatalogPlan', id: string, name: string } | null }, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, billableMetric?: { __typename?: 'BillableMetric', id: string, aggregationType: AggregationTypeEnum, recurring: boolean } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, currency: CurrencyEnum, billingTiming: RateCardBillingTimingEnum, appliedPricingUnitCode?: string | null, proration: boolean, ratesCount: number, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null, nextPendingRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, code: string, name?: string | null, position: number, billingIntervalCycleCount?: number | null, rateOverride?: { __typename?: 'RateOverride', rateModel: RateCardRateModelEnum, billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null, minAmountCents: any, pricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }> } | null };
 
-export type PlanAppliedRateCardForDetailsFragment = { __typename?: 'PlanAppliedRateCard', id: string, units?: number | null, ratePhasesCount: number, catalogPlan: { __typename?: 'CatalogPlan', id: string, name: string, attachedToContracts: boolean }, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, billableMetric?: { __typename?: 'BillableMetric', id: string, aggregationType: AggregationTypeEnum, recurring: boolean } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, currency: CurrencyEnum, billingTiming: RateCardBillingTimingEnum, appliedPricingUnitCode?: string | null, proration: boolean, ratesCount: number, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null, nextPendingRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, code: string, name?: string | null, position: number, billingIntervalCycleCount?: number | null, rateOverride?: { __typename?: 'RateOverride', rateModel: RateCardRateModelEnum, billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null, minAmountCents: any, pricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }> };
+export type PlanAppliedRateCardForDetailsFragment = { __typename?: 'PlanAppliedRateCard', id: string, units?: number | null, billingScope: ContractAppliedRateCardBillingScopeEnum, ratePhasesCount: number, catalogPlan: { __typename?: 'CatalogPlan', id: string, name: string, attachedToContracts: boolean }, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, billableMetric?: { __typename?: 'BillableMetric', id: string, aggregationType: AggregationTypeEnum, recurring: boolean } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, currency: CurrencyEnum, billingTiming: RateCardBillingTimingEnum, appliedPricingUnitCode?: string | null, proration: boolean, ratesCount: number, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null, nextPendingRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, code: string, name?: string | null, position: number, billingIntervalCycleCount?: number | null, rateOverride?: { __typename?: 'RateOverride', rateModel: RateCardRateModelEnum, billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null, minAmountCents: any, pricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }> };
 
 export type GetPlanAppliedRateCardForDetailsQueryVariables = Exact<{
   appliedRateCardId: Scalars['ID']['input'];
 }>;
 
 
-export type GetPlanAppliedRateCardForDetailsQuery = { __typename?: 'Query', planAppliedRateCard?: { __typename?: 'PlanAppliedRateCard', id: string, units?: number | null, ratePhasesCount: number, catalogPlan: { __typename?: 'CatalogPlan', id: string, name: string, attachedToContracts: boolean }, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, billableMetric?: { __typename?: 'BillableMetric', id: string, aggregationType: AggregationTypeEnum, recurring: boolean } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, currency: CurrencyEnum, billingTiming: RateCardBillingTimingEnum, appliedPricingUnitCode?: string | null, proration: boolean, ratesCount: number, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null, nextPendingRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, code: string, name?: string | null, position: number, billingIntervalCycleCount?: number | null, rateOverride?: { __typename?: 'RateOverride', rateModel: RateCardRateModelEnum, billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null, minAmountCents: any, pricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }> } | null };
+export type GetPlanAppliedRateCardForDetailsQuery = { __typename?: 'Query', planAppliedRateCard?: { __typename?: 'PlanAppliedRateCard', id: string, units?: number | null, billingScope: ContractAppliedRateCardBillingScopeEnum, ratePhasesCount: number, catalogPlan: { __typename?: 'CatalogPlan', id: string, name: string, attachedToContracts: boolean }, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, billableMetric?: { __typename?: 'BillableMetric', id: string, aggregationType: AggregationTypeEnum, recurring: boolean } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, currency: CurrencyEnum, billingTiming: RateCardBillingTimingEnum, appliedPricingUnitCode?: string | null, proration: boolean, ratesCount: number, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null, nextPendingRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, code: string, name?: string | null, position: number, billingIntervalCycleCount?: number | null, rateOverride?: { __typename?: 'RateOverride', rateModel: RateCardRateModelEnum, billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null, minAmountCents: any, pricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }> } | null };
 
 export type CachedPlanAppliedRateCardDetailsQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -15298,7 +15345,7 @@ export type GetCreditNoteForDetailsExternalSyncQueryVariables = Exact<{
 }>;
 
 
-export type GetCreditNoteForDetailsExternalSyncQuery = { __typename?: 'Query', creditNote?: { __typename?: 'CreditNote', id: string, taxProviderId?: string | null, taxProviderSyncable: boolean, externalIntegrationId?: string | null, customer: { __typename?: 'Customer', anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
+export type GetCreditNoteForDetailsExternalSyncQuery = { __typename?: 'Query', creditNote?: { __typename?: 'CreditNote', id: string, taxProviderId?: string | null, taxProviderSyncable: boolean, externalIntegrationId?: string | null, externalIntegrationResourceType?: CreditNoteExternalIntegrationResourceTypeEnum | null, customer: { __typename?: 'Customer', anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
         | { __typename?: 'AnrokCustomer' }
         | { __typename?: 'AvalaraCustomer' }
         | { __typename?: 'HubspotCustomer' }
@@ -17527,11 +17574,23 @@ export type GetBillableMetricsForXeroItemsListQueryVariables = Exact<{
 
 export type GetBillableMetricsForXeroItemsListQuery = { __typename?: 'Query', billableMetrics: { __typename?: 'BillableMetricCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'BillableMetric', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null, mappableId: string }> | null }> } };
 
+export type GetTaxesForXeroItemsListQueryVariables = Exact<{
+  page?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
+  integrationId: Scalars['ID']['input'];
+}>;
+
+
+export type GetTaxesForXeroItemsListQuery = { __typename?: 'Query', taxes: { __typename?: 'TaxCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'Tax', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null, mappableId: string }> | null }> } };
+
 export type XeroIntegrationItemsListAddonsFragment = { __typename?: 'AddOn', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null, mappableId: string }> | null };
 
 export type XeroIntegrationItemsListBillableMetricsFragment = { __typename?: 'BillableMetric', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null, mappableId: string }> | null };
 
 export type XeroIntegrationItemsListDefaultFragment = { __typename?: 'CollectionMapping', id: string, mappingType: MappingTypeEnum, externalId?: string | null, externalAccountCode?: string | null, externalName?: string | null, billingEntityId?: string | null };
+
+export type XeroIntegrationItemsListTaxesFragment = { __typename?: 'Tax', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null, mappableId: string }> | null };
 
 export type XeroIntegrationSettingsFragment = { __typename?: 'XeroIntegration', id: string, code: string, connectionId: string, hasMappingsConfigured?: boolean | null, name: string, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null };
 
@@ -20185,7 +20244,7 @@ export type GetCreditNoteForDetailsQueryVariables = Exact<{
 }>;
 
 
-export type GetCreditNoteForDetailsQuery = { __typename?: 'Query', creditNote?: { __typename?: 'CreditNote', id: string, number: string, canBeVoided: boolean, totalAmountCents: any, creditAmountCents: any, refundAmountCents: any, offsetAmountCents: any, currency: CurrencyEnum, integrationSyncable: boolean, taxProviderSyncable: boolean, externalIntegrationId?: string | null, taxProviderId?: string | null, xmlUrl?: string | null, refundStatus?: CreditNoteRefundStatusEnum | null, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, name: string, email?: string | null, einvoicing: boolean, emailSettings?: Array<BillingEntityEmailSettingsEnum> | null, logoUrl?: string | null }, customer: { __typename?: 'Customer', id: string, email?: string | null, anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
+export type GetCreditNoteForDetailsQuery = { __typename?: 'Query', creditNote?: { __typename?: 'CreditNote', id: string, number: string, canBeVoided: boolean, totalAmountCents: any, creditAmountCents: any, refundAmountCents: any, offsetAmountCents: any, currency: CurrencyEnum, integrationSyncable: boolean, taxProviderSyncable: boolean, externalIntegrationId?: string | null, externalIntegrationResourceType?: CreditNoteExternalIntegrationResourceTypeEnum | null, taxProviderId?: string | null, xmlUrl?: string | null, refundStatus?: CreditNoteRefundStatusEnum | null, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, name: string, email?: string | null, einvoicing: boolean, emailSettings?: Array<BillingEntityEmailSettingsEnum> | null, logoUrl?: string | null }, customer: { __typename?: 'Customer', id: string, email?: string | null, anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
         | { __typename?: 'AnrokCustomer' }
         | { __typename?: 'AvalaraCustomer' }
         | { __typename?: 'HubspotCustomer' }
@@ -20568,6 +20627,7 @@ export type UpdateQuoteMutation = { __typename?: 'Mutation', updateQuote?: { __t
 export type GetRealtimeUsageBillableMetricQueryVariables = Exact<{
   billableMetricCode: Scalars['String']['input'];
   dimensionKeys?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -20582,6 +20642,7 @@ export type GetRealtimeUsageDimensionsQueryVariables = Exact<{
   dimensionKeys?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
   page?: InputMaybe<Scalars['Int']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -20596,6 +20657,7 @@ export type RealtimeUsageBarChartReportFragment = { __typename?: 'RealtimeUsageB
 export type GetRealtimeUsageBillableMetricsQueryVariables = Exact<{
   page?: InputMaybe<Scalars['Int']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -20606,6 +20668,7 @@ export type GetRealtimeUsageBillableMetricsQueryVariables = Exact<{
 export type GetRealtimeUsageBillableMetricsQuery = { __typename?: 'Query', realtimeUsageBillableMetrics: { __typename?: 'RealtimeUsageBillableMetricCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'RealtimeUsageBillableMetric', billableMetricId: string, billableMetricCode: string, billableMetricName: string, units: number, aggregationType: AggregationTypeEnum, timeGranularity: RealtimeUsageTimeGranularityEnum, timezone: TimezoneEnum, dimensions: Array<{ __typename?: 'RealtimeUsageDimension', key: string, name?: string | null, other: boolean }>, points: Array<{ __typename?: 'RealtimeUsagePoint', time: any, breakdown: Array<{ __typename?: 'RealtimeUsagePointBreakdown', dimensionKey: string, units: number }> }> }> } };
 
 export type GetRealtimeUsageEventsQueryVariables = Exact<{
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -22561,6 +22624,7 @@ export const ContractAppliedRateCardForDetailsFragmentDoc = gql`
     fragment ContractAppliedRateCardForDetails on ContractAppliedRateCard {
   id
   units
+  billingScope
   effectiveDate
   contract {
     id
@@ -22632,6 +22696,7 @@ export const PlanAppliedRateCardForDetailsFragmentDoc = gql`
     fragment PlanAppliedRateCardForDetails on PlanAppliedRateCard {
   id
   units
+  billingScope
   catalogPlan {
     id
     name
@@ -25502,6 +25567,22 @@ export const XeroIntegrationItemsListDefaultFragmentDoc = gql`
   externalAccountCode
   externalName
   billingEntityId
+}
+    `;
+export const XeroIntegrationItemsListTaxesFragmentDoc = gql`
+    fragment XeroIntegrationItemsListTaxes on Tax {
+  id
+  name
+  code
+  integrationMappings(integrationId: $integrationId) {
+    id
+    externalId
+    externalAccountCode
+    externalName
+    mappableType
+    billingEntityId
+    mappableId
+  }
 }
     `;
 export const XeroIntegrationSettingsFragmentDoc = gql`
@@ -30016,6 +30097,62 @@ export type GetProductFiltersForFilterItemAppliedRateCardProductFilterQueryHookR
 export type GetProductFiltersForFilterItemAppliedRateCardProductFilterLazyQueryHookResult = ReturnType<typeof useGetProductFiltersForFilterItemAppliedRateCardProductFilterLazyQuery>;
 export type GetProductFiltersForFilterItemAppliedRateCardProductFilterSuspenseQueryHookResult = ReturnType<typeof useGetProductFiltersForFilterItemAppliedRateCardProductFilterSuspenseQuery>;
 export type GetProductFiltersForFilterItemAppliedRateCardProductFilterQueryResult = Apollo.QueryResult<GetProductFiltersForFilterItemAppliedRateCardProductFilterQuery, GetProductFiltersForFilterItemAppliedRateCardProductFilterQueryVariables>;
+export const GetContractsForFilterItemContractDocument = gql`
+    query getContractsForFilterItemContract($page: Int, $limit: Int, $searchTerm: String) {
+  contracts(page: $page, limit: $limit, searchTerm: $searchTerm) {
+    metadata {
+      currentPage
+      totalPages
+    }
+    collection {
+      id
+      externalId
+      customer {
+        id
+        displayName
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetContractsForFilterItemContractQuery__
+ *
+ * To run a query within a React component, call `useGetContractsForFilterItemContractQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetContractsForFilterItemContractQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetContractsForFilterItemContractQuery({
+ *   variables: {
+ *      page: // value for 'page'
+ *      limit: // value for 'limit'
+ *      searchTerm: // value for 'searchTerm'
+ *   },
+ * });
+ */
+export function useGetContractsForFilterItemContractQuery(baseOptions?: Apollo.QueryHookOptions<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>(GetContractsForFilterItemContractDocument, options);
+      }
+export function useGetContractsForFilterItemContractLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>(GetContractsForFilterItemContractDocument, options);
+        }
+// @ts-ignore
+export function useGetContractsForFilterItemContractSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>;
+export function useGetContractsForFilterItemContractSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractsForFilterItemContractQuery | undefined, GetContractsForFilterItemContractQueryVariables>;
+export function useGetContractsForFilterItemContractSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>(GetContractsForFilterItemContractDocument, options);
+        }
+export type GetContractsForFilterItemContractQueryHookResult = ReturnType<typeof useGetContractsForFilterItemContractQuery>;
+export type GetContractsForFilterItemContractLazyQueryHookResult = ReturnType<typeof useGetContractsForFilterItemContractLazyQuery>;
+export type GetContractsForFilterItemContractSuspenseQueryHookResult = ReturnType<typeof useGetContractsForFilterItemContractSuspenseQuery>;
+export type GetContractsForFilterItemContractQueryResult = Apollo.QueryResult<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>;
 export const GetCatalogPlansForFiltersItemContractPlanDocument = gql`
     query getCatalogPlansForFiltersItemContractPlan($page: Int, $limit: Int, $searchTerm: String) {
   catalogPlans(page: $page, limit: $limit, searchTerm: $searchTerm) {
@@ -33257,6 +33394,7 @@ export const GetCreditNoteForDetailsExternalSyncDocument = gql`
     taxProviderId
     taxProviderSyncable
     externalIntegrationId
+    externalIntegrationResourceType
     customer {
       ...CustomerForCreditNoteDetailsExternalSync
     }
@@ -42380,6 +42518,60 @@ export type GetBillableMetricsForXeroItemsListQueryHookResult = ReturnType<typeo
 export type GetBillableMetricsForXeroItemsListLazyQueryHookResult = ReturnType<typeof useGetBillableMetricsForXeroItemsListLazyQuery>;
 export type GetBillableMetricsForXeroItemsListSuspenseQueryHookResult = ReturnType<typeof useGetBillableMetricsForXeroItemsListSuspenseQuery>;
 export type GetBillableMetricsForXeroItemsListQueryResult = Apollo.QueryResult<GetBillableMetricsForXeroItemsListQuery, GetBillableMetricsForXeroItemsListQueryVariables>;
+export const GetTaxesForXeroItemsListDocument = gql`
+    query getTaxesForXeroItemsList($page: Int, $limit: Int, $searchTerm: String, $integrationId: ID!) {
+  taxes(page: $page, limit: $limit, searchTerm: $searchTerm) {
+    metadata {
+      currentPage
+      totalPages
+      totalCount
+    }
+    collection {
+      id
+      ...XeroIntegrationItemsListTaxes
+    }
+  }
+}
+    ${XeroIntegrationItemsListTaxesFragmentDoc}`;
+
+/**
+ * __useGetTaxesForXeroItemsListQuery__
+ *
+ * To run a query within a React component, call `useGetTaxesForXeroItemsListQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetTaxesForXeroItemsListQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetTaxesForXeroItemsListQuery({
+ *   variables: {
+ *      page: // value for 'page'
+ *      limit: // value for 'limit'
+ *      searchTerm: // value for 'searchTerm'
+ *      integrationId: // value for 'integrationId'
+ *   },
+ * });
+ */
+export function useGetTaxesForXeroItemsListQuery(baseOptions: Apollo.QueryHookOptions<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables> & ({ variables: GetTaxesForXeroItemsListQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>(GetTaxesForXeroItemsListDocument, options);
+      }
+export function useGetTaxesForXeroItemsListLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>(GetTaxesForXeroItemsListDocument, options);
+        }
+// @ts-ignore
+export function useGetTaxesForXeroItemsListSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>): Apollo.UseSuspenseQueryResult<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>;
+export function useGetTaxesForXeroItemsListSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>): Apollo.UseSuspenseQueryResult<GetTaxesForXeroItemsListQuery | undefined, GetTaxesForXeroItemsListQueryVariables>;
+export function useGetTaxesForXeroItemsListSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>(GetTaxesForXeroItemsListDocument, options);
+        }
+export type GetTaxesForXeroItemsListQueryHookResult = ReturnType<typeof useGetTaxesForXeroItemsListQuery>;
+export type GetTaxesForXeroItemsListLazyQueryHookResult = ReturnType<typeof useGetTaxesForXeroItemsListLazyQuery>;
+export type GetTaxesForXeroItemsListSuspenseQueryHookResult = ReturnType<typeof useGetTaxesForXeroItemsListSuspenseQuery>;
+export type GetTaxesForXeroItemsListQueryResult = Apollo.QueryResult<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>;
 export const GetXeroIntegrationsSettingsDocument = gql`
     query getXeroIntegrationsSettings($id: ID!, $limit: Int, $integrationsType: [IntegrationTypeEnum!]) {
   integration(id: $id) {
@@ -54836,6 +55028,7 @@ export const GetCreditNoteForDetailsDocument = gql`
     integrationSyncable
     taxProviderSyncable
     externalIntegrationId
+    externalIntegrationResourceType
     taxProviderId
     xmlUrl
     refundStatus
@@ -56878,10 +57071,11 @@ export type UpdateQuoteMutationHookResult = ReturnType<typeof useUpdateQuoteMuta
 export type UpdateQuoteMutationResult = Apollo.MutationResult<UpdateQuoteMutation>;
 export type UpdateQuoteMutationOptions = Apollo.BaseMutationOptions<UpdateQuoteMutation, UpdateQuoteMutationVariables>;
 export const GetRealtimeUsageBillableMetricDocument = gql`
-    query getRealtimeUsageBillableMetric($billableMetricCode: String!, $dimensionKeys: [String!], $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
+    query getRealtimeUsageBillableMetric($billableMetricCode: String!, $dimensionKeys: [String!], $externalContractId: String, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
   realtimeUsageBillableMetric(
     billableMetricCode: $billableMetricCode
     dimensionKeys: $dimensionKeys
+    externalContractId: $externalContractId
     externalCustomerId: $externalCustomerId
     externalSubscriptionId: $externalSubscriptionId
     fromDatetime: $fromDatetime
@@ -56909,6 +57103,7 @@ export const GetRealtimeUsageBillableMetricDocument = gql`
  *   variables: {
  *      billableMetricCode: // value for 'billableMetricCode'
  *      dimensionKeys: // value for 'dimensionKeys'
+ *      externalContractId: // value for 'externalContractId'
  *      externalCustomerId: // value for 'externalCustomerId'
  *      externalSubscriptionId: // value for 'externalSubscriptionId'
  *      fromDatetime: // value for 'fromDatetime'
@@ -56936,12 +57131,13 @@ export type GetRealtimeUsageBillableMetricLazyQueryHookResult = ReturnType<typeo
 export type GetRealtimeUsageBillableMetricSuspenseQueryHookResult = ReturnType<typeof useGetRealtimeUsageBillableMetricSuspenseQuery>;
 export type GetRealtimeUsageBillableMetricQueryResult = Apollo.QueryResult<GetRealtimeUsageBillableMetricQuery, GetRealtimeUsageBillableMetricQueryVariables>;
 export const GetRealtimeUsageDimensionsDocument = gql`
-    query getRealtimeUsageDimensions($billableMetricCode: String!, $dimensionKeys: [String!], $page: Int, $limit: Int, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
+    query getRealtimeUsageDimensions($billableMetricCode: String!, $dimensionKeys: [String!], $page: Int, $limit: Int, $externalContractId: String, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
   realtimeUsageDimensions(
     billableMetricCode: $billableMetricCode
     dimensionKeys: $dimensionKeys
     page: $page
     limit: $limit
+    externalContractId: $externalContractId
     externalCustomerId: $externalCustomerId
     externalSubscriptionId: $externalSubscriptionId
     fromDatetime: $fromDatetime
@@ -56980,6 +57176,7 @@ export const GetRealtimeUsageDimensionsDocument = gql`
  *      dimensionKeys: // value for 'dimensionKeys'
  *      page: // value for 'page'
  *      limit: // value for 'limit'
+ *      externalContractId: // value for 'externalContractId'
  *      externalCustomerId: // value for 'externalCustomerId'
  *      externalSubscriptionId: // value for 'externalSubscriptionId'
  *      fromDatetime: // value for 'fromDatetime'
@@ -57007,10 +57204,11 @@ export type GetRealtimeUsageDimensionsLazyQueryHookResult = ReturnType<typeof us
 export type GetRealtimeUsageDimensionsSuspenseQueryHookResult = ReturnType<typeof useGetRealtimeUsageDimensionsSuspenseQuery>;
 export type GetRealtimeUsageDimensionsQueryResult = Apollo.QueryResult<GetRealtimeUsageDimensionsQuery, GetRealtimeUsageDimensionsQueryVariables>;
 export const GetRealtimeUsageBillableMetricsDocument = gql`
-    query getRealtimeUsageBillableMetrics($page: Int, $limit: Int, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
+    query getRealtimeUsageBillableMetrics($page: Int, $limit: Int, $externalContractId: String, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
   realtimeUsageBillableMetrics(
     page: $page
     limit: $limit
+    externalContractId: $externalContractId
     externalCustomerId: $externalCustomerId
     externalSubscriptionId: $externalSubscriptionId
     fromDatetime: $fromDatetime
@@ -57046,6 +57244,7 @@ export const GetRealtimeUsageBillableMetricsDocument = gql`
  *   variables: {
  *      page: // value for 'page'
  *      limit: // value for 'limit'
+ *      externalContractId: // value for 'externalContractId'
  *      externalCustomerId: // value for 'externalCustomerId'
  *      externalSubscriptionId: // value for 'externalSubscriptionId'
  *      fromDatetime: // value for 'fromDatetime'
@@ -57073,8 +57272,9 @@ export type GetRealtimeUsageBillableMetricsLazyQueryHookResult = ReturnType<type
 export type GetRealtimeUsageBillableMetricsSuspenseQueryHookResult = ReturnType<typeof useGetRealtimeUsageBillableMetricsSuspenseQuery>;
 export type GetRealtimeUsageBillableMetricsQueryResult = Apollo.QueryResult<GetRealtimeUsageBillableMetricsQuery, GetRealtimeUsageBillableMetricsQueryVariables>;
 export const GetRealtimeUsageEventsDocument = gql`
-    query getRealtimeUsageEvents($externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
+    query getRealtimeUsageEvents($externalContractId: String, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
   realtimeUsageEvents(
+    externalContractId: $externalContractId
     externalCustomerId: $externalCustomerId
     externalSubscriptionId: $externalSubscriptionId
     fromDatetime: $fromDatetime
@@ -57103,6 +57303,7 @@ export const GetRealtimeUsageEventsDocument = gql`
  * @example
  * const { data, loading, error } = useGetRealtimeUsageEventsQuery({
  *   variables: {
+ *      externalContractId: // value for 'externalContractId'
  *      externalCustomerId: // value for 'externalCustomerId'
  *      externalSubscriptionId: // value for 'externalSubscriptionId'
  *      fromDatetime: // value for 'fromDatetime'

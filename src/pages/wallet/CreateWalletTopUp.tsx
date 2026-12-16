@@ -43,7 +43,6 @@ import {
   useGetCustomerWalletListQuery,
   useGetInvoiceStatusQuery,
   useGetWalletForTopUpQuery,
-  useVoidInvoiceMutation,
   WalletDetailsFragmentDoc,
   WalletStatusEnum,
 } from '~/generated/graphql'
@@ -53,6 +52,7 @@ import { useAppForm } from '~/hooks/forms/useAppform'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { usePermissions } from '~/hooks/usePermissions'
 import { usePermissionsInvoiceActions } from '~/hooks/usePermissionsInvoiceActions'
+import { useVoidInvoice } from '~/hooks/useVoidInvoice'
 import TopUpTypeSelector, {
   WalletTransactionType,
 } from '~/pages/wallet/components/TopUpTypeSelector'
@@ -170,7 +170,7 @@ const CreateWalletTopUp = () => {
     },
   })
 
-  const [voidInvoice] = useVoidInvoiceMutation({})
+  const { voidInvoice } = useVoidInvoice()
 
   const paidTopUpMinAmountCents = wallet?.paidTopUpMinAmountCents
     ? deserializeAmount(wallet?.paidTopUpMinAmountCents, currency)?.toString()
@@ -217,14 +217,7 @@ const CreateWalletTopUp = () => {
         voidedInvoice?.invoice?.id &&
         actions.canVoid(voidedInvoice?.invoice)
       ) {
-        const res = await voidInvoice({
-          variables: {
-            input: {
-              id: voidedInvoiceId,
-              generateCreditNote: false,
-            },
-          },
-        })
+        const res = await voidInvoice({ id: voidedInvoiceId, generateCreditNote: false })
 
         if (!res?.data?.voidInvoice?.id) {
           return

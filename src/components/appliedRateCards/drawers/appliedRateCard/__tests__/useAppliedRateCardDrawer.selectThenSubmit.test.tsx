@@ -6,6 +6,7 @@ import { ReactNode } from 'react'
 import { ComboBoxProps } from '~/components/form/ComboBox/types'
 import {
   AggregationTypeEnum,
+  ContractAppliedRateCardBillingScopeEnum,
   CreatePlanAppliedRateCardDocument,
   CurrencyEnum,
   GetProductFiltersForAppliedRateCardDrawerDocument,
@@ -211,6 +212,7 @@ describe('useAppliedRateCardDrawer, select then submit', () => {
     await waitFor(() => expect(mockClose).toHaveBeenCalledTimes(1))
     expect(capturedInput).toEqual({
       planId: 'plan-1',
+      billingScope: ContractAppliedRateCardBillingScopeEnum.Cycle,
       rateCardCode: RATE_CARD.code,
       ratePhases: [{ code: 'default', name: null, position: 1, billingIntervalCycleCount: null }],
     })
@@ -264,7 +266,7 @@ describe('useAppliedRateCardDrawer, select then submit', () => {
     expect(mockClose).not.toHaveBeenCalled()
   })
 
-  it('GIVEN a fixed product picked AND units filled in THEN the mutation receives it as a number', async () => {
+  it('GIVEN a fixed product picked AND units filled in AND the segment billing scope picked THEN the mutation receives both', async () => {
     let capturedInput: Record<string, unknown> | undefined
     const mutationMock: MockedResponse = {
       request: { query: CreatePlanAppliedRateCardDocument },
@@ -309,6 +311,7 @@ describe('useAppliedRateCardDrawer, select then submit', () => {
     ).querySelector('input') as HTMLInputElement
 
     await userEvent.type(unitsInput, '5')
+    await userEvent.click(screen.getByText(/^Segment/))
 
     await act(async () => {
       await lastDrawerArgs?.form?.submit()
@@ -317,6 +320,7 @@ describe('useAppliedRateCardDrawer, select then submit', () => {
     await waitFor(() => expect(mockClose).toHaveBeenCalledTimes(1))
     expect(capturedInput).toEqual({
       planId: 'plan-1',
+      billingScope: ContractAppliedRateCardBillingScopeEnum.Segment,
       rateCardCode: RATE_CARD.code,
       units: 5,
       ratePhases: [{ code: 'default', name: null, position: 1, billingIntervalCycleCount: null }],

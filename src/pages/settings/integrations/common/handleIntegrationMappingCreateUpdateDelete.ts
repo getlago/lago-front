@@ -38,6 +38,11 @@ const getHasItemValues = (
     return !!parameters.externalId && !!parameters.externalName && !!parameters.externalAccountCode
   }
 
+  // A Xero tax type has no name nor account code
+  if (provider === IntegrationTypeEnum.Xero && formType === MappableTypeEnum.Tax) {
+    return !!parameters.externalId
+  }
+
   return Object.values(parameters).every((value) => !!value)
 }
 

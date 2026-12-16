@@ -17,7 +17,6 @@ import { RatePhaseTable } from '~/components/appliedRateCards/RatePhaseTable'
 import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
 import { Tooltip } from '~/components/designSystem/Tooltip'
-import { Typography } from '~/components/designSystem/Typography'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
 import { SectionHeader } from '~/components/plans/details-v2/shared/SectionHeader'
 import { buildProductsComboboxData } from '~/components/products/buildProductsComboboxData'
@@ -28,6 +27,7 @@ import {
 import { scrollToAndClickElement } from '~/core/utils/domUtils'
 import {
   ActiveRateForRatePhaseFragmentDoc,
+  ContractAppliedRateCardBillingScopeEnum,
   CurrencyEnum,
   ProductTypeEnum,
   useGetProductFiltersForAppliedRateCardDrawerLazyQuery,
@@ -54,6 +54,8 @@ export const APPLIED_RATE_CARD_DRAWER_REMOVE_FILTER_TEST_ID =
   'applied-rate-card-drawer-remove-filter'
 export const APPLIED_RATE_CARD_DRAWER_RATE_CARD_TEST_ID = 'applied-rate-card-drawer-rate-card'
 export const APPLIED_RATE_CARD_DRAWER_UNITS_TEST_ID = 'applied-rate-card-drawer-units'
+export const APPLIED_RATE_CARD_DRAWER_BILLING_SCOPE_TEST_ID =
+  'applied-rate-card-drawer-billing-scope'
 export const APPLIED_RATE_CARD_DRAWER_ADD_PHASE_TEST_ID = 'applied-rate-card-drawer-add-phase'
 
 gql`
@@ -355,7 +357,7 @@ export const AppliedRateCardDrawerContent = withForm({
       fields: Array<
         keyof Pick<
           typeof APPLIED_RATE_CARD_FORM_DEFAULTS,
-          'productFilterId' | 'rateCardId' | 'units'
+          'productFilterId' | 'rateCardId' | 'units' | 'billingScope'
         >
       >,
     ): void => {
@@ -376,7 +378,7 @@ export const AppliedRateCardDrawerContent = withForm({
       )?.productType
 
       form.setFieldValue('productType', newProductType ?? undefined)
-      resetFields(['productFilterId', 'rateCardId', 'units'])
+      resetFields(['productFilterId', 'rateCardId', 'units', 'billingScope'])
       resetRatePhases()
       setShouldDisplayFilter(false)
     }
@@ -403,14 +405,10 @@ export const AppliedRateCardDrawerContent = withForm({
 
     return (
       <>
-        <div className="flex flex-col gap-2">
-          <Typography variant="headline" color="grey700">
-            {translate('text_1791833366840i00h4qnyjbw')}
-          </Typography>
-          <Typography variant="body" color="grey600">
-            {translate('text_1791833366840xz4ct9r0a0b')}
-          </Typography>
-        </div>
+        <CenteredPage.PageTitle
+          title={translate('text_1791833366840i00h4qnyjbw')}
+          description={translate('text_1791833366840xz4ct9r0a0b')}
+        />
 
         <CenteredPage.SubsectionWrapper>
           <CenteredPage.PageSection>
@@ -512,6 +510,31 @@ export const AppliedRateCardDrawerContent = withForm({
                   fields={{ units: 'units' }}
                   dataTest={APPLIED_RATE_CARD_DRAWER_UNITS_TEST_ID}
                 />
+              )}
+
+              {!!rateCardId && (
+                <div data-test={APPLIED_RATE_CARD_DRAWER_BILLING_SCOPE_TEST_ID}>
+                  <form.AppField name="billingScope">
+                    {(field) => (
+                      <field.RadioGroupField
+                        label={translate('text_17968328066333wz8yk5f3zz')}
+                        description={translate('text_1796832806634p5ouxqci5xo')}
+                        optionLabelVariant="body"
+                        optionsGapSpacing={1}
+                        options={[
+                          {
+                            label: translate('text_1796832806634o8km40tvoao'),
+                            value: ContractAppliedRateCardBillingScopeEnum.Cycle,
+                          },
+                          {
+                            label: translate('text_1796832806634k1u0qo2tfrw'),
+                            value: ContractAppliedRateCardBillingScopeEnum.Segment,
+                          },
+                        ]}
+                      />
+                    )}
+                  </form.AppField>
+                </div>
               )}
             </CenteredPage.PageSection>
           )}

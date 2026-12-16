@@ -20,7 +20,16 @@ export const SelectedItemTypeEnumTranslation = {
   [MappableTypeEnum.Product]: 'text_17831042398250iwa2xp8pba',
 } as const
 
-export const useIntegrationItemsListSelection = () => {
+type SelectedItemType = keyof typeof SelectedItemTypeEnum
+
+type UseIntegrationItemsListSelectionReturn = {
+  selectedItemType: SelectedItemType
+  setSelectedItemType: (itemType: SelectedItemType) => void
+  canViewProducts: boolean
+  canViewLegacyMappingTypes: boolean
+}
+
+export const useIntegrationItemsListSelection = (): UseIntegrationItemsListSelectionReturn => {
   const { hasFeatureFlag, loading: isOrganizationLoading } = useOrganizationInfos()
   const { hasPermissions } = usePermissions()
   const { loading: isCurrentUserLoading } = useCurrentUser()
@@ -33,12 +42,11 @@ export const useIntegrationItemsListSelection = () => {
   })
   const itemTypeFromSearchParams = searchParams.get('item_type')
   const initialItemType = Object.values(SelectedItemTypeEnum).includes(
-    itemTypeFromSearchParams as keyof typeof SelectedItemTypeEnum,
+    itemTypeFromSearchParams as SelectedItemType,
   )
-    ? (itemTypeFromSearchParams as keyof typeof SelectedItemTypeEnum)
+    ? (itemTypeFromSearchParams as SelectedItemType)
     : SelectedItemTypeEnum.Default
-  const [selectedItemType, setSelectedItemType] =
-    useState<keyof typeof SelectedItemTypeEnum>(initialItemType)
+  const [selectedItemType, setSelectedItemType] = useState<SelectedItemType>(initialItemType)
 
   useEffect(() => {
     // Replaces the history entry, so Back leaves the page instead of re-selecting the tab.

@@ -4,6 +4,10 @@ import userEvent from '@testing-library/user-event'
 import { useCreateMore } from '~/components/drawers/createMore/useCreateMore'
 import { ComboBoxProps } from '~/components/form/ComboBox/types'
 import {
+  PAGE_TITLE_DESCRIPTION_TEST_ID,
+  PAGE_TITLE_TEST_ID,
+} from '~/components/layouts/CenteredPage'
+import {
   AggregationTypeEnum,
   CurrencyEnum,
   GetPricingUnitsForRateCardDrawerDocument,
@@ -252,6 +256,13 @@ describe('RateCardDrawerContent', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockHasPermissions.mockReturnValue(true)
+  })
+
+  it('GIVEN the drawer body is rendered THEN the shared page title header renders', () => {
+    renderContent()
+
+    expect(screen.getByTestId(PAGE_TITLE_TEST_ID)).toBeInTheDocument()
+    expect(screen.getByTestId(PAGE_TITLE_DESCRIPTION_TEST_ID)).not.toBeEmptyDOMElement()
   })
 
   describe('GIVEN the product selection', () => {

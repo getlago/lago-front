@@ -2,7 +2,6 @@ import { gql } from '@apollo/client'
 import { useStore } from '@tanstack/react-form'
 import { useMemo } from 'react'
 
-import { Typography } from '~/components/designSystem/Typography'
 import { CreateMoreResetBoundary } from '~/components/drawers/createMore/CreateMoreResetBoundary'
 import { CreateMoreResetSignal } from '~/components/drawers/createMore/useCreateMore'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
@@ -131,14 +130,12 @@ const ProductDrawerFormSections = withForm({
 
     return (
       <>
-        <div className="flex flex-col gap-2">
-          <Typography variant="headline" color="grey700">
-            {translate(isEdit ? 'text_1783980718113x99ykq6zvpi' : 'text_1783622030703m9jlurg4jsn')}
-          </Typography>
-          <Typography variant="body" color="grey600">
-            {translate('text_17839807181121g9i27t58sm')}
-          </Typography>
-        </div>
+        <CenteredPage.PageTitle
+          title={translate(
+            isEdit ? 'text_1783980718113x99ykq6zvpi' : 'text_1783622030703m9jlurg4jsn',
+          )}
+          description={translate('text_17839807181121g9i27t58sm')}
+        />
 
         <CenteredPage.SubsectionWrapper>
           <CenteredPage.PageSection>

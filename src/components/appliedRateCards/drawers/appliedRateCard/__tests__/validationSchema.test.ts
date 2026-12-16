@@ -1,4 +1,8 @@
-import { CurrencyEnum, ProductTypeEnum } from '~/generated/graphql'
+import {
+  ContractAppliedRateCardBillingScopeEnum,
+  CurrencyEnum,
+  ProductTypeEnum,
+} from '~/generated/graphql'
 
 import { RATE_PHASE_FORM_DEFAULTS } from '../../ratePhase/ratePhaseFormSchema'
 import {
@@ -81,7 +85,24 @@ describe('mapFromFormToApi', () => {
       CurrencyEnum.Usd,
     )
 
-    expect(input).toEqual({ rateCardCode: 'rc1' })
+    expect(input).toEqual({
+      billingScope: ContractAppliedRateCardBillingScopeEnum.Cycle,
+      rateCardCode: 'rc1',
+    })
+  })
+
+  it('GIVEN the segment billing scope is picked THEN sends it', () => {
+    const input = mapFromFormToApi(
+      {
+        ...APPLIED_RATE_CARD_FORM_DEFAULTS,
+        productId: 'p1',
+        rateCardId: 'rc1',
+        billingScope: ContractAppliedRateCardBillingScopeEnum.Segment,
+      },
+      CurrencyEnum.Usd,
+    )
+
+    expect(input.billingScope).toBe(ContractAppliedRateCardBillingScopeEnum.Segment)
   })
 
   it('GIVEN a non-empty local phases array THEN maps each phase with its position', () => {

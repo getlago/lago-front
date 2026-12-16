@@ -7,7 +7,6 @@ import { createThresholdSetters, getThresholdFieldErrorsFromForm } from '~/compo
 import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
 import { Skeleton } from '~/components/designSystem/Skeleton'
-import { Typography } from '~/components/designSystem/Typography'
 import { defineNewBeforeChangeFormatter } from '~/components/form/AmountInput/formatting'
 import { formatValue } from '~/components/form/TextInput/formatValue'
 import { getDisplayName } from '~/components/invoices/productCatalog/formatInvoiceProductFees'
@@ -236,16 +235,12 @@ export const ContractAlertDrawerContent = withForm({
 
     return (
       <>
-        <div className="flex flex-col gap-2">
-          <Typography variant="headline" color="grey700">
-            {translate(
-              isEdition ? 'text_1795778599614c6czsklhiid' : 'text_1795778599614dqcrqlck2ut',
-            )}
-          </Typography>
-          <Typography variant="body" color="grey600">
-            {translate('text_1795778599615tq3wk6xwo30')}
-          </Typography>
-        </div>
+        <CenteredPage.PageTitle
+          title={translate(
+            isEdition ? 'text_1795778599614c6czsklhiid' : 'text_1795778599614dqcrqlck2ut',
+          )}
+          description={translate('text_1795778599615tq3wk6xwo30')}
+        />
 
         <CenteredPage.SubsectionWrapper>
           <AlertNameAndCodeSection
