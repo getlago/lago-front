@@ -8,7 +8,7 @@ import { Status } from '~/components/designSystem/Status'
 import { Table } from '~/components/designSystem/Table/Table'
 import { Typography } from '~/components/designSystem/Typography'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
-import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError, onNetworkError } from '~/core/apolloClient'
 import { paymentStatusMapping } from '~/core/constants/statusInvoiceMapping'
 import { CustomerInvoiceDetailsTabsOptionsEnum } from '~/core/constants/tabsOptions'
 import { intlFormatNumber } from '~/core/formats/intlFormatNumber'
@@ -124,11 +124,19 @@ const CustomerInvoiceVoid = () => {
       generateCreditNote: false,
     }
 
-    const result = await voidInvoice({
-      variables: {
-        input,
-      },
-    })
+    let result: Awaited<ReturnType<typeof voidInvoice>>
+
+    try {
+      result = await voidInvoice({
+        variables: {
+          input,
+        },
+      })
+    } catch (voidError) {
+      if (voidError instanceof Error) onNetworkError(voidError)
+
+      return
+    }
 
     if (!result.data?.voidInvoice) {
       if (hasDefinedGQLError('NotVoidable', result.errors)) {
