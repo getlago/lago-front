@@ -480,7 +480,6 @@ const CreateCoupon = () => {
                   </div>
 
                   <Checkbox
-                    className="mb-3"
                     name="hasPlanOrBillableMetricLimit"
                     value={formHasPlanLimit || formHasBillableMetricLimit}
                     disabled={isEdition && !!coupon?.appliedCouponsCount}
@@ -632,7 +631,6 @@ const CreateCoupon = () => {
                   )}
 
                   <Checkbox
-                    className="mb-3"
                     name="hasFeeTypeLimit"
                     value={!!formHasFeeTypeLimit}
                     disabled={isEdition && !!coupon?.appliedCouponsCount}
