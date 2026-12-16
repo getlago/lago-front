@@ -1,7 +1,8 @@
 import { gql, useApolloClient } from '@apollo/client'
 import { revalidateLogic } from '@tanstack/react-form'
 import { GraphQLFormattedError } from 'graphql'
-import { useRef, useState } from 'react'
+import _omit from 'lodash/omit'
+import { useRef } from 'react'
 import { generatePath } from 'react-router'
 import { z } from 'zod'
 
@@ -64,6 +65,7 @@ type AddXeroFormValues = {
   syncCreditNotes: boolean
   syncInvoices: boolean
   syncPayments: boolean
+  showGlobalError: boolean
 }
 
 const defaultFormValues: AddXeroFormValues = {
@@ -72,6 +74,7 @@ const defaultFormValues: AddXeroFormValues = {
   syncCreditNotes: false,
   syncInvoices: false,
   syncPayments: false,
+  showGlobalError: false,
 }
 
 const validationSchema = z.object({
@@ -80,6 +83,7 @@ const validationSchema = z.object({
   syncCreditNotes: z.boolean(),
   syncInvoices: z.boolean(),
   syncPayments: z.boolean(),
+  showGlobalError: z.boolean(),
 })
 
 type OpenAddXeroDialogData = {
@@ -97,8 +101,6 @@ export const useAddXeroDialog = () => {
 
   const dataRef = useRef<OpenAddXeroDialogData | null>(null)
   const successRef = useRef(false)
-
-  const [showGlobalError, setShowGlobalError] = useState(false)
 
   const [createIntegration] = useCreateXeroIntegrationMutation({
     onCompleted({ createXeroIntegration }) {
@@ -142,7 +144,9 @@ export const useAddXeroDialog = () => {
       onDynamic: validationSchema,
     },
     onSubmit: async ({ value, formApi }) => {
-      setShowGlobalError(false)
+      formApi.setFieldValue('showGlobalError', false)
+
+      const values = _omit(value, 'showGlobalError')
 
       const xeroProvider = dataRef.current?.provider
       const isEdition = !!xeroProvider
@@ -163,7 +167,7 @@ export const useAddXeroDialog = () => {
         const res = await updateIntegration({
           variables: {
             input: {
-              ...value,
+              ...values,
               id: xeroProvider?.id || '',
             },
           },
@@ -177,7 +181,7 @@ export const useAddXeroDialog = () => {
           const connectionId = await connect({ integrationType: IntegrationTypeEnum.Xero })
           const res = await createIntegration({
             variables: {
-              input: { ...value, connectionId },
+              input: { ...values, connectionId },
             },
           })
 
@@ -185,7 +189,7 @@ export const useAddXeroDialog = () => {
             handleError(res.errors)
           }
         } catch {
-          setShowGlobalError(true)
+          formApi.setFieldValue('showGlobalError', true)
         }
       }
     },
@@ -203,7 +207,6 @@ export const useAddXeroDialog = () => {
   }
 
   const openAddXeroDialog = (data?: OpenAddXeroDialogData) => {
-    setShowGlobalError(false)
     dataRef.current = data ?? null
     const xeroProvider = data?.provider
     const isEdition = !!xeroProvider
@@ -230,12 +233,16 @@ export const useAddXeroDialog = () => {
         ),
         children: (
           <div className="flex flex-col gap-8 p-8">
-            <IntegrationConnectionHeader
-              form={form}
-              fields={{ name: 'name', code: 'code' }}
-              isEdition={isEdition}
-              showGlobalError={showGlobalError}
-            />
+            <form.Subscribe selector={(state) => state.values.showGlobalError}>
+              {(showGlobalError) => (
+                <IntegrationConnectionHeader
+                  form={form}
+                  fields={{ name: 'name', code: 'code' }}
+                  isEdition={isEdition}
+                  showGlobalError={showGlobalError}
+                />
+              )}
+            </form.Subscribe>
 
             <div className="flex flex-col gap-6">
               <div>
@@ -375,7 +382,6 @@ export const useAddXeroDialog = () => {
         if (response.reason === 'close' || response.reason === 'open-other-dialog') {
           form.reset()
           dataRef.current = null
-          setShowGlobalError(false)
         }
       })
   }

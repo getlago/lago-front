@@ -2,7 +2,7 @@ import { act, cleanup, renderHook, screen, waitFor } from '@testing-library/reac
 import userEvent from '@testing-library/user-event'
 import { ReactNode } from 'react'
 
-import { AddAnrokIntegrationDialogFragment } from '~/generated/graphql'
+import { AddAnrokIntegrationDialogFragment, IntegrationTypeEnum } from '~/generated/graphql'
 import { AllTheProviders, render } from '~/test-utils'
 
 import { describeDuplicateRejectionRouting, rejectedUnder } from './duplicateRejectionHelpers'
@@ -132,17 +132,31 @@ describe('useAddAnrokDialog', () => {
     it('THEN creates it with the connection id of Nango', async () => {
       await submitNewConnection()
 
-      expect(mockCreate).toHaveBeenCalledWith(
+      expect(mockCreateSession).toHaveBeenCalledWith(
         expect.objectContaining({
-          variables: {
-            input: expect.objectContaining({
-              apiKey: 'api-key',
-              connectionId: 'nango-connection-id',
-            }),
-          },
+          variables: { input: { integrationType: IntegrationTypeEnum.Anrok } },
         }),
       )
+      expect(mockNangoAuth).toHaveBeenCalledWith('anrok', { credentials: { apiKey: 'api-key' } })
+      expect(mockCreate).toHaveBeenCalledWith({
+        variables: {
+          input: expect.objectContaining({
+            apiKey: 'api-key',
+            connectionId: 'nango-connection-id',
+          }),
+        },
+        context: { silentErrorCodes: ['unprocessable_entity', 'third_party_error'] },
+      })
       expect(screen.queryByTestId('alert-type-danger')).not.toBeInTheDocument()
+    })
+
+    it('THEN a third-party error of the create shows the global error', async () => {
+      mockCreate.mockResolvedValue({ errors: [{ extensions: { code: 'third_party_error' } }] })
+      await submitNewConnection()
+
+      expect(screen.getByTestId('alert-type-danger')).toHaveTextContent(
+        'text_1749562792335fy21gc3sxn0',
+      )
     })
 
     it.each([

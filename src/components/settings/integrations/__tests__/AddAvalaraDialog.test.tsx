@@ -2,7 +2,7 @@ import { act, cleanup, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ReactNode } from 'react'
 
-import { AddAvalaraIntegrationDialogFragment } from '~/generated/graphql'
+import { AddAvalaraIntegrationDialogFragment, IntegrationTypeEnum } from '~/generated/graphql'
 import { AllTheProviders, render } from '~/test-utils'
 
 import { describeDuplicateRejectionRouting, rejectedUnder } from './duplicateRejectionHelpers'
@@ -134,10 +134,8 @@ describe('useAddAvalaraDialog', () => {
     () => expect(mockAddToast).not.toHaveBeenCalled(),
   )
 
-  describe('GIVEN the API gives no session', () => {
-    it('THEN shows the error in the dialog and creates nothing', async () => {
-      mockCreateSession.mockResolvedValue({ data: null, errors: [{ message: 'error' }] })
-
+  describe('GIVEN a new connection', () => {
+    const submitNewConnection = async () => {
       const user = userEvent.setup()
       const { result } = renderHook(() => useAddAvalaraDialog(), { wrapper })
 
@@ -157,6 +155,29 @@ describe('useAddAvalaraDialog', () => {
       await act(async () => {
         await dialogProps.form.submit().catch(() => undefined)
       })
+    }
+
+    it('THEN authorizes Avalara with the account credentials and creates it', async () => {
+      mockCreate.mockResolvedValue({ data: { createAvalaraIntegration: null } })
+      await submitNewConnection()
+
+      expect(mockCreateSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          variables: { input: { integrationType: IntegrationTypeEnum.Avalara } },
+        }),
+      )
+      expect(mockNangoAuth).toHaveBeenCalledWith('avalara-sandbox', {
+        params: { avalaraClient: 'asd' },
+        credentials: { username: 'account-id', password: 'license-key' },
+      })
+      expect(mockCreate).toHaveBeenCalledWith({
+        variables: { input: expect.objectContaining({ connectionId: 'nango-connection-id' }) },
+      })
+    })
+
+    it('THEN shows the error in the dialog and creates nothing without a session', async () => {
+      mockCreateSession.mockResolvedValue({ data: null, errors: [{ message: 'error' }] })
+      await submitNewConnection()
 
       expect(screen.getByTestId('alert-type-danger')).toHaveTextContent(
         'text_1749562792335fy21gc3sxn0',

@@ -1,7 +1,8 @@
 import { gql, useApolloClient } from '@apollo/client'
 import { revalidateLogic } from '@tanstack/react-form'
 import { GraphQLFormattedError } from 'graphql'
-import { useRef, useState } from 'react'
+import _omit from 'lodash/omit'
+import { useRef } from 'react'
 import { generatePath } from 'react-router'
 import { z } from 'zod'
 
@@ -63,6 +64,7 @@ type AddHubspotFormValues = {
   defaultTargetedObject: HubspotTargetedObjectsEnum
   syncInvoices: boolean
   syncSubscriptions: boolean
+  showGlobalError: boolean
 }
 
 const defaultFormValues: AddHubspotFormValues = {
@@ -71,6 +73,7 @@ const defaultFormValues: AddHubspotFormValues = {
   defaultTargetedObject: HubspotTargetedObjectsEnum.Companies,
   syncInvoices: false,
   syncSubscriptions: false,
+  showGlobalError: false,
 }
 
 const validationSchema = z.object({
@@ -79,6 +82,7 @@ const validationSchema = z.object({
   defaultTargetedObject: z.nativeEnum(HubspotTargetedObjectsEnum),
   syncInvoices: z.boolean(),
   syncSubscriptions: z.boolean(),
+  showGlobalError: z.boolean(),
 })
 
 type OpenAddHubspotDialogData = {
@@ -96,8 +100,6 @@ export const useAddHubspotDialog = () => {
 
   const dataRef = useRef<OpenAddHubspotDialogData | null>(null)
   const successRef = useRef(false)
-
-  const [showGlobalError, setShowGlobalError] = useState(false)
 
   const [createIntegration] = useCreateHubspotIntegrationMutation({
     onCompleted({ createHubspotIntegration }) {
@@ -139,7 +141,9 @@ export const useAddHubspotDialog = () => {
       onDynamic: validationSchema,
     },
     onSubmit: async ({ value, formApi }) => {
-      setShowGlobalError(false)
+      formApi.setFieldValue('showGlobalError', false)
+
+      const values = _omit(value, 'showGlobalError')
 
       const hubspotProvider = dataRef.current?.provider
       const isEdition = !!hubspotProvider
@@ -160,7 +164,7 @@ export const useAddHubspotDialog = () => {
         const res = await updateIntegration({
           variables: {
             input: {
-              ...value,
+              ...values,
               id: hubspotProvider?.id || '',
             },
           },
@@ -174,7 +178,7 @@ export const useAddHubspotDialog = () => {
           const connectionId = await connect({ integrationType: IntegrationTypeEnum.Hubspot })
           const res = await createIntegration({
             variables: {
-              input: { ...value, connectionId },
+              input: { ...values, connectionId },
             },
           })
 
@@ -182,7 +186,7 @@ export const useAddHubspotDialog = () => {
             handleError(res.errors)
           }
         } catch {
-          setShowGlobalError(true)
+          formApi.setFieldValue('showGlobalError', true)
         }
       }
     },
@@ -200,7 +204,6 @@ export const useAddHubspotDialog = () => {
   }
 
   const openAddHubspotDialog = (data?: OpenAddHubspotDialogData) => {
-    setShowGlobalError(false)
     dataRef.current = data ?? null
     const hubspotProvider = data?.provider
     const isEdition = !!hubspotProvider
@@ -230,12 +233,16 @@ export const useAddHubspotDialog = () => {
         ),
         children: (
           <div className="flex w-full flex-col gap-8 p-8">
-            <IntegrationConnectionHeader
-              form={form}
-              fields={{ name: 'name', code: 'code' }}
-              isEdition={isEdition}
-              showGlobalError={showGlobalError}
-            />
+            <form.Subscribe selector={(state) => state.values.showGlobalError}>
+              {(showGlobalError) => (
+                <IntegrationConnectionHeader
+                  form={form}
+                  fields={{ name: 'name', code: 'code' }}
+                  isEdition={isEdition}
+                  showGlobalError={showGlobalError}
+                />
+              )}
+            </form.Subscribe>
 
             <div className="flex flex-col gap-12">
               <form.AppField name="defaultTargetedObject">
@@ -380,7 +387,6 @@ export const useAddHubspotDialog = () => {
         if (response.reason === 'close' || response.reason === 'open-other-dialog') {
           form.reset()
           dataRef.current = null
-          setShowGlobalError(false)
         }
       })
   }

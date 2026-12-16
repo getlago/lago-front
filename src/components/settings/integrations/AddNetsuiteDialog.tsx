@@ -311,6 +311,7 @@ export const useAddNetsuiteDialog = () => {
             connectionId,
           },
         },
+        context: { silentErrorCodes: INTEGRATION_CONNECTION_SILENT_ERROR_CODES },
       })
 
       if (res.errors) {

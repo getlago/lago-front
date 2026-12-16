@@ -18,7 +18,6 @@ import {
   CreateAnrokIntegrationMutation,
   GetAnrokIntegrationsListDocument,
   IntegrationTypeEnum,
-  LagoApiError,
   UpdateAnrokIntegrationMutation,
   useCreateAnrokIntegrationMutation,
   useDestroyNangoIntegrationMutation,
@@ -183,7 +182,7 @@ export const useAddAnrokDialog = () => {
                 connectionId,
               },
             },
-            context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },
+            context: { silentErrorCodes: INTEGRATION_CONNECTION_SILENT_ERROR_CODES },
           })
         } catch {
           formApi.setFieldValue('showGlobalError', true)
