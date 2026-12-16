@@ -348,9 +348,6 @@ describe('useXeroIntegrationMappingCRUD', () => {
     })
   })
 
-  // -------------------------------------------------------------------------
-  // Cache update: the Taxes list shows the mapping without a refetch
-  // -------------------------------------------------------------------------
   describe('tax mapping cache update', () => {
     it('adds the created mapping to its tax', async () => {
       const cache = buildTaxCache([])
