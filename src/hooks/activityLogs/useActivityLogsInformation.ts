@@ -32,6 +32,9 @@ const activityTypeTranslations: Record<ActivityTypeEnum, string> = {
   [ActivityTypeEnum.ContractWalletCreated]: 'text_1795454086814mzvn73ebgux',
   [ActivityTypeEnum.ContractWalletDeleted]: 'text_1795454086814j2ad501cmlx',
   [ActivityTypeEnum.ContractWalletUpdated]: 'text_1795454086814egs32zmws65',
+  [ActivityTypeEnum.ContractWalletCreditAllocationCreated]: 'text_1797366120131kwad0pwk5t0',
+  [ActivityTypeEnum.ContractWalletCreditAllocationDeleted]: 'text_1797366120132ykvclhp92cy',
+  [ActivityTypeEnum.ContractWalletCreditAllocationUpdated]: 'text_1797366120132jzbshd3wngz',
   [ActivityTypeEnum.PlanEntitlementCreated]: 'text_1795681244642hq1kpnc87as',
   [ActivityTypeEnum.PlanEntitlementDeleted]: 'text_1795681244642pqdx58sovxo',
   [ActivityTypeEnum.PlanEntitlementUpdated]: 'text_1795681244642rjqw91vilsx',
@@ -42,6 +45,9 @@ const activityTypeTranslations: Record<ActivityTypeEnum, string> = {
   [ActivityTypeEnum.PlanWalletCreated]: 'text_1795093921133goym1lmktoq',
   [ActivityTypeEnum.PlanWalletDeleted]: 'text_1795093921133a8yyd8l1i37',
   [ActivityTypeEnum.PlanWalletUpdated]: 'text_1795093921133stwkpx4uv8x',
+  [ActivityTypeEnum.PlanWalletCreditAllocationCreated]: 'text_1797366120132ypzcsc3sraa',
+  [ActivityTypeEnum.PlanWalletCreditAllocationDeleted]: 'text_17973661201322zeu3fg5e9z',
+  [ActivityTypeEnum.PlanWalletCreditAllocationUpdated]: 'text_17973661201324bh22acoh9u',
   [ActivityTypeEnum.RateCardRateCreated]: 'text_1791921974803r2tomq2nay3',
   [ActivityTypeEnum.RateCardRateDeleted]: 'text_1791921974803zghgbb7drn4',
   [ActivityTypeEnum.RateCardRateUpdated]: 'text_1791921974803lfnnssptes9',
@@ -139,10 +145,12 @@ const resourceTypeTranslations: Record<
   ContractAppliedRateCard: 'text_1791921974803pyof8qcdfk5',
   ContractRateCard: 'text_1791921974803pyof8qcdfk5',
   ContractWallet: 'text_1796116810319xoxy435q3jd',
+  ContractWalletCreditAllocation: 'text_1797366120132lbupp8qimsr',
   Feature: 'text_1796116810320pt8h8cfh6bq',
   PlanAppliedRateCard: 'text_1791921974803v4u3b2dekrv',
   PlanRateCard: 'text_1791921974803v4u3b2dekrv',
   PlanWallet: 'text_1796116810319m0z7gmi5gsb',
+  PlanWalletCreditAllocation: 'text_17973661201327s4a1m6n83w',
   RateCardRate: 'text_17919219748033tsf7k2uaro',
   BillableMetric: 'text_64352657267c3d916f962757',
   BillingEntity: 'text_1743077296189ms0shds6g53',
@@ -255,6 +263,9 @@ export const useActivityLogsInformation = () => {
       case ActivityTypeEnum.ContractWalletCreated:
       case ActivityTypeEnum.ContractWalletDeleted:
       case ActivityTypeEnum.ContractWalletUpdated:
+      case ActivityTypeEnum.ContractWalletCreditAllocationCreated:
+      case ActivityTypeEnum.ContractWalletCreditAllocationDeleted:
+      case ActivityTypeEnum.ContractWalletCreditAllocationUpdated:
       case ActivityTypeEnum.PlanEntitlementCreated:
       case ActivityTypeEnum.PlanEntitlementDeleted:
       case ActivityTypeEnum.PlanEntitlementUpdated:
@@ -265,6 +276,9 @@ export const useActivityLogsInformation = () => {
       case ActivityTypeEnum.PlanWalletCreated:
       case ActivityTypeEnum.PlanWalletDeleted:
       case ActivityTypeEnum.PlanWalletUpdated:
+      case ActivityTypeEnum.PlanWalletCreditAllocationCreated:
+      case ActivityTypeEnum.PlanWalletCreditAllocationDeleted:
+      case ActivityTypeEnum.PlanWalletCreditAllocationUpdated:
       case ActivityTypeEnum.RateCardRateCreated:
       case ActivityTypeEnum.RateCardRateDeleted:
       case ActivityTypeEnum.RateCardRateUpdated:
