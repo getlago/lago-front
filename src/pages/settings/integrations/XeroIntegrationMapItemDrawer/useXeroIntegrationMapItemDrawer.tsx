@@ -31,6 +31,15 @@ type UseXeroIntegrationMapItemDrawerReturn = {
   openDrawer: (drawerProps: XeroIntegrationMapItemDrawerProps) => void
 }
 
+const formatElementValue = (
+  value: string | undefined,
+  type: XeroIntegrationMapItemDrawerProps['type'] | undefined,
+): string => {
+  const trimmedValue = value?.trim() ?? ''
+
+  return type === MappableTypeEnum.Tax ? trimmedValue.toUpperCase() : trimmedValue
+}
+
 const getFormInitialValues = (
   drawerProps: XeroIntegrationMapItemDrawerProps,
 ): XeroMappingFormValues =>
@@ -91,7 +100,7 @@ export const useXeroIntegrationMapItemDrawer = (): UseXeroIntegrationMapItemDraw
         values: Object.fromEntries(
           Object.entries(value).map(([billingEntityKey, { selectedElementValue }]) => [
             billingEntityKey,
-            { selectedElementValue: selectedElementValue?.trim() ?? '' },
+            { selectedElementValue: formatElementValue(selectedElementValue, localData?.type) },
           ]),
         ),
         drawerData: localData,

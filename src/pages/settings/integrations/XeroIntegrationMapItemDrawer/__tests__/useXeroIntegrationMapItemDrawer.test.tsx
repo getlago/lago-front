@@ -219,11 +219,11 @@ describe('useXeroIntegrationMapItemDrawer', () => {
       expect(mockItemsArgs).toHaveBeenCalledWith(MappableTypeEnum.Tax, undefined)
     })
 
-    it('THEN should save the typed tax type', async () => {
+    it('THEN should save the typed tax type in uppercase', async () => {
       const { payload, user } = await openDrawerAndRenderBody(TAX_DRAWER_PROPS)
 
       await user.clear(getComboBoxInput())
-      await user.type(getComboBoxInput(), ' ZERORATEDOUTPUT ')
+      await user.type(getComboBoxInput(), ' zeroRatedOutput ')
       await submit(payload)
 
       await waitFor(() => expect(mockClose).toHaveBeenCalled())
@@ -237,6 +237,18 @@ describe('useXeroIntegrationMapItemDrawer', () => {
           }),
         },
       })
+    })
+
+    it('THEN should not save a value that is not a tax type code', async () => {
+      const { payload, user } = await openDrawerAndRenderBody(TAX_DRAWER_PROPS)
+
+      await user.clear(getComboBoxInput())
+      await user.type(getComboBoxInput(), '20% VAT')
+      await submit(payload)
+
+      expect(await screen.findByText(/Enter a valid tax type code/)).toBeInTheDocument()
+      expect(mockUpdateMapping).not.toHaveBeenCalled()
+      expect(mockClose).not.toHaveBeenCalled()
     })
 
     it('THEN should create the mapping when the tax has none', async () => {
