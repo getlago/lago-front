@@ -31,6 +31,10 @@ const FetchableIntegrationItemEmpty = ({
         title: translate('text_1783980718114wya9wp01m5i'),
         subtitle: translate('text_1783980718114522760cy1qb'),
       },
+      [MappableTypeEnum.Tax]: {
+        title: translate('text_1797417654278tno3be283wj'),
+        subtitle: translate('text_63bee4e10e2d53912bfe4da7'),
+      },
     },
     false: {
       [MappableTypeEnum.AddOn]: {
@@ -51,6 +55,13 @@ const FetchableIntegrationItemEmpty = ({
         title: translate('text_1783980718114bqx4jce32fv'),
         subtitle: translate('text_1783980718114kj0fch41rw4'),
         buttonTitle: translate('text_1791824479971k53nxu9rd1p'),
+        buttonVariant: 'primary',
+        buttonAction: () => navigate(createRoute),
+      },
+      [MappableTypeEnum.Tax]: {
+        title: translate('text_1797417654278dfltau39ddg'),
+        subtitle: translate('text_1797417654279mewpl07b0nh'),
+        buttonTitle: translate('text_645bb193927b375079d289af'),
         buttonVariant: 'primary',
         buttonAction: () => navigate(createRoute),
       },

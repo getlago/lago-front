@@ -1,7 +1,19 @@
-import { IntegrationTypeEnum } from '~/generated/graphql'
+import { IntegrationTypeEnum, MappableTypeEnum } from '~/generated/graphql'
 
 import { isItemMapping } from './isItemMapping'
-import { MappableIntegrationProvider } from './types'
+import { ItemMapping, MappableIntegrationProvider } from './types'
+
+const isXeroTaxMapping = (
+  itemMapping: unknown,
+  provider: MappableIntegrationProvider,
+): itemMapping is Extract<ItemMapping, { externalId: string }> =>
+  provider === IntegrationTypeEnum.Xero &&
+  typeof itemMapping === 'object' &&
+  itemMapping !== null &&
+  'mappableType' in itemMapping &&
+  itemMapping.mappableType === MappableTypeEnum.Tax &&
+  'externalId' in itemMapping &&
+  typeof itemMapping.externalId === 'string'
 
 /**
  * Get mapping information for a specific item mapping and integration provider.
@@ -13,6 +25,11 @@ export const getMappingInfos = (
   itemMapping: unknown,
   provider: MappableIntegrationProvider,
 ): { id: string | undefined; name: string } | undefined => {
+  // A Xero tax type has no name nor account code
+  if (isXeroTaxMapping(itemMapping, provider)) {
+    return { id: undefined, name: itemMapping.externalId }
+  }
+
   if (!isItemMapping(itemMapping) || !itemMapping.id) {
     return undefined
   }

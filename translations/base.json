@@ -5892,5 +5892,13 @@
   "text_1796909300065ypi593ymmfo": "Logs reflecting this feature’s activity.",
   "text_1796918053753bz27zw3d8xq": "Okta and Entra ID connections are managed in production.",
   "text_1796919313999ojbtv34mv46": "Production doesn't sign users in with this method yet. Turn it on in production first.",
-  "text_1797278440522lbo2cq4b4g6": "QuickBooks refund receipt url"
+  "text_1797278440522lbo2cq4b4g6": "QuickBooks refund receipt url",
+  "text_1797417654278n1v0r21844z": "Map {{taxName}} with a {{integrationType}} tax type",
+  "text_1797417654278wf7iugk31kh": "Enter the {{integrationType}} tax type to send on invoices and credit notes billed with this tax. Without it, {{integrationType}} uses the default tax rate of the account.",
+  "text_1797417654278sm4e6vc05qm": "Xero tax type",
+  "text_17974176542782c7hb998niz": "Enter a Xero tax type, e.g. OUTPUT2",
+  "text_1797417654278292cdzvpn78": "Search taxes",
+  "text_1797417654278tno3be283wj": "This tax cannot be found",
+  "text_1797417654278dfltau39ddg": "Add your first tax",
+  "text_1797417654279mewpl07b0nh": "Create a tax in Lago to map it with your integration."
 }

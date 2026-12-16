@@ -27,9 +27,12 @@ export const useXeroIntegrationMappingCRUD = (
   formType: MappableTypeEnum | MappingTypeEnum | undefined,
 ) => {
   const isPaginated =
-    formType === MappableTypeEnum.AddOn || formType === MappableTypeEnum.BillableMetric
+    formType === MappableTypeEnum.AddOn ||
+    formType === MappableTypeEnum.BillableMetric ||
+    formType === MappableTypeEnum.Tax
 
-  const parentTypename = formType === MappableTypeEnum.AddOn ? 'AddOn' : 'BillableMetric'
+  // Mappable types are named after the GraphQL type they map
+  const parentTypename = formType
 
   // Mapping Creation
   const [createCollectionMapping] = useCreateXeroIntegrationCollectionMappingMutation({

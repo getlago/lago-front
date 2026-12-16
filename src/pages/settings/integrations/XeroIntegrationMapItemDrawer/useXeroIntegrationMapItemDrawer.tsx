@@ -5,7 +5,7 @@ import { useFormDrawer } from '~/components/drawers/useDrawer'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import { addToast } from '~/core/apolloClient'
 import { scrollToFirstInputError } from '~/core/form/scrollToFirstInputError'
-import { IntegrationTypeEnum } from '~/generated/graphql'
+import { IntegrationTypeEnum, MappableTypeEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import {
@@ -19,9 +19,9 @@ import { XeroIntegrationMapItemDrawerProps } from './types'
 import { useXeroIntegrationMappingCRUD } from './useXeroIntegrationMappingCRUD'
 import { useXeroIntegrationTitleAndDescriptionMapping } from './useXeroIntegrationTitleAndDescriptionMapping'
 import {
+  getXeroMappingValidationSchema,
   xeroMappingDefaultValues,
   XeroMappingFormValues,
-  xeroMappingValidationSchema,
 } from './validationSchema'
 import { XeroIntegrationMapItemDrawerContent } from './XeroIntegrationMapItemDrawerContent'
 
@@ -49,6 +49,12 @@ const getFormInitialValues = (
 
     const { itemExternalId, itemExternalName, itemExternalCode } =
       drawerProps.itemMappings[billingEntityKey]
+
+    if (drawerProps.type === MappableTypeEnum.Tax) {
+      acc[billingEntityKey] = { selectedElementValue: itemExternalId ?? '' }
+
+      return acc
+    }
 
     acc[billingEntityKey] = {
       selectedElementValue:
@@ -78,14 +84,14 @@ export const useXeroIntegrationMapItemDrawer = (): UseXeroIntegrationMapItemDraw
     defaultValues: xeroMappingDefaultValues,
     validationLogic: revalidateLogic(),
     validators: {
-      onDynamic: xeroMappingValidationSchema,
+      onDynamic: getXeroMappingValidationSchema(localData?.type),
     },
     onSubmit: async ({ value }) => {
       const { success, itemMappings } = await submitIntegrationMapItemMappings({
         values: Object.fromEntries(
           Object.entries(value).map(([billingEntityKey, { selectedElementValue }]) => [
             billingEntityKey,
-            { selectedElementValue: selectedElementValue ?? '' },
+            { selectedElementValue: selectedElementValue?.trim() ?? '' },
           ]),
         ),
         drawerData: localData,

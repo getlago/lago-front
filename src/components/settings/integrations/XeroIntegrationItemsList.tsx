@@ -12,10 +12,12 @@ import {
   MappableTypeEnum,
   useGetAddOnsForXeroItemsListLazyQuery,
   useGetBillableMetricsForXeroItemsListLazyQuery,
+  useGetTaxesForXeroItemsListLazyQuery,
   useGetXeroIntegrationCollectionMappingsLazyQuery,
   XeroIntegrationItemsListAddonsFragmentDoc,
   XeroIntegrationItemsListBillableMetricsFragmentDoc,
   XeroIntegrationItemsListDefaultFragmentDoc,
+  XeroIntegrationItemsListTaxesFragmentDoc,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useDebouncedSearch } from '~/hooks/useDebouncedSearch'
@@ -25,17 +27,20 @@ import { MenuPopper } from '~/styles'
 import XeroIntegrationItemsListAddons from './XeroIntegrationItemsListAddons'
 import XeroIntegrationItemsListBillableMetrics from './XeroIntegrationItemsListBillableMetrics'
 import XeroIntegrationItemsListDefault from './XeroIntegrationItemsListDefault'
+import XeroIntegrationItemsListTaxes from './XeroIntegrationItemsListTaxes'
 
 const SelectedItemTypeEnum = {
   Default: 'Default',
   [MappableTypeEnum.AddOn]: 'AddOn',
   [MappableTypeEnum.BillableMetric]: 'BillableMetric',
+  [MappableTypeEnum.Tax]: 'Tax',
 } as const
 
 const SelectedItemTypeEnumTranslation = {
   Default: 'text_65281f686a80b400c8e2f6d1',
   [MappableTypeEnum.AddOn]: 'text_629728388c4d2300e2d3801a',
   [MappableTypeEnum.BillableMetric]: 'text_623b497ad05b960101be3438',
+  [MappableTypeEnum.Tax]: 'text_645bb193927b375079d28a8f',
 } as const
 
 gql`
@@ -92,9 +97,30 @@ gql`
     }
   }
 
+  query getTaxesForXeroItemsList(
+    $page: Int
+    $limit: Int
+    $searchTerm: String
+    # integrationId used in item list fragment
+    $integrationId: ID!
+  ) {
+    taxes(page: $page, limit: $limit, searchTerm: $searchTerm) {
+      metadata {
+        currentPage
+        totalPages
+        totalCount
+      }
+      collection {
+        id
+        ...XeroIntegrationItemsListTaxes
+      }
+    }
+  }
+
   ${XeroIntegrationItemsListDefaultFragmentDoc}
   ${XeroIntegrationItemsListAddonsFragmentDoc}
   ${XeroIntegrationItemsListBillableMetricsFragmentDoc}
+  ${XeroIntegrationItemsListTaxesFragmentDoc}
 `
 
 const XeroIntegrationItemsList = ({ integrationId }: { integrationId: string }) => {
@@ -160,6 +186,23 @@ const XeroIntegrationItemsList = ({ integrationId }: { integrationId: string }) 
     },
   })
 
+  const [
+    getTaxesList,
+    {
+      data: taxesData,
+      loading: taxesLoading,
+      error: taxesError,
+      variables: taxesVariables,
+      fetchMore: fetchMoreTaxes,
+    },
+  ] = useGetTaxesForXeroItemsListLazyQuery({
+    notifyOnNetworkStatusChange: true,
+    variables: {
+      limit: DEFAULT_PAGE_SIZE,
+      integrationId,
+    },
+  })
+
   const { debouncedSearch: debouncedSearchAddons, isLoading: isLoadingAddons } = useDebouncedSearch(
     getAddonList,
     addonLoading,
@@ -167,6 +210,11 @@ const XeroIntegrationItemsList = ({ integrationId }: { integrationId: string }) 
 
   const { debouncedSearch: debouncedSearchBillableMetrics, isLoading: isLoadingBillableMetrics } =
     useDebouncedSearch(getBillableMetricsList, billableMetricsLoading)
+
+  const { debouncedSearch: debouncedSearchTaxes, isLoading: isLoadingTaxes } = useDebouncedSearch(
+    getTaxesList,
+    taxesLoading,
+  )
 
   // handling data fetching
   useEffect(() => {
@@ -178,8 +226,17 @@ const XeroIntegrationItemsList = ({ integrationId }: { integrationId: string }) 
       getAddonList()
     } else if (selectedItemType === MappableTypeEnum.BillableMetric) {
       getBillableMetricsList()
+    } else if (selectedItemType === MappableTypeEnum.Tax) {
+      getTaxesList()
     }
-  }, [integrationId, selectedItemType, getAddonList, getDefaultItems, getBillableMetricsList])
+  }, [
+    integrationId,
+    selectedItemType,
+    getAddonList,
+    getDefaultItems,
+    getBillableMetricsList,
+    getTaxesList,
+  ])
 
   return (
     <>
@@ -231,6 +288,17 @@ const XeroIntegrationItemsList = ({ integrationId }: { integrationId: string }) 
                 >
                   {translate('text_623b497ad05b960101be3438')}
                 </Button>
+                <Button
+                  variant="quaternary"
+                  align="left"
+                  fullWidth
+                  onClick={() => {
+                    setSelectedItemType(MappableTypeEnum.Tax)
+                    closePopper()
+                  }}
+                >
+                  {translate('text_645bb193927b375079d28a8f')}
+                </Button>
               </MenuPopper>
             )}
           </Popper>
@@ -246,6 +314,12 @@ const XeroIntegrationItemsList = ({ integrationId }: { integrationId: string }) 
           <SearchInput
             onChange={debouncedSearchBillableMetrics}
             placeholder={translate('text_63ba9ee977a67c9693f50aea')}
+          />
+        )}
+        {selectedItemType === MappableTypeEnum.Tax && (
+          <SearchInput
+            onChange={debouncedSearchTaxes}
+            placeholder={translate('text_1797417654278292cdzvpn78')}
           />
         )}
       </div>
@@ -280,6 +354,17 @@ const XeroIntegrationItemsList = ({ integrationId }: { integrationId: string }) 
               hasError={!!billableMetricsError}
               openIntegrationMapItemDrawer={openIntegrationMapItemDrawer}
               searchTerm={billableMetricsVariables?.searchTerm}
+            />
+          )}
+          {selectedItemType === MappableTypeEnum.Tax && (
+            <XeroIntegrationItemsListTaxes
+              data={taxesData}
+              fetchMoreTaxes={fetchMoreTaxes}
+              integrationId={integrationId}
+              isLoading={isLoadingTaxes}
+              hasError={!!taxesError}
+              openIntegrationMapItemDrawer={openIntegrationMapItemDrawer}
+              searchTerm={taxesVariables?.searchTerm}
             />
           )}
         </>
