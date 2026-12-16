@@ -1,7 +1,12 @@
 import { gql } from '@apollo/client'
 import type { AuthOptions } from '@nangohq/frontend'
 
-import { IntegrationTypeEnum, useCreateNangoConnectSessionMutation } from '~/generated/graphql'
+import { PspErrorCode } from '~/core/apolloClient'
+import {
+  IntegrationTypeEnum,
+  LagoApiError,
+  useCreateNangoConnectSessionMutation,
+} from '~/generated/graphql'
 
 gql`
   mutation createNangoConnectSession($input: CreateNangoConnectSessionInput!) {
@@ -26,6 +31,12 @@ type ConnectParams = {
   options?: AuthOptions
 }
 
+// Each dialog shows its own message when there is no session, so the global toast stays silent.
+export const NANGO_CONNECT_SILENT_ERROR_CODES = [
+  PspErrorCode.ThirdPartyError,
+  LagoApiError.PremiumIntegrationMissing,
+]
+
 export class NangoConnectSessionError extends Error {}
 
 // Authorizes a new Nango connection through a connect session and resolves its id. Throws a
@@ -36,6 +47,7 @@ export const useNangoConnect = () => {
   const connect = async ({ integrationType, sandbox, options }: ConnectParams): Promise<string> => {
     const { data } = await createSession({
       variables: { input: { integrationType, sandbox } },
+      context: { silentErrorCodes: NANGO_CONNECT_SILENT_ERROR_CODES },
     })
     const session = data?.createNangoConnectSession
 

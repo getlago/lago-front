@@ -186,7 +186,7 @@ export const useAddAnrokDialog = () => {
             context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },
           })
         } catch {
-          // Nango auth failed — nothing to report to the form
+          formApi.setFieldValue('showGlobalError', true)
         }
       }
 

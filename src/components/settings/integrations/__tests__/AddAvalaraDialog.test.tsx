@@ -1,4 +1,4 @@
-import { act, cleanup, renderHook } from '@testing-library/react'
+import { act, cleanup, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ReactNode } from 'react'
 
@@ -133,4 +133,35 @@ describe('useAddAvalaraDialog', () => {
     },
     () => expect(mockAddToast).not.toHaveBeenCalled(),
   )
+
+  describe('GIVEN the API gives no session', () => {
+    it('THEN shows the error in the dialog and creates nothing', async () => {
+      mockCreateSession.mockResolvedValue({ data: null, errors: [{ message: 'error' }] })
+
+      const user = userEvent.setup()
+      const { result } = renderHook(() => useAddAvalaraDialog(), { wrapper })
+
+      act(() => {
+        result.current.openAddAvalaraDialog()
+      })
+
+      const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+      await act(() => render(<>{dialogProps.children}</>))
+
+      await user.type(getInput('name'), 'Test Integration')
+      await user.type(getInput('accountId'), 'account-id')
+      await user.type(getInput('licenseKey'), 'license-key')
+      await user.type(getInput('companyCode'), 'company-code')
+
+      await act(async () => {
+        await dialogProps.form.submit().catch(() => undefined)
+      })
+
+      expect(screen.getByTestId('alert-type-danger')).toHaveTextContent(
+        'text_1749562792335fy21gc3sxn0',
+      )
+      expect(mockCreate).not.toHaveBeenCalled()
+    })
+  })
 })

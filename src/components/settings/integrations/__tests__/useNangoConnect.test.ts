@@ -2,7 +2,11 @@ import { renderHook } from '@testing-library/react'
 
 import { IntegrationTypeEnum } from '~/generated/graphql'
 
-import { NangoConnectSessionError, useNangoConnect } from '../useNangoConnect'
+import {
+  NANGO_CONNECT_SILENT_ERROR_CODES,
+  NangoConnectSessionError,
+  useNangoConnect,
+} from '../useNangoConnect'
 
 const mockCreateSession = jest.fn()
 const mockNangoAuth = jest.fn()
@@ -49,6 +53,7 @@ describe('useNangoConnect', () => {
 
       expect(mockCreateSession).toHaveBeenCalledWith({
         variables: { input: { integrationType: 'netsuite', sandbox: undefined } },
+        context: { silentErrorCodes: NANGO_CONNECT_SILENT_ERROR_CODES },
       })
       expect(mockNangoConstructor).toHaveBeenCalledWith({ connectSessionToken: 'session-token' })
       expect(mockNangoAuth).toHaveBeenCalledWith('netsuite-tba', options)

@@ -29,7 +29,7 @@ import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { AvalaraIntegrationDetailsTabs } from '~/pages/settings/AvalaraIntegrationDetails'
 
-import { useNangoConnect } from './useNangoConnect'
+import { NangoConnectSessionError, useNangoConnect } from './useNangoConnect'
 
 gql`
   fragment AddAvalaraIntegrationDialog on AvalaraIntegration {
@@ -213,7 +213,7 @@ export const useAddAvalaraDialog = () => {
           applyExistingCodeError(formApi)
         }
       } catch (error) {
-        if (error instanceof AuthError) {
+        if (error instanceof AuthError || error instanceof NangoConnectSessionError) {
           nangoErrorRef.current?.setShow(true)
           return
         }

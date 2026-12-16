@@ -136,9 +136,11 @@ describe('useAddQuickbooksDialog', () => {
           await submit().catch(() => undefined)
         })
 
-        expect(mockCreateSession).toHaveBeenCalledWith({
-          variables: { input: { integrationType: 'quickbooks', sandbox: true } },
-        })
+        expect(mockCreateSession).toHaveBeenCalledWith(
+          expect.objectContaining({
+            variables: { input: { integrationType: 'quickbooks', sandbox: true } },
+          }),
+        )
         expect(mockNangoAuth).toHaveBeenCalledWith('quickbooks-sandbox', undefined)
         expect(mockCreate).toHaveBeenCalledWith({
           variables: {

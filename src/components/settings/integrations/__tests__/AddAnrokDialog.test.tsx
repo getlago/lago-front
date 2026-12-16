@@ -33,6 +33,7 @@ const mockDialogOpen = jest.fn()
 const mockCreate = jest.fn()
 const mockUpdate = jest.fn()
 const mockDestroyNango = jest.fn()
+const mockCreateSession = jest.fn()
 
 jest.mock('~/components/dialogs/FormDialogOpeningDialog', () => ({
   useFormDialogOpeningDialog: () => ({ open: mockDialogOpen, close: jest.fn() }),
@@ -49,6 +50,7 @@ jest.mock('~/generated/graphql', () => ({
   useCreateAnrokIntegrationMutation: () => [mockCreate],
   useUpdateAnrokIntegrationMutation: () => [mockUpdate],
   useDestroyNangoIntegrationMutation: () => [mockDestroyNango],
+  useCreateNangoConnectSessionMutation: () => [mockCreateSession],
 }))
 
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -98,6 +100,69 @@ describe('useAddAnrokDialog', () => {
     await act(() => render(<>{mockDialogOpen.mock.calls[0][0].children}</>))
 
     expect(screen.queryByTestId('alert-type-warning')).not.toBeInTheDocument()
+  })
+
+  describe('GIVEN a new connection', () => {
+    const submitNewConnection = async () => {
+      const { result } = renderHook(() => useAddAnrokDialog(), { wrapper })
+
+      act(() => {
+        result.current.openAddAnrokDialog()
+      })
+
+      const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+      await act(() => render(<>{dialogProps.children}</>))
+      await userEvent.type(screen.getByPlaceholderText('text_6584550dc4cec7adf861504f'), 'Anrok')
+      await userEvent.type(screen.getByPlaceholderText('text_666887f6c4d092aa1e1a847e'), 'api-key')
+
+      await act(async () => {
+        await dialogProps.form.submit().catch(() => undefined)
+      })
+    }
+
+    beforeEach(() => {
+      mockCreateSession.mockResolvedValue({
+        data: { createNangoConnectSession: { token: 'session-token', providerConfigKey: 'anrok' } },
+      })
+      mockNangoAuth.mockResolvedValue({ connectionId: 'nango-connection-id' })
+      mockCreate.mockResolvedValue({ data: { createAnrokIntegration: null } })
+    })
+
+    it('THEN creates it with the connection id of Nango', async () => {
+      await submitNewConnection()
+
+      expect(mockCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          variables: {
+            input: expect.objectContaining({
+              apiKey: 'api-key',
+              connectionId: 'nango-connection-id',
+            }),
+          },
+        }),
+      )
+      expect(screen.queryByTestId('alert-type-danger')).not.toBeInTheDocument()
+    })
+
+    it.each([
+      [
+        'the API gives no session',
+        () => mockCreateSession.mockResolvedValue({ data: null, errors: [{ message: 'error' }] }),
+      ],
+      [
+        'the Nango authorization fails',
+        () => mockNangoAuth.mockRejectedValue(new Error('refused')),
+      ],
+    ])('THEN shows the global error when %s', async (_, fail) => {
+      fail()
+      await submitNewConnection()
+
+      expect(screen.getByTestId('alert-type-danger')).toHaveTextContent(
+        'text_1749562792335fy21gc3sxn0',
+      )
+      expect(mockCreate).not.toHaveBeenCalled()
+    })
   })
 
   describe('GIVEN an existing connection', () => {
