@@ -1,4 +1,4 @@
-import { act, renderHook, screen } from '@testing-library/react'
+import { act, renderHook } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { FormDialogProps } from '~/components/dialogs/FormDialog'
@@ -28,12 +28,17 @@ jest.mock('~/generated/graphql', () => ({
   useAdminReactivateOrganizationMutation: () => [mockReactivate],
 }))
 
+const mockOnOutdated = jest.fn().mockResolvedValue(undefined)
+
 const getDialogProps = (): FormDialogProps => mockFormDialogOpen.mock.calls[0][0] as FormDialogProps
 
 const openDialog = (): void => {
-  const { result } = renderHook(() => useReactivateOrganizationDialog(), {
-    wrapper: AllTheProviders,
-  })
+  const { result } = renderHook(
+    () => useReactivateOrganizationDialog({ onOutdated: mockOnOutdated }),
+    {
+      wrapper: AllTheProviders,
+    },
+  )
 
   act(() => result.current.openReactivateOrganizationDialog(ORGANIZATION))
   render(<>{getDialogProps().children}</>)
@@ -93,18 +98,37 @@ describe('useReactivateOrganizationDialog', () => {
     it('THEN should show the refusal and keep the dialog open', async () => {
       mockReactivate.mockResolvedValue({
         data: { adminReactivateOrganization: null },
-        errors: [
-          { message: 'Forbidden', extensions: { code: LagoApiError.OrganizationNotDeactivated } },
-        ],
+        errors: [{ message: 'Forbidden', extensions: { code: LagoApiError.SelfServeDisabled } }],
       })
       openDialog()
 
       expect(await submit()).toBeInstanceOf(Error)
       expect(addToast).toHaveBeenCalledWith({
         severity: 'danger',
+        message:
+          'Self-serve is not enabled on this deployment, so organizations cannot be deactivated.',
+      })
+      expect(mockOnOutdated).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('WHEN the organization was reactivated meanwhile', () => {
+    it('THEN should show the refusal, refresh the page and close the dialog', async () => {
+      mockReactivate.mockResolvedValue({
+        data: { adminReactivateOrganization: null },
+        errors: [
+          { message: 'Forbidden', extensions: { code: LagoApiError.OrganizationNotDeactivated } },
+        ],
+      })
+      openDialog()
+
+      expect(await submit()).toBeNull()
+      expect(addToast).toHaveBeenCalledWith({
+        severity: 'danger',
         message: 'This organization is not deactivated.',
       })
-      expect(screen.queryByText('Acme is active again.')).not.toBeInTheDocument()
+      expect(addToast).not.toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
+      expect(mockOnOutdated).toHaveBeenCalledTimes(1)
     })
   })
 })

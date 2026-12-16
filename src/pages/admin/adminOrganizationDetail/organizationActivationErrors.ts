@@ -30,6 +30,15 @@ export const ACTIVATION_SILENT_ERROR_CODES: LagoApiError[] = [
   LagoApiError.UnprocessableEntity,
 ]
 
+const OUTDATED_ACTIVATION_CODES: string[] = [
+  LagoApiError.OrganizationAlreadyDeactivated,
+  LagoApiError.OrganizationNotDeactivated,
+]
+
+// The status changed since the page loaded: the dialog refreshes the page and closes.
+export const isOutdatedActivationState = (errors: readonly GraphQLFormattedError[]): boolean =>
+  OUTDATED_ACTIVATION_CODES.includes(getGraphQLErrorCode(errors[0]?.extensions))
+
 export const ACTIVATION_FAILED_MESSAGE = 'Failed to save the change. Please try again.'
 
 const getNoteError = (errors: readonly GraphQLFormattedError[]): string | null => {
