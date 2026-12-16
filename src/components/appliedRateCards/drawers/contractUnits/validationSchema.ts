@@ -20,7 +20,7 @@ export const showsApplyUnits = (values: ContractUnitsFormValues): boolean =>
   values.units.trim() !== '' &&
   (Number(values.units) !== values.currentUnits || values.hasScheduledChange)
 
-// `next_billing_cycle` replaces a scheduled change, so the current units cancel it.
+// The current units can replace an existing scheduled change.
 const changesUnits = (values: ContractUnitsFormValues): boolean =>
   Number(values.units) !== values.currentUnits ||
   (values.hasScheduledChange &&

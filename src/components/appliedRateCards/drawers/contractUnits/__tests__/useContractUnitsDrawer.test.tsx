@@ -130,7 +130,7 @@ describe('active contract units', () => {
   })
 
   describe('WHEN a change is scheduled', () => {
-    it('THEN it shows the scheduled change and cancels it with the current units on the next cycle', async () => {
+    it('THEN it allows replacing the scheduled change with the current units', async () => {
       const { submit } = await openEditor(scheduledCard)
 
       expect(screen.getByText(/Scheduled change: 20 on .*2027/)).toBeVisible()
