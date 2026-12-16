@@ -1,3 +1,4 @@
+import { ApolloError } from '@apollo/client'
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { generatePath } from 'react-router'
 
@@ -24,6 +25,7 @@ const mockVoidInvoice = jest.fn()
 const mockGetOriginalFee = jest.fn()
 const mockPreviewAdjustedFee = jest.fn()
 const mockAddToast = jest.fn()
+const mockOnNetworkError = jest.fn()
 let mockRegenerateOptions: RegenerateInvoiceMutationOptions | undefined
 
 jest.mock('~/pages/invoiceDetails/common/useInvoiceBuildRegenerationPreview', () => ({
@@ -33,6 +35,7 @@ jest.mock('~/pages/invoiceDetails/common/useInvoiceBuildRegenerationPreview', ()
 jest.mock('~/core/apolloClient', () => ({
   ...jest.requireActual('~/core/apolloClient'),
   addToast: (args: unknown) => mockAddToast(args),
+  onNetworkError: (error: unknown) => mockOnNetworkError(error),
 }))
 
 jest.mock('~/hooks/core/useInternationalization', () => ({
@@ -998,6 +1001,26 @@ describe('CustomerInvoiceRegenerate - hook integration', () => {
         })
 
         expect(screen.getAllByRole('button').length).toBeGreaterThanOrEqual(2)
+      })
+
+      it('THEN should report a network failure of the void and not regenerate', async () => {
+        const networkError = new ApolloError({
+          networkError: new Error('Response not successful: Received status code 500'),
+        })
+
+        mockVoidInvoice.mockRejectedValueOnce(networkError)
+
+        render(<CustomerInvoiceRegenerate />, {
+          useParams: { invoiceId: 'invoice-123', customerId: 'test-customer-id' },
+        })
+
+        fireEvent.click(screen.getByTestId(REGENERATE_INVOICE_SUBMIT_TEST_ID))
+
+        await waitFor(() => {
+          expect(mockOnNetworkError).toHaveBeenCalledWith(networkError)
+        })
+
+        expect(mockRegenerateInvoice).not.toHaveBeenCalled()
       })
     })
 
