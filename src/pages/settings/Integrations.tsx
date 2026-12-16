@@ -819,17 +819,18 @@ const Integrations = () => {
                           }}
                         />
                       )}
-                      {!isProductCatalogEnabled && hasAccessToQuickbooksPremiumIntegration && (
+                      {!isProductCatalogEnabled && (
                         <Selector
                           data-test={INTEGRATIONS_QUICKBOOKS_TEST_ID}
                           fullWidth
                           title={translate('text_179543424168937zditnx1d9')}
                           subtitle={translate('text_661ff6e56ef7e1b7c542b245')}
                           endContent={getEndContent({
+                            showSparkles: !hasAccessToQuickbooksPremiumIntegration,
                             showConnectedBadge: hasQuickbooksIntegration,
                           })}
                           hoverActions={getHoverActions(
-                            hasQuickbooksIntegration,
+                            hasAccessToQuickbooksPremiumIntegration && hasQuickbooksIntegration,
                             generatePath(QUICKBOOKS_INTEGRATION_ROUTE, {
                               integrationGroup: IntegrationsTabsOptionsEnum.Lago,
                             }),
@@ -840,6 +841,16 @@ const Integrations = () => {
                             </Avatar>
                           }
                           onClick={() => {
+                            if (!hasAccessToQuickbooksPremiumIntegration) {
+                              void openPremiumWarningDialog({
+                                title: translate('text_661ff6e56ef7e1b7c542b1ea'),
+                                description: translate('text_661ff6e56ef7e1b7c542b1f6'),
+                                mailtoSubject: translate('text_1797419729413vks97x7j3jh'),
+                                mailtoBody: translate('text_17974197294131ycljjou1x5'),
+                              })
+                              return
+                            }
+
                             if (!hasQuickbooksIntegration && canCreateIntegration) {
                               openAddQuickbooksDialog()
                               return
