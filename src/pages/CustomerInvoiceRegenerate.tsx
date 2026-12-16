@@ -45,11 +45,11 @@ import {
   useGetOriginalFeeLazyQuery,
   usePreviewAdjustedFeeMutation,
   useRegenerateInvoiceMutation,
-  useVoidInvoiceMutation,
   VoidedInvoiceFeeInput,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useLocationHistory } from '~/hooks/core/useLocationHistory'
+import { useVoidInvoice } from '~/hooks/useVoidInvoice'
 import { useInvoiceBuildRegenerationPreview } from '~/pages/invoiceDetails/common/useInvoiceBuildRegenerationPreview'
 import { InvoiceQuickInfo } from '~/pages/InvoiceOverview'
 import ErrorImage from '~/public/images/maneki/error.svg'
@@ -246,7 +246,7 @@ const CustomerInvoiceRegenerate = () => {
     },
   })
 
-  const [voidInvoice] = useVoidInvoiceMutation()
+  const { voidInvoice } = useVoidInvoice()
   const [previewAdjustedFee] = usePreviewAdjustedFeeMutation()
   const [getOriginalFee] = useGetOriginalFeeLazyQuery({
     context: { silentError: true },
@@ -368,14 +368,9 @@ const CustomerInvoiceRegenerate = () => {
     }
 
     if (!invoice?.voidedAt) {
-      await voidInvoice({
-        variables: {
-          input: {
-            id: invoiceId,
-            generateCreditNote: false,
-          },
-        },
-      })
+      const voidResult = await voidInvoice({ id: invoiceId, generateCreditNote: false })
+
+      if (!voidResult) return
     }
 
     const feesInput: VoidedInvoiceFeeInput[] = fees.map((fee) => ({

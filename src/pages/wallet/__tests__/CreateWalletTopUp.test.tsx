@@ -26,7 +26,7 @@ import {
   TOPUP_TYPE_FREE_CREDITS_DATA_TEST,
   TOPUP_TYPE_PREPAID_CREDITS_DATA_TEST,
 } from '~/components/wallets/utils/dataTestConstants'
-import { addToast } from '~/core/apolloClient'
+import { addToast, onNetworkError } from '~/core/apolloClient'
 import {
   ConnectionBehaviorEnum,
   ConnectionCategoryEnum,
@@ -55,6 +55,7 @@ jest.mock('~/components/drawers/useDrawer', () => ({
 jest.mock('~/core/apolloClient', () => ({
   ...jest.requireActual('~/core/apolloClient'),
   addToast: jest.fn(),
+  onNetworkError: jest.fn(),
 }))
 
 jest.mock('~/hooks/core/useInternationalization', () => ({
@@ -696,6 +697,54 @@ describe('CreateWalletTopUp', () => {
             (createCapturedVars as Record<string, Record<string, unknown>>).input.priority,
           ).toBe(50)
         })
+      })
+    })
+
+    describe('WHEN voiding the invoice to replace fails with a network error', () => {
+      it('THEN should report it and not create the top up', async () => {
+        const user = userEvent.setup()
+        let createCapturedVars: Record<string, unknown> | undefined
+
+        const useParamsMock = jest.requireMock('react-router').useParams as jest.Mock
+
+        useParamsMock.mockReturnValue({
+          customerId: 'customer-1',
+          walletId: 'wallet-1',
+          voidedInvoiceId: 'voided-invoice-1',
+        })
+
+        const mocks = [
+          createWalletForTopUpMock(),
+          createCustomerInfoMock(),
+          createInvoiceStatusMock(),
+          {
+            request: { query: VoidInvoiceDocument },
+            variableMatcher: () => true,
+            error: new Error('Response not successful: Received status code 500'),
+          },
+          createMutationMock((vars) => {
+            createCapturedVars = vars
+          }),
+        ] as TestMocksType
+
+        render(<CreateWalletTopUp />, { mocks })
+
+        await waitFor(() => {
+          expect(getPaidCreditsInput()).toBeInTheDocument()
+        })
+
+        await user.type(getPaidCreditsInput(), '10')
+
+        await act(async () => {
+          await user.click(screen.getByTestId(SUBMIT_WALLET_DATA_TEST))
+        })
+
+        await waitFor(() => {
+          expect(onNetworkError).toHaveBeenCalled()
+        })
+
+        expect(createCapturedVars).toBeUndefined()
+        expect(addToast).not.toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
       })
     })
 
