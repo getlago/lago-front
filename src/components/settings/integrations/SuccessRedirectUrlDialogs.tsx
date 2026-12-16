@@ -164,10 +164,7 @@ const useSuccessRedirectUrlMutations = () => {
   const mutationOptions = {
     context: {
       ...SANDBOX_CREDENTIALS_ERROR_CONTEXT,
-      silentErrorCodes: [
-        ...SANDBOX_CREDENTIALS_ERROR_CONTEXT.silentErrorCodes,
-        LagoApiError.UnprocessableEntity,
-      ],
+      silentErrorDetails: [LagoApiError.UrlIsInvalid],
     },
   }
   const [updateAdyenProvider] = useUpdateAdyenPaymentProviderMutation(mutationOptions)

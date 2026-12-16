@@ -8,7 +8,7 @@ import {
   SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
   SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
 } from '~/components/settings/integrations/sandboxCredentialsError'
-import { addToast } from '~/core/apolloClient'
+import { addToast, isSilencedGQLError } from '~/core/apolloClient'
 import { LagoApiError } from '~/generated/graphql'
 import { AllTheProviders } from '~/test-utils'
 
@@ -125,16 +125,13 @@ describe('useAddEditSuccessRedirectUrlDialog', () => {
         expect(typeof callArgs.form.submit).toBe('function')
       })
 
-      it('THEN should silence handled validation errors for every provider mutation', () => {
+      it('THEN should silence only the handled invalid URL error for every provider mutation', () => {
         renderHook(() => useAddEditSuccessRedirectUrlDialog(), { wrapper })
 
         const expectedOptions = {
           context: {
             ...SANDBOX_CREDENTIALS_ERROR_CONTEXT,
-            silentErrorCodes: [
-              ...SANDBOX_CREDENTIALS_ERROR_CONTEXT.silentErrorCodes,
-              LagoApiError.UnprocessableEntity,
-            ],
+            silentErrorDetails: [LagoApiError.UrlIsInvalid],
           },
         }
 
@@ -146,6 +143,25 @@ describe('useAddEditSuccessRedirectUrlDialog', () => {
           mockUpdateStripeProviderOptions,
           mockUpdateMoneyhashProviderOptions,
         ]).toEqual(Array(6).fill(expectedOptions))
+      })
+
+      it('THEN should keep an unhandled validation error visible', () => {
+        renderHook(() => useAddEditSuccessRedirectUrlDialog(), { wrapper })
+
+        const { context } = mockUpdateStripeProviderOptions as {
+          context: typeof SANDBOX_CREDENTIALS_ERROR_CONTEXT & { silentErrorDetails: string[] }
+        }
+        const isSilenced = (detail: LagoApiError): boolean =>
+          isSilencedGQLError({
+            extensions: {
+              code: LagoApiError.UnprocessableEntity,
+              details: { successRedirectUrl: [detail] },
+            },
+            ...context,
+          })
+
+        expect(isSilenced(LagoApiError.UrlIsInvalid)).toBe(true)
+        expect(isSilenced(LagoApiError.ValueIsTooLong)).toBe(false)
       })
     })
 
