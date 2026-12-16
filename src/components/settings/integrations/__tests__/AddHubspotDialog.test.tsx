@@ -2,7 +2,11 @@ import { act, cleanup, renderHook, screen, waitFor } from '@testing-library/reac
 import userEvent from '@testing-library/user-event'
 import { ReactNode } from 'react'
 
-import { HubspotForCreateDialogFragment, HubspotTargetedObjectsEnum } from '~/generated/graphql'
+import {
+  HubspotForCreateDialogFragment,
+  HubspotTargetedObjectsEnum,
+  IntegrationTypeEnum,
+} from '~/generated/graphql'
 import { AllTheProviders, render } from '~/test-utils'
 
 import { describeDuplicateRejectionRouting, rejectedUnder } from './duplicateRejectionHelpers'
@@ -14,6 +18,13 @@ const mockDialogOpen = jest.fn()
 const mockCreate = jest.fn()
 const mockUpdate = jest.fn()
 const mockDestroyNango = jest.fn()
+const mockCreateSession = jest.fn()
+const mockNangoAuth = jest.fn()
+
+jest.mock('@nangohq/frontend', () => ({
+  __esModule: true,
+  default: jest.fn().mockImplementation(() => ({ auth: mockNangoAuth })),
+}))
 
 jest.mock('~/components/dialogs/FormDialogOpeningDialog', () => ({
   useFormDialogOpeningDialog: () => ({ open: mockDialogOpen, close: jest.fn() }),
@@ -30,6 +41,7 @@ jest.mock('~/generated/graphql', () => ({
   useCreateHubspotIntegrationMutation: () => [mockCreate],
   useUpdateHubspotIntegrationMutation: () => [mockUpdate],
   useDestroyNangoIntegrationMutation: () => [mockDestroyNango],
+  useCreateNangoConnectSessionMutation: () => [mockCreateSession],
 }))
 
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -81,6 +93,67 @@ describe('useAddHubspotDialog', () => {
     await act(() => render(<>{mockDialogOpen.mock.calls[0][0].children}</>))
 
     expect(screen.queryByTestId('alert-type-warning')).not.toBeInTheDocument()
+  })
+
+  describe('GIVEN a new connection', () => {
+    const submitNewConnection = async () => {
+      const { result } = renderHook(() => useAddHubspotDialog(), { wrapper })
+
+      act(() => {
+        result.current.openAddHubspotDialog()
+      })
+
+      const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+      await act(() => render(<>{dialogProps.children}</>))
+      await userEvent.type(screen.getByPlaceholderText('text_6584550dc4cec7adf861504f'), 'HubSpot')
+
+      await act(async () => {
+        await dialogProps.form.submit().catch(() => undefined)
+      })
+    }
+
+    beforeEach(() => {
+      mockCreateSession.mockResolvedValue({
+        data: {
+          createNangoConnectSession: { token: 'session-token', providerConfigKey: 'hubspot' },
+        },
+      })
+      mockNangoAuth.mockResolvedValue({ connectionId: 'nango-connection-id' })
+      mockCreate.mockResolvedValue({ data: { createHubspotIntegration: null } })
+    })
+
+    it('THEN authorizes Hubspot and creates it with the connection id of Nango', async () => {
+      await submitNewConnection()
+
+      expect(mockCreateSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          variables: { input: { integrationType: IntegrationTypeEnum.Hubspot } },
+        }),
+      )
+      expect(mockNangoAuth).toHaveBeenCalledWith('hubspot', undefined)
+      expect(mockCreate).toHaveBeenCalledWith({
+        variables: {
+          input: {
+            name: 'HubSpot',
+            code: 'hubspot',
+            defaultTargetedObject: HubspotTargetedObjectsEnum.Companies,
+            syncInvoices: false,
+            syncSubscriptions: false,
+            connectionId: 'nango-connection-id',
+          },
+        },
+      })
+      expect(screen.queryByTestId('alert-type-danger')).not.toBeInTheDocument()
+    })
+
+    it('THEN shows the global error and creates nothing without a session', async () => {
+      mockCreateSession.mockResolvedValue({ data: null, errors: [{ message: 'error' }] })
+      await submitNewConnection()
+
+      expect(screen.getByTestId('alert-type-danger')).toBeInTheDocument()
+      expect(mockCreate).not.toHaveBeenCalled()
+    })
   })
 
   describe('GIVEN an existing connection', () => {
