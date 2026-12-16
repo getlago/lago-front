@@ -99,7 +99,7 @@ const validationSchema = z.object({
   name: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
   code: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
   secretKey: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
-  successRedirectUrl: zodOptionalUrl,
+  successRedirectUrl: z.string().trim().pipe(zodOptionalUrl),
 })
 
 type OpenAddFlutterwaveDialogData = {
@@ -198,7 +198,7 @@ export const useAddFlutterwaveDialog = () => {
                     id: flutterwaveProvider?.id || '',
                     name,
                     code,
-                    successRedirectUrl: successRedirectUrl || undefined,
+                    successRedirectUrl: successRedirectUrl.trim() || undefined,
                   },
                 },
               })
@@ -208,7 +208,7 @@ export const useAddFlutterwaveDialog = () => {
                     name,
                     code,
                     secretKey,
-                    successRedirectUrl: successRedirectUrl || undefined,
+                    successRedirectUrl: successRedirectUrl.trim() || undefined,
                   },
                 },
               }),
