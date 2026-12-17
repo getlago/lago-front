@@ -155,6 +155,7 @@ export const typeDefs = gql`
     billing_entity
     contract
     contract_rate_card
+    contract_wallet
     coupon
     credit_note
     customer
@@ -172,6 +173,7 @@ export const typeDefs = gql`
     payment_method
     plan
     plan_rate_card
+    plan_wallet
     product
     product_category
     rate_card
