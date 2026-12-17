@@ -452,6 +452,25 @@ describe('CreatePayment', () => {
       })
     })
 
+    describe('WHEN the preselected invoice is not in the payable invoices list', () => {
+      beforeEach(() => {
+        mockUseGetPayableInvoicesQuery.mockReturnValue({
+          data: { invoices: { collection: [{ id: 'invoice-2', number: 'INV-002' }] } },
+          loading: false,
+        })
+        mockInvoiceQuery({ invoiceType: InvoiceTypeEnum.CreditPurchase, status: 'open' })
+      })
+
+      it('THEN should still offer the preselected invoice', async () => {
+        renderOnInvoiceRoute()
+
+        await waitFor(() => {
+          expect(screen.getByTestId('combobox-option-invoice-1')).toBeInTheDocument()
+        })
+        expect(screen.getByTestId('combobox-option-invoice-2')).toBeInTheDocument()
+      })
+    })
+
     describe('WHEN the mutation answers with field details', () => {
       it('THEN should keep the user on the form without a toast', async () => {
         const user = setupUser()
