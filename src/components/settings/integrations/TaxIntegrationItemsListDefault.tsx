@@ -1,13 +1,48 @@
-import { GenericPlaceholder } from '~/components/designSystem/GenericPlaceholder'
 import { FeatureFlagEnum, IntegrationTypeEnum, MappingTypeEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { OpenMappableIntegrationMapItemDrawer } from '~/pages/settings/integrations/common'
+import FetchableIntegrationItemError from '~/pages/settings/integrations/FetchableIntegrationItemList/FetchableIntegrationItemError'
 import {
   type IntegrationItem,
   IntegrationItemsTable,
 } from '~/pages/settings/integrations/IntegrationItem'
-import ErrorImage from '~/public/images/maneki/error.svg'
+
+type TaxIntegrationDefaultItem = Pick<IntegrationItem, 'id' | 'icon' | 'mappingType'> & {
+  labelKey: string
+  descriptionKey: string
+}
+
+const TAX_INTEGRATION_DEFAULT_ITEMS: TaxIntegrationDefaultItem[] = [
+  {
+    id: 'fallback-item',
+    icon: 'box',
+    labelKey: 'text_6630e3210c13c500cd398e98',
+    descriptionKey: 'text_6630e3210c13c500cd398e99',
+    mappingType: MappingTypeEnum.FallbackItem,
+  },
+  {
+    id: 'subscription-fee',
+    icon: 'board',
+    labelKey: 'text_6630e3210c13c500cd398ea2',
+    descriptionKey: 'text_6630e3210c13c500cd398ea3',
+    mappingType: MappingTypeEnum.SubscriptionFee,
+  },
+  {
+    id: 'minimum-commitment',
+    icon: 'board',
+    labelKey: 'text_6630e3210c13c500cd398ea5',
+    descriptionKey: 'text_6630e3210c13c500cd398ea3',
+    mappingType: MappingTypeEnum.MinimumCommitment,
+  },
+  {
+    id: 'prepaid-credit',
+    icon: 'coupon',
+    labelKey: 'text_637ccf8133d2c9a7d11ce6e1',
+    descriptionKey: 'text_6630e3210c13c500cd398eb0',
+    mappingType: MappingTypeEnum.PrepaidCredit,
+  },
+]
 
 export type TaxIntegrationItemsListDefaultProps = {
   defaultItems: IntegrationItem['integrationMappings']
@@ -34,66 +69,29 @@ const TaxIntegrationItemsListDefault = ({
   const canViewPrepaidCreditMapping =
     hasFeatureFlag(FeatureFlagEnum.ProductCatalog) && hasFeatureFlag(FeatureFlagEnum.CatalogWallets)
 
-  if (!isLoading && hasError) {
-    return (
-      <GenericPlaceholder
-        title={translate('text_629728388c4d2300e2d380d5')}
-        subtitle={translate('text_629728388c4d2300e2d380eb')}
-        buttonTitle={translate('text_629728388c4d2300e2d38110')}
-        buttonVariant="primary"
-        buttonAction={() => location.reload()}
-        image={<ErrorImage width="136" height="104" />}
-      />
-    )
-  }
+  if (!isLoading && hasError) return <FetchableIntegrationItemError hasSearchTerm={false} />
 
-  const defaultListToDisplay: Array<IntegrationItem> = [
-    {
-      id: 'fallback-item',
-      icon: 'box',
-      label: translate('text_6630e3210c13c500cd398e98'),
-      description: translate('text_6630e3210c13c500cd398e99'),
-      mappingType: MappingTypeEnum.FallbackItem,
-      integrationMappings: defaultItems,
-    },
-    {
-      id: 'subscription-fee',
-      icon: 'board',
-      label: translate('text_6630e3210c13c500cd398ea2'),
-      description: translate('text_6630e3210c13c500cd398ea3'),
-      mappingType: MappingTypeEnum.SubscriptionFee,
-      integrationMappings: defaultItems,
-    },
-    {
-      id: 'minimum-commitment',
-      icon: 'board',
-      label: translate('text_6630e3210c13c500cd398ea5'),
-      description: translate('text_6630e3210c13c500cd398ea3'),
-      mappingType: MappingTypeEnum.MinimumCommitment,
-      integrationMappings: defaultItems,
-    },
-    {
-      id: 'prepaid-credit',
-      icon: 'coupon',
-      label: translate('text_637ccf8133d2c9a7d11ce6e1'),
-      description: translate('text_6630e3210c13c500cd398eb0'),
-      mappingType: MappingTypeEnum.PrepaidCredit,
-      integrationMappings: defaultItems,
-    },
-  ]
-
-  const isItemVisible = ({ mappingType }: IntegrationItem): boolean => {
+  const isItemVisible = ({ mappingType }: TaxIntegrationDefaultItem): boolean => {
     if (mappingType === MappingTypeEnum.FallbackItem) return true
     if (mappingType === MappingTypeEnum.PrepaidCredit) return canViewPrepaidCreditMapping
 
     return canViewLegacyMappings
   }
 
+  const items: IntegrationItem[] = TAX_INTEGRATION_DEFAULT_ITEMS.filter(isItemVisible).map(
+    ({ labelKey, descriptionKey, ...item }) => ({
+      ...item,
+      label: translate(labelKey),
+      description: translate(descriptionKey),
+      integrationMappings: defaultItems,
+    }),
+  )
+
   return (
     <IntegrationItemsTable
       integrationId={integrationId}
       openIntegrationMapItemDrawer={openIntegrationMapItemDrawer}
-      items={defaultListToDisplay.filter(isItemVisible)}
+      items={items}
       provider={provider}
       isLoading={isLoading}
     />
