@@ -92,6 +92,8 @@ const FlutterwaveIntegrations = lazyLoad(() => import('~/pages/settings/Flutterw
 const FlutterwaveIntegrationDetails = lazyLoad(
   () => import('~/pages/settings/FlutterwaveIntegrationDetails'),
 )
+const WhopIntegrations = lazyLoad(() => import('~/pages/settings/WhopIntegrations'))
+const WhopIntegrationDetails = lazyLoad(() => import('~/pages/settings/WhopIntegrationDetails'))
 const GocardlessIntegrationOauthCallback = lazyLoad(
   () => import('~/pages/settings/GocardlessIntegrationOauthCallback'),
 )
@@ -168,6 +170,8 @@ export const MONEYHASH_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/moneyhash`
 export const MONEYHASH_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/moneyhash/:integrationId`
 export const FLUTTERWAVE_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/flutterwave`
 export const FLUTTERWAVE_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/flutterwave/:integrationId`
+export const WHOP_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/whop`
+export const WHOP_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/whop/:integrationId`
 export const GOCARDLESS_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/gocardless`
 const GOCARDLESS_INTEGRATION_OAUTH_CALLBACK_ROUTE = `${ROOT_INTEGRATIONS_ROUTE}/gocardless/callback`
 
@@ -476,6 +480,18 @@ export const settingRoutes: CustomRouteObject[] = [
         path: FLUTTERWAVE_INTEGRATION_ROUTE,
         private: true,
         element: <FlutterwaveIntegrations />,
+        permissions: ['organizationIntegrationsView'],
+      },
+      {
+        path: WHOP_INTEGRATION_DETAILS_ROUTE,
+        private: true,
+        element: <WhopIntegrationDetails />,
+        permissions: ['organizationIntegrationsView'],
+      },
+      {
+        path: WHOP_INTEGRATION_ROUTE,
+        private: true,
+        element: <WhopIntegrations />,
         permissions: ['organizationIntegrationsView'],
       },
       {
