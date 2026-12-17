@@ -595,8 +595,8 @@ export type AdminOrganizationCollection = {
 export type AdminReactivateOrganizationInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
-  /** At most 400 characters */
-  note?: InputMaybe<Scalars['String']['input']>;
+  /** Why the organization reopens, at most 400 characters */
+  note: Scalars['String']['input'];
   organizationId: Scalars['ID']['input'];
 };
 

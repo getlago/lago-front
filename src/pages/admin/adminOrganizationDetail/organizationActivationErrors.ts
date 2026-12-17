@@ -3,7 +3,11 @@ import { GraphQLFormattedError } from 'graphql'
 import { addToast, getGraphQLErrorCode, hasDefinedGQLError } from '~/core/apolloClient'
 import { LagoApiError } from '~/generated/graphql'
 
-import { NOTE_REQUIRED_MESSAGE, NOTE_TOO_LONG_MESSAGE } from './organizationActivationSchema'
+import {
+  NOTE_REQUIRED_MESSAGE,
+  NOTE_TOO_LONG_MESSAGE,
+  REACTIVATION_NOTE_REQUIRED_MESSAGE,
+} from './organizationActivationSchema'
 
 type ActivationRefusalCode =
   | LagoApiError.SelfServeDisabled
@@ -41,8 +45,11 @@ export const isOutdatedActivationState = (errors: readonly GraphQLFormattedError
 
 export const ACTIVATION_FAILED_MESSAGE = 'Failed to save the change. Please try again.'
 
-const getNoteError = (errors: readonly GraphQLFormattedError[]): string | null => {
-  if (hasDefinedGQLError('ValueIsMandatory', errors, 'note')) return NOTE_REQUIRED_MESSAGE
+const getNoteError = (
+  errors: readonly GraphQLFormattedError[],
+  requiredMessage: string,
+): string | null => {
+  if (hasDefinedGQLError('ValueIsMandatory', errors, 'note')) return requiredMessage
   if (hasDefinedGQLError('ValueIsTooLong', errors, 'note')) return NOTE_TOO_LONG_MESSAGE
 
   return null
@@ -62,8 +69,12 @@ const getActivationErrorMessage = (errors: readonly GraphQLFormattedError[]): st
 export const reportActivationErrors = (
   errors: readonly GraphQLFormattedError[],
   setNoteError: (message: string) => void,
+  { reactivation = false }: { reactivation?: boolean } = {},
 ): void => {
-  const noteError = getNoteError(errors)
+  const noteError = getNoteError(
+    errors,
+    reactivation ? REACTIVATION_NOTE_REQUIRED_MESSAGE : NOTE_REQUIRED_MESSAGE,
+  )
 
   if (noteError) {
     setNoteError(noteError)

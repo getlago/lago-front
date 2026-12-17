@@ -7,6 +7,7 @@ import {
   NOTE_REQUIRED_MESSAGE,
   NOTE_TOO_LONG_MESSAGE,
   reactivateOrganizationSchema,
+  REACTIVATION_NOTE_REQUIRED_MESSAGE,
 } from '../organizationActivationSchema'
 
 const getMessages = (result: { success: boolean; error?: { issues: { message: string }[] } }) =>
@@ -47,13 +48,22 @@ describe('organizationActivationSchema', () => {
   })
 
   describe('reactivateOrganizationSchema', () => {
-    it('accepts an empty note and caps its length', () => {
-      expect(reactivateOrganizationSchema.safeParse({ note: '' }).success).toBe(true)
-      expect(
-        reactivateOrganizationSchema.safeParse({
-          note: 'a'.repeat(DEACTIVATION_NOTE_MAX_LENGTH + 1),
-        }).success,
-      ).toBe(false)
+    it('accepts a note', () => {
+      expect(reactivateOrganizationSchema.safeParse({ note: 'Bill paid' }).success).toBe(true)
+    })
+
+    it.each(['', '   '])('requires a note, refusing %p', (note) => {
+      expect(getMessages(reactivateOrganizationSchema.safeParse({ note }))).toEqual([
+        REACTIVATION_NOTE_REQUIRED_MESSAGE,
+      ])
+    })
+
+    it('caps the note length', () => {
+      const result = reactivateOrganizationSchema.safeParse({
+        note: 'a'.repeat(DEACTIVATION_NOTE_MAX_LENGTH + 1),
+      })
+
+      expect(getMessages(result)).toEqual([NOTE_TOO_LONG_MESSAGE])
     })
   })
 
