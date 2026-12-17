@@ -6,6 +6,7 @@ import { serializeAmount } from '~/core/serializers/serializeAmount'
 import {
   CouponExpiration,
   CouponFrequency,
+  CouponLimitationFeeTypesEnum,
   CouponTypeEnum,
   CurrencyEnum,
 } from '~/generated/graphql'
@@ -197,6 +198,7 @@ describe('useCreateEditCoupon', () => {
                 appliesTo: {
                   planIds: ['plan-1', 'plan-2'],
                   billableMetricIds: ['bm-1'],
+                  feeTypes: [],
                 },
               }),
             },
@@ -222,7 +224,63 @@ describe('useCreateEditCoupon', () => {
           expect.objectContaining({
             variables: {
               input: expect.objectContaining({
-                appliesTo: { planIds: [], billableMetricIds: [] },
+                appliesTo: { planIds: [], billableMetricIds: [], feeTypes: [] },
+              }),
+            },
+          }),
+        )
+      })
+    })
+
+    describe('WHEN a fee-type limit is enabled', () => {
+      it('THEN should send the selected fee types', async () => {
+        const { result } = renderHook(() => useCreateEditCoupon())
+
+        await result.current.onSave(
+          buildValues({
+            hasFeeTypeLimit: true,
+            limitFeeTypesList: [
+              CouponLimitationFeeTypesEnum.Subscription,
+              CouponLimitationFeeTypesEnum.Charge,
+            ],
+          }),
+        )
+
+        expect(mockCreate).toHaveBeenCalledWith(
+          expect.objectContaining({
+            variables: {
+              input: expect.objectContaining({
+                appliesTo: {
+                  planIds: [],
+                  billableMetricIds: [],
+                  feeTypes: [
+                    CouponLimitationFeeTypesEnum.Subscription,
+                    CouponLimitationFeeTypesEnum.Charge,
+                  ],
+                },
+              }),
+            },
+          }),
+        )
+      })
+    })
+
+    describe('WHEN a fee-type limit is disabled but the list still holds values', () => {
+      it('THEN should send an empty fee types array', async () => {
+        const { result } = renderHook(() => useCreateEditCoupon())
+
+        await result.current.onSave(
+          buildValues({
+            hasFeeTypeLimit: false,
+            limitFeeTypesList: [CouponLimitationFeeTypesEnum.Subscription],
+          }),
+        )
+
+        expect(mockCreate).toHaveBeenCalledWith(
+          expect.objectContaining({
+            variables: {
+              input: expect.objectContaining({
+                appliesTo: { planIds: [], billableMetricIds: [], feeTypes: [] },
               }),
             },
           }),
