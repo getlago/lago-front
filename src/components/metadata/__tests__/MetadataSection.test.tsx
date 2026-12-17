@@ -16,7 +16,7 @@ import { addToast } from '~/core/apolloClient'
 import { AllTheProviders } from '~/test-utils'
 
 const NAME = 'wallet-metadata'
-const ACTION_TEST_ID = `${NAME}-action`
+const ACTION_TEST_ID = 'wallet-metadata-action'
 
 const mockOpenDrawer = jest.fn()
 let mockDrawerProps: UseItemMetadataDrawerProps
@@ -57,6 +57,7 @@ const wait = (ms: number): Promise<void> =>
 
 const buildProps = (overrides: Partial<MetadataSectionProps> = {}): MetadataSectionProps => ({
   name: NAME,
+  actionTestId: ACTION_TEST_ID,
   itemId: 'wallet-1',
   metadata: [],
   hasError: false,

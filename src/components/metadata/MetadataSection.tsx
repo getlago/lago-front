@@ -37,6 +37,7 @@ export type MetadataSaveResult =
 
 export type MetadataSectionProps = {
   name: string
+  actionTestId: string
   itemId: string
   metadata: MetadataPair[] | undefined
   hasError?: boolean
@@ -53,6 +54,7 @@ type MetadataRow = { id: string } & MetadataPair
 
 export const MetadataSection = ({
   name,
+  actionTestId,
   itemId,
   metadata,
   hasError = false,
@@ -188,7 +190,7 @@ export const MetadataSection = ({
           title: translate(
             hasMetadata ? 'text_6405cac5c833dcf18cacff2a' : 'text_6405cac5c833dcf18cad0196',
           ),
-          dataTest: `${name}-action`,
+          dataTest: actionTestId,
           isDisabled: isReading,
           onClick: openFreshDrawer,
         }

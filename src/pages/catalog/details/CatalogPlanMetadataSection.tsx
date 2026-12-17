@@ -88,6 +88,7 @@ export const CatalogPlanMetadataSection = ({
   return (
     <MetadataSection
       name={CATALOG_PLAN_METADATA_NAME}
+      actionTestId={CATALOG_PLAN_METADATA_ACTION_TEST_ID}
       itemId={catalogPlanId}
       metadata={metadata}
       hasError={hasError}
