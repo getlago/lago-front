@@ -38,6 +38,9 @@ export const typeDefs = gql`
     plan_sold_by_agent_storefront
     export_expired
     export_unavailable
+    sandbox_cannot_be_deactivated
+    organization_already_deactivated
+    organization_not_deactivated
 
     # Authentication & authentication errors
     token_encoding_error
@@ -84,6 +87,7 @@ export const typeDefs = gql`
     value_already_exist
     value_is_duplicated
     value_is_invalid
+    value_is_mandatory
     value_is_out_of_range
     value_is_too_long
     invalid_characters
