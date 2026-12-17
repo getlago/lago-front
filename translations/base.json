@@ -592,7 +592,7 @@
   "text_64352657267c3d916f9627a4": "Limit the coupon to specific plans or billable metrics",
   "text_64352657267c3d916f9627bc": "Add a billable metric",
   "text_64352657267c3d916f9627c0": "Delete billable metric",
-  "text_64352657267c3d916f96278a": "The customer already has a coupon with a billable metric or plan limitation that includes limitations listed above. Please choose a different coupon.",
+  "text_64352657267c3d916f96278a": "The customer already has a coupon with a plan, billable metric or fee type limitation that conflicts with the limitations listed above. Please choose a different coupon.",
   "text_633dae57ca9a923dd53c2097": "From {{fromDate}} to {{toDate}}",
   "text_63ba9ee977a67c9693f50aea": "Search billable metrics",
   "text_63bab307a61c62af497e0599": "Could you enter another keyword, refresh the page or contact us if the error persists?",

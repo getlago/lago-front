@@ -482,7 +482,7 @@ const CreateCoupon = () => {
                   <Checkbox
                     name="hasPlanOrBillableMetricLimit"
                     value={formHasPlanLimit || formHasBillableMetricLimit}
-                    disabled={isEdition && !!coupon?.appliedCouponsCount}
+                    disabled={(isEdition && !!coupon?.appliedCouponsCount) || !!formHasFeeTypeLimit}
                     label={translate('text_64352657267c3d916f9627a4')}
                     onChange={(_, checked) => {
                       if (
@@ -633,7 +633,11 @@ const CreateCoupon = () => {
                   <Checkbox
                     name="hasFeeTypeLimit"
                     value={!!formHasFeeTypeLimit}
-                    disabled={isEdition && !!coupon?.appliedCouponsCount}
+                    disabled={
+                      (isEdition && !!coupon?.appliedCouponsCount) ||
+                      formHasPlanLimit ||
+                      formHasBillableMetricLimit
+                    }
                     label={translate('text_1797258953772wb9gwsztrf8')}
                     onChange={(_, checked) => {
                       form.setFieldValue('hasFeeTypeLimit', checked)
