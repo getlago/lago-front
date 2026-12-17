@@ -4,7 +4,7 @@ import { SelfServeApiError } from '~/core/selfServe/client'
 import { CurrencyEnum } from '~/generated/graphql'
 
 import { BillingInvoice, BillingInvoicesPage } from '../types'
-import { useBillingInvoices } from '../useBillingInvoices'
+import { BillingInvoicesResult, useBillingInvoices } from '../useBillingInvoices'
 
 const mockUseOrganizationInfos = jest.fn()
 const mockGetBillingInvoices = jest.fn()
@@ -44,6 +44,38 @@ describe('useBillingInvoices', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockUseOrganizationInfos.mockReturnValue({ organization: { id: ORGANIZATION_ID } })
+  })
+
+  describe('GIVEN the search term changes', () => {
+    it('THEN should report loading on the very first render with the new term', async () => {
+      mockGetBillingInvoices
+        .mockResolvedValueOnce({ invoices: [], meta: { next_cursor: null } })
+        .mockReturnValueOnce(new Promise(() => {}))
+
+      const statuses: BillingInvoicesResult['status'][] = []
+      const { result, rerender } = renderHook(
+        ({ searchTerm }: { searchTerm: string }) => {
+          const invoices = useBillingInvoices(searchTerm)
+
+          statuses.push(invoices.status)
+
+          return invoices
+        },
+        { initialProps: { searchTerm: '' } },
+      )
+
+      await waitFor(() => expect(result.current.status).toBe('success'))
+
+      const rendersBeforeSearch = statuses.length
+
+      rerender({ searchTerm: 'LAG' })
+
+      expect(statuses[rendersBeforeSearch]).toBe('loading')
+      expect(statuses.slice(rendersBeforeSearch)).not.toContain('success')
+      expect(mockGetBillingInvoices).toHaveBeenLastCalledWith(ORGANIZATION_ID, {
+        searchTerm: 'LAG',
+      })
+    })
   })
 
   describe('GIVEN Load more fails', () => {

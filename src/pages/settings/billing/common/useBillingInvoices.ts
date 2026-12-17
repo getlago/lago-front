@@ -6,11 +6,11 @@ import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { getBillingInvoices, hasBillingAccountsValidationError } from './billingApi'
 import { BillingInvoice } from './types'
 
-type BillingInvoicesState =
-  | { status: 'loading' }
-  | { status: 'error' }
+type BillingInvoicesSettledState =
+  | { status: 'error'; requestKey: string }
   | {
       status: 'success'
+      requestKey: string
       invoices: BillingInvoice[]
       nextCursor: string | null
       isLoadingMore: boolean
@@ -34,9 +34,11 @@ export const useBillingInvoices = (searchTerm = ''): BillingInvoicesResult => {
   const { organization } = useOrganizationInfos()
   const organizationId = organization?.id
   const search = searchTerm.trim() || undefined
-  const [state, setState] = useState<BillingInvoicesState>({ status: 'loading' })
   const [requestCount, setRequestCount] = useState(0)
+  const [settledState, setSettledState] = useState<BillingInvoicesSettledState | null>(null)
   const generationRef = useRef(0)
+  const requestKey = JSON.stringify([organizationId, search, requestCount])
+  const state = settledState?.requestKey === requestKey ? settledState : null
 
   useEffect(() => {
     if (!organizationId) return
@@ -45,40 +47,45 @@ export const useBillingInvoices = (searchTerm = ''): BillingInvoicesResult => {
 
     const generation = generationRef.current
 
-    setState({ status: 'loading' })
     getBillingInvoices(organizationId, { searchTerm: search }).then(
       (page) => {
         if (generation !== generationRef.current) return
 
-        setState({
+        setSettledState({
           status: 'success',
+          requestKey,
           invoices: page.invoices,
           nextCursor: page.meta.next_cursor,
           isLoadingMore: false,
         })
       },
       () => {
-        if (generation === generationRef.current) setState({ status: 'error' })
+        if (generation === generationRef.current) setSettledState({ status: 'error', requestKey })
       },
     )
-  }, [organizationId, search, requestCount])
+  }, [organizationId, search, requestKey])
 
   const refetch = useCallback(() => setRequestCount((count) => count + 1), [])
 
   const loadMore = useCallback(() => {
-    if (!organizationId || state.status !== 'success' || !state.nextCursor || state.isLoadingMore) {
+    if (
+      !organizationId ||
+      state?.status !== 'success' ||
+      !state.nextCursor ||
+      state.isLoadingMore
+    ) {
       return
     }
 
     const generation = generationRef.current
 
-    setState({ ...state, isLoadingMore: true })
+    setSettledState({ ...state, isLoadingMore: true })
     getBillingInvoices(organizationId, { searchTerm: search, cursor: state.nextCursor }).then(
       (page) => {
         if (generation !== generationRef.current) return
 
-        setState((current) => {
-          if (current.status !== 'success') return current
+        setSettledState((current) => {
+          if (current?.status !== 'success') return current
 
           return {
             ...current,
@@ -98,15 +105,16 @@ export const useBillingInvoices = (searchTerm = ''): BillingInvoicesResult => {
         }
 
         // Keep the invoices already shown: Load more stays available to try again.
-        setState((current) =>
-          current.status === 'success' ? { ...current, isLoadingMore: false } : current,
+        setSettledState((current) =>
+          current?.status === 'success' ? { ...current, isLoadingMore: false } : current,
         )
         addToast({ severity: 'danger', translateKey: 'text_622f7a3dc32ce100c46a5154' })
       },
     )
   }, [organizationId, refetch, search, state])
 
-  if (state.status !== 'success') return { ...state, loadMore, refetch }
+  if (!state) return { status: 'loading', loadMore, refetch }
+  if (state.status === 'error') return { status: 'error', loadMore, refetch }
 
   return {
     status: 'success',
