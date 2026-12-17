@@ -94,23 +94,10 @@ export const CatalogPlanMetadataSection = ({
       canEdit={hasPermissions(['plansUpdate'])}
       readFresh={readFresh}
       save={save}
-      copy={{
-        title: translate('text_63fcc3218d35b9377840f59b'),
-        subtitle: translate('text_1796047505677gnljfp6qkcq'),
-        emptyStateTitle: translate('text_1796047505677b879ezzha6x'),
-        emptyStateSubtitle: translate('text_17960475056777fkv8gir7z8'),
-        successToast: translate('text_17961476525889so7w6s0z75'),
-        drawerDescription: translate('text_1796047505677zxju1z4h0s7'),
-        drawer: {
-          addTitle: translate('text_1796047505677q87kcgb807w'),
-          editTitle: translate('text_6405cac5c833dcf18cacff2a'),
-          addSubmitLabel: translate('text_1796047505677q87kcgb807w'),
-          tableLabel: translate('text_1796053277411hruiqhvcu1c'),
-          keyPlaceholder: translate('text_65e9c6d183491188fbbcf076'),
-          valuePlaceholder: translate('text_1741014096283pwl7a5oa69a'),
-          removeRowTooltip: translate('text_17960475056772usk6ygbzsn'),
-        },
-      }}
+      subtitle={translate('text_1796047505677gnljfp6qkcq')}
+      emptyStateSubtitle={translate('text_17960475056777fkv8gir7z8')}
+      successToast={translate('text_17961476525889so7w6s0z75')}
+      drawerDescription={translate('text_1796047505677zxju1z4h0s7')}
     />
   )
 }

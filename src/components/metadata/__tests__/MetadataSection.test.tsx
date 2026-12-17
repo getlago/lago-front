@@ -34,15 +34,12 @@ jest.mock('~/components/metadata/useItemMetadataDrawer', () => ({
   },
 }))
 
-const COPY: MetadataSectionProps['copy'] = {
-  title: 'Wallet metadata',
+const LABELS = {
   subtitle: 'Key-value pairs on this wallet',
-  emptyStateTitle: 'No metadata yet',
-  emptyStateSubtitle: 'Add one',
+  emptyStateSubtitle: 'Wallet metadata will appear here',
   successToast: 'Wallet metadata saved',
   drawerDescription: 'Store pairs on this wallet',
-  drawer: { addTitle: 'Add wallet metadata' },
-}
+} satisfies Partial<MetadataSectionProps>
 
 const buildPairs = (count: number): MetadataPair[] =>
   Array.from({ length: count }, (_, index) => ({
@@ -66,7 +63,7 @@ const buildProps = (overrides: Partial<MetadataSectionProps> = {}): MetadataSect
   canEdit: true,
   readFresh: jest.fn().mockResolvedValue([]),
   save: jest.fn().mockResolvedValue({ isSaved: true }),
-  copy: COPY,
+  ...LABELS,
   ...overrides,
 })
 
@@ -114,7 +111,7 @@ describe('MetadataSection', () => {
       expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0)
       expect(screen.queryByTestId(ACTION_TEST_ID)).not.toBeInTheDocument()
       expect(screen.queryByTestId(GENERIC_PLACEHOLDER_TEST_ID)).not.toBeInTheDocument()
-      expect(screen.queryByText(COPY.title)).not.toBeInTheDocument()
+      expect(screen.queryByText('Metadata')).not.toBeInTheDocument()
     })
   })
 
@@ -129,14 +126,14 @@ describe('MetadataSection', () => {
   })
 
   describe('GIVEN no metadata', () => {
-    it('THEN should render the copy title, subtitle and empty state', async () => {
+    it('THEN should render the generic title and empty state title with the given subtitles', async () => {
       renderSection({ metadata: [] })
 
       expect(await screen.findByTestId(GENERIC_PLACEHOLDER_TEST_ID)).toBeInTheDocument()
-      expect(screen.getByText(COPY.title)).toBeInTheDocument()
-      expect(screen.getByText(COPY.subtitle)).toBeInTheDocument()
-      expect(screen.getByText(COPY.emptyStateTitle)).toBeInTheDocument()
-      expect(screen.getByText(COPY.emptyStateSubtitle)).toBeInTheDocument()
+      expect(screen.getByText('Metadata')).toBeInTheDocument()
+      expect(screen.getByText(LABELS.subtitle)).toBeInTheDocument()
+      expect(screen.getByText('No metadata have been added yet')).toBeInTheDocument()
+      expect(screen.getByText(LABELS.emptyStateSubtitle)).toBeInTheDocument()
     })
 
     it('THEN should show the Add action', async () => {
@@ -200,11 +197,19 @@ describe('MetadataSection', () => {
   })
 
   describe('GIVEN the drawer configuration', () => {
-    it('THEN should pass the drawer description and copy from props', () => {
+    it('THEN should pass the given drawer description and the generic drawer copy', () => {
       renderSection()
 
-      expect(mockDrawerProps.description).toBe(COPY.drawerDescription)
-      expect(mockDrawerProps.copy).toEqual(COPY.drawer)
+      expect(mockDrawerProps.description).toBe(LABELS.drawerDescription)
+      expect(mockDrawerProps.copy).toEqual({
+        addTitle: expect.any(String),
+        editTitle: expect.any(String),
+        addSubmitLabel: expect.any(String),
+        tableLabel: expect.any(String),
+        keyPlaceholder: expect.any(String),
+        valuePlaceholder: expect.any(String),
+        removeRowTooltip: expect.any(String),
+      })
       expect(mockDrawerProps.onDelete).toBeUndefined()
     })
   })
@@ -318,14 +323,14 @@ describe('MetadataSection', () => {
     const values = { metadata: [{ key: 'a', value: 'b' }] }
 
     describe('WHEN the save succeeds', () => {
-      it('THEN should pass the values, toast the copy success message and let the drawer close', async () => {
+      it('THEN should pass the values, toast the given success message and let the drawer close', async () => {
         const saveFn = jest.fn().mockResolvedValue({ isSaved: true })
 
         renderSection({ save: saveFn })
 
         expect(await save(values)).toBe(true)
         expect(saveFn).toHaveBeenCalledWith(values)
-        expect(addToast).toHaveBeenCalledWith({ severity: 'success', message: COPY.successToast })
+        expect(addToast).toHaveBeenCalledWith({ severity: 'success', message: LABELS.successToast })
       })
     })
 

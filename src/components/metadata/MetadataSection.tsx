@@ -7,7 +7,6 @@ import { Table, TableColumn } from '~/components/designSystem/Table/Table'
 import { Typography } from '~/components/designSystem/Typography'
 import { PageSectionTitle } from '~/components/layouts/Section'
 import {
-  ItemMetadataDrawerCopy,
   ItemMetadataFormValues,
   useItemMetadataDrawer,
 } from '~/components/metadata/useItemMetadataDrawer'
@@ -44,15 +43,10 @@ export type MetadataSectionProps = {
   canEdit: boolean
   readFresh: () => Promise<MetadataPair[]>
   save: (values: ItemMetadataFormValues) => Promise<MetadataSaveResult>
-  copy: {
-    title: string
-    subtitle: string
-    emptyStateTitle: string
-    emptyStateSubtitle: string
-    successToast: string
-    drawerDescription: string
-    drawer: ItemMetadataDrawerCopy
-  }
+  subtitle: string
+  emptyStateSubtitle: string
+  successToast: string
+  drawerDescription: string
 }
 
 type MetadataRow = { id: string } & MetadataPair
@@ -65,7 +59,10 @@ export const MetadataSection = ({
   canEdit,
   readFresh,
   save,
-  copy,
+  subtitle,
+  emptyStateSubtitle,
+  successToast,
+  drawerDescription,
 }: MetadataSectionProps): JSX.Element => {
   const { translate } = useInternationalization()
   const { page, goToPage } = usePageSearchParam()
@@ -111,14 +108,22 @@ export const MetadataSection = ({
       return false
     }
 
-    addToast({ severity: 'success', message: copy.successToast })
+    addToast({ severity: 'success', message: successToast })
 
     return true
   }
 
   const { openDrawer } = useItemMetadataDrawer({
-    description: copy.drawerDescription,
-    copy: copy.drawer,
+    description: drawerDescription,
+    copy: {
+      addTitle: translate('text_1796047505677q87kcgb807w'),
+      editTitle: translate('text_6405cac5c833dcf18cacff2a'),
+      addSubmitLabel: translate('text_1796047505677q87kcgb807w'),
+      tableLabel: translate('text_1796053277411hruiqhvcu1c'),
+      keyPlaceholder: translate('text_65e9c6d183491188fbbcf076'),
+      valuePlaceholder: translate('text_1741014096283pwl7a5oa69a'),
+      removeRowTooltip: translate('text_17960475056772usk6ygbzsn'),
+    },
     onSave: handleSave,
   })
 
@@ -193,8 +198,8 @@ export const MetadataSection = ({
     <section className="flex flex-col gap-6">
       <PageSectionTitle
         className="mb-0"
-        title={copy.title}
-        subtitle={copy.subtitle}
+        title={translate('text_63fcc3218d35b9377840f59b')}
+        subtitle={subtitle}
         action={action}
         loading={isLoading}
       />
@@ -215,8 +220,8 @@ export const MetadataSection = ({
           containerClassName="border-t border-grey-300"
           placeholder={{
             emptyState: {
-              title: copy.emptyStateTitle,
-              subtitle: copy.emptyStateSubtitle,
+              title: translate('text_1796047505677b879ezzha6x'),
+              subtitle: emptyStateSubtitle,
             },
           }}
           hideLastRowBorder
