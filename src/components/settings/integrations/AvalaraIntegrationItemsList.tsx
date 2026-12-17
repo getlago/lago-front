@@ -115,13 +115,8 @@ gql`
 const AvalaraIntegrationItemsList = ({ integrationId }: { integrationId: string }) => {
   const { translate } = useInternationalization()
   const { openDrawer: openIntegrationMapItemDrawer } = useAvalaraIntegrationMapItemDrawer()
-  const {
-    selectedItemType,
-    setSelectedItemType,
-    canViewProducts,
-    canViewLegacyMappingTypes,
-    canViewPrepaidCreditMapping,
-  } = useIntegrationItemsListSelection()
+  const { selectedItemType, setSelectedItemType, canViewProducts, canViewLegacyMappingTypes } =
+    useIntegrationItemsListSelection()
 
   const [
     getDefaultItems,
@@ -323,7 +318,6 @@ const AvalaraIntegrationItemsList = ({ integrationId }: { integrationId: string 
           hasError={!!collectionMappingError}
           openIntegrationMapItemDrawer={openIntegrationMapItemDrawer}
           canViewLegacyMappings={canViewLegacyMappingTypes}
-          canViewPrepaidCreditMapping={canViewPrepaidCreditMapping}
         />
       )}
       {selectedItemType === MappableTypeEnum.AddOn && canViewLegacyMappingTypes && (

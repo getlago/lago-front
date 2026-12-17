@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 
 import {
   AnrokIntegrationItemsListDefaultFragment,
+  FeatureFlagEnum,
   IntegrationTypeEnum,
   MappingTypeEnum,
 } from '~/generated/graphql'
@@ -12,6 +13,13 @@ import AnrokIntegrationItemsListDefault from '../AnrokIntegrationItemsListDefaul
 import AvalaraIntegrationItemsListDefault from '../AvalaraIntegrationItemsListDefault'
 
 const mockOpenDrawer = jest.fn()
+let mockFeatureFlags: FeatureFlagEnum[] = []
+
+jest.mock('~/hooks/useOrganizationInfos', () => ({
+  useOrganizationInfos: () => ({
+    hasFeatureFlag: (flag: FeatureFlagEnum) => mockFeatureFlags.includes(flag),
+  }),
+}))
 
 jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({ translate: (key: string) => key }),
@@ -69,11 +77,7 @@ const commitmentLabel = 'text_6630e3210c13c500cd398ea5'
 describe.each([
   {
     provider: IntegrationTypeEnum.Anrok,
-    renderList: (
-      items = defaultItems,
-      canViewLegacyMappings = true,
-      canViewPrepaidCreditMapping = false,
-    ) => (
+    renderList: (items = defaultItems, canViewLegacyMappings = true) => (
       <AnrokIntegrationItemsListDefault
         openIntegrationMapItemDrawer={mockOpenDrawer}
         defaultItems={items}
@@ -81,17 +85,12 @@ describe.each([
         integrationId="integration-id"
         isLoading={false}
         canViewLegacyMappings={canViewLegacyMappings}
-        canViewPrepaidCreditMapping={canViewPrepaidCreditMapping}
       />
     ),
   },
   {
     provider: IntegrationTypeEnum.Avalara,
-    renderList: (
-      items = defaultItems,
-      canViewLegacyMappings = true,
-      canViewPrepaidCreditMapping = false,
-    ) => (
+    renderList: (items = defaultItems, canViewLegacyMappings = true) => (
       <AvalaraIntegrationItemsListDefault
         openIntegrationMapItemDrawer={mockOpenDrawer}
         defaultItems={items}
@@ -99,13 +98,13 @@ describe.each([
         integrationId="integration-id"
         isLoading={false}
         canViewLegacyMappings={canViewLegacyMappings}
-        canViewPrepaidCreditMapping={canViewPrepaidCreditMapping}
       />
     ),
   },
 ])('$provider default mappings', ({ renderList }) => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockFeatureFlags = []
   })
 
   describe('when Product Catalog is enabled', () => {
@@ -186,10 +185,14 @@ describe.each([
     })
   })
 
-  describe('GIVEN the prepaid credit mapping is viewable', () => {
+  describe('GIVEN the organization has the product catalog and catalog wallets', () => {
+    beforeEach(() => {
+      mockFeatureFlags = [FeatureFlagEnum.ProductCatalog, FeatureFlagEnum.CatalogWallets]
+    })
+
     describe('WHEN Product Catalog is enabled', () => {
       it('THEN should show only the fallback and prepaid credit rows', () => {
-        render(renderList(defaultItems, false, true))
+        render(renderList(defaultItems, false))
 
         expect(screen.getAllByTestId(/^table-row-/)).toHaveLength(2)
       })
@@ -197,7 +200,7 @@ describe.each([
       it('THEN should open the prepaid credit drawer with organization and billing entity mappings', async () => {
         const user = userEvent.setup()
 
-        render(renderList(defaultItems, false, true))
+        render(renderList(defaultItems, false))
         await user.click(screen.getByTestId('table-row-1'))
 
         expect(mockOpenDrawer).toHaveBeenCalledWith(
@@ -225,7 +228,7 @@ describe.each([
       it('THEN should open an empty prepaid credit drawer when no mapping exists', async () => {
         const user = userEvent.setup()
 
-        render(renderList([], false, true))
+        render(renderList([], false))
         await user.click(screen.getByTestId('table-row-1'))
 
         expect(mockOpenDrawer).toHaveBeenCalledWith(
@@ -243,7 +246,7 @@ describe.each([
       it('THEN should show the legacy rows and the prepaid credit row last', async () => {
         const user = userEvent.setup()
 
-        render(renderList(defaultItems, true, true))
+        render(renderList(defaultItems, true))
 
         expect(screen.getAllByTestId(/^table-row-/)).toHaveLength(4)
 
@@ -256,16 +259,18 @@ describe.each([
     })
   })
 
-  describe('GIVEN the prepaid credit mapping is not viewable', () => {
+  describe('GIVEN the organization lacks the product catalog or catalog wallets', () => {
     it.each([
-      { canViewLegacyMappings: false, expectedRows: 1 },
-      { canViewLegacyMappings: true, expectedRows: 3 },
+      { flags: [FeatureFlagEnum.ProductCatalog], canViewLegacyMappings: false, expectedRows: 1 },
+      { flags: [FeatureFlagEnum.CatalogWallets], canViewLegacyMappings: true, expectedRows: 3 },
+      { flags: [], canViewLegacyMappings: true, expectedRows: 3 },
     ])(
-      'THEN should hide the prepaid credit row even when a mapping exists WHEN canViewLegacyMappings is $canViewLegacyMappings',
-      async ({ canViewLegacyMappings, expectedRows }) => {
+      'THEN should hide the prepaid credit row even when a mapping exists WHEN flags are $flags',
+      async ({ flags, canViewLegacyMappings, expectedRows }) => {
         const user = userEvent.setup()
 
-        render(renderList(defaultItems, canViewLegacyMappings, false))
+        mockFeatureFlags = flags
+        render(renderList(defaultItems, canViewLegacyMappings))
 
         const rows = screen.getAllByTestId(/^table-row-/)
 

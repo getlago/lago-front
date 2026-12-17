@@ -116,13 +116,8 @@ gql`
 const AnrokIntegrationItemsList = ({ integrationId }: { integrationId: string }) => {
   const { translate } = useInternationalization()
   const { openDrawer: openIntegrationMapItemDrawer } = useAnrokIntegrationMapItemDrawer()
-  const {
-    selectedItemType,
-    setSelectedItemType,
-    canViewProducts,
-    canViewLegacyMappingTypes,
-    canViewPrepaidCreditMapping,
-  } = useIntegrationItemsListSelection()
+  const { selectedItemType, setSelectedItemType, canViewProducts, canViewLegacyMappingTypes } =
+    useIntegrationItemsListSelection()
 
   const [
     getDefaultItems,
@@ -324,7 +319,6 @@ const AnrokIntegrationItemsList = ({ integrationId }: { integrationId: string })
           hasError={!!collectionMappingError}
           openIntegrationMapItemDrawer={openIntegrationMapItemDrawer}
           canViewLegacyMappings={canViewLegacyMappingTypes}
-          canViewPrepaidCreditMapping={canViewPrepaidCreditMapping}
         />
       )}
       {selectedItemType === MappableTypeEnum.AddOn && canViewLegacyMappingTypes && (

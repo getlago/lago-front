@@ -27,7 +27,6 @@ type UseIntegrationItemsListSelectionReturn = {
   setSelectedItemType: (itemType: SelectedItemType) => void
   canViewProducts: boolean
   canViewLegacyMappingTypes: boolean
-  canViewPrepaidCreditMapping: boolean
 }
 
 export const useIntegrationItemsListSelection = (): UseIntegrationItemsListSelectionReturn => {
@@ -37,8 +36,6 @@ export const useIntegrationItemsListSelection = (): UseIntegrationItemsListSelec
   const hasProductCatalog = hasFeatureFlag(FeatureFlagEnum.ProductCatalog)
   const canViewProducts = hasProductCatalog && hasPermissions(['productsView'])
   const canViewLegacyMappingTypes = !isOrganizationLoading && !hasProductCatalog
-  const canViewPrepaidCreditMapping =
-    hasProductCatalog && hasFeatureFlag(FeatureFlagEnum.CatalogWallets)
 
   const [searchParams, setSearchParams] = useSearchParams({
     item_type: SelectedItemTypeEnum.Default,
@@ -85,6 +82,5 @@ export const useIntegrationItemsListSelection = (): UseIntegrationItemsListSelec
     setSelectedItemType,
     canViewProducts,
     canViewLegacyMappingTypes,
-    canViewPrepaidCreditMapping,
   }
 }
