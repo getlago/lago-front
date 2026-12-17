@@ -452,13 +452,13 @@ describe('CreatePayment', () => {
       })
     })
 
-    describe('WHEN the preselected invoice is not in the payable invoices list', () => {
+    describe('WHEN the preselected invoice is beyond the first page of payable invoices', () => {
       beforeEach(() => {
         mockUseGetPayableInvoicesQuery.mockReturnValue({
           data: { invoices: { collection: [{ id: 'invoice-2', number: 'INV-002' }] } },
           loading: false,
         })
-        mockInvoiceQuery({ invoiceType: InvoiceTypeEnum.CreditPurchase, status: 'open' })
+        mockInvoiceQuery({ status: 'finalized' })
       })
 
       it('THEN should still offer the preselected invoice', async () => {

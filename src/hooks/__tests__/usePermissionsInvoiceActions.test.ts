@@ -696,8 +696,6 @@ describe('usePermissionsInvoiceActions', () => {
 
       expect(
         result.current.canRecordPayment({
-          invoiceType: InvoiceTypeEnum.Subscription,
-          taxStatus: InvoiceTaxStatusTypeEnum.Succeeded,
           status: InvoiceStatusTypeEnum.Finalized,
           totalDueAmountCents: '1000',
           totalPaidAmountCents: '500',
@@ -711,8 +709,6 @@ describe('usePermissionsInvoiceActions', () => {
 
       expect(
         result.current.canRecordPayment({
-          invoiceType: InvoiceTypeEnum.Subscription,
-          taxStatus: InvoiceTaxStatusTypeEnum.Succeeded,
           status: InvoiceStatusTypeEnum.Draft,
           totalDueAmountCents: '1000',
           totalPaidAmountCents: '500',
@@ -726,8 +722,6 @@ describe('usePermissionsInvoiceActions', () => {
 
       expect(
         result.current.canRecordPayment({
-          invoiceType: InvoiceTypeEnum.Subscription,
-          taxStatus: InvoiceTaxStatusTypeEnum.Succeeded,
           status: InvoiceStatusTypeEnum.Finalized,
           totalDueAmountCents: '0',
           totalPaidAmountCents: '1500',
@@ -741,8 +735,6 @@ describe('usePermissionsInvoiceActions', () => {
 
       expect(
         result.current.canRecordPayment({
-          invoiceType: InvoiceTypeEnum.Subscription,
-          taxStatus: InvoiceTaxStatusTypeEnum.Succeeded,
           status: InvoiceStatusTypeEnum.Finalized,
           totalDueAmountCents: '1000',
           totalPaidAmountCents: '1500',
@@ -756,56 +748,12 @@ describe('usePermissionsInvoiceActions', () => {
 
       expect(
         result.current.canRecordPayment({
-          invoiceType: InvoiceTypeEnum.Subscription,
-          taxStatus: InvoiceTaxStatusTypeEnum.Succeeded,
           status: InvoiceStatusTypeEnum.Finalized,
           totalDueAmountCents: '1000',
           totalPaidAmountCents: '500',
           totalAmountCents: '1500',
         }),
       ).toBe(false)
-    })
-
-    describe('GIVEN a credit purchase invoice', () => {
-      it.each([
-        [InvoiceStatusTypeEnum.Open, InvoiceTaxStatusTypeEnum.Succeeded, true],
-        [InvoiceStatusTypeEnum.Finalized, InvoiceTaxStatusTypeEnum.Succeeded, true],
-        [InvoiceStatusTypeEnum.Open, InvoiceTaxStatusTypeEnum.Pending, false],
-        [InvoiceStatusTypeEnum.Closed, InvoiceTaxStatusTypeEnum.Succeeded, false],
-      ])(
-        'THEN with status %s and tax status %s it should return %s',
-        async (status, taxStatus, expected) => {
-          const { result } = await prepare()
-
-          expect(
-            result.current.canRecordPayment({
-              invoiceType: InvoiceTypeEnum.CreditPurchase,
-              taxStatus,
-              status,
-              totalDueAmountCents: '1000',
-              totalPaidAmountCents: '0',
-              totalAmountCents: '1000',
-            }),
-          ).toBe(expected)
-        },
-      )
-    })
-
-    describe('GIVEN an open invoice of another type', () => {
-      it('THEN should return false', async () => {
-        const { result } = await prepare()
-
-        expect(
-          result.current.canRecordPayment({
-            invoiceType: InvoiceTypeEnum.Subscription,
-            taxStatus: InvoiceTaxStatusTypeEnum.Succeeded,
-            status: InvoiceStatusTypeEnum.Open,
-            totalDueAmountCents: '1000',
-            totalPaidAmountCents: '0',
-            totalAmountCents: '1000',
-          }),
-        ).toBe(false)
-      })
     })
   })
 

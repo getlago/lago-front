@@ -5,7 +5,6 @@ import {
   InvoicePaymentStatusTypeEnum,
   InvoiceStatusTypeEnum,
   InvoiceTaxStatusTypeEnum,
-  InvoiceTypeEnum,
 } from '~/generated/graphql'
 import { usePermissions } from '~/hooks/usePermissions'
 
@@ -102,27 +101,14 @@ export const usePermissionsInvoiceActions = () => {
     )
   }
 
-  const isOpenCreditPurchaseWithTaxes = (
-    invoice: Pick<Invoice, 'invoiceType' | 'status' | 'taxStatus'>,
-  ): boolean =>
-    invoice.invoiceType === InvoiceTypeEnum.CreditPurchase &&
-    invoice.status === InvoiceStatusTypeEnum.Open &&
-    invoice.taxStatus !== InvoiceTaxStatusTypeEnum.Pending
-
   const canRecordPayment = (
     invoice: Pick<
       Invoice,
-      | 'totalDueAmountCents'
-      | 'totalPaidAmountCents'
-      | 'totalAmountCents'
-      | 'status'
-      | 'invoiceType'
-      | 'taxStatus'
+      'totalDueAmountCents' | 'totalPaidAmountCents' | 'totalAmountCents' | 'status'
     >,
   ): boolean => {
     return (
-      (invoice.status === InvoiceStatusTypeEnum.Finalized ||
-        isOpenCreditPurchaseWithTaxes(invoice)) &&
+      invoice.status === InvoiceStatusTypeEnum.Finalized &&
       Number(invoice.totalDueAmountCents) > 0 &&
       hasPermissions(['paymentsCreate']) &&
       Number(invoice.totalPaidAmountCents) < Number(invoice.totalAmountCents)
