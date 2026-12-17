@@ -66,6 +66,7 @@ import {
   InvoiceProductCatalogContractFragmentDoc,
   InvoiceStatusTypeEnum,
   InvoiceTaxStatusTypeEnum,
+  InvoiceTypeEnum,
   LagoApiError,
   NetsuiteIntegration,
   NetsuiteIntegrationInfosForInvoiceOverviewFragmentDoc,
@@ -196,6 +197,7 @@ gql`
   query getInvoiceProductCatalogContracts($id: ID!) {
     invoice(id: $id) {
       id
+      invoiceType
       productCatalogContracts {
         ...InvoiceProductCatalogContract
       }
@@ -393,8 +395,10 @@ const CustomerInvoiceDetails = () => {
     context: { silentErrorCodes: [LagoApiError.NotFound] },
   })
   const catalogResolved = catalogData?.invoice?.id === invoiceId
+  const isCreditPurchaseInvoice =
+    catalogData?.invoice?.invoiceType === InvoiceTypeEnum.CreditPurchase
   const productCatalogContracts =
-    isProductCatalogEnabled && catalogResolved
+    isProductCatalogEnabled && catalogResolved && !isCreditPurchaseInvoice
       ? (catalogData?.invoice?.productCatalogContracts ?? null)
       : null
   const isCatalogInvoice = productCatalogContracts !== null

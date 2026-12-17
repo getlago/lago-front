@@ -195,8 +195,21 @@ const CreatePayment = () => {
   const amountCentsValue = useStore(form.store, (state) => state.values.amountCents)
   const createdAtValue = useStore(form.store, (state) => state.values.createdAt)
 
+  const getInvoiceOptions = (): Array<{ value: string; label: string }> => {
+    const payableCollection = payableInvoices?.invoices.collection ?? []
+    const options = payableCollection.map(({ id, number }) => ({ value: id, label: number }))
+
+    if (!invoice || payableCollection.some(({ id }) => id === invoice.id)) return options
+
+    return [...options, { value: invoice.id, label: invoice.number }]
+  }
+
+  const mustPayFullAmount =
+    invoice?.invoiceType === InvoiceTypeEnum.Credit ||
+    invoice?.invoiceType === InvoiceTypeEnum.CreditPurchase
+
   useEffect(() => {
-    if (invoice && invoice.invoiceType === InvoiceTypeEnum.Credit) {
+    if (invoice && mustPayFullAmount) {
       form.setFieldValue(
         'amountCents',
         deserializeAmount(invoice.totalDueAmountCents, invoice.currency ?? CurrencyEnum.Usd),
@@ -284,12 +297,7 @@ const CreatePayment = () => {
                       {(field) => (
                         <field.ComboBoxField
                           label={translate('text_64188b3d9735d5007d71226c')}
-                          data={(payableInvoices?.invoices.collection ?? []).map(
-                            ({ id, number }) => ({
-                              value: id,
-                              label: number,
-                            }),
-                          )}
+                          data={getInvoiceOptions()}
                           placeholder={translate('text_17374729448787bzb5yjrbgt')}
                           emptyText={translate('text_6682c52081acea9052074686')}
                           loading={payableInvoicesLoading}
@@ -395,7 +403,7 @@ const CreatePayment = () => {
                           currency={currency}
                           beforeChangeFormatter={['positiveNumber']}
                           placeholder="0.00"
-                          disabled={invoice?.invoiceType === InvoiceTypeEnum.Credit}
+                          disabled={mustPayFullAmount}
                           InputProps={{
                             startAdornment: currency && (
                               <InputAdornment position="start">
