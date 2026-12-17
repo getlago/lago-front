@@ -286,6 +286,7 @@ export const InvoiceDetailsTable = memo(
       [
         InvoiceTypeEnum.AddOn,
         InvoiceTypeEnum.Credit,
+        InvoiceTypeEnum.CreditPurchase,
         InvoiceTypeEnum.OneOff,
         InvoiceTypeEnum.AdvanceCharges,
       ].includes(invoice.invoiceType)

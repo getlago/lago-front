@@ -434,9 +434,12 @@ describe('CreatePayment', () => {
       })
     })
 
-    describe('WHEN the invoice is a credit invoice', () => {
+    describe.each([
+      ['a credit invoice', InvoiceTypeEnum.Credit],
+      ['a credit purchase invoice', InvoiceTypeEnum.CreditPurchase],
+    ])('WHEN the invoice is %s', (_, invoiceType) => {
       beforeEach(() => {
-        mockInvoiceQuery({ invoiceType: InvoiceTypeEnum.Credit })
+        mockInvoiceQuery({ invoiceType })
       })
 
       it('THEN should prefill the full due amount and lock the amount input', async () => {

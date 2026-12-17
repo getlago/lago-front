@@ -195,8 +195,12 @@ const CreatePayment = () => {
   const amountCentsValue = useStore(form.store, (state) => state.values.amountCents)
   const createdAtValue = useStore(form.store, (state) => state.values.createdAt)
 
+  const mustPayFullAmount =
+    invoice?.invoiceType === InvoiceTypeEnum.Credit ||
+    invoice?.invoiceType === InvoiceTypeEnum.CreditPurchase
+
   useEffect(() => {
-    if (invoice && invoice.invoiceType === InvoiceTypeEnum.Credit) {
+    if (invoice && mustPayFullAmount) {
       form.setFieldValue(
         'amountCents',
         deserializeAmount(invoice.totalDueAmountCents, invoice.currency ?? CurrencyEnum.Usd),
@@ -395,7 +399,7 @@ const CreatePayment = () => {
                           currency={currency}
                           beforeChangeFormatter={['positiveNumber']}
                           placeholder="0.00"
-                          disabled={invoice?.invoiceType === InvoiceTypeEnum.Credit}
+                          disabled={mustPayFullAmount}
                           InputProps={{
                             startAdornment: currency && (
                               <InputAdornment position="start">

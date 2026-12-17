@@ -13,6 +13,7 @@ export const FiltersItemInvoiceType = ({ value, setFilterValue }: FiltersItemInv
   const { translate } = useInternationalization()
   const { hasFeatureFlag } = useOrganizationInfos()
   const hasProductCatalog = hasFeatureFlag(FeatureFlagEnum.ProductCatalog)
+  const hasCatalogWallets = hasFeatureFlag(FeatureFlagEnum.CatalogWallets)
 
   return (
     <MultipleComboBox
@@ -40,6 +41,14 @@ export const FiltersItemInvoiceType = ({ value, setFilterValue }: FiltersItemInv
           label: translate('text_62d18855b22699e5cf55f879'),
           value: InvoiceTypeEnum.Credit,
         },
+        ...(hasCatalogWallets
+          ? [
+              {
+                label: translate('text_1728472697691x8zhuzkp74r'),
+                value: InvoiceTypeEnum.CreditPurchase,
+              },
+            ]
+          : []),
         {
           label: translate('text_17331361859605azhkvgofv3'),
           value: InvoiceTypeEnum.OneOff,
