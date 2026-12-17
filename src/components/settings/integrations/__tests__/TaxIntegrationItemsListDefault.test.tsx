@@ -33,6 +33,7 @@ const defaultItems: AnrokIntegrationItemsListDefaultFragment[] = [
   MappingTypeEnum.FallbackItem,
   MappingTypeEnum.SubscriptionFee,
   MappingTypeEnum.MinimumCommitment,
+  MappingTypeEnum.PrepaidCredit,
 ].map((mappingType) => ({
   id: `${mappingType}-mapping-id`,
   mappingType,
@@ -42,14 +43,24 @@ const defaultItems: AnrokIntegrationItemsListDefaultFragment[] = [
   externalAccountCode: null,
 }))
 
-defaultItems.push({
-  id: 'billing-entity-fallback-id',
-  mappingType: MappingTypeEnum.FallbackItem,
-  billingEntityId: 'billing-entity-id',
-  externalId: 'billing-entity-external-id',
-  externalName: 'Billing entity fallback',
-  externalAccountCode: null,
-})
+defaultItems.push(
+  {
+    id: 'billing-entity-fallback-id',
+    mappingType: MappingTypeEnum.FallbackItem,
+    billingEntityId: 'billing-entity-id',
+    externalId: 'billing-entity-external-id',
+    externalName: 'Billing entity fallback',
+    externalAccountCode: null,
+  },
+  {
+    id: 'billing-entity-prepaid-credit-id',
+    mappingType: MappingTypeEnum.PrepaidCredit,
+    billingEntityId: 'billing-entity-id',
+    externalId: 'billing-entity-prepaid-credit-external-id',
+    externalName: 'Billing entity prepaid credit',
+    externalAccountCode: null,
+  },
+)
 
 const fallbackLabel = 'text_6630e3210c13c500cd398e98'
 const subscriptionLabel = 'text_6630e3210c13c500cd398ea2'
@@ -58,7 +69,11 @@ const commitmentLabel = 'text_6630e3210c13c500cd398ea5'
 describe.each([
   {
     provider: IntegrationTypeEnum.Anrok,
-    renderList: (items = defaultItems, canViewLegacyMappings = true) => (
+    renderList: (
+      items = defaultItems,
+      canViewLegacyMappings = true,
+      canViewPrepaidCreditMapping = false,
+    ) => (
       <AnrokIntegrationItemsListDefault
         openIntegrationMapItemDrawer={mockOpenDrawer}
         defaultItems={items}
@@ -66,12 +81,17 @@ describe.each([
         integrationId="integration-id"
         isLoading={false}
         canViewLegacyMappings={canViewLegacyMappings}
+        canViewPrepaidCreditMapping={canViewPrepaidCreditMapping}
       />
     ),
   },
   {
     provider: IntegrationTypeEnum.Avalara,
-    renderList: (items = defaultItems, canViewLegacyMappings = true) => (
+    renderList: (
+      items = defaultItems,
+      canViewLegacyMappings = true,
+      canViewPrepaidCreditMapping = false,
+    ) => (
       <AvalaraIntegrationItemsListDefault
         openIntegrationMapItemDrawer={mockOpenDrawer}
         defaultItems={items}
@@ -79,6 +99,7 @@ describe.each([
         integrationId="integration-id"
         isLoading={false}
         canViewLegacyMappings={canViewLegacyMappings}
+        canViewPrepaidCreditMapping={canViewPrepaidCreditMapping}
       />
     ),
   },
@@ -163,5 +184,101 @@ describe.each([
         )
       }
     })
+  })
+
+  describe('GIVEN the prepaid credit mapping is viewable', () => {
+    describe('WHEN Product Catalog is enabled', () => {
+      it('THEN should show only the fallback and prepaid credit rows', () => {
+        render(renderList(defaultItems, false, true))
+
+        expect(screen.getAllByTestId(/^table-row-/)).toHaveLength(2)
+      })
+
+      it('THEN should open the prepaid credit drawer with organization and billing entity mappings', async () => {
+        const user = userEvent.setup()
+
+        render(renderList(defaultItems, false, true))
+        await user.click(screen.getByTestId('table-row-1'))
+
+        expect(mockOpenDrawer).toHaveBeenCalledWith(
+          expect.objectContaining({
+            integrationId: 'integration-id',
+            type: MappingTypeEnum.PrepaidCredit,
+            itemMappings: {
+              default: {
+                itemId: 'prepaid_credit-mapping-id',
+                itemExternalId: 'prepaid_credit-external-id',
+                itemExternalName: 'prepaid_credit external name',
+                itemExternalCode: undefined,
+              },
+              'billing-entity-id': {
+                itemId: 'billing-entity-prepaid-credit-id',
+                itemExternalId: 'billing-entity-prepaid-credit-external-id',
+                itemExternalName: 'Billing entity prepaid credit',
+                itemExternalCode: undefined,
+              },
+            },
+          }),
+        )
+      })
+
+      it('THEN should open an empty prepaid credit drawer when no mapping exists', async () => {
+        const user = userEvent.setup()
+
+        render(renderList([], false, true))
+        await user.click(screen.getByTestId('table-row-1'))
+
+        expect(mockOpenDrawer).toHaveBeenCalledWith(
+          expect.objectContaining({
+            type: MappingTypeEnum.PrepaidCredit,
+            itemMappings: expect.objectContaining({
+              default: expect.objectContaining({ itemId: null, itemExternalId: null }),
+            }),
+          }),
+        )
+      })
+    })
+
+    describe('WHEN Product Catalog is disabled', () => {
+      it('THEN should show the legacy rows and the prepaid credit row last', async () => {
+        const user = userEvent.setup()
+
+        render(renderList(defaultItems, true, true))
+
+        expect(screen.getAllByTestId(/^table-row-/)).toHaveLength(4)
+
+        await user.click(screen.getByTestId('table-row-3'))
+
+        expect(mockOpenDrawer).toHaveBeenLastCalledWith(
+          expect.objectContaining({ type: MappingTypeEnum.PrepaidCredit }),
+        )
+      })
+    })
+  })
+
+  describe('GIVEN the prepaid credit mapping is not viewable', () => {
+    it.each([
+      { canViewLegacyMappings: false, expectedRows: 1 },
+      { canViewLegacyMappings: true, expectedRows: 3 },
+    ])(
+      'THEN should hide the prepaid credit row even when a mapping exists WHEN canViewLegacyMappings is $canViewLegacyMappings',
+      async ({ canViewLegacyMappings, expectedRows }) => {
+        const user = userEvent.setup()
+
+        render(renderList(defaultItems, canViewLegacyMappings, false))
+
+        const rows = screen.getAllByTestId(/^table-row-/)
+
+        expect(rows).toHaveLength(expectedRows)
+
+        for (const row of rows) {
+          await user.click(row)
+        }
+
+        expect(mockOpenDrawer).not.toHaveBeenCalledWith(
+          expect.objectContaining({ type: MappingTypeEnum.PrepaidCredit }),
+        )
+      },
+    )
   })
 })

@@ -32,6 +32,7 @@ type AvalaraIntegrationItemsListDefaultProps = {
   isLoading: boolean
   openIntegrationMapItemDrawer: OpenMappableIntegrationMapItemDrawer
   canViewLegacyMappings: boolean
+  canViewPrepaidCreditMapping: boolean
 }
 
 const AvalaraIntegrationItemsListDefault = ({
@@ -41,6 +42,7 @@ const AvalaraIntegrationItemsListDefault = ({
   isLoading,
   openIntegrationMapItemDrawer,
   canViewLegacyMappings,
+  canViewPrepaidCreditMapping,
 }: AvalaraIntegrationItemsListDefaultProps) => {
   const { translate } = useInternationalization()
 
@@ -86,15 +88,28 @@ const AvalaraIntegrationItemsListDefault = ({
       mappingType: MappingTypeEnum.MinimumCommitment,
       integrationMappings: defaultItems,
     },
+    {
+      id: 'prepaid-credit',
+      icon: 'coupon',
+      label: translate('text_637ccf8133d2c9a7d11ce6e1'),
+      description: translate('text_6630e3210c13c500cd398eb0'),
+      mappingType: MappingTypeEnum.PrepaidCredit,
+      integrationMappings: defaultItems,
+    },
   ]
+
+  const isItemVisible = ({ mappingType }: IntegrationItem): boolean => {
+    if (mappingType === MappingTypeEnum.FallbackItem) return true
+    if (mappingType === MappingTypeEnum.PrepaidCredit) return canViewPrepaidCreditMapping
+
+    return canViewLegacyMappings
+  }
 
   return (
     <IntegrationItemsTable
       integrationId={integrationId}
       openIntegrationMapItemDrawer={openIntegrationMapItemDrawer}
-      items={defaultListToDisplay.filter(
-        ({ mappingType }) => mappingType === MappingTypeEnum.FallbackItem || canViewLegacyMappings,
-      )}
+      items={defaultListToDisplay.filter(isItemVisible)}
       provider={IntegrationTypeEnum.Avalara}
       isLoading={isLoading}
     />
