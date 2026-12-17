@@ -6,6 +6,7 @@ export const typeDefs = gql`
     unauthorized
     forbidden
     organization_inactive
+    organization_pending_deletion
     feature_unavailable
     production_is_a_sandbox
     production_already_has_sandbox
@@ -82,6 +83,7 @@ export const typeDefs = gql`
     user_already_exists
     user_does_not_exist
     value_already_exist
+    value_does_not_match
     value_is_duplicated
     value_is_invalid
     value_is_out_of_range

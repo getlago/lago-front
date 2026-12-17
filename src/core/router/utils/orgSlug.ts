@@ -3,6 +3,7 @@ import { gql } from '@apollo/client'
 import {
   getCurrentOrganizationId,
   getPersistedOrganizationSlug,
+  pendingDeletionOrganizationIdsVar,
 } from '~/core/apolloClient/reactiveVars'
 import { OrganizationActivationStatusEnum, OrgSlugResolverDataFragment } from '~/generated/graphql'
 
@@ -29,16 +30,23 @@ type Membership = OrgSlugResolverDataFragment['memberships'][number]
 export const getAccessibleMemberships = (currentUser: CurrentUser): Membership[] =>
   currentUser?.memberships?.filter((m) => m.organization.accessibleByCurrentSession) ?? []
 
-// A production organization waiting for a payment method only opens on `PendingOrganizationShell`,
-// so it is never landed on while the session can open another organization.
+// A production organization waiting for a payment method, or one pending deletion, only opens on its
+// own screen, so neither is landed on while the session can open another organization.
 export const getLandingMemberships = (currentUser: CurrentUser): Membership[] => {
   const accessibleMemberships = getAccessibleMemberships(currentUser)
-  const openMemberships = accessibleMemberships.filter(
+  const pendingDeletionOrganizationIds = pendingDeletionOrganizationIdsVar()
+  const notClosedMemberships = accessibleMemberships.filter(
+    (m) => !pendingDeletionOrganizationIds.includes(m.organization.id),
+  )
+
+  if (!notClosedMemberships.length) return accessibleMemberships
+
+  const openMemberships = notClosedMemberships.filter(
     (m) =>
       m.organization.activationStatus !== OrganizationActivationStatusEnum.PendingPaymentMethod,
   )
 
-  return openMemberships.length ? openMemberships : accessibleMemberships
+  return openMemberships.length ? openMemberships : notClosedMemberships
 }
 
 export const isLandingOrgSlug = (slug: string | undefined, currentUser: CurrentUser): boolean =>

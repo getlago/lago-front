@@ -5916,5 +5916,7 @@
   "text_17973661201327s4a1m6n83w": "Plan wallet credit allocation",
   "text_1797433330400rkhh6zm3s8b": "Enter a valid tax type code, with letters and numbers only",
   "text_1797506503043per2atq294e": "Plan wallets",
-  "text_1797506503043lf2c5bsxpym": "Contract wallets"
+  "text_1797506503043lf2c5bsxpym": "Contract wallets",
+  "text_1797337059295q3u5f1zc6l6": "{{orgName}} is closed",
+  "text_1797337059295rjez5mbik6j": "This organization was closed and is pending deletion. You can no longer access its data."
 }

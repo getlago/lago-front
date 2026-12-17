@@ -25,6 +25,7 @@ export const AUTH_ERRORS: LagoApiError[] = [
 export const ERROR_LINK_SILENCED_CODES: LagoApiError[] = [
   LagoApiError.Forbidden,
   LagoApiError.OrganizationInactive,
+  LagoApiError.OrganizationPendingDeletion,
 ]
 
 export const extractThirdPartyErrorMessage = (

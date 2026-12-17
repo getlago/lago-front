@@ -13,6 +13,7 @@ const mockUseLocation = jest.fn()
 const mockUseCurrentUser = jest.fn()
 const mockGetItemFromLS = jest.fn()
 const mockGetPersistedOrganizationSlug = jest.fn()
+const mockPendingDeletionOrganizationIdsVar = jest.fn()
 const mockUseNeedsOrganization = jest.fn<
   NeedsOrganizationAnswer,
   Parameters<typeof useNeedsOrganization>
@@ -32,6 +33,7 @@ jest.mock('~/core/utils/localStorage', () => ({
 
 jest.mock('~/core/apolloClient/reactiveVars', () => ({
   getPersistedOrganizationSlug: () => mockGetPersistedOrganizationSlug(),
+  pendingDeletionOrganizationIdsVar: () => mockPendingDeletionOrganizationIdsVar(),
 }))
 
 jest.mock('~/hooks/useCurrentUser', () => ({
@@ -78,6 +80,7 @@ describe('RootRedirect', () => {
     mockUseLocation.mockReturnValue({ state: null })
     mockGetItemFromLS.mockReturnValue(null)
     mockGetPersistedOrganizationSlug.mockReturnValue(null)
+    mockPendingDeletionOrganizationIdsVar.mockReturnValue([])
     answerNeedsOrganization({ needsOrganization: false })
     mockUseCurrentUser.mockReturnValue({
       loading: false,
@@ -342,6 +345,20 @@ describe('RootRedirect', () => {
           '/acme',
           expect.objectContaining({ replace: true }),
         )
+      })
+    })
+  })
+
+  describe('GIVEN the persisted last-used organization was refused as pending deletion', () => {
+    describe('WHEN the user can open another organization', () => {
+      it('THEN should land on the other organization', () => {
+        mockPendingDeletionOrganizationIdsVar.mockReturnValue(['id-acme'])
+        mockGetPersistedOrganizationSlug.mockReturnValue('acme')
+
+        renderHook(() => RootRedirect())
+
+        expect(mockNavigate).toHaveBeenCalledTimes(1)
+        expect(mockNavigate).toHaveBeenCalledWith('/globex', expect.anything())
       })
     })
   })

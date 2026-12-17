@@ -7,6 +7,7 @@ import {
   GENERIC_PLACEHOLDER_SUBTITLE_TEST_ID,
   GENERIC_PLACEHOLDER_TITLE_TEST_ID,
 } from '~/components/designSystem/GenericPlaceholder'
+import { pendingDeletionOrganizationIdsVar } from '~/core/apolloClient'
 import { getItemFromLS } from '~/core/utils/localStorage'
 import { REDIRECT_AFTER_LOGIN_LS_KEY } from '~/core/utils/localStorageKeys'
 import { CurrentUserInfosFragment } from '~/generated/graphql'
@@ -54,6 +55,7 @@ describe('Forbidden', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     localStorage.clear()
+    pendingDeletionOrganizationIdsVar([])
   })
 
   describe('GIVEN the current user is still loading', () => {
@@ -120,6 +122,89 @@ describe('Forbidden', () => {
         expect(mockLogOut).toHaveBeenCalled()
         expect(testMockNavigateFn).toHaveBeenCalledTimes(1)
         expect(testMockNavigateFn).toHaveBeenCalledWith('/login', { replace: true })
+      })
+    })
+  })
+
+  describe('GIVEN the URL organization was refused as pending deletion', () => {
+    beforeEach(() => {
+      pendingDeletionOrganizationIdsVar(['org-closed'])
+    })
+
+    describe('WHEN the session can open another organization', () => {
+      beforeEach(() => {
+        renderForbidden([buildMembership('closed', true), buildMembership('open', true)], 'closed')
+      })
+
+      it('THEN should say the organization is closed pending deletion', () => {
+        expect(screen.getByTestId(GENERIC_PLACEHOLDER_TITLE_TEST_ID)).toHaveTextContent(
+          'Org closed is closed',
+        )
+        expect(screen.getByTestId(GENERIC_PLACEHOLDER_SUBTITLE_TEST_ID)).toHaveTextContent(
+          'This organization was closed and is pending deletion. You can no longer access its data.',
+        )
+      })
+
+      it('THEN should send the user back to the root redirect without the slug', async () => {
+        await userEvent.click(screen.getByTestId(GENERIC_PLACEHOLDER_BUTTON_TEST_ID))
+
+        expect(testMockNavigateFn).toHaveBeenCalledWith('/', expect.anything())
+        expect(mockLogOut).not.toHaveBeenCalled()
+      })
+
+      it('THEN should offer to log out without keeping the closed page as the post-login redirect', async () => {
+        await userEvent.click(screen.getByTestId(GENERIC_PLACEHOLDER_SECONDARY_BUTTON_TEST_ID))
+
+        expect(mockLogOut).toHaveBeenCalledWith(expect.anything(), true)
+        expect(getItemFromLS(REDIRECT_AFTER_LOGIN_LS_KEY)).toBeFalsy()
+      })
+    })
+
+    describe('WHEN it is the only organization the session can open', () => {
+      it('THEN should only offer to log out', async () => {
+        renderForbidden(
+          [buildMembership('closed', true), buildMembership('locked', false)],
+          'closed',
+        )
+
+        expect(screen.getByTestId(GENERIC_PLACEHOLDER_TITLE_TEST_ID)).toHaveTextContent(
+          'Org closed is closed',
+        )
+        expect(
+          screen.queryByTestId(GENERIC_PLACEHOLDER_SECONDARY_BUTTON_TEST_ID),
+        ).not.toBeInTheDocument()
+
+        await userEvent.click(screen.getByTestId(GENERIC_PLACEHOLDER_BUTTON_TEST_ID))
+
+        expect(mockLogOut).toHaveBeenCalled()
+        expect(testMockNavigateFn).toHaveBeenCalledWith('/login', { replace: true })
+      })
+    })
+
+    describe('WHEN every other organization the session can open is closed too', () => {
+      it('THEN should only offer to log out', () => {
+        pendingDeletionOrganizationIdsVar(['org-closed', 'org-closed-sandbox'])
+        renderForbidden(
+          [buildMembership('closed', true), buildMembership('closed-sandbox', true)],
+          'closed',
+        )
+
+        expect(screen.getByTestId(GENERIC_PLACEHOLDER_TITLE_TEST_ID)).toHaveTextContent(
+          'Org closed is closed',
+        )
+        expect(
+          screen.queryByTestId(GENERIC_PLACEHOLDER_SECONDARY_BUTTON_TEST_ID),
+        ).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the URL names another organization', () => {
+      it('THEN should keep the permission copy', () => {
+        renderForbidden([buildMembership('closed', true), buildMembership('open', true)], 'open')
+
+        expect(screen.getByTestId(GENERIC_PLACEHOLDER_TITLE_TEST_ID)).toHaveTextContent(
+          'Forbidden access',
+        )
       })
     })
   })

@@ -11,6 +11,7 @@ import {
   addToast,
   AUTH_TOKEN_LS_KEY,
   envGlobalVar,
+  pendingDeletionOrganizationIdsVar,
   updateAuthTokenVar,
 } from '~/core/apolloClient/reactiveVars'
 import { buildWebSocketUrl } from '~/core/apolloClient/websocketUrl'
@@ -163,6 +164,22 @@ export const initializeApolloClient = async () => {
 
           if (!isPublicPath && onAuthError) {
             onAuthError()
+          }
+        }
+
+        // An admin mutation answers this code about its target organization, and silences it.
+        if (
+          extensions?.code === LagoApiError.OrganizationPendingDeletion &&
+          !silentErrorCodes.includes(LagoApiError.OrganizationPendingDeletion)
+        ) {
+          const organizationId: unknown = operation.getContext().headers?.['x-lago-organization']
+          const pendingDeletionOrganizationIds = pendingDeletionOrganizationIdsVar()
+
+          if (
+            typeof organizationId === 'string' &&
+            !pendingDeletionOrganizationIds.includes(organizationId)
+          ) {
+            pendingDeletionOrganizationIdsVar([...pendingDeletionOrganizationIds, organizationId])
           }
         }
 

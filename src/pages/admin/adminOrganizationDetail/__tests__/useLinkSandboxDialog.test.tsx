@@ -163,6 +163,7 @@ const LINK_REFUSAL_CODES = [
   LagoApiError.SandboxHasOtherMemberRoles,
   LagoApiError.SandboxHasLivePaymentProvider,
   LagoApiError.LockAcquisitionFailed,
+  LagoApiError.OrganizationPendingDeletion,
 ]
 
 const buildErrorResult = (code: string, details?: Record<string, unknown>) => ({
@@ -483,6 +484,10 @@ describe('useLinkSandboxDialog', () => {
           'This organization has a live payment provider, or one a sandbox cannot use. Remove it before linking.',
         ],
         [LagoApiError.LockAcquisitionFailed, 'Another link is in progress. Try again in a moment.'],
+        [
+          LagoApiError.OrganizationPendingDeletion,
+          'One of these organizations is pending deletion, so they cannot be linked.',
+        ],
       ])('THEN should show the %s refusal message', async (code, message) => {
         mockLinkSandbox.mockResolvedValue(buildErrorResult(code))
 
