@@ -61,6 +61,9 @@ gql`
       ... on MoneyhashProvider {
         id
       }
+      ... on WhopProvider {
+        id
+      }
     }
   }
 

@@ -7,6 +7,7 @@ import {
   SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
   SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
   SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
+  SANDBOX_WHOP_CREDENTIALS_MESSAGE,
 } from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast, isSilencedGQLError } from '~/core/apolloClient'
 import { LagoApiError } from '~/generated/graphql'
@@ -26,6 +27,7 @@ const mockUpdateFlutterwaveProvider = jest.fn()
 const mockUpdateGocardlessProvider = jest.fn()
 const mockUpdateStripeProvider = jest.fn()
 const mockUpdateMoneyhashProvider = jest.fn()
+const mockUpdateWhopProvider = jest.fn()
 
 let mockUpdateAdyenProviderOptions: unknown
 let mockUpdateCashfreeProviderOptions: unknown
@@ -33,6 +35,7 @@ let mockUpdateFlutterwaveProviderOptions: unknown
 let mockUpdateGocardlessProviderOptions: unknown
 let mockUpdateStripeProviderOptions: unknown
 let mockUpdateMoneyhashProviderOptions: unknown
+let mockUpdateWhopProviderOptions: unknown
 
 jest.mock('~/components/dialogs/FormDialog', () => ({
   ...jest.requireActual('~/components/dialogs/FormDialog'),
@@ -78,6 +81,10 @@ jest.mock('~/generated/graphql', () => ({
     mockUpdateMoneyhashProviderOptions = options
     return [mockUpdateMoneyhashProvider]
   },
+  useUpdateWhopPaymentProviderSuccessRedirectUrlMutation: (options: unknown) => {
+    mockUpdateWhopProviderOptions = options
+    return [mockUpdateWhopProvider]
+  },
 }))
 
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -91,6 +98,7 @@ const PROVIDER_MUTATIONS = [
   { type: 'Cashfree' as const, mock: mockUpdateCashfreeProvider },
   { type: 'Flutterwave' as const, mock: mockUpdateFlutterwaveProvider },
   { type: 'Moneyhash' as const, mock: mockUpdateMoneyhashProvider },
+  { type: 'Whop' as const, mock: mockUpdateWhopProvider },
 ]
 
 describe('useAddEditSuccessRedirectUrlDialog', () => {
@@ -142,7 +150,8 @@ describe('useAddEditSuccessRedirectUrlDialog', () => {
           mockUpdateGocardlessProviderOptions,
           mockUpdateStripeProviderOptions,
           mockUpdateMoneyhashProviderOptions,
-        ]).toEqual(Array(6).fill(expectedOptions))
+          mockUpdateWhopProviderOptions,
+        ]).toEqual(Array(7).fill(expectedOptions))
       })
 
       it('THEN should keep an unhandled validation error visible', () => {
@@ -520,6 +529,12 @@ const SANDBOX_REFUSALS = [
     mock: mockUpdateMoneyhashProvider,
     field: null,
     message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+  },
+  {
+    type: 'Whop' as const,
+    mock: mockUpdateWhopProvider,
+    field: null,
+    message: SANDBOX_WHOP_CREDENTIALS_MESSAGE,
   },
 ]
 
