@@ -1,23 +1,53 @@
-import { FeatureFlagEnum, MappingTypeEnum } from '~/generated/graphql'
+import { GenericPlaceholder } from '~/components/designSystem/GenericPlaceholder'
+import { FeatureFlagEnum, IntegrationTypeEnum, MappingTypeEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
-import { type IntegrationItem } from '~/pages/settings/integrations/IntegrationItem'
+import { OpenMappableIntegrationMapItemDrawer } from '~/pages/settings/integrations/common'
+import {
+  type IntegrationItem,
+  IntegrationItemsTable,
+} from '~/pages/settings/integrations/IntegrationItem'
+import ErrorImage from '~/public/images/maneki/error.svg'
 
-type UseTaxIntegrationDefaultItemsParams = {
+export type TaxIntegrationItemsListDefaultProps = {
   defaultItems: IntegrationItem['integrationMappings']
+  hasError: boolean
+  integrationId: string
+  isLoading: boolean
+  openIntegrationMapItemDrawer: OpenMappableIntegrationMapItemDrawer
   canViewLegacyMappings: boolean
 }
 
-export const useTaxIntegrationDefaultItems = ({
+type TaxIntegrationProvider = IntegrationTypeEnum.Anrok | IntegrationTypeEnum.Avalara
+
+const TaxIntegrationItemsListDefault = ({
   defaultItems,
+  hasError,
+  integrationId,
+  isLoading,
+  openIntegrationMapItemDrawer,
   canViewLegacyMappings,
-}: UseTaxIntegrationDefaultItemsParams): IntegrationItem[] => {
+  provider,
+}: TaxIntegrationItemsListDefaultProps & { provider: TaxIntegrationProvider }) => {
   const { translate } = useInternationalization()
   const { hasFeatureFlag } = useOrganizationInfos()
   const canViewPrepaidCreditMapping =
     hasFeatureFlag(FeatureFlagEnum.ProductCatalog) && hasFeatureFlag(FeatureFlagEnum.CatalogWallets)
 
-  const items: IntegrationItem[] = [
+  if (!isLoading && hasError) {
+    return (
+      <GenericPlaceholder
+        title={translate('text_629728388c4d2300e2d380d5')}
+        subtitle={translate('text_629728388c4d2300e2d380eb')}
+        buttonTitle={translate('text_629728388c4d2300e2d38110')}
+        buttonVariant="primary"
+        buttonAction={() => location.reload()}
+        image={<ErrorImage width="136" height="104" />}
+      />
+    )
+  }
+
+  const defaultListToDisplay: Array<IntegrationItem> = [
     {
       id: 'fallback-item',
       icon: 'box',
@@ -59,5 +89,15 @@ export const useTaxIntegrationDefaultItems = ({
     return canViewLegacyMappings
   }
 
-  return items.filter(isItemVisible)
+  return (
+    <IntegrationItemsTable
+      integrationId={integrationId}
+      openIntegrationMapItemDrawer={openIntegrationMapItemDrawer}
+      items={defaultListToDisplay.filter(isItemVisible)}
+      provider={provider}
+      isLoading={isLoading}
+    />
+  )
 }
+
+export default TaxIntegrationItemsListDefault
