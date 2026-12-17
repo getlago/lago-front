@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react'
+import { act, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { FormDialogProps } from '~/components/dialogs/FormDialog'
@@ -6,6 +6,7 @@ import { addToast } from '~/core/apolloClient'
 import { LagoApiError } from '~/generated/graphql'
 import { AllTheProviders, render } from '~/test-utils'
 
+import { REACTIVATION_NOTE_REQUIRED_MESSAGE } from '../organizationActivationSchema'
 import { useReactivateOrganizationDialog } from '../useReactivateOrganizationDialog'
 
 const ORGANIZATION = { id: 'org', name: 'Acme' }
@@ -44,6 +45,10 @@ const openDialog = (): void => {
   render(<>{getDialogProps().children}</>)
 }
 
+const typeNote = async (note = 'Bill paid'): Promise<void> => {
+  await userEvent.type(document.querySelector('textarea[name="note"]') as HTMLElement, note)
+}
+
 const submit = async (): Promise<unknown> => {
   let error: unknown = null
 
@@ -64,15 +69,16 @@ describe('useReactivateOrganizationDialog', () => {
     })
   })
 
-  describe('WHEN submitting without a note', () => {
-    it('THEN should reactivate with no note', async () => {
+  describe('WHEN submitting with a note', () => {
+    it('THEN should reactivate with the trimmed note', async () => {
       openDialog()
+      await typeNote(' Bill paid ')
       await submit()
 
       expect(getDialogProps().title).toBe('Reactivate Acme')
       expect(mockReactivate.mock.calls[0][0].variables.input).toEqual({
         organizationId: ORGANIZATION.id,
-        note: null,
+        note: 'Bill paid',
       })
       expect(addToast).toHaveBeenCalledWith({
         severity: 'success',
@@ -81,16 +87,35 @@ describe('useReactivateOrganizationDialog', () => {
     })
   })
 
-  describe('WHEN submitting with a note', () => {
-    it('THEN should send the trimmed note', async () => {
+  describe('WHEN submitting without a note', () => {
+    it('THEN should ask for a note and not call the API', async () => {
       openDialog()
-      await userEvent.type(
-        document.querySelector('textarea[name="note"]') as HTMLElement,
-        ' Bill paid ',
-      )
       await submit()
 
-      expect(mockReactivate.mock.calls[0][0].variables.input.note).toBe('Bill paid')
+      expect(mockReactivate).not.toHaveBeenCalled()
+      expect(await screen.findByText(REACTIVATION_NOTE_REQUIRED_MESSAGE)).toBeInTheDocument()
+    })
+  })
+
+  describe('WHEN the API refuses a blank note', () => {
+    it('THEN should show the reactivation note message on the field', async () => {
+      mockReactivate.mockResolvedValue({
+        data: { adminReactivateOrganization: null },
+        errors: [
+          {
+            message: 'Unprocessable Entity',
+            extensions: {
+              code: LagoApiError.UnprocessableEntity,
+              details: { note: ['value_is_mandatory'] },
+            },
+          },
+        ],
+      })
+      openDialog()
+      await typeNote()
+
+      expect(await submit()).toBeInstanceOf(Error)
+      expect(await screen.findByText(REACTIVATION_NOTE_REQUIRED_MESSAGE)).toBeInTheDocument()
     })
   })
 
@@ -101,6 +126,7 @@ describe('useReactivateOrganizationDialog', () => {
         errors: [{ message: 'Forbidden', extensions: { code: LagoApiError.SelfServeDisabled } }],
       })
       openDialog()
+      await typeNote()
 
       expect(await submit()).toBeInstanceOf(Error)
       expect(addToast).toHaveBeenCalledWith({
@@ -121,6 +147,7 @@ describe('useReactivateOrganizationDialog', () => {
         ],
       })
       openDialog()
+      await typeNote()
 
       expect(await submit()).toBeNull()
       expect(addToast).toHaveBeenCalledWith({

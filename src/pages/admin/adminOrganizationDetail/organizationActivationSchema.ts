@@ -10,6 +10,7 @@ export const DEACTIVATION_NOTE_MAX_LENGTH = 400
 const REQUIRED_MESSAGE = 'text_1771342994699klxu2paz7g8'
 
 export const NOTE_REQUIRED_MESSAGE = 'A note is required for the other reason.'
+export const REACTIVATION_NOTE_REQUIRED_MESSAGE = 'A note is required to reactivate.'
 export const NOTE_TOO_LONG_MESSAGE = `The note is limited to ${DEACTIVATION_NOTE_MAX_LENGTH} characters.`
 
 const noteSchema = z.string().max(DEACTIVATION_NOTE_MAX_LENGTH, { message: NOTE_TOO_LONG_MESSAGE })
@@ -34,7 +35,10 @@ export const deactivateOrganizationDefaultValues: DeactivateOrganizationFormValu
   note: '',
 }
 
-export const reactivateOrganizationSchema = z.object({ note: noteSchema })
+// lago-api requires why the organization reopens, so the audit log and Slack always say it.
+export const reactivateOrganizationSchema = z.object({
+  note: noteSchema.refine((note) => !!note.trim(), { message: REACTIVATION_NOTE_REQUIRED_MESSAGE }),
+})
 
 export type ReactivateOrganizationFormValues = z.infer<typeof reactivateOrganizationSchema>
 

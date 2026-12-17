@@ -19,7 +19,6 @@ import {
 } from './organizationActivationErrors'
 import {
   DEACTIVATION_NOTE_MAX_LENGTH,
-  mapNoteToApi,
   reactivateOrganizationDefaultValues,
   reactivateOrganizationSchema,
 } from './organizationActivationSchema'
@@ -64,13 +63,16 @@ export const useReactivateOrganizationDialog = ({
       if (!organization) throw new Error('Reactivation submitted without an organization')
 
       const result = await reactivateOrganization({
-        variables: { input: { organizationId: organization.id, note: mapNoteToApi(value.note) } },
+        variables: { input: { organizationId: organization.id, note: value.note.trim() } },
         context: { silentErrorCodes: ACTIVATION_SILENT_ERROR_CODES },
       }).catch(toastActivationNetworkError)
 
       if (result.errors?.length) {
-        reportActivationErrors(result.errors, (message) =>
-          formApi.setErrorMap({ onDynamic: { fields: { note: { message, path: ['note'] } } } }),
+        reportActivationErrors(
+          result.errors,
+          (message) =>
+            formApi.setErrorMap({ onDynamic: { fields: { note: { message, path: ['note'] } } } }),
+          { reactivation: true },
         )
 
         if (isOutdatedActivationState(result.errors)) {
@@ -103,7 +105,7 @@ export const useReactivateOrganizationDialog = ({
                 multiline
                 rows={3}
                 label="Note"
-                placeholder={`Optional, up to ${DEACTIVATION_NOTE_MAX_LENGTH} characters`}
+                placeholder={`Why it reopens, up to ${DEACTIVATION_NOTE_MAX_LENGTH} characters`}
               />
             )}
           </form.AppField>
