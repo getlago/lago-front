@@ -1,6 +1,6 @@
 import { FetchResult } from '@apollo/client'
 
-import { addToast, envGlobalVar } from '~/core/apolloClient'
+import { addToast } from '~/core/apolloClient'
 import { LagoGQLError } from '~/core/apolloClient/errorUtils'
 
 export const hasNonEuEligibilityError = (results: FetchResult[]): boolean => {
@@ -34,28 +34,5 @@ export const notifyQuickbooksAuthError = (error: unknown): void => {
     addToast({ severity: 'danger', translateKey: QUICKBOOKS_POPUP_BLOCKED_KEY })
   } else if (type !== 'window_closed') {
     addToast({ severity: 'danger', translateKey: QUICKBOOKS_LOGIN_ERROR_KEY })
-  }
-}
-
-// Opens the QuickBooks login again for an existing Nango connection and resolves whether it succeeded.
-// A new connection goes through useQuickbooksAuthorization and a connect session instead.
-export const authorizeQuickbooksConnection = async ({
-  sandbox,
-  connectionId,
-}: {
-  sandbox?: boolean | null
-  connectionId: string
-}): Promise<boolean> => {
-  try {
-    const Nango = (await import('@nangohq/frontend')).default
-    const nango = new Nango({ publicKey: envGlobalVar().nangoPublicKey })
-
-    await nango.auth(getQuickbooksNangoIntegrationKey(sandbox), connectionId)
-
-    return true
-  } catch (error) {
-    notifyQuickbooksAuthError(error)
-
-    return false
   }
 }

@@ -1,4 +1,5 @@
 import { cleanup, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 
 import { ENTITY_SECTION_VIEW_NAME_TEST_ID } from '~/components/MainHeader/mainHeaderTestIds'
 
@@ -6,9 +7,15 @@ import { renderIntegrationPage } from './integrationTestHelpers'
 
 import XeroIntegrationDetails from '../XeroIntegrationDetails'
 
-jest.mock('@nangohq/frontend', () => ({
-  __esModule: true,
-  default: jest.fn(),
+const mockReconnect = jest.fn()
+const mockAddToast = jest.fn()
+
+jest.mock('~/core/apolloClient', () => ({
+  ...jest.requireActual('~/core/apolloClient'),
+  addToast: (...args: unknown[]) => mockAddToast(...args),
+}))
+jest.mock('~/components/settings/integrations/useNangoConnect', () => ({
+  useNangoConnect: () => ({ reconnect: mockReconnect }),
 }))
 jest.mock('~/components/settings/integrations/AddXeroDialog', () => ({
   useAddXeroDialog: () => ({ openAddXeroDialog: jest.fn() }),
@@ -97,6 +104,56 @@ describe('XeroIntegrationDetails', () => {
       })
 
       window.history.pushState({}, '', '/')
+    })
+  })
+
+  describe('GIVEN the integration is re-authenticated', () => {
+    beforeEach(() => {
+      mockReconnect.mockClear()
+      mockAddToast.mockClear()
+      mockQueryResult.mockReturnValue({
+        data: {
+          integration: {
+            __typename: 'XeroIntegration',
+            id: 'test-id',
+            name: 'Test Integration',
+            connectionId: 'xero-conn-123',
+          },
+          integrations: { __typename: 'IntegrationCollection', collection: [] },
+        },
+        loading: false,
+      })
+    })
+
+    it('THEN re-authorizes through the backend reconnect session and shows the success toast', async () => {
+      mockReconnect.mockResolvedValue(undefined)
+
+      await renderIntegrationPage(XeroIntegrationDetails, {
+        useParams: { integrationId: 'test-id' },
+      })
+
+      await userEvent.click(await screen.findByRole('button', { name: /Actions/ }))
+      await userEvent.click(await screen.findByRole('button', { name: /Re-authenticate/ }))
+
+      await waitFor(() => expect(mockReconnect).toHaveBeenCalledWith({ integrationId: 'test-id' }))
+      await waitFor(() =>
+        expect(mockAddToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' })),
+      )
+    })
+
+    it('THEN shows the error toast when the re-authentication fails', async () => {
+      mockReconnect.mockRejectedValue(new Error('failed'))
+
+      await renderIntegrationPage(XeroIntegrationDetails, {
+        useParams: { integrationId: 'test-id' },
+      })
+
+      await userEvent.click(await screen.findByRole('button', { name: /Actions/ }))
+      await userEvent.click(await screen.findByRole('button', { name: /Re-authenticate/ }))
+
+      await waitFor(() =>
+        expect(mockAddToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'danger' })),
+      )
     })
   })
 })

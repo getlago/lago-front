@@ -1,14 +1,14 @@
 import { gql } from '@apollo/client'
-import Nango from '@nangohq/frontend'
 import { generatePath, useParams } from 'react-router'
 
 import { MainHeader } from '~/components/MainHeader/MainHeader'
 import { useMainHeaderTabContent } from '~/components/MainHeader/useMainHeaderTabContent'
 import { useAddXeroDialog } from '~/components/settings/integrations/AddXeroDialog'
 import { useDeleteXeroIntegrationDialog } from '~/components/settings/integrations/DeleteXeroIntegrationDialog'
+import { useNangoConnect } from '~/components/settings/integrations/useNangoConnect'
 import XeroIntegrationItemsList from '~/components/settings/integrations/XeroIntegrationItemsList'
 import XeroIntegrationSettings from '~/components/settings/integrations/XeroIntegrationSettings'
-import { addToast, envGlobalVar } from '~/core/apolloClient'
+import { addToast } from '~/core/apolloClient'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
 import {
   INTEGRATIONS_ROUTE,
@@ -72,7 +72,7 @@ gql`
 
 const XeroIntegrationDetails = () => {
   const navigate = useNavigate()
-  const { nangoPublicKey } = envGlobalVar()
+  const { reconnect } = useNangoConnect()
   const { integrationId = '' } = useParams()
   const { openAddXeroDialog } = useAddXeroDialog()
   const { openDeleteXeroIntegrationDialog } = useDeleteXeroIntegrationDialog()
@@ -151,10 +151,10 @@ const XeroIntegrationDetails = () => {
                 {
                   label: translate('text_62b31e1f6a5b8b1b745ece41'),
                   onClick: async (closePopper) => {
-                    const nango = new Nango({ publicKey: nangoPublicKey })
+                    if (!xeroIntegration?.id) return closePopper()
 
                     try {
-                      await nango.auth('xero', xeroIntegration?.connectionId)
+                      await reconnect({ integrationId: xeroIntegration.id })
 
                       addToast({
                         message: translate('text_174677760992972pm9p2l5on'),

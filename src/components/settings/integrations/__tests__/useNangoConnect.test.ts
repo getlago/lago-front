@@ -9,7 +9,9 @@ import {
 } from '../useNangoConnect'
 
 const mockCreateSession = jest.fn()
+const mockCreateReconnectSession = jest.fn()
 const mockNangoAuth = jest.fn()
+const mockNangoReconnect = jest.fn()
 const mockNangoConstructor = jest.fn()
 
 jest.mock('@nangohq/frontend', () => ({
@@ -17,19 +19,26 @@ jest.mock('@nangohq/frontend', () => ({
   default: jest.fn().mockImplementation((config) => {
     mockNangoConstructor(config)
 
-    return { auth: mockNangoAuth }
+    return { auth: mockNangoAuth, reconnect: mockNangoReconnect }
   }),
 }))
 
 jest.mock('~/generated/graphql', () => ({
   ...jest.requireActual('~/generated/graphql'),
   useCreateNangoConnectSessionMutation: () => [mockCreateSession],
+  useCreateNangoReconnectSessionMutation: () => [mockCreateReconnectSession],
 }))
 
 const connect = (params: Parameters<ReturnType<typeof useNangoConnect>['connect']>[0]) => {
   const { result } = renderHook(() => useNangoConnect())
 
   return result.current.connect(params)
+}
+
+const reconnect = (params: Parameters<ReturnType<typeof useNangoConnect>['reconnect']>[0]) => {
+  const { result } = renderHook(() => useNangoConnect())
+
+  return result.current.reconnect(params)
 }
 
 describe('useNangoConnect', () => {
@@ -40,7 +49,13 @@ describe('useNangoConnect', () => {
         createNangoConnectSession: { token: 'session-token', providerConfigKey: 'netsuite-tba' },
       },
     })
+    mockCreateReconnectSession.mockResolvedValue({
+      data: {
+        createNangoReconnectSession: { token: 'reconnect-token', providerConfigKey: 'xero' },
+      },
+    })
     mockNangoAuth.mockResolvedValue({ connectionId: 'nango-generated-id' })
+    mockNangoReconnect.mockResolvedValue({ connectionId: 'nango-generated-id' })
   })
 
   describe('GIVEN the API gives a session', () => {
@@ -85,6 +100,45 @@ describe('useNangoConnect', () => {
       mockNangoAuth.mockRejectedValue(error)
 
       await expect(connect({ integrationType: IntegrationTypeEnum.Anrok })).rejects.toBe(error)
+    })
+  })
+
+  describe('reconnect', () => {
+    describe('GIVEN the API gives a reconnect session', () => {
+      it('THEN re-authorizes the existing connection with the session token, passing no connection id', async () => {
+        await reconnect({ integrationId: 'integration-id' })
+
+        expect(mockCreateReconnectSession).toHaveBeenCalledWith({
+          variables: { input: { id: 'integration-id' } },
+          context: { silentErrorCodes: NANGO_CONNECT_SILENT_ERROR_CODES },
+        })
+        expect(mockNangoConstructor).toHaveBeenCalledWith({
+          connectSessionToken: 'reconnect-token',
+        })
+        expect(mockNangoReconnect).toHaveBeenCalledWith('xero')
+        expect(mockNangoAuth).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('GIVEN the API gives no session', () => {
+      it('THEN throws without opening Nango', async () => {
+        mockCreateReconnectSession.mockResolvedValue({ data: null, errors: [{ message: 'error' }] })
+
+        await expect(reconnect({ integrationId: 'integration-id' })).rejects.toBeInstanceOf(
+          NangoConnectSessionError,
+        )
+        expect(mockNangoReconnect).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('GIVEN the Nango re-authorization fails', () => {
+      it('THEN throws the Nango error', async () => {
+        const error = Object.assign(new Error('closed'), { type: 'window_closed' })
+
+        mockNangoReconnect.mockRejectedValue(error)
+
+        await expect(reconnect({ integrationId: 'integration-id' })).rejects.toBe(error)
+      })
     })
   })
 })
