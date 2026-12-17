@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { OPEN_ACTION_BUTTON_TEST_ID } from '~/components/designSystem/Table/Table'
@@ -6,7 +6,10 @@ import { BillingReturnState } from '~/core/utils/billingReturnIntent'
 import { CurrencyEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
-import { BILLING_BLOCK_ERROR_TEST_ID } from '../../common/BillingBlock'
+import {
+  BILLING_BLOCK_ERROR_TEST_ID,
+  BILLING_BLOCK_LOADING_TEST_ID,
+} from '../../common/BillingBlock'
 import { BillingInvoice, BillingInvoicesPage } from '../../common/types'
 import {
   BILLING_INVOICE_DOWNLOAD_ACTION_TEST_ID,
@@ -181,7 +184,13 @@ describe('PlanInvoicesBlock', () => {
 
   describe('GIVEN no invoice yet', () => {
     it('THEN should show the no-invoice empty state, and the no-match one once searching', async () => {
-      mockGetBillingInvoices.mockResolvedValue(EMPTY_PAGE)
+      let resolveSearch: (page: BillingInvoicesPage) => void = () => undefined
+
+      mockGetBillingInvoices.mockResolvedValueOnce(EMPTY_PAGE).mockReturnValueOnce(
+        new Promise<BillingInvoicesPage>((resolve) => {
+          resolveSearch = resolve
+        }),
+      )
 
       render(<PlanInvoicesBlock />)
 
@@ -189,6 +198,15 @@ describe('PlanInvoicesBlock', () => {
       expect(screen.queryByTestId(BILLING_BLOCK_ERROR_TEST_ID)).not.toBeInTheDocument()
 
       typeSearch('999')
+
+      // The first render with the new term still holds the previous empty page, so a no-match
+      // node shows up and is replaced once loading starts: only the one after the response is kept.
+      expect(await screen.findByTestId(BILLING_BLOCK_LOADING_TEST_ID)).toBeInTheDocument()
+      expect(mockGetBillingInvoices).toHaveBeenLastCalledWith('production-id', {
+        searchTerm: '999',
+      })
+
+      await act(async () => resolveSearch(EMPTY_PAGE))
 
       expect(await screen.findByTestId(BILLING_INVOICES_NO_MATCH_STATE_TEST_ID)).toBeInTheDocument()
       expect(screen.queryByTestId(BILLING_INVOICES_EMPTY_STATE_TEST_ID)).not.toBeInTheDocument()
