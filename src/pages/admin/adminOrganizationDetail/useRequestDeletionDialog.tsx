@@ -53,7 +53,7 @@ const REQUEST_DELETION_SILENT_ERROR_CODES: LagoApiError[] = [
   LagoApiError.UnprocessableEntity,
 ]
 
-const SILENCED_REQUEST_DELETION_ERROR_CODES: LagoApiError[] = [
+const SILENCED_REQUEST_DELETION_ERROR_CODES: string[] = [
   ...REQUEST_DELETION_SILENT_ERROR_CODES,
   ...AUTH_ERRORS,
   ...ERROR_LINK_SILENCED_CODES,
@@ -92,7 +92,7 @@ const getRequestDeletionFailure = (
     }
   }
 
-  if (!SILENCED_REQUEST_DELETION_ERROR_CODES.some((silentCode) => silentCode === code)) {
+  if (!SILENCED_REQUEST_DELETION_ERROR_CODES.includes(code)) {
     return { message: null, isFinal: false }
   }
 
