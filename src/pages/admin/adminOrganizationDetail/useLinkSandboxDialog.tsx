@@ -16,6 +16,7 @@ import {
   ERROR_LINK_SILENCED_CODES,
   getGraphQLErrorCode,
   hasDefinedGQLError,
+  isSilencedGQLError,
 } from '~/core/apolloClient'
 import {
   LagoApiError,
@@ -180,7 +181,15 @@ const getLinkErrorMessage = (errors: readonly GraphQLFormattedError[]): string |
   if (isLinkRefusalCode(code)) return LINK_REFUSAL_MESSAGES[code]
 
   // Unsilenced codes already get the global error toast
-  if (!SILENCED_LINK_ERROR_CODES.some((silentCode) => silentCode === code)) return null
+  if (
+    !isSilencedGQLError({
+      extensions: errors[0].extensions,
+      silentErrorCodes: SILENCED_LINK_ERROR_CODES,
+      silentErrorDetails: [],
+    })
+  ) {
+    return null
+  }
 
   return GENERIC_LINK_ERROR_MESSAGE
 }

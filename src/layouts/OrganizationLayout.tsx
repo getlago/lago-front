@@ -83,6 +83,9 @@ const SandboxBanner = (): ReactElement | null => {
   )
 }
 
+const isPendingDeletion = (organizationId: string | undefined, pendingDeletionIds: string[]) =>
+  !!organizationId && pendingDeletionIds.includes(organizationId)
+
 const OrganizationLayout = () => {
   const { organizationSlug } = useParams<{ organizationSlug: string }>()
   const { currentUser, loading } = useCurrentUser()
@@ -105,7 +108,7 @@ const OrganizationLayout = () => {
   // reach `currentOrganizationVar`, which every org-scoped query sends.
   const isPendingOrg =
     org?.activationStatus === OrganizationActivationStatusEnum.PendingPaymentMethod
-  const isPendingDeletionOrg = !!org && pendingDeletionOrganizationIds.includes(org.id)
+  const isPendingDeletionOrg = isPendingDeletion(org?.id, pendingDeletionOrganizationIds)
 
   // Auto-recovery for legacy pre-migration paths (e.g. `/customers`).
   const isLegacyPath = LEGACY_APP_PATH_SEGMENTS.has(organizationSlug ?? '')

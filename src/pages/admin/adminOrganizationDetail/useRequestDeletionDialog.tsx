@@ -16,6 +16,7 @@ import {
   ERROR_LINK_SILENCED_CODES,
   getGraphQLErrorCode,
   hasDefinedGQLError,
+  isSilencedGQLError,
 } from '~/core/apolloClient'
 import { LagoApiError, useAdminRequestOrganizationDeletionMutation } from '~/generated/graphql'
 import { useAppForm, withForm } from '~/hooks/forms/useAppform'
@@ -92,7 +93,13 @@ const getRequestDeletionFailure = (
     }
   }
 
-  if (!SILENCED_REQUEST_DELETION_ERROR_CODES.some((silentCode) => silentCode === code)) {
+  if (
+    !isSilencedGQLError({
+      extensions: errors[0].extensions,
+      silentErrorCodes: SILENCED_REQUEST_DELETION_ERROR_CODES,
+      silentErrorDetails: [],
+    })
+  ) {
     return { message: null, isFinal: false }
   }
 
