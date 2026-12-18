@@ -5942,5 +5942,12 @@
   "text_1797739464178ctf5vjb1jzy": "Your URL should begin with https://",
   "text_17969819231806gzizngi9h6": "Create this customer in Whop automatically",
   "text_1796981923180o9f85ccnhnm": "To automate the customer’s invoice payments, they must save a payment method in Whop. Lago sends the setup checkout URL in the customer.checkout_url_generated webhook, and you can also generate one on demand.",
-  "text_1797233804760h0t17y6vk44": "The Whop member ID appears once the customer saves a payment method in Whop."
+  "text_1797233804760h0t17y6vk44": "The Whop member ID appears once the customer saves a payment method in Whop.",
+  "text_1797587648321illfl5t3qe2": "Alert window",
+  "text_1797587648321hsf2pwzol8d": "Choose the period usage is counted over. Thresholds can trigger again in each new window.",
+  "text_1797587648321fqbwrd1pj4u": "Window type",
+  "text_17975876483216h1xqxm5se4": "Billing periods",
+  "text_1797587648321pjkf1w1d9qo": "Lifetime",
+  "text_1797587648321sexkcstrp5b": "Lifetime is not available for usage units on a custom aggregation or a non-recurring count unique metric.",
+  "text_17975940400153wqkwm8iqii": "Billing period"
 }

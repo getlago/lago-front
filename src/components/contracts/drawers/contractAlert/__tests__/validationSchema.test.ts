@@ -1,7 +1,12 @@
 import { EMPTY_SCOPE_ENTRY } from '~/components/scope/scopeEntry'
-import { ContractAlertTypeEnum, NotifyOnEnum } from '~/generated/graphql'
+import {
+  ContractAlertTypeEnum,
+  ContractAlertWindowTypeEnum,
+  NotifyOnEnum,
+} from '~/generated/graphql'
 
 import { toScopeKey } from '../alertScope'
+import { LIFETIME_WINDOW_UNSUPPORTED_ERROR } from '../alertWindow'
 import {
   buildContractAlertSchema,
   CONTRACT_ALERT_FORM_DEFAULTS,
@@ -10,6 +15,8 @@ import {
 } from '../validationSchema'
 
 const MANDATORY_ERROR = expect.any(String)
+const INTERVAL = ContractAlertWindowTypeEnum.ContractInterval
+const LIFETIME = ContractAlertWindowTypeEnum.Lifetime
 
 const PRODUCT_SCOPE = {
   type: 'product',
@@ -37,14 +44,22 @@ const buildValues = (
   ...overrides,
 })
 
-const getIssues = (values: ContractAlertFormValues, takenKeys: string[] = []) => {
-  const result = buildContractAlertSchema(new Set(takenKeys)).safeParse(values)
+const getIssues = (
+  values: ContractAlertFormValues,
+  takenKeys: string[] = [],
+  lifetimeUnsupportedProductCodes: string[] = [],
+) => {
+  const result = buildContractAlertSchema({
+    takenScopeKeys: new Set(takenKeys),
+    lifetimeUnsupportedProductCodes: new Set(lifetimeUnsupportedProductCodes),
+  }).safeParse(values)
 
   return result.success ? [] : result.error.issues.map(({ path, message }) => ({ path, message }))
 }
 
 const WHOLE_CONTRACT_KEY = toScopeKey({
   alertType: ContractAlertTypeEnum.UsageAmount,
+  windowType: INTERVAL,
   withProductFilters: false,
 })
 
@@ -95,6 +110,19 @@ describe('buildContractAlertSchema', () => {
           ]),
         ).toEqual([{ path: ['scope'], message: MANDATORY_ERROR }])
       })
+
+      it('THEN should pass for a lifetime window while only the billing periods one is taken', () => {
+        expect(
+          getIssues(
+            buildValues({
+              alertType: ContractAlertTypeEnum.UsageAmount,
+              scope: null,
+              windowType: LIFETIME,
+            }),
+            [WHOLE_CONTRACT_KEY],
+          ),
+        ).toEqual([])
+      })
     })
 
     describe('WHEN a filter was added but left empty', () => {
@@ -129,6 +157,7 @@ describe('buildContractAlertSchema', () => {
       ])('THEN should flag the product for %s', (_, scope, productCode, productFilterCode, wpf) => {
         const key = toScopeKey({
           alertType: ContractAlertTypeEnum.UsageUnits,
+          windowType: INTERVAL,
           productCode,
           productFilterCode,
           withProductFilters: wpf,
@@ -142,11 +171,53 @@ describe('buildContractAlertSchema', () => {
       it('THEN should ignore a key taken by the other alert type', () => {
         const key = toScopeKey({
           alertType: ContractAlertTypeEnum.UsageAmount,
+          windowType: INTERVAL,
           productCode: 'P',
           withProductFilters: false,
         })
 
         expect(getIssues(buildValues(), [key])).toEqual([])
+      })
+
+      it('THEN should ignore a key taken by the other window', () => {
+        const key = toScopeKey({
+          alertType: ContractAlertTypeEnum.UsageUnits,
+          windowType: INTERVAL,
+          productCode: 'P',
+          withProductFilters: false,
+        })
+
+        expect(getIssues(buildValues({ windowType: LIFETIME }), [key])).toEqual([])
+      })
+    })
+  })
+
+  describe('GIVEN a lifetime window', () => {
+    describe('WHEN the product metric does not support lifetime units', () => {
+      it('THEN should flag the window of a usage units alert', () => {
+        expect(getIssues(buildValues({ windowType: LIFETIME }), [], ['P'])).toEqual([
+          { path: ['windowType'], message: LIFETIME_WINDOW_UNSUPPORTED_ERROR },
+        ])
+      })
+
+      it('THEN should pass for a usage amount alert', () => {
+        expect(
+          getIssues(
+            buildValues({ alertType: ContractAlertTypeEnum.UsageAmount, windowType: LIFETIME }),
+            [],
+            ['P'],
+          ),
+        ).toEqual([])
+      })
+
+      it('THEN should pass for the billing periods window', () => {
+        expect(getIssues(buildValues({ windowType: INTERVAL }), [], ['P'])).toEqual([])
+      })
+    })
+
+    describe('WHEN the product metric supports lifetime units', () => {
+      it('THEN should pass', () => {
+        expect(getIssues(buildValues({ windowType: LIFETIME }), [], ['OTHER'])).toEqual([])
       })
     })
   })

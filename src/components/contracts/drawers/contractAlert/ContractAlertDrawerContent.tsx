@@ -15,9 +15,14 @@ import { buildProductsComboboxData } from '~/components/products/buildProductsCo
 import { EMPTY_SCOPE_ENTRY } from '~/components/scope/scopeEntry'
 import { ScopeRow } from '~/components/scope/ScopeRow'
 import { isZodErrors } from '~/core/form/isZodErrors'
-import { ContractAlertTypeEnum, CurrencyEnum } from '~/generated/graphql'
+import {
+  ContractAlertTypeEnum,
+  ContractAlertWindowTypeEnum,
+  CurrencyEnum,
+} from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { withForm } from '~/hooks/forms/useAppform'
+import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
 import {
   ContractScopeOptions,
@@ -27,9 +32,15 @@ import {
   isWholeContractTaken,
   PRODUCT_SCOPE_TYPE,
 } from './alertScope'
+import {
+  isAlertWindowVisible,
+  isLifetimeWindowDisabled,
+  WINDOW_TYPE_OPTION_TRANSLATION_KEYS,
+} from './alertWindow'
 import { CONTRACT_ALERT_FORM_DEFAULTS } from './validationSchema'
 
 export const CONTRACT_ALERT_DRAWER_ALERT_TYPE_TEST_ID = 'contract-alert-drawer-alert-type'
+export const CONTRACT_ALERT_DRAWER_WINDOW_TYPE_TEST_ID = 'contract-alert-drawer-window-type'
 export const CONTRACT_ALERT_DRAWER_ADD_SCOPE_TEST_ID = 'contract-alert-drawer-add-scope'
 export const CONTRACT_ALERT_DRAWER_SCOPE_ERROR_TEST_ID = 'contract-alert-drawer-scope-error'
 export const CONTRACT_ALERT_DRAWER_SKELETON_TEST_ID = 'contract-alert-drawer-skeleton'
@@ -51,7 +62,7 @@ const contractAlertDrawerContentDefaultProps: ContractAlertDrawerContentProps = 
   isEdition: false,
   currency: CurrencyEnum.Usd,
   isDataReady: false,
-  scopeOptions: { products: [], filtersByProduct: {} },
+  scopeOptions: { products: [], filtersByProduct: {}, lifetimeUnsupportedProductCodes: new Set() },
   takenScopeKeys: new Set(),
 }
 
@@ -67,8 +78,10 @@ export const ContractAlertDrawerContent = withForm({
     takenScopeKeys,
   }) {
     const { translate } = useInternationalization()
+    const { hasFeatureFlag } = useOrganizationInfos()
 
     const alertType = useStore(form.store, (state) => state.values.alertType)
+    const windowType = useStore(form.store, (state) => state.values.windowType)
     const scopeProductCode = useStore(form.store, (state) => state.values.scope?.productCode)
     const thresholds = useStore(form.store, (state) => state.values.thresholds)
     const dynamicErrors = useStore(form.store, (state) => state.errorMap.onDynamic)
@@ -77,7 +90,7 @@ export const ContractAlertDrawerContent = withForm({
 
     const { setThresholds, setThresholdValue } = useMemo(() => createThresholdSetters(form), [form])
 
-    const isWholeContractRequired = isWholeContractTaken(takenScopeKeys)
+    const isWholeContractRequired = isWholeContractTaken(takenScopeKeys, windowType)
     const isScopeRemovable =
       alertType === ContractAlertTypeEnum.UsageAmount && !isWholeContractRequired && !isEdition
 
@@ -95,6 +108,24 @@ export const ContractAlertDrawerContent = withForm({
       { value: PRODUCT_SCOPE_TYPE, label: translate('text_1783020794400si0ioidu0m5') },
     ]
 
+    const windowTypeOptions = [
+      {
+        value: ContractAlertWindowTypeEnum.ContractInterval,
+        label: translate(
+          WINDOW_TYPE_OPTION_TRANSLATION_KEYS[ContractAlertWindowTypeEnum.ContractInterval],
+        ),
+      },
+      {
+        value: ContractAlertWindowTypeEnum.Lifetime,
+        label: translate(WINDOW_TYPE_OPTION_TRANSLATION_KEYS[ContractAlertWindowTypeEnum.Lifetime]),
+        disabled: isLifetimeWindowDisabled(
+          alertType,
+          scopeProductCode,
+          scopeOptions.lifetimeUnsupportedProductCodes,
+        ),
+      },
+    ]
+
     const getFilterCodes = (productCode: string): string[] =>
       (scopeOptions.filtersByProduct[productCode] ?? []).map(({ code }) => code)
 
@@ -102,7 +133,12 @@ export const ContractAlertDrawerContent = withForm({
       valueKey: 'code',
       isProductDisabled: (productCode) =>
         !!alertType &&
-        isProductDisabled(takenScopeKeys, alertType, productCode, getFilterCodes(productCode)),
+        isProductDisabled(
+          takenScopeKeys,
+          { alertType, windowType },
+          productCode,
+          getFilterCodes(productCode),
+        ),
       standaloneHeader: {
         titleKey: 'text_1795778599615lxospmknndt',
         captionKey: 'text_1790284386156njn3ittr9qj',
@@ -116,14 +152,15 @@ export const ContractAlertDrawerContent = withForm({
         value: filter.code,
         label: getDisplayName(filter),
         disabled:
-          !!alertType && isFilterDisabled(takenScopeKeys, alertType, productCode, filter.code),
+          !!alertType &&
+          isFilterDisabled(takenScopeKeys, { alertType, windowType }, productCode, filter.code),
       }))
 
     const lockedWithProductFilters =
       alertType && scopeProductCode && !isEdition
         ? getLockedWithProductFilters(
             takenScopeKeys,
-            alertType,
+            { alertType, windowType },
             scopeProductCode,
             getFilterCodes(scopeProductCode),
           )
@@ -149,6 +186,14 @@ export const ContractAlertDrawerContent = withForm({
       }
 
       form.setFieldValue('scope', null)
+    }
+
+    const handleWindowTypeChange = ({ value }: { value: ContractAlertWindowTypeEnum }): void => {
+      if (alertType !== ContractAlertTypeEnum.UsageAmount || form.state.values.scope) return
+
+      if (isWholeContractTaken(takenScopeKeys, value)) {
+        form.setFieldValue('scope', { ...EMPTY_SCOPE_ENTRY })
+      }
     }
 
     const renderScope = (): JSX.Element | null => {
@@ -210,6 +255,31 @@ export const ContractAlertDrawerContent = withForm({
             )
           }}
         </form.Field>
+      )
+    }
+
+    const renderWindow = (): JSX.Element | null => {
+      if (!alertType || !isAlertWindowVisible(hasFeatureFlag, windowType)) return null
+
+      return (
+        <CenteredPage.PageSection>
+          <CenteredPage.PageSectionTitle
+            title={translate('text_1797587648321illfl5t3qe2')}
+            description={translate('text_1797587648321hsf2pwzol8d')}
+          />
+
+          <form.AppField name="windowType" listeners={{ onChange: handleWindowTypeChange }}>
+            {(field) => (
+              <field.ComboBoxField
+                dataTest={CONTRACT_ALERT_DRAWER_WINDOW_TYPE_TEST_ID}
+                label={translate('text_1797587648321fqbwrd1pj4u')}
+                disabled={isEdition}
+                disableClearable
+                data={windowTypeOptions}
+              />
+            )}
+          </form.AppField>
+        </CenteredPage.PageSection>
       )
     }
 
@@ -279,6 +349,8 @@ export const ContractAlertDrawerContent = withForm({
 
             {renderScope()}
           </CenteredPage.PageSection>
+
+          {renderWindow()}
 
           {!!alertType && (
             <CenteredPage.PageSection>
