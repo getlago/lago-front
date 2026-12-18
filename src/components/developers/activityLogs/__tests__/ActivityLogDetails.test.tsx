@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 
 import {
   ActivityLogDetailsFragment,
+  ActivityTypeEnum,
   FeatureFlagEnum,
   GetCustomerIdForActivityLogDetailsDocument,
   GetSingleActivityLogDocument,
@@ -44,12 +45,19 @@ jest.mock('~/hooks/helpers/useFormatterDateHelper', () => ({
   }),
 }))
 
-jest.mock('~/hooks/activityLogs/useActivityLogsInformation', () => ({
-  useActivityLogsInformation: () => ({
-    getActivityDescription: () => 'Test activity description',
-    getResourceType: (typename: string) => typename,
-  }),
-}))
+jest.mock('~/hooks/activityLogs/useActivityLogsInformation', () => {
+  const actual = jest.requireActual<
+    typeof import('~/hooks/activityLogs/useActivityLogsInformation')
+  >('~/hooks/activityLogs/useActivityLogsInformation')
+
+  return {
+    ...actual,
+    useActivityLogsInformation: () => ({
+      ...actual.useActivityLogsInformation(),
+      getActivityDescription: () => 'Test activity description',
+    }),
+  }
+})
 
 const mockHasFeatureFlag = jest.fn<boolean, [FeatureFlagEnum]>(() => false)
 
@@ -295,12 +303,62 @@ describe('ActivityLogDetails', () => {
 
   describe('GIVEN the activity log points to a wallet resource', () => {
     it.each([
-      { __typename: 'ContractWallet' as const, id: 'contract-wallet-123' },
-      { __typename: 'PlanWallet' as const, id: 'plan-wallet-123' },
-      { __typename: 'WalletCreditAllocation' as const, id: 'wallet-credit-allocation-123' },
-    ])('THEN should show the $__typename id without a link', async (resource) => {
+      {
+        activityType: ActivityTypeEnum.ContractWalletCreated,
+        resource: { __typename: 'ContractWallet' as const, id: 'contract-wallet-123' },
+        resourceTypeLabel: 'text_1796116810319xoxy435q3jd',
+      },
+      {
+        activityType: ActivityTypeEnum.PlanWalletCreated,
+        resource: { __typename: 'PlanWallet' as const, id: 'plan-wallet-123' },
+        resourceTypeLabel: 'text_1796116810319m0z7gmi5gsb',
+      },
+      {
+        activityType: ActivityTypeEnum.ContractWalletCreditAllocationCreated,
+        resource: {
+          __typename: 'WalletCreditAllocation' as const,
+          id: 'contract-wallet-credit-allocation-123',
+        },
+        resourceTypeLabel: 'text_1797366120132lbupp8qimsr',
+      },
+      {
+        activityType: ActivityTypeEnum.PlanWalletCreditAllocationCreated,
+        resource: {
+          __typename: 'WalletCreditAllocation' as const,
+          id: 'plan-wallet-credit-allocation-123',
+        },
+        resourceTypeLabel: 'text_17973661201327s4a1m6n83w',
+      },
+    ])(
+      'THEN should show the $resource.__typename id and resource type label for $activityType without a link',
+      async ({ activityType, resource, resourceTypeLabel }) => {
+        renderComponent([
+          ...buildActivityLogMock({ activityType, resource }),
+          ...buildCustomerMock(),
+          ...buildSubscriptionMock(),
+        ])
+
+        await waitFor(() => {
+          expect(screen.getByTestId(ACTIVITY_LOG_DETAILS_CONTENT_TEST_ID)).toBeInTheDocument()
+        })
+
+        expect(screen.getByText(resource.id)).toBeInTheDocument()
+        expect(screen.getByText(resourceTypeLabel)).toBeInTheDocument()
+        expect(screen.queryByText(resource.__typename)).not.toBeInTheDocument()
+        expect(
+          screen.queryByTestId(ACTIVITY_LOG_DETAILS_RESOURCE_LINK_TEST_ID),
+        ).not.toBeInTheDocument()
+      },
+    )
+  })
+
+  describe('GIVEN the activity log points to a feature resource', () => {
+    it('THEN should show the feature resource type label', async () => {
       renderComponent([
-        ...buildActivityLogMock({ resource }),
+        ...buildActivityLogMock({
+          activityType: ActivityTypeEnum.FeatureCreated,
+          resource: { __typename: 'FeatureObject', id: 'feature-123' },
+        }),
         ...buildCustomerMock(),
         ...buildSubscriptionMock(),
       ])
@@ -309,10 +367,8 @@ describe('ActivityLogDetails', () => {
         expect(screen.getByTestId(ACTIVITY_LOG_DETAILS_CONTENT_TEST_ID)).toBeInTheDocument()
       })
 
-      expect(screen.getByText(resource.id)).toBeInTheDocument()
-      expect(
-        screen.queryByTestId(ACTIVITY_LOG_DETAILS_RESOURCE_LINK_TEST_ID),
-      ).not.toBeInTheDocument()
+      expect(screen.getByText('text_1796116810320pt8h8cfh6bq')).toBeInTheDocument()
+      expect(screen.queryByText('FeatureObject')).not.toBeInTheDocument()
     })
   })
 
