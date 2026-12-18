@@ -12,6 +12,7 @@ import { CONTRACT_ALERT_DETAILS_ROUTE, objectDetailsRoutes } from '~/core/router
 import {
   ContractAlertForDetailsFragment,
   ContractAlertTypeEnum,
+  ContractAlertWindowTypeEnum,
   ContractForContractAlertDetailsFragment,
   ContractStatusEnum,
   CurrencyEnum,
@@ -83,6 +84,10 @@ const buildAlert = (
   alertType: ContractAlertTypeEnum.UsageUnits,
   scope: [],
   thresholds: [],
+  window: {
+    __typename: 'ContractAlertWindow',
+    type: ContractAlertWindowTypeEnum.ContractInterval,
+  },
   ...overrides,
 })
 

@@ -1,12 +1,22 @@
 import { ProductForComboboxData } from '~/components/products/buildProductsComboboxData'
-import { ContractAlertTypeEnum, ProductTypeEnum } from '~/generated/graphql'
+import {
+  AggregationTypeEnum,
+  ContractAlertTypeEnum,
+  ContractAlertWindowTypeEnum,
+  ProductTypeEnum,
+} from '~/generated/graphql'
+
+import { isLifetimeUnitsUnsupported } from './alertWindow'
 
 export const PRODUCT_SCOPE_TYPE = 'product'
 
 type ScopeFilter = { code: string; name: string; invoiceDisplayName?: string | null }
 
 type AppliedRateCardForScope = {
-  product: ProductForComboboxData & { productType: ProductTypeEnum }
+  product: ProductForComboboxData & {
+    productType: ProductTypeEnum
+    billableMetric?: { aggregationType: AggregationTypeEnum; recurring: boolean } | null
+  }
   rateCard: { productFilter?: ScopeFilter | null }
 }
 
@@ -18,6 +28,7 @@ type AlertScope = {
 export type ContractScopeOptions = {
   products: ProductForComboboxData[]
   filtersByProduct: Record<string, ScopeFilter[]>
+  lifetimeUnsupportedProductCodes: Set<string>
 }
 
 const addFilter = (
@@ -39,6 +50,7 @@ export const deriveContractScopeOptions = (
 ): ContractScopeOptions => {
   const products: ProductForComboboxData[] = []
   const filtersByProduct: Record<string, ScopeFilter[]> = {}
+  const lifetimeUnsupportedProductCodes = new Set<string>()
 
   const addProduct = (product: ProductForComboboxData): void => {
     if (!products.some(({ code }) => code === product.code)) products.push(product)
@@ -49,6 +61,9 @@ export const deriveContractScopeOptions = (
 
     addProduct(product)
     if (rateCard.productFilter) addFilter(filtersByProduct, product.code, rateCard.productFilter)
+    if (product.billableMetric && isLifetimeUnitsUnsupported(product.billableMetric)) {
+      lifetimeUnsupportedProductCodes.add(product.code)
+    }
   })
 
   if (ownScope) {
@@ -58,28 +73,39 @@ export const deriveContractScopeOptions = (
     )
   }
 
-  return { products, filtersByProduct }
+  return { products, filtersByProduct, lifetimeUnsupportedProductCodes }
 }
 
-type ScopeKeyInput = {
+export type ScopeKeyAlert = {
   alertType: string
+  windowType: ContractAlertWindowTypeEnum
+}
+
+type ScopeKeyInput = ScopeKeyAlert & {
   productCode?: string | null
   productFilterCode?: string | null
   withProductFilters: boolean
 }
 
+// Mirrors the API unique index `idx_contract_alerts_scope_window_unique`.
 export const toScopeKey = ({
   alertType,
+  windowType,
   productCode,
   productFilterCode,
   withProductFilters,
 }: ScopeKeyInput): string =>
-  [alertType, productCode || 'null', productFilterCode || 'null', String(withProductFilters)].join(
-    '|',
-  )
+  [
+    alertType,
+    windowType,
+    productCode || 'null',
+    productFilterCode || 'null',
+    String(withProductFilters),
+  ].join('|')
 
 type ExistingAlertScope = {
   alertType: ContractAlertTypeEnum
+  window: { type: ContractAlertWindowTypeEnum }
   scope: Array<{
     withProductFilters?: boolean | null
     product: { code: string }
@@ -89,9 +115,10 @@ type ExistingAlertScope = {
 
 export const getTakenScopeKeys = (alerts: ExistingAlertScope[]): Set<string> =>
   new Set(
-    alerts.map(({ alertType, scope: [entry] }) =>
+    alerts.map(({ alertType, window, scope: [entry] }) =>
       toScopeKey({
         alertType,
+        windowType: window.type,
         productCode: entry?.product.code,
         productFilterCode: entry?.productFilters?.[0]?.code,
         withProductFilters: !!entry?.withProductFilters,
@@ -101,25 +128,23 @@ export const getTakenScopeKeys = (alerts: ExistingAlertScope[]): Set<string> =>
 
 export const isFilterDisabled = (
   takenKeys: Set<string>,
-  alertType: string,
+  alert: ScopeKeyAlert,
   productCode: string,
   productFilterCode: string,
 ): boolean =>
-  takenKeys.has(
-    toScopeKey({ alertType, productCode, productFilterCode, withProductFilters: false }),
-  )
+  takenKeys.has(toScopeKey({ ...alert, productCode, productFilterCode, withProductFilters: false }))
 
 export const isProductDisabled = (
   takenKeys: Set<string>,
-  alertType: string,
+  alert: ScopeKeyAlert,
   productCode: string,
   filterCodes: string[],
 ): boolean => {
   const isProductOnlyTaken = takenKeys.has(
-    toScopeKey({ alertType, productCode, withProductFilters: false }),
+    toScopeKey({ ...alert, productCode, withProductFilters: false }),
   )
   const isAllFiltersTaken = takenKeys.has(
-    toScopeKey({ alertType, productCode, withProductFilters: true }),
+    toScopeKey({ ...alert, productCode, withProductFilters: true }),
   )
 
   if (!filterCodes.length) return isProductOnlyTaken || isAllFiltersTaken
@@ -127,25 +152,23 @@ export const isProductDisabled = (
   return (
     isProductOnlyTaken &&
     isAllFiltersTaken &&
-    filterCodes.every((filterCode) =>
-      isFilterDisabled(takenKeys, alertType, productCode, filterCode),
-    )
+    filterCodes.every((filterCode) => isFilterDisabled(takenKeys, alert, productCode, filterCode))
   )
 }
 
 export const getLockedWithProductFilters = (
   takenKeys: Set<string>,
-  alertType: string,
+  alert: ScopeKeyAlert,
   productCode: string,
   filterCodes: string[],
 ): boolean | undefined => {
   if (!filterCodes.length) return false
 
   const isProductOnlyTaken = takenKeys.has(
-    toScopeKey({ alertType, productCode, withProductFilters: false }),
+    toScopeKey({ ...alert, productCode, withProductFilters: false }),
   )
   const isAllFiltersTaken = takenKeys.has(
-    toScopeKey({ alertType, productCode, withProductFilters: true }),
+    toScopeKey({ ...alert, productCode, withProductFilters: true }),
   )
 
   if (isAllFiltersTaken) return false
@@ -154,7 +177,14 @@ export const getLockedWithProductFilters = (
   return undefined
 }
 
-export const isWholeContractTaken = (takenKeys: Set<string>): boolean =>
+export const isWholeContractTaken = (
+  takenKeys: Set<string>,
+  windowType: ContractAlertWindowTypeEnum,
+): boolean =>
   takenKeys.has(
-    toScopeKey({ alertType: ContractAlertTypeEnum.UsageAmount, withProductFilters: false }),
+    toScopeKey({
+      alertType: ContractAlertTypeEnum.UsageAmount,
+      windowType,
+      withProductFilters: false,
+    }),
   )

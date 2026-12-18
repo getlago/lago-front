@@ -4,7 +4,9 @@ import {
   ContractAlertForDrawerFragment,
   ContractAlertScopeTypeEnum,
   ContractAlertTypeEnum,
+  ContractAlertWindowTypeEnum,
   CurrencyEnum,
+  FeatureFlagEnum,
   NotifyOnEnum,
 } from '~/generated/graphql'
 import { render } from '~/test-utils'
@@ -15,9 +17,24 @@ import {
   CONTRACT_ALERT_OVERVIEW_SCOPE_CHIP_TEST_ID,
   CONTRACT_ALERT_OVERVIEW_THRESHOLDS_TEST_ID,
   CONTRACT_ALERT_OVERVIEW_TYPE_TEST_ID,
+  CONTRACT_ALERT_OVERVIEW_WINDOW_TEST_ID,
   ContractAlertDetailsOverview,
   formatContractAlertThresholdValue,
 } from '../ContractAlertDetailsOverview'
+
+const mockHasFeatureFlag = jest.fn<boolean, [FeatureFlagEnum]>(() => false)
+
+jest.mock('~/hooks/useOrganizationInfos', () => {
+  const actual = jest.requireActual('~/hooks/useOrganizationInfos')
+
+  return {
+    ...actual,
+    useOrganizationInfos: () => ({
+      ...actual.useOrganizationInfos(),
+      hasFeatureFlag: mockHasFeatureFlag,
+    }),
+  }
+})
 
 type Scope = ContractAlertForDrawerFragment['scope'][number]
 type Threshold = ContractAlertForDrawerFragment['thresholds'][number]
@@ -60,8 +77,17 @@ const buildAlert = (
   alertType: ContractAlertTypeEnum.UsageUnits,
   scope: [],
   thresholds: [],
+  window: {
+    __typename: 'ContractAlertWindow',
+    type: ContractAlertWindowTypeEnum.ContractInterval,
+  },
   ...overrides,
 })
+
+const LIFETIME_WINDOW: ContractAlertForDrawerFragment['window'] = {
+  __typename: 'ContractAlertWindow',
+  type: ContractAlertWindowTypeEnum.Lifetime,
+}
 
 const renderOverview = (
   alert: ContractAlertForDrawerFragment,
@@ -121,6 +147,10 @@ describe('formatContractAlertThresholdValue', () => {
 })
 
 describe('ContractAlertDetailsOverview', () => {
+  beforeEach(() => {
+    mockHasFeatureFlag.mockImplementation(() => false)
+  })
+
   describe('GIVEN an alert with its settings', () => {
     it('THEN should display its name, code and type', async () => {
       renderOverview(buildAlert({ alertType: ContractAlertTypeEnum.UsageAmount }))
@@ -231,6 +261,59 @@ describe('ContractAlertDetailsOverview', () => {
         ['Then', '200 units'],
         ['Then every', '50 units'],
       ])
+    })
+  })
+
+  describe('GIVEN the alert window', () => {
+    describe('WHEN the lifetime alerts flag is off', () => {
+      it('THEN should hide a billing period window', () => {
+        renderOverview(buildAlert())
+
+        expect(screen.queryByTestId(CONTRACT_ALERT_OVERVIEW_WINDOW_TEST_ID)).not.toBeInTheDocument()
+      })
+
+      it('THEN should still display a lifetime window', () => {
+        renderOverview(buildAlert({ window: LIFETIME_WINDOW }))
+
+        expect(screen.getByTestId(CONTRACT_ALERT_OVERVIEW_WINDOW_TEST_ID)).toHaveTextContent(
+          'Lifetime',
+        )
+      })
+    })
+
+    describe('WHEN the lifetime alerts flag is on', () => {
+      it('THEN should display the billing period window', () => {
+        mockHasFeatureFlag.mockImplementation(
+          (flag) => flag === FeatureFlagEnum.ContractLifetimeAlerts,
+        )
+
+        renderOverview(buildAlert())
+
+        expect(screen.getByTestId(CONTRACT_ALERT_OVERVIEW_WINDOW_TEST_ID)).toHaveTextContent(
+          /^Billing period$/,
+        )
+      })
+    })
+
+    describe('WHEN the window is lifetime', () => {
+      it('THEN should label the first one-time threshold with lifetime usage', () => {
+        renderOverview(
+          buildAlert({
+            window: LIFETIME_WINDOW,
+            thresholds: [
+              buildThreshold({ value: '100' }),
+              buildThreshold({ value: '200' }),
+              buildThreshold({ value: '50', recurring: true }),
+            ],
+          }),
+        )
+
+        expect(getThresholdRows().map(([label]) => label)).toEqual([
+          'Lifetime usage reaches',
+          'Then',
+          'Then every',
+        ])
+      })
     })
   })
 
