@@ -802,6 +802,104 @@ describe('CreateCoupon', () => {
         expect(chips.querySelector('button')).toBeNull()
       })
     })
+
+    describe('WHEN choosing between the fee type and the plan/billable metric limitations', () => {
+      const getCheckboxInput = (testId: string) =>
+        screen.getByTestId(testId).querySelector('input') as HTMLInputElement
+
+      it('THEN ticking the fee type limit should disable the plan/billable metric limit', async () => {
+        const user = userEvent.setup()
+
+        render(<CreateCoupon />)
+
+        await enableFeeTypeLimit(user)
+
+        expect(getCheckboxInput('checkbox-hasPlanOrBillableMetricLimit')).toBeDisabled()
+      })
+
+      it('THEN ticking the plan/billable metric limit should disable the fee type limit', async () => {
+        const user = userEvent.setup()
+
+        render(<CreateCoupon />)
+
+        await user.click(screen.getByTestId('checkbox-hasPlanOrBillableMetricLimit'))
+
+        expect(getCheckboxInput('checkbox-hasFeeTypeLimit')).toBeDisabled()
+      })
+
+      it('THEN unticking the fee type limit should enable the plan/billable metric limit again', async () => {
+        const user = userEvent.setup()
+
+        render(<CreateCoupon />)
+
+        await enableFeeTypeLimit(user)
+        await enableFeeTypeLimit(user)
+
+        expect(getCheckboxInput('checkbox-hasPlanOrBillableMetricLimit')).toBeEnabled()
+        expect(getCheckboxInput('checkbox-hasFeeTypeLimit')).toBeEnabled()
+      })
+
+      it('THEN editing a coupon limited to fee types should disable the plan/billable metric limit', () => {
+        mockedUseCreateEditCoupon.mockReturnValue({
+          ...mockDefaultUseCreateEditCoupon,
+          isEdition: true,
+          coupon: {
+            id: 'coupon-1',
+            name: 'Test Coupon',
+            code: 'TEST_COUPON',
+            couponType: CouponTypeEnum.FixedAmount,
+            amountCents: 1000,
+            amountCurrency: CurrencyEnum.Usd,
+            frequency: CouponFrequency.Once,
+            reusable: true,
+            expiration: CouponExpiration.NoExpiration,
+            appliedCouponsCount: 0,
+            plans: [],
+            billableMetrics: [],
+            feeTypes: [CouponLimitationFeeTypesEnum.Subscription],
+          },
+        })
+
+        render(<CreateCoupon />)
+
+        expect(getCheckboxInput('checkbox-hasFeeTypeLimit')).toBeEnabled()
+        expect(getCheckboxInput('checkbox-hasPlanOrBillableMetricLimit')).toBeDisabled()
+      })
+
+      it('THEN editing a coupon limited to both should let the user untick one of them', async () => {
+        const user = userEvent.setup()
+
+        mockedUseCreateEditCoupon.mockReturnValue({
+          ...mockDefaultUseCreateEditCoupon,
+          isEdition: true,
+          coupon: {
+            id: 'coupon-1',
+            name: 'Test Coupon',
+            code: 'TEST_COUPON',
+            couponType: CouponTypeEnum.FixedAmount,
+            amountCents: 1000,
+            amountCurrency: CurrencyEnum.Usd,
+            frequency: CouponFrequency.Once,
+            reusable: true,
+            expiration: CouponExpiration.NoExpiration,
+            appliedCouponsCount: 0,
+            plans: [{ id: 'plan-existing', name: 'Existing Plan', code: 'existing_plan' }],
+            billableMetrics: [],
+            feeTypes: [CouponLimitationFeeTypesEnum.Subscription],
+          },
+        })
+
+        render(<CreateCoupon />)
+
+        expect(getCheckboxInput('checkbox-hasPlanOrBillableMetricLimit')).toBeEnabled()
+        expect(getCheckboxInput('checkbox-hasFeeTypeLimit')).toBeEnabled()
+
+        await user.click(screen.getByTestId('checkbox-hasFeeTypeLimit'))
+
+        expect(getCheckboxInput('checkbox-hasPlanOrBillableMetricLimit')).toBeEnabled()
+        expect(getCheckboxInput('checkbox-hasFeeTypeLimit')).toBeDisabled()
+      })
+    })
   })
 
   describe('GIVEN COUPONS_FORM_ID export', () => {
