@@ -2,7 +2,7 @@ import NiceModal from '@ebay/nice-modal-react'
 import { act, renderHook } from '@testing-library/react'
 
 import { REASON_MODAL_NAME } from '~/components/admin/const'
-import { ReasonModalProps } from '~/components/admin/ReasonModal'
+import { ReasonModalError, ReasonModalProps } from '~/components/admin/ReasonModal'
 import { addToast } from '~/core/apolloClient'
 import { LagoApiError } from '~/generated/graphql'
 import { AllTheProviders } from '~/test-utils'
@@ -142,19 +142,21 @@ describe('useRetryDeletionDialog', () => {
           { reason: ['value_is_mandatory'] },
         ],
         ['the error link silences the error', LagoApiError.Forbidden, undefined],
-      ])('THEN should explain that %s without refreshing', async (_, code, details) => {
-        mockRetryDeletion.mockResolvedValue(buildErrorResult(code, details))
+      ])(
+        'THEN should keep the modal open with the explanation when %s, without refreshing',
+        async (_, code, details) => {
+          mockRetryDeletion.mockResolvedValue(buildErrorResult(code, details))
 
-        openRetryDeletionDialog()
-        await confirmReason()
+          openRetryDeletionDialog()
 
-        expect(addToast).toHaveBeenCalledTimes(1)
-        expect(addToast).toHaveBeenCalledWith({
-          severity: 'danger',
-          message: 'Failed to retry the deletion. Please try again.',
-        })
-        expect(mockOnRetried).not.toHaveBeenCalled()
-      })
+          const confirm = getReasonModalProps().onConfirm(REASON, false)
+
+          await expect(confirm).rejects.toThrow(ReasonModalError)
+          await expect(confirm).rejects.toThrow('Failed to retry the deletion. Please try again.')
+          expect(addToast).not.toHaveBeenCalled()
+          expect(mockOnRetried).not.toHaveBeenCalled()
+        },
+      )
 
       it('THEN should leave an unknown error code to the global error toast', async () => {
         mockRetryDeletion.mockResolvedValue(buildErrorResult('internal_error'))

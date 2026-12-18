@@ -3,7 +3,7 @@ import NiceModal from '@ebay/nice-modal-react'
 import { GraphQLFormattedError } from 'graphql'
 
 import { REASON_MODAL_NAME } from '~/components/admin/const'
-import { ReasonModalProps } from '~/components/admin/ReasonModal'
+import { ReasonModalError, ReasonModalProps } from '~/components/admin/ReasonModal'
 import { DialogResult } from '~/components/dialogs/types'
 import { addToast, hasDefinedGQLError, isSilencedByErrorLink } from '~/core/apolloClient'
 import { LagoApiError, useAdminRetryOrganizationDeletionMutation } from '~/generated/graphql'
@@ -77,6 +77,9 @@ export const useRetryDeletionDialog = ({
 
     if (result.errors?.length) {
       const { message, isFinal } = getRetryDeletionFailure(result.errors)
+
+      // Keeps the modal open with the typed reason, so the admin can try again
+      if (message && !isFinal) throw new ReasonModalError(message)
 
       if (message) addToast({ severity: 'danger', message })
       if (isFinal) onRetried()
