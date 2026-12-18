@@ -19,6 +19,7 @@ import {
   isOrganizationRouteAvailable,
 } from '~/core/router/utils/routeRegistry'
 import {
+  ActivityTypeEnum,
   LagoApiError,
   ResourceTypeEnum,
   useGetCustomerIdForActivityLogDetailsQuery,
@@ -40,10 +41,21 @@ export const ACTIVITY_LOG_DETAILS_CUSTOMER_LINK_TEST_ID = 'activity-log-details-
 export const ACTIVITY_LOG_DETAILS_SUBSCRIPTION_LINK_TEST_ID =
   'activity-log-details-subscription-link'
 
-const remapResourceTypeNames = (resourceType: string): keyof typeof ResourceTypeEnum => {
+const remapResourceTypeNames = (
+  resourceType: string,
+  activityType?: ActivityTypeEnum,
+): keyof typeof ResourceTypeEnum => {
   if (resourceType === 'FeatureObject') return 'Feature'
   if (resourceType === 'ContractAppliedRateCard') return 'ContractRateCard'
   if (resourceType === 'PlanAppliedRateCard') return 'PlanRateCard'
+  if (resourceType === 'WalletCreditAllocation') {
+    if (activityType?.startsWith('contract_wallet_credit_allocation_')) {
+      return 'ContractWalletCreditAllocation'
+    }
+    if (activityType?.startsWith('plan_wallet_credit_allocation_')) {
+      return 'PlanWalletCreditAllocation'
+    }
+  }
   return resourceType as keyof typeof ResourceTypeEnum
 }
 
@@ -79,11 +91,17 @@ gql`
           id
         }
       }
+      ... on ContractWallet {
+        id
+      }
       ... on PlanAppliedRateCard {
         id
         catalogPlan {
           id
         }
+      }
+      ... on PlanWallet {
+        id
       }
       ... on RateCardRate {
         id
@@ -135,6 +153,9 @@ gql`
         walletCustomer: customer {
           id
         }
+      }
+      ... on WalletCreditAllocation {
+        id
       }
       ... on PaymentReceipt {
         id
@@ -195,7 +216,7 @@ export const ActivityLogDetails = ({ goBack }: { goBack: () => void }) => {
     if (!resource?.__typename) return '-'
 
     const link = getResourceLink(resource, {
-      resourceType: remapResourceTypeNames(resource.__typename),
+      resourceType: remapResourceTypeNames(resource.__typename, activityType),
       activityType,
     })
 
@@ -320,7 +341,9 @@ export const ActivityLogDetails = ({ goBack }: { goBack: () => void }) => {
               [translate('text_1747666154075d10admbnf16'), activityId],
               [
                 translate('text_1732895022171f9vnwh5gm3q'),
-                resource?.__typename ? getResourceType(resource.__typename) : '-',
+                resource?.__typename
+                  ? getResourceType(remapResourceTypeNames(resource.__typename, activityType))
+                  : '-',
               ],
               [translate('text_1747666154075y3lcupj1zdd'), renderResourceCell()],
               [
