@@ -2,6 +2,7 @@ import { render as rtlRender, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import {
+  ActivityLogDetailsFragment,
   FeatureFlagEnum,
   GetCustomerIdForActivityLogDetailsDocument,
   GetSingleActivityLogDocument,
@@ -81,7 +82,11 @@ const mockActivityLog = {
   },
 }
 
-const buildActivityLogMock = (overrides: Partial<typeof mockActivityLog> = {}): TestMocksType => [
+type ActivityLogOverrides = Partial<Omit<typeof mockActivityLog, 'resource'>> & {
+  resource?: ActivityLogDetailsFragment['resource']
+}
+
+const buildActivityLogMock = (overrides: ActivityLogOverrides = {}): TestMocksType => [
   {
     request: {
       query: GetSingleActivityLogDocument,
@@ -285,6 +290,29 @@ describe('ActivityLogDetails', () => {
           screen.queryByTestId(ACTIVITY_LOG_DETAILS_SUBSCRIPTION_LINK_TEST_ID),
         ).not.toBeInTheDocument()
       })
+    })
+  })
+
+  describe('GIVEN the activity log points to a wallet resource', () => {
+    it.each([
+      { __typename: 'ContractWallet' as const, id: 'contract-wallet-123' },
+      { __typename: 'PlanWallet' as const, id: 'plan-wallet-123' },
+      { __typename: 'WalletCreditAllocation' as const, id: 'wallet-credit-allocation-123' },
+    ])('THEN should show the $__typename id without a link', async (resource) => {
+      renderComponent([
+        ...buildActivityLogMock({ resource }),
+        ...buildCustomerMock(),
+        ...buildSubscriptionMock(),
+      ])
+
+      await waitFor(() => {
+        expect(screen.getByTestId(ACTIVITY_LOG_DETAILS_CONTENT_TEST_ID)).toBeInTheDocument()
+      })
+
+      expect(screen.getByText(resource.id)).toBeInTheDocument()
+      expect(
+        screen.queryByTestId(ACTIVITY_LOG_DETAILS_RESOURCE_LINK_TEST_ID),
+      ).not.toBeInTheDocument()
     })
   })
 

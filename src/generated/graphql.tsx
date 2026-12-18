@@ -16116,6 +16116,7 @@ export type ActivityLogDetailsFragment = { __typename?: 'ActivityLog', activityT
     | { __typename?: 'CatalogPlan', id: string }
     | { __typename?: 'Contract', id: string }
     | { __typename?: 'ContractAppliedRateCard', id: string, contract: { __typename?: 'Contract', id: string } }
+    | { __typename?: 'ContractWallet', id: string }
     | { __typename?: 'Coupon', id: string }
     | { __typename?: 'CreditNote', id: string, customer: { __typename?: 'Customer', id: string }, invoice?: { __typename?: 'Invoice', id: string } | null }
     | { __typename?: 'Customer', id: string }
@@ -16127,6 +16128,7 @@ export type ActivityLogDetailsFragment = { __typename?: 'ActivityLog', activityT
     | { __typename?: 'PaymentRequest', id: string }
     | { __typename?: 'Plan', id: string }
     | { __typename?: 'PlanAppliedRateCard', id: string, catalogPlan: { __typename?: 'CatalogPlan', id: string } }
+    | { __typename?: 'PlanWallet', id: string }
     | { __typename?: 'Product', id: string }
     | { __typename?: 'ProductCategory', id: string }
     | { __typename?: 'ProductFilter', id: string }
@@ -16135,6 +16137,7 @@ export type ActivityLogDetailsFragment = { __typename?: 'ActivityLog', activityT
     | { __typename?: 'RateCardRate', id: string }
     | { __typename?: 'Subscription', id: string }
     | { __typename?: 'Wallet', id: string, walletCustomer?: { __typename?: 'Customer', id: string } | null }
+    | { __typename?: 'WalletCreditAllocation', id: string }
    | null };
 
 export type GetSingleActivityLogQueryVariables = Exact<{
@@ -16148,6 +16151,7 @@ export type GetSingleActivityLogQuery = { __typename?: 'Query', activityLog?: { 
       | { __typename?: 'CatalogPlan', id: string }
       | { __typename?: 'Contract', id: string }
       | { __typename?: 'ContractAppliedRateCard', id: string, contract: { __typename?: 'Contract', id: string } }
+      | { __typename?: 'ContractWallet', id: string }
       | { __typename?: 'Coupon', id: string }
       | { __typename?: 'CreditNote', id: string, customer: { __typename?: 'Customer', id: string }, invoice?: { __typename?: 'Invoice', id: string } | null }
       | { __typename?: 'Customer', id: string }
@@ -16159,6 +16163,7 @@ export type GetSingleActivityLogQuery = { __typename?: 'Query', activityLog?: { 
       | { __typename?: 'PaymentRequest', id: string }
       | { __typename?: 'Plan', id: string }
       | { __typename?: 'PlanAppliedRateCard', id: string, catalogPlan: { __typename?: 'CatalogPlan', id: string } }
+      | { __typename?: 'PlanWallet', id: string }
       | { __typename?: 'Product', id: string }
       | { __typename?: 'ProductCategory', id: string }
       | { __typename?: 'ProductFilter', id: string }
@@ -16167,6 +16172,7 @@ export type GetSingleActivityLogQuery = { __typename?: 'Query', activityLog?: { 
       | { __typename?: 'RateCardRate', id: string }
       | { __typename?: 'Subscription', id: string }
       | { __typename?: 'Wallet', id: string, walletCustomer?: { __typename?: 'Customer', id: string } | null }
+      | { __typename?: 'WalletCreditAllocation', id: string }
      | null } | null };
 
 export type GetCustomerIdForActivityLogDetailsQueryVariables = Exact<{
@@ -23665,11 +23671,17 @@ export const ActivityLogDetailsFragmentDoc = gql`
         id
       }
     }
+    ... on ContractWallet {
+      id
+    }
     ... on PlanAppliedRateCard {
       id
       catalogPlan {
         id
       }
+    }
+    ... on PlanWallet {
+      id
     }
     ... on RateCardRate {
       id
@@ -23721,6 +23733,9 @@ export const ActivityLogDetailsFragmentDoc = gql`
       walletCustomer: customer {
         id
       }
+    }
+    ... on WalletCreditAllocation {
+      id
     }
     ... on PaymentReceipt {
       id

@@ -79,11 +79,17 @@ gql`
           id
         }
       }
+      ... on ContractWallet {
+        id
+      }
       ... on PlanAppliedRateCard {
         id
         catalogPlan {
           id
         }
+      }
+      ... on PlanWallet {
+        id
       }
       ... on RateCardRate {
         id
@@ -135,6 +141,9 @@ gql`
         walletCustomer: customer {
           id
         }
+      }
+      ... on WalletCreditAllocation {
+        id
       }
       ... on PaymentReceipt {
         id
