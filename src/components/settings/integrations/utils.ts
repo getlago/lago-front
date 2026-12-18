@@ -13,10 +13,6 @@ export const hasNonEuEligibilityError = (results: FetchResult[]): boolean => {
   )
 }
 
-// QuickBooks sandbox and production companies live in two Nango integrations.
-export const getQuickbooksNangoIntegrationKey = (sandbox?: boolean | null): string =>
-  sandbox ? 'quickbooks-sandbox' : 'quickbooks'
-
 export const QUICKBOOKS_LOGIN_ERROR_KEY = 'text_62b31e1f6a5b8b1b745ece48'
 export const QUICKBOOKS_POPUP_BLOCKED_KEY = 'text_179551691521620hug8ug71y'
 

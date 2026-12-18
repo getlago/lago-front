@@ -25,6 +25,7 @@ import {
   XeroIntegrationItemsFragmentDoc,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { usePermissions } from '~/hooks/usePermissions'
 import Xero from '~/public/images/xero.svg'
 
 const PROVIDER_CONNECTION_LIMIT = 2
@@ -38,7 +39,6 @@ gql`
   fragment XeroIntegrationDetails on XeroIntegration {
     id
     name
-    connectionId
     ...DeleteXeroIntegrationDialog
     ...XeroForCreateDialogDialog
     ...XeroIntegrationItems
@@ -77,6 +77,8 @@ const XeroIntegrationDetails = () => {
   const { openAddXeroDialog } = useAddXeroDialog()
   const { openDeleteXeroIntegrationDialog } = useDeleteXeroIntegrationDialog()
   const { translate } = useInternationalization()
+  const { hasPermissions } = usePermissions()
+  const canEditIntegration = hasPermissions(['organizationIntegrationsUpdate'])
   const { data, loading } = useGetXeroIntegrationsDetailsQuery({
     variables: {
       id: integrationId as string,
@@ -150,6 +152,7 @@ const XeroIntegrationDetails = () => {
                 },
                 {
                   label: translate('text_62b31e1f6a5b8b1b745ece41'),
+                  hidden: !canEditIntegration,
                   onClick: async (closePopper) => {
                     if (!xeroIntegration?.id) return closePopper()
 

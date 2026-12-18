@@ -29460,8 +29460,6 @@ export const QuickbooksIntegrationDetailsFragmentDoc = gql`
     fragment QuickbooksIntegrationDetails on QuickbooksIntegration {
   id
   name
-  connectionId
-  sandbox
   ...DeleteQuickbooksIntegrationDialog
   ...QuickbooksForCreateDialog
   ...QuickbooksIntegrationItems
@@ -29591,7 +29589,6 @@ export const XeroIntegrationDetailsFragmentDoc = gql`
     fragment XeroIntegrationDetails on XeroIntegration {
   id
   name
-  connectionId
   ...DeleteXeroIntegrationDialog
   ...XeroForCreateDialogDialog
   ...XeroIntegrationItems

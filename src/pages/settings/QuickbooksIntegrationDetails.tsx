@@ -42,8 +42,6 @@ gql`
   fragment QuickbooksIntegrationDetails on QuickbooksIntegration {
     id
     name
-    connectionId
-    sandbox
     ...DeleteQuickbooksIntegrationDialog
     ...QuickbooksForCreateDialog
     ...QuickbooksIntegrationItems

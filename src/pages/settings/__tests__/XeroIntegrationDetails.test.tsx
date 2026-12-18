@@ -38,6 +38,11 @@ jest.mock('~/components/settings/integrations/XeroIntegrationItemsList', () => (
   },
 }))
 
+const mockHasPermissions = jest.fn()
+
+jest.mock('~/hooks/usePermissions', () => ({
+  usePermissions: () => ({ hasPermissions: mockHasPermissions }),
+}))
 const mockQueryResult = jest.fn()
 
 jest.mock('~/generated/graphql', () => ({
@@ -47,6 +52,7 @@ jest.mock('~/generated/graphql', () => ({
 
 describe('XeroIntegrationDetails', () => {
   afterEach(cleanup)
+  beforeEach(() => mockHasPermissions.mockReturnValue(true))
 
   describe('GIVEN the page is rendered with data', () => {
     it('THEN renders integration name in header when loaded', async () => {
@@ -154,6 +160,32 @@ describe('XeroIntegrationDetails', () => {
       await waitFor(() =>
         expect(mockAddToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'danger' })),
       )
+    })
+  })
+
+  describe('GIVEN a member without integration update permission', () => {
+    it('THEN hides the re-authenticate action', async () => {
+      mockHasPermissions.mockReturnValue(false)
+      mockQueryResult.mockReturnValue({
+        data: {
+          integration: {
+            __typename: 'XeroIntegration',
+            id: 'test-id',
+            name: 'Test Integration',
+            connectionId: 'xero-conn-123',
+          },
+          integrations: { __typename: 'IntegrationCollection', collection: [] },
+        },
+        loading: false,
+      })
+
+      await renderIntegrationPage(XeroIntegrationDetails, {
+        useParams: { integrationId: 'test-id' },
+      })
+
+      await userEvent.click(await screen.findByRole('button', { name: /Actions/ }))
+
+      expect(screen.queryByRole('button', { name: /Re-authenticate/ })).not.toBeInTheDocument()
     })
   })
 })
