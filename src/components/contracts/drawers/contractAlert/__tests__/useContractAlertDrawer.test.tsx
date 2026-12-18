@@ -26,11 +26,14 @@ import {
 } from '~/components/scope/ScopeRow'
 import { addToast } from '~/core/apolloClient'
 import {
+  AggregationTypeEnum,
   ContractAlertForDrawerFragment,
   ContractAlertScopeTypeEnum,
   ContractAlertTypeEnum,
+  ContractAlertWindowTypeEnum,
   CreateContractAlertDocument,
   CurrencyEnum,
+  FeatureFlagEnum,
   GetContractAlertDrawerScopeOptionsDocument,
   GetContractAlertsForAlertDrawerDocument,
   LagoApiError,
@@ -45,6 +48,7 @@ import {
   CONTRACT_ALERT_DRAWER_ALERT_TYPE_TEST_ID,
   CONTRACT_ALERT_DRAWER_SCOPE_ERROR_TEST_ID,
   CONTRACT_ALERT_DRAWER_SKELETON_TEST_ID,
+  CONTRACT_ALERT_DRAWER_WINDOW_TYPE_TEST_ID,
 } from '../ContractAlertDrawerContent'
 import {
   CONTRACT_ALERT_DRAWER_SUBMIT_TEST_ID,
@@ -81,6 +85,20 @@ jest.mock('~/core/apolloClient', () => ({
   addToast: jest.fn(),
 }))
 
+const mockHasFeatureFlag = jest.fn<boolean, [FeatureFlagEnum]>(() => false)
+
+jest.mock('~/hooks/useOrganizationInfos', () => {
+  const actual = jest.requireActual('~/hooks/useOrganizationInfos')
+
+  return {
+    ...actual,
+    useOrganizationInfos: () => ({
+      ...actual.useOrganizationInfos(),
+      hasFeatureFlag: mockHasFeatureFlag,
+    }),
+  }
+})
+
 jest.mock('~/components/form/ComboBox/ComboBox', () => ({
   ComboBox: ({ data, disabled, value, error, onChange, 'data-test': dataTest }: ComboBoxProps) => (
     <select
@@ -100,6 +118,13 @@ jest.mock('~/components/form/ComboBox/ComboBox', () => ({
   ),
 }))
 
+const billableMetric = (aggregationType: AggregationTypeEnum, recurring = false) => ({
+  __typename: 'BillableMetric',
+  id: `bm-${aggregationType}`,
+  aggregationType,
+  recurring,
+})
+
 const PRODUCT_P = {
   __typename: 'Product',
   id: 'P',
@@ -108,12 +133,18 @@ const PRODUCT_P = {
   invoiceDisplayName: null,
   productType: ProductTypeEnum.Metered,
   productCategory: null,
+  billableMetric: billableMetric(AggregationTypeEnum.SumAgg),
 }
 
-const appliedRateCard = (id: string, filterId?: string) => ({
+const UNIQUE_COUNT_PRODUCT_P = {
+  ...PRODUCT_P,
+  billableMetric: billableMetric(AggregationTypeEnum.UniqueCountAgg),
+}
+
+const appliedRateCard = (id: string, filterId?: string, product = PRODUCT_P) => ({
   __typename: 'ContractAppliedRateCard',
   id,
-  product: PRODUCT_P,
+  product,
   rateCard: {
     __typename: 'RateCard',
     id: `rc-${id}`,
@@ -129,7 +160,11 @@ const appliedRateCard = (id: string, filterId?: string) => ({
   },
 })
 
-const scopeOptionsMock = (delay = 0, onRequest?: () => void): MockedResponse => ({
+const scopeOptionsMock = (
+  delay = 0,
+  onRequest?: () => void,
+  product = PRODUCT_P,
+): MockedResponse => ({
   request: { query: GetContractAlertDrawerScopeOptionsDocument },
   variableMatcher: () => {
     onRequest?.()
@@ -142,7 +177,10 @@ const scopeOptionsMock = (delay = 0, onRequest?: () => void): MockedResponse => 
       contract: {
         __typename: 'Contract',
         id: 'contract-1',
-        appliedRateCards: [appliedRateCard('arc-1'), appliedRateCard('arc-2', 'F1')],
+        appliedRateCards: [
+          appliedRateCard('arc-1', undefined, product),
+          appliedRateCard('arc-2', 'F1', product),
+        ],
       },
     },
   },
@@ -150,6 +188,7 @@ const scopeOptionsMock = (delay = 0, onRequest?: () => void): MockedResponse => 
 
 type ExistingAlert = {
   alertType: ContractAlertTypeEnum
+  windowType?: ContractAlertWindowTypeEnum
   productCode: string | null
   productFilterCode: string | null
   withProductFilters: boolean
@@ -174,6 +213,10 @@ const existingAlertsMock = (
           __typename: 'ContractAlert',
           id: `existing-${index}`,
           alertType: alert.alertType,
+          window: {
+            __typename: 'ContractAlertWindow',
+            type: alert.windowType ?? ContractAlertWindowTypeEnum.ContractInterval,
+          },
           scope: alert.productCode
             ? [
                 {
@@ -235,6 +278,14 @@ const EXISTING_ALERT: ContractAlertForDrawerFragment = {
     },
   ],
   thresholds: [{ code: null, recurring: false, value: '10.0', notifyOn: [NotifyOnEnum.Triggered] }],
+  window: { type: ContractAlertWindowTypeEnum.ContractInterval },
+}
+
+const WHOLE_CONTRACT_AMOUNT_ALERT: ExistingAlert = {
+  alertType: ContractAlertTypeEnum.UsageAmount,
+  productCode: null,
+  productFilterCode: null,
+  withProductFilters: false,
 }
 
 const updateMock = (
@@ -349,6 +400,18 @@ const select = async (testId: string, value: string): Promise<void> => {
 const pickAlertType = (alertType: ContractAlertTypeEnum): Promise<void> =>
   select(CONTRACT_ALERT_DRAWER_ALERT_TYPE_TEST_ID, alertType)
 
+const pickWindowType = (windowType: ContractAlertWindowTypeEnum): Promise<void> =>
+  select(CONTRACT_ALERT_DRAWER_WINDOW_TYPE_TEST_ID, windowType)
+
+const getLifetimeOption = (): HTMLElement =>
+  within(screen.getByTestId(CONTRACT_ALERT_DRAWER_WINDOW_TYPE_TEST_ID)).getByRole('option', {
+    name: 'Lifetime',
+  })
+
+const enableLifetimeAlerts = (): void => {
+  mockHasFeatureFlag.mockImplementation((flag) => flag === FeatureFlagEnum.ContractLifetimeAlerts)
+}
+
 const typeInto = async (input: HTMLElement, value: string): Promise<void> => {
   await act(async () => {
     fireEvent.change(input, { target: { value } })
@@ -376,6 +439,7 @@ const SILENT_ERROR_DETAILS = [
 describe('useContractAlertDrawer', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockHasFeatureFlag.mockImplementation(() => false)
     mockSetDrawerArgs(null)
   })
 
@@ -548,11 +612,148 @@ describe('useContractAlertDrawer', () => {
               withProductFilters: true,
             },
           ],
+          window: { type: ContractAlertWindowTypeEnum.ContractInterval },
           thresholds: [
             { code: '', recurring: false, value: '100', notifyOn: [NotifyOnEnum.Triggered] },
           ],
         })
         expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
+      })
+    })
+
+    describe('WHEN the lifetime alerts flag is off', () => {
+      it('THEN should not render the window section', async () => {
+        await renderHost([scopeOptionsMock(), existingAlertsMock()])
+        await openDrawer()
+        await pickAlertType(ContractAlertTypeEnum.UsageUnits)
+
+        expect(
+          screen.queryByTestId(CONTRACT_ALERT_DRAWER_WINDOW_TYPE_TEST_ID),
+        ).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the lifetime alerts flag is on', () => {
+      beforeEach(enableLifetimeAlerts)
+
+      it('THEN should default the window to billing periods', async () => {
+        await renderHost([scopeOptionsMock(), existingAlertsMock()])
+        await openDrawer()
+
+        expect(
+          screen.queryByTestId(CONTRACT_ALERT_DRAWER_WINDOW_TYPE_TEST_ID),
+        ).not.toBeInTheDocument()
+
+        await pickAlertType(ContractAlertTypeEnum.UsageUnits)
+
+        expect(screen.getByTestId(CONTRACT_ALERT_DRAWER_WINDOW_TYPE_TEST_ID)).toHaveValue(
+          ContractAlertWindowTypeEnum.ContractInterval,
+        )
+      })
+
+      it('THEN should send the lifetime window on a units alert', async () => {
+        let capturedInput: Record<string, unknown> | undefined
+
+        await renderHost([
+          scopeOptionsMock(),
+          existingAlertsMock(),
+          createMock((input) => {
+            capturedInput = input
+          }),
+        ])
+        await openDrawer()
+        await typeInto(getNameInput(), 'My alert')
+        await pickAlertType(ContractAlertTypeEnum.UsageUnits)
+        await screen.findByTestId(SCOPE_ROW_PRODUCT_TEST_ID)
+        await select(SCOPE_ROW_PRODUCT_TEST_ID, 'product_p')
+        await pickWindowType(ContractAlertWindowTypeEnum.Lifetime)
+        await typeInto(screen.getByPlaceholderText('0.00'), '100')
+        await submit()
+
+        await waitFor(() => expect(mockClose).toHaveBeenCalledTimes(1))
+        expect(capturedInput).toEqual(
+          expect.objectContaining({ window: { type: ContractAlertWindowTypeEnum.Lifetime } }),
+        )
+      })
+
+      it('THEN should disable lifetime for units on a non-recurring unique count product', async () => {
+        await renderHost([
+          scopeOptionsMock(0, undefined, UNIQUE_COUNT_PRODUCT_P),
+          existingAlertsMock(),
+        ])
+        await openDrawer()
+        await pickAlertType(ContractAlertTypeEnum.UsageUnits)
+        await screen.findByTestId(SCOPE_ROW_PRODUCT_TEST_ID)
+
+        expect(getLifetimeOption()).not.toBeDisabled()
+
+        await select(SCOPE_ROW_PRODUCT_TEST_ID, 'product_p')
+
+        expect(getLifetimeOption()).toBeDisabled()
+
+        await pickAlertType(ContractAlertTypeEnum.UsageAmount)
+        await act(async () => {
+          fireEvent.click(await screen.findByTestId(CONTRACT_ALERT_DRAWER_ADD_SCOPE_TEST_ID))
+        })
+        await select(SCOPE_ROW_PRODUCT_TEST_ID, 'product_p')
+
+        expect(getLifetimeOption()).not.toBeDisabled()
+      })
+
+      it('THEN should flag a lifetime window picked before an unsupported product', async () => {
+        const onCreate = jest.fn()
+
+        await renderHost([
+          scopeOptionsMock(0, undefined, UNIQUE_COUNT_PRODUCT_P),
+          existingAlertsMock(),
+          createMock(onCreate),
+        ])
+        await openDrawer()
+        await typeInto(getNameInput(), 'My alert')
+        await pickAlertType(ContractAlertTypeEnum.UsageUnits)
+        await pickWindowType(ContractAlertWindowTypeEnum.Lifetime)
+        await screen.findByTestId(SCOPE_ROW_PRODUCT_TEST_ID)
+        await select(SCOPE_ROW_PRODUCT_TEST_ID, 'product_p')
+        await typeInto(screen.getByPlaceholderText('0.00'), '100')
+        await submit()
+
+        await waitFor(() =>
+          expect(screen.getByTestId(CONTRACT_ALERT_DRAWER_WINDOW_TYPE_TEST_ID)).toBeInvalid(),
+        )
+        expect(onCreate).not.toHaveBeenCalled()
+
+        await pickWindowType(ContractAlertWindowTypeEnum.ContractInterval)
+
+        await waitFor(() =>
+          expect(screen.getByTestId(CONTRACT_ALERT_DRAWER_WINDOW_TYPE_TEST_ID)).toBeValid(),
+        )
+      })
+
+      it('THEN should require the scope only for the window whose whole contract is taken', async () => {
+        await renderHost([scopeOptionsMock(), existingAlertsMock([WHOLE_CONTRACT_AMOUNT_ALERT])])
+        await openDrawer()
+
+        await waitFor(() =>
+          expect(screen.getByTestId(CONTRACT_ALERT_DRAWER_SUBMIT_TEST_ID)).not.toBeDisabled(),
+        )
+        await pickAlertType(ContractAlertTypeEnum.UsageAmount)
+
+        expect(screen.getByTestId(SCOPE_ROW_TYPE_TEST_ID)).toBeInTheDocument()
+        expect(screen.queryByTestId(SCOPE_ROW_REMOVE_TEST_ID)).not.toBeInTheDocument()
+
+        await pickWindowType(ContractAlertWindowTypeEnum.Lifetime)
+
+        await act(async () => {
+          fireEvent.click(screen.getByTestId(SCOPE_ROW_REMOVE_TEST_ID))
+        })
+
+        expect(screen.queryByTestId(SCOPE_ROW_TYPE_TEST_ID)).not.toBeInTheDocument()
+        expect(screen.getByTestId(CONTRACT_ALERT_DRAWER_ADD_SCOPE_TEST_ID)).toBeInTheDocument()
+
+        await pickWindowType(ContractAlertWindowTypeEnum.ContractInterval)
+
+        expect(screen.getByTestId(SCOPE_ROW_TYPE_TEST_ID)).toBeInTheDocument()
+        expect(screen.queryByTestId(SCOPE_ROW_REMOVE_TEST_ID)).not.toBeInTheDocument()
       })
     })
 
@@ -840,6 +1041,20 @@ describe('useContractAlertDrawer', () => {
         expect(screen.queryByTestId(CREATE_MORE_SWITCH_TEST_ID)).not.toBeInTheDocument()
         expect(onScopeOptionsRequest).not.toHaveBeenCalled()
         expect(onExistingAlertsRequest).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN the alert watches a lifetime window', () => {
+      it('THEN should show the window read only even with the flag off', async () => {
+        await renderHost([scopeOptionsMock()])
+        await openDrawer({
+          alert: { ...EXISTING_ALERT, window: { type: ContractAlertWindowTypeEnum.Lifetime } },
+        })
+
+        const windowType = await screen.findByTestId(CONTRACT_ALERT_DRAWER_WINDOW_TYPE_TEST_ID)
+
+        expect(windowType).toBeDisabled()
+        expect(windowType).toHaveValue(ContractAlertWindowTypeEnum.Lifetime)
       })
     })
 

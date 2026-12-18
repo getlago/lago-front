@@ -5918,5 +5918,12 @@
   "text_1797506503043per2atq294e": "Plan wallets",
   "text_1797506503043lf2c5bsxpym": "Contract wallets",
   "text_1797337059295q3u5f1zc6l6": "{{orgName}} is closed",
-  "text_1797337059295rjez5mbik6j": "This organization was closed and is pending deletion. You can no longer access its data."
+  "text_1797337059295rjez5mbik6j": "This organization was closed and is pending deletion. You can no longer access its data.",
+  "text_1797587648321illfl5t3qe2": "Alert window",
+  "text_1797587648321hsf2pwzol8d": "Choose the period usage is counted over. Thresholds can trigger again in each new window.",
+  "text_1797587648321fqbwrd1pj4u": "Window type",
+  "text_17975876483216h1xqxm5se4": "Billing periods",
+  "text_1797587648321pjkf1w1d9qo": "Lifetime",
+  "text_1797587648321sexkcstrp5b": "Lifetime is not available for usage units on a custom aggregation or a non-recurring count unique metric.",
+  "text_17975940400153wqkwm8iqii": "Billing period"
 }

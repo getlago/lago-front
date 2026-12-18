@@ -3,6 +3,7 @@ import {
   ContractAlertForDrawerFragment,
   ContractAlertScopeTypeEnum,
   ContractAlertTypeEnum,
+  ContractAlertWindowTypeEnum,
   CurrencyEnum,
   NotifyOnEnum,
 } from '~/generated/graphql'
@@ -23,6 +24,7 @@ const buildValues = (
   code: 'alert',
   alertType: ContractAlertTypeEnum.UsageUnits,
   scope: null,
+  windowType: ContractAlertWindowTypeEnum.ContractInterval,
   thresholds: [{ ...THRESHOLD, value: '10' }],
   ...overrides,
 })
@@ -36,6 +38,7 @@ const buildAlert = (
   alertType: ContractAlertTypeEnum.UsageUnits,
   scope: [],
   thresholds: [],
+  window: { type: ContractAlertWindowTypeEnum.ContractInterval },
   ...overrides,
 })
 
@@ -92,6 +95,17 @@ describe('contract alert mappers', () => {
           [NotifyOnEnum.Triggered],
         ])
       })
+    })
+
+    describe('WHEN creating an alert', () => {
+      it.each([ContractAlertWindowTypeEnum.ContractInterval, ContractAlertWindowTypeEnum.Lifetime])(
+        'THEN should send the %s window',
+        (windowType) => {
+          const input = mapFromFormToApi(buildValues({ windowType }), CREATE)
+
+          expect(input.window).toEqual({ type: windowType })
+        },
+      )
     })
 
     describe('WHEN updating an alert', () => {
@@ -288,6 +302,16 @@ describe('contract alert mappers', () => {
     describe('WHEN the alert has no name', () => {
       it('THEN should seed an empty name', () => {
         expect(mapFromApiToForm(buildAlert({ name: null }), CurrencyEnum.Eur).name).toBe('')
+      })
+    })
+
+    describe('WHEN the alert watches a lifetime window', () => {
+      it('THEN should seed the lifetime window type', () => {
+        const alert = buildAlert({ window: { type: ContractAlertWindowTypeEnum.Lifetime } })
+
+        expect(mapFromApiToForm(alert, CurrencyEnum.Eur).windowType).toBe(
+          ContractAlertWindowTypeEnum.Lifetime,
+        )
       })
     })
   })
