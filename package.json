@@ -8,7 +8,7 @@
   "private": true,
   "type": "module",
   "sideEffects": false,
-  "packageManager": "pnpm@12.27.0",
+  "packageManager": "pnpm@12.29.0",
   "changelog": {
     "repo": "git@gitlab.com:getlago/lago-front.git"
   },
