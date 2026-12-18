@@ -13,7 +13,9 @@ import {
 import { COPY_TO_PRODUCTION_ACTION_TEST_ID } from '~/components/sandbox/useCopyToProduction'
 import {
   ContractAppliedRateCardBillingScopeEnum,
+  ContractStatusEnum,
   CopyToProductionItemTypeEnum,
+  TimezoneEnum,
 } from '~/generated/graphql'
 import { AllTheProviders, testMockNavigateFn } from '~/test-utils'
 
@@ -64,6 +66,11 @@ jest.setTimeout(15000)
 
 const mockOpenRatePhaseDrawer = jest.fn()
 const mockOpenRemoveDialog = jest.fn()
+const mockOpenContractUnitsDrawer = jest.fn()
+
+jest.mock('~/components/appliedRateCards/drawers/contractUnits/useContractUnitsDrawer', () => ({
+  useContractUnitsDrawer: () => ({ openDrawer: mockOpenContractUnitsDrawer }),
+}))
 const mockOpenEditUnitsDialog = jest.fn()
 const mockHasPermissions = jest.fn()
 let mockIsPremium = true
@@ -112,7 +119,10 @@ jest.mock('~/hooks/useCurrentUser', () => ({
 }))
 
 jest.mock('~/hooks/core/useInternationalization', () => ({
-  useInternationalization: () => ({ translate: (key: string) => key }),
+  useInternationalization: () => ({
+    translate: (key: string, values?: { units?: number; date?: string }) =>
+      values?.date ? `${values.units} on ${values.date}` : key,
+  }),
 }))
 
 const PLAN_DATA: AppliedRateCardDetailsData = {
@@ -388,6 +398,38 @@ describe('AppliedRateCardDetailsView', () => {
           units: 12,
         })
       })
+    })
+
+    it('opens the active contract editor and shows the scheduled units in the customer timezone', async () => {
+      const fixture = buildContractAppliedRateCard()
+      const card = buildContractAppliedRateCard({
+        product: FIXED_PRODUCT,
+        scheduledUnits: 0,
+        scheduledUnitsEffectiveAt: '2027-01-31T23:00:00Z',
+        contract: {
+          ...fixture.contract,
+          status: ContractStatusEnum.Active,
+          customer: {
+            ...fixture.contract.customer,
+            applicableTimezone: TimezoneEnum.TzEuropeParis,
+          },
+        },
+      })
+
+      renderView({
+        ...CONTRACT_DATA,
+        parent: { ...CONTRACT_DATA.parent, isLocked: true },
+        appliedRateCard: card,
+      })
+      expect(await screen.findByText(/0 on .*Feb.*1|0 on .*1.*Feb/)).toBeVisible()
+      await userEvent.click(screen.getByRole('button', { name: 'text_17950691724841bhd45g69u8' }))
+      expect(mockOpenContractUnitsDrawer).toHaveBeenCalledWith(card)
+      mockOpenContractUnitsDrawer.mockClear()
+
+      await openActions()
+      expect(screen.getByTestId(APPLIED_RATE_CARD_DETAILS_CREATE_PHASE_TEST_ID)).toBeDisabled()
+      await userEvent.click(screen.getByTestId(APPLIED_RATE_CARD_DETAILS_EDIT_UNITS_TEST_ID))
+      expect(mockOpenContractUnitsDrawer).toHaveBeenCalledWith(card)
     })
 
     describe('WHEN the parent is locked', () => {

@@ -1,7 +1,9 @@
 import { gql } from '@apollo/client'
 
+import { intlFormatDateTime } from '~/core/timezone'
 import {
   ContractAppliedRateCardForAppliedRateCardsTableFragmentDoc,
+  ContractAppliedRateCardForDetailsFragment,
   GetContractAppliedRateCardForDetailsQueryResult,
   LagoApiError,
   ProductCategoryForCatalogRelationsFragmentDoc,
@@ -18,12 +20,18 @@ gql`
     id
     units
     billingScope
+    scheduledUnits
+    scheduledUnitsEffectiveAt
     effectiveDate
     contract {
       id
       name
       externalId
       status
+      customer {
+        id
+        applicableTimezone
+      }
       plan {
         id
         name
@@ -77,3 +85,16 @@ export const useContractAppliedRateCardForDetails = (
     skip: !appliedRateCardId,
     context: { silentErrorCodes: [LagoApiError.NotFound] },
   })
+
+export const getScheduledUnitsChange = (
+  card: ContractAppliedRateCardForDetailsFragment,
+): { units: number; date: string } | undefined => {
+  if (typeof card.scheduledUnits !== 'number' || !card.scheduledUnitsEffectiveAt) return undefined
+
+  return {
+    units: card.scheduledUnits,
+    date: intlFormatDateTime(card.scheduledUnitsEffectiveAt, {
+      timezone: card.contract.customer.applicableTimezone,
+    }).date,
+  }
+}

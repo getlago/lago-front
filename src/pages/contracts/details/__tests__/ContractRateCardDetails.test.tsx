@@ -5,7 +5,6 @@ import userEvent from '@testing-library/user-event'
 import {
   APPLIED_RATE_CARD_ID,
   buildContractAppliedRateCard,
-  CATALOG_PLAN_ID,
   CONTRACT_ID,
 } from '~/components/appliedRateCards/details/__tests__/fixtures'
 import { APPLIED_RATE_CARD_NOT_FOUND_TRANSLATION_KEY } from '~/components/appliedRateCards/details/appliedRateCardDetailsConfig'
@@ -31,6 +30,10 @@ import ContractRateCardDetails from '../ContractRateCardDetails'
 jest.setTimeout(15000)
 
 const mockHasPermissions = jest.fn()
+
+jest.mock('~/components/appliedRateCards/drawers/contractUnits/useContractUnitsDrawer', () => ({
+  useContractUnitsDrawer: () => ({ openDrawer: jest.fn() }),
+}))
 
 jest.mock('~/components/appliedRateCards/drawers/ratePhase/useRatePhaseDrawer', () => ({
   useRatePhaseDrawer: () => ({ openDrawer: jest.fn() }),
@@ -70,12 +73,7 @@ const CONTRACT_RATE_CARDS_SECTION_PATH = `/contracts/${CONTRACT_ID}/overview/rat
 const buildContract = (
   overrides: Partial<ContractAppliedRateCardForDetailsFragment['contract']> = {},
 ): ContractAppliedRateCardForDetailsFragment['contract'] => ({
-  __typename: 'Contract',
-  id: CONTRACT_ID,
-  name: 'Acme contract',
-  externalId: 'acme_contract',
-  status: ContractStatusEnum.Pending,
-  plan: { __typename: 'CatalogPlan', id: CATALOG_PLAN_ID, name: 'Enterprise plan' },
+  ...buildContractAppliedRateCard().contract,
   ...overrides,
 })
 
