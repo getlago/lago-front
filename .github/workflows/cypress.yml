@@ -102,7 +102,7 @@ jobs:
         run: pnpm cypress install
 
       - name: Cypress run
-        uses: cypress-io/github-action@v7.4.10
+        uses: cypress-io/github-action@v7.4.11
         with:
           browser: chrome
           install: false
