@@ -58,6 +58,10 @@ const getRetryDeletionFailure = (
     return { message: 'The deletion request does not exist.', isFinal: true }
   }
 
+  if (hasDefinedGQLError('NotFound', errors, 'organization')) {
+    return { message: 'The organization no longer exists.', isFinal: true }
+  }
+
   if (
     !isSilencedGQLError({
       extensions: errors[0].extensions,

@@ -117,6 +117,12 @@ describe('useRetryDeletionDialog', () => {
           { deletionRequest: ['not_found'] },
           'The deletion request does not exist.',
         ],
+        [
+          'the organization no longer exists',
+          LagoApiError.NotFound,
+          { organization: ['not_found'] },
+          'The organization no longer exists.',
+        ],
       ])('THEN should explain that %s and refresh the page', async (_, code, details, message) => {
         mockRetryDeletion.mockResolvedValue(buildErrorResult(code, details))
 
