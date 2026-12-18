@@ -38,6 +38,7 @@ const ACTION_STATUS_MAP: Record<string, ActionStatusConfig> = {
   rollback: { label: 'Rollback', type: StatusType.warning },
   sandbox_linked: { label: 'Sandbox Linked', type: StatusType.default },
   deletion_requested: { label: 'Deletion Requested', type: StatusType.danger },
+  deletion_retried: { label: 'Deletion Retried', type: StatusType.danger },
 }
 
 // A feature toggle carries its key in exactly one of the two feature-type columns; every other
@@ -192,6 +193,7 @@ export const AuditLogTable = ({
               entry.action === 'org_created' ||
               entry.action === 'sandbox_linked' ||
               entry.action === 'deletion_requested' ||
+              entry.action === 'deletion_retried' ||
               entry.rolledBack
             ) {
               return null

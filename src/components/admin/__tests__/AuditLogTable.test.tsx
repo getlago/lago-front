@@ -48,6 +48,7 @@ describe('AuditLogTable', () => {
     'org_created',
     'sandbox_linked',
     'deletion_requested',
+    'deletion_retried',
     'already_rolled_back',
   ])('hides rollback for %s', (kind) => {
     render(
@@ -96,6 +97,25 @@ describe('AuditLogTable', () => {
       />,
     )
     expect(screen.getByText('Deletion Requested')).toBeInTheDocument()
+  })
+
+  it('labels a deletion retry entry', () => {
+    render(
+      <AuditLogTable
+        data={[
+          {
+            ...entry,
+            action: 'deletion_retried',
+            featureType: 'organization',
+            featureKey: 'deletion-request',
+          },
+        ]}
+        isLoading={false}
+        hasError={false}
+        onRollback={jest.fn()}
+      />,
+    )
+    expect(screen.getByText('Deletion Retried')).toBeInTheDocument()
   })
 
   it('renders integration changes and missing organization metadata', () => {

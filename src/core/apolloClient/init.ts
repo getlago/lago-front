@@ -27,7 +27,7 @@ import { omitDeep } from './cacheUtils'
 import {
   AUTH_ERRORS,
   buildGraphQLErrorFingerprint,
-  ERROR_LINK_SILENCED_CODES,
+  getErrorLinkSilencedCodes,
   getGraphQLErrorCode,
   isSilencedGQLError,
   redactSensitiveVariables,
@@ -142,7 +142,7 @@ export const initializeApolloClient = async () => {
     } = operation.getContext()
 
     // Silent auth and permissions related errors by default
-    const silencedCodes = [...silentErrorCodes, ...AUTH_ERRORS, ...ERROR_LINK_SILENCED_CODES]
+    const silencedCodes = getErrorLinkSilencedCodes(silentErrorCodes)
 
     // Get operation type (query/mutation/subscription) for better grouping in Sentry
     const definition = getMainDefinition(operation.query)

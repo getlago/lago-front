@@ -7,6 +7,7 @@ import {
   getDetailError,
   getGraphQLErrorCode,
   hasDefinedGQLError,
+  isSilencedByErrorLink,
   isSilencedGQLError,
   LagoGQLError,
   onNetworkError,
@@ -305,6 +306,31 @@ describe('Test apollo utils', () => {
 
       expect(result).toBe(false)
     })
+  })
+})
+
+describe('isSilencedByErrorLink', () => {
+  const errorWithCode = (code: string): GraphQLFormattedError[] => [
+    { message: 'error', extensions: { code } },
+  ]
+
+  it('returns true for a code the operation silences', () => {
+    expect(isSilencedByErrorLink(errorWithCode('not_found'), ['not_found'])).toBe(true)
+  })
+
+  it.each(['unauthorized', 'forbidden', 'organization_pending_deletion'])(
+    'returns true for %s, which the error link always silences',
+    (code) => {
+      expect(isSilencedByErrorLink(errorWithCode(code), [])).toBe(true)
+    },
+  )
+
+  it('returns false for a code the error link toasts', () => {
+    expect(isSilencedByErrorLink(errorWithCode('internal_error'), ['not_found'])).toBe(false)
+  })
+
+  it('returns false without errors', () => {
+    expect(isSilencedByErrorLink([], ['not_found'])).toBe(false)
   })
 })
 
