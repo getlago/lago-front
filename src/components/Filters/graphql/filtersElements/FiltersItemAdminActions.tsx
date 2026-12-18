@@ -11,6 +11,7 @@ const ACTION_LABELS: Record<AdminActionEnum, string> = {
   [AdminActionEnum.Rollback]: 'Rollback',
   [AdminActionEnum.SandboxLinked]: 'Sandbox linked',
   [AdminActionEnum.DeletionRequested]: 'Deletion requested',
+  [AdminActionEnum.DeletionRetried]: 'Deletion retried',
 }
 
 type FiltersItemAdminActionsProps = {

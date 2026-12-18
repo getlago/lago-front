@@ -457,6 +457,8 @@ export enum AdjustedFeeTypeEnum {
 export enum AdminActionEnum {
   /** Organization deletion was requested */
   DeletionRequested = 'deletion_requested',
+  /** Failed organization deletion was retried */
+  DeletionRetried = 'deletion_retried',
   /** Feature set during org creation */
   OrgCreated = 'org_created',
   /** Change was rolled back */
@@ -598,6 +600,14 @@ export type AdminRequestOrganizationDeletionInput = {
   organizationId: Scalars['ID']['input'];
   /** Retyped to confirm the organization */
   organizationName: Scalars['String']['input'];
+  reason: Scalars['String']['input'];
+};
+
+/** Retry organization deletion input arguments */
+export type AdminRetryOrganizationDeletionInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  deletionRequestId: Scalars['ID']['input'];
   reason: Scalars['String']['input'];
 };
 
@@ -6441,6 +6451,8 @@ export enum LagoApiError {
   CurrencyCodeNotSupported = 'currencyCodeNotSupported',
   CustomerAddressCouldNotResolve = 'customerAddressCouldNotResolve',
   CustomerAddressCountryNotSupported = 'customerAddressCountryNotSupported',
+  DeletionRequestNotFailed = 'deletion_request_not_failed',
+  DeletionRequestOnHold = 'deletion_request_on_hold',
   DoesNotMatchItemAmounts = 'does_not_match_item_amounts',
   DomainNotConfigured = 'domain_not_configured',
   DuplicateThresholdCodes = 'duplicate_threshold_codes',
@@ -6800,6 +6812,8 @@ export type Mutation = {
   adminLinkSandboxOrganization?: Maybe<AdminLinkSandboxOrganizationPayload>;
   /** Requests the deletion of an organization and its sandbox, purged 90 days later */
   adminRequestOrganizationDeletion?: Maybe<AdminOrganization>;
+  /** Sets a failed organization deletion request back to pending, so its purge starts again within the hour */
+  adminRetryOrganizationDeletion?: Maybe<AdminOrganizationDeletionRequest>;
   /** Rollback a single admin audit log entry */
   adminRollbackChange?: Maybe<AdminAuditLog>;
   /** Toggle a feature flag or premium integration for an organization */
@@ -7381,6 +7395,11 @@ export type MutationAdminLinkSandboxOrganizationArgs = {
 
 export type MutationAdminRequestOrganizationDeletionArgs = {
   input: AdminRequestOrganizationDeletionInput;
+};
+
+
+export type MutationAdminRetryOrganizationDeletionArgs = {
+  input: AdminRetryOrganizationDeletionInput;
 };
 
 
@@ -16131,6 +16150,7 @@ export type ActivityLogDetailsFragment = { __typename?: 'ActivityLog', activityT
     | { __typename?: 'CatalogPlan', id: string }
     | { __typename?: 'Contract', id: string }
     | { __typename?: 'ContractAppliedRateCard', id: string, contract: { __typename?: 'Contract', id: string } }
+    | { __typename?: 'ContractWallet', id: string }
     | { __typename?: 'Coupon', id: string }
     | { __typename?: 'CreditNote', id: string, customer: { __typename?: 'Customer', id: string }, invoice?: { __typename?: 'Invoice', id: string } | null }
     | { __typename?: 'Customer', id: string }
@@ -16142,6 +16162,7 @@ export type ActivityLogDetailsFragment = { __typename?: 'ActivityLog', activityT
     | { __typename?: 'PaymentRequest', id: string }
     | { __typename?: 'Plan', id: string }
     | { __typename?: 'PlanAppliedRateCard', id: string, catalogPlan: { __typename?: 'CatalogPlan', id: string } }
+    | { __typename?: 'PlanWallet', id: string }
     | { __typename?: 'Product', id: string }
     | { __typename?: 'ProductCategory', id: string }
     | { __typename?: 'ProductFilter', id: string }
@@ -16150,6 +16171,7 @@ export type ActivityLogDetailsFragment = { __typename?: 'ActivityLog', activityT
     | { __typename?: 'RateCardRate', id: string }
     | { __typename?: 'Subscription', id: string }
     | { __typename?: 'Wallet', id: string, walletCustomer?: { __typename?: 'Customer', id: string } | null }
+    | { __typename?: 'WalletCreditAllocation', id: string }
    | null };
 
 export type GetSingleActivityLogQueryVariables = Exact<{
@@ -16163,6 +16185,7 @@ export type GetSingleActivityLogQuery = { __typename?: 'Query', activityLog?: { 
       | { __typename?: 'CatalogPlan', id: string }
       | { __typename?: 'Contract', id: string }
       | { __typename?: 'ContractAppliedRateCard', id: string, contract: { __typename?: 'Contract', id: string } }
+      | { __typename?: 'ContractWallet', id: string }
       | { __typename?: 'Coupon', id: string }
       | { __typename?: 'CreditNote', id: string, customer: { __typename?: 'Customer', id: string }, invoice?: { __typename?: 'Invoice', id: string } | null }
       | { __typename?: 'Customer', id: string }
@@ -16174,6 +16197,7 @@ export type GetSingleActivityLogQuery = { __typename?: 'Query', activityLog?: { 
       | { __typename?: 'PaymentRequest', id: string }
       | { __typename?: 'Plan', id: string }
       | { __typename?: 'PlanAppliedRateCard', id: string, catalogPlan: { __typename?: 'CatalogPlan', id: string } }
+      | { __typename?: 'PlanWallet', id: string }
       | { __typename?: 'Product', id: string }
       | { __typename?: 'ProductCategory', id: string }
       | { __typename?: 'ProductFilter', id: string }
@@ -16182,6 +16206,7 @@ export type GetSingleActivityLogQuery = { __typename?: 'Query', activityLog?: { 
       | { __typename?: 'RateCardRate', id: string }
       | { __typename?: 'Subscription', id: string }
       | { __typename?: 'Wallet', id: string, walletCustomer?: { __typename?: 'Customer', id: string } | null }
+      | { __typename?: 'WalletCreditAllocation', id: string }
      | null } | null };
 
 export type GetCustomerIdForActivityLogDetailsQueryVariables = Exact<{
@@ -19457,6 +19482,13 @@ export type AdminRequestOrganizationDeletionMutationVariables = Exact<{
 
 
 export type AdminRequestOrganizationDeletionMutation = { __typename?: 'Mutation', adminRequestOrganizationDeletion?: { __typename?: 'AdminOrganization', id: string } | null };
+
+export type AdminRetryOrganizationDeletionMutationVariables = Exact<{
+  input: AdminRetryOrganizationDeletionInput;
+}>;
+
+
+export type AdminRetryOrganizationDeletionMutation = { __typename?: 'Mutation', adminRetryOrganizationDeletion?: { __typename?: 'AdminOrganizationDeletionRequest', id: string, status: AdminOrganizationDeletionRequestStatusEnum } | null };
 
 export type GetAgentClaimPageQueryVariables = Exact<{
   storefrontId: Scalars['ID']['input'];
@@ -23687,11 +23719,17 @@ export const ActivityLogDetailsFragmentDoc = gql`
         id
       }
     }
+    ... on ContractWallet {
+      id
+    }
     ... on PlanAppliedRateCard {
       id
       catalogPlan {
         id
       }
+    }
+    ... on PlanWallet {
+      id
     }
     ... on RateCardRate {
       id
@@ -23743,6 +23781,9 @@ export const ActivityLogDetailsFragmentDoc = gql`
       walletCustomer: customer {
         id
       }
+    }
+    ... on WalletCreditAllocation {
+      id
     }
     ... on PaymentReceipt {
       id
@@ -51016,6 +51057,40 @@ export function useAdminRequestOrganizationDeletionMutation(baseOptions?: Apollo
 export type AdminRequestOrganizationDeletionMutationHookResult = ReturnType<typeof useAdminRequestOrganizationDeletionMutation>;
 export type AdminRequestOrganizationDeletionMutationResult = Apollo.MutationResult<AdminRequestOrganizationDeletionMutation>;
 export type AdminRequestOrganizationDeletionMutationOptions = Apollo.BaseMutationOptions<AdminRequestOrganizationDeletionMutation, AdminRequestOrganizationDeletionMutationVariables>;
+export const AdminRetryOrganizationDeletionDocument = gql`
+    mutation adminRetryOrganizationDeletion($input: AdminRetryOrganizationDeletionInput!) {
+  adminRetryOrganizationDeletion(input: $input) {
+    id
+    status
+  }
+}
+    `;
+export type AdminRetryOrganizationDeletionMutationFn = Apollo.MutationFunction<AdminRetryOrganizationDeletionMutation, AdminRetryOrganizationDeletionMutationVariables>;
+
+/**
+ * __useAdminRetryOrganizationDeletionMutation__
+ *
+ * To run a mutation, you first call `useAdminRetryOrganizationDeletionMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useAdminRetryOrganizationDeletionMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [adminRetryOrganizationDeletionMutation, { data, loading, error }] = useAdminRetryOrganizationDeletionMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useAdminRetryOrganizationDeletionMutation(baseOptions?: Apollo.MutationHookOptions<AdminRetryOrganizationDeletionMutation, AdminRetryOrganizationDeletionMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<AdminRetryOrganizationDeletionMutation, AdminRetryOrganizationDeletionMutationVariables>(AdminRetryOrganizationDeletionDocument, options);
+      }
+export type AdminRetryOrganizationDeletionMutationHookResult = ReturnType<typeof useAdminRetryOrganizationDeletionMutation>;
+export type AdminRetryOrganizationDeletionMutationResult = Apollo.MutationResult<AdminRetryOrganizationDeletionMutation>;
+export type AdminRetryOrganizationDeletionMutationOptions = Apollo.BaseMutationOptions<AdminRetryOrganizationDeletionMutation, AdminRetryOrganizationDeletionMutationVariables>;
 export const GetAgentClaimPageDocument = gql`
     query getAgentClaimPage($storefrontId: ID!) {
   agentClaimPage(storefrontId: $storefrontId) {

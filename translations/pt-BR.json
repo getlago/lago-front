@@ -608,7 +608,7 @@
   "text_64352657267c3d916f9627a4": "Limitar o cupom a planos ou métricas faturáveis específicas",
   "text_64352657267c3d916f9627bc": "Adicionar uma métrica faturável",
   "text_64352657267c3d916f9627c0": "Excluir métrica faturável",
-  "text_64352657267c3d916f96278a": "O cliente já possui um cupom com uma limitação de métrica faturável ou de plano que inclui as limitações listadas acima. Por favor, escolha um cupom diferente.",
+  "text_64352657267c3d916f96278a": "O cliente já possui um cupom com uma limitação de plano, de métrica faturável ou de tipo de tarifa que entra em conflito com as limitações listadas acima. Por favor, escolha um cupom diferente.",
   "text_633dae57ca9a923dd53c208f": "Detalhamento de {{billableMetricName}}",
   "text_633dae57ca9a923dd53c2097": "De {{fromDate}} a {{toDate}}",
   "text_63ba9ee977a67c9693f50aea": "Pesquisar métricas faturáveis",

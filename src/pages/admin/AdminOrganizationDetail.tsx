@@ -31,6 +31,7 @@ import {
 
 import { useLinkSandboxDialog } from './adminOrganizationDetail/useLinkSandboxDialog'
 import { useRequestDeletionDialog } from './adminOrganizationDetail/useRequestDeletionDialog'
+import { useRetryDeletionDialog } from './adminOrganizationDetail/useRetryDeletionDialog'
 
 gql`
   query AdminOrganization($organizationId: ID!) {
@@ -86,6 +87,8 @@ export const ADMIN_ORGANIZATION_DETAIL_DELETION_REQUEST_TEST_ID =
   'admin-organization-detail-deletion-request'
 export const ADMIN_ORGANIZATION_DETAIL_DELETION_ERROR_TEST_ID =
   'admin-organization-detail-deletion-error'
+export const ADMIN_ORGANIZATION_DETAIL_RETRY_DELETION_BUTTON_TEST_ID =
+  'admin-organization-detail-retry-deletion-button'
 
 const DELETION_STATUSES: Record<
   AdminOrganizationDeletionRequestStatusEnum,
@@ -130,6 +133,12 @@ const AdminOrganizationDetail = () => {
 
   const { openRequestDeletionDialog } = useRequestDeletionDialog({
     onRequested: () => {
+      void refetch()
+    },
+  })
+
+  const { openRetryDeletionDialog } = useRetryDeletionDialog({
+    onRetried: () => {
       void refetch()
     },
   })
@@ -441,6 +450,17 @@ const AdminOrganizationDetail = () => {
                   </Typography>
                 </Alert>
               )}
+            {deletionRequest.status === AdminOrganizationDeletionRequestStatusEnum.Failed && (
+              <div className="mt-4 flex justify-end">
+                <Button
+                  variant="secondary"
+                  data-test={ADMIN_ORGANIZATION_DETAIL_RETRY_DELETION_BUTTON_TEST_ID}
+                  onClick={() => openRetryDeletionDialog(deletionRequest.id)}
+                >
+                  Retry deletion
+                </Button>
+              </div>
+            )}
           </div>
         )}
 

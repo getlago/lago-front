@@ -12,10 +12,9 @@ import { useFormDialog } from '~/components/dialogs/FormDialog'
 import { DialogResult } from '~/components/dialogs/types'
 import {
   addToast,
-  AUTH_ERRORS,
-  ERROR_LINK_SILENCED_CODES,
   getGraphQLErrorCode,
   hasDefinedGQLError,
+  isSilencedByErrorLink,
 } from '~/core/apolloClient'
 import {
   LagoApiError,
@@ -150,12 +149,6 @@ const LINK_SILENT_ERROR_CODES: LagoApiError[] = [
   LagoApiError.UnprocessableEntity,
 ]
 
-const SILENCED_LINK_ERROR_CODES: LagoApiError[] = [
-  ...LINK_SILENT_ERROR_CODES,
-  ...AUTH_ERRORS,
-  ...ERROR_LINK_SILENCED_CODES,
-]
-
 const GENERIC_LINK_ERROR_MESSAGE = 'Failed to link the organizations. Please try again.'
 
 const getLinkErrorMessage = (errors: readonly GraphQLFormattedError[]): string | null => {
@@ -180,7 +173,9 @@ const getLinkErrorMessage = (errors: readonly GraphQLFormattedError[]): string |
   if (isLinkRefusalCode(code)) return LINK_REFUSAL_MESSAGES[code]
 
   // Unsilenced codes already get the global error toast
-  if (!SILENCED_LINK_ERROR_CODES.some((silentCode) => silentCode === code)) return null
+  if (!isSilencedByErrorLink(errors, LINK_SILENT_ERROR_CODES)) {
+    return null
+  }
 
   return GENERIC_LINK_ERROR_MESSAGE
 }
