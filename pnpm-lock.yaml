@@ -282,8 +282,8 @@ importers:
         specifier: 1.2.13
         version: 1.2.13(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@fragaria/address-formatter':
-        specifier: 7.1.2
-        version: 7.1.2
+        specifier: 7.2.0
+        version: 7.2.0
       '@llm-ui/code':
         specifier: 0.13.3
         version: 0.13.3(react@18.3.1)(shiki@4.6.0)
@@ -2390,8 +2390,8 @@ packages:
   '@fontsource/inter@5.3.1':
     resolution: {integrity: sha512-RaUCOltVCcHt10SO6RK5+93r+TfQkvgqZNetztdxEfEwb/+nLNGrDryDKg3giaDv5w5b9jL3WGFh4PIBUHhRHw==}
 
-  '@fragaria/address-formatter@7.1.2':
-    resolution: {integrity: sha512-qI546dGrgj2aesdI7A3841ZSYDeLffZNHzzTWPiVf+KH9uLy5eutu1OPUu5AT3yUnyN0aTqnsRuCjDfIhe0s6w==}
+  '@fragaria/address-formatter@7.2.0':
+    resolution: {integrity: sha512-KutKb5vBmac2gM1t7uSZdIFNak5/VmgJubq6ihjqdSdaBdJ3ZLV9+m8Sr8GwrRUv1nZ88CVNMvJwaeI5MEye3Q==}
     engines: {node: '>=22.0.0'}
 
   '@graphql-codegen/add@7.1.1':
@@ -10864,7 +10864,7 @@ snapshots:
 
   '@fontsource/inter@5.3.1': {}
 
-  '@fragaria/address-formatter@7.1.2':
+  '@fragaria/address-formatter@7.2.0':
     dependencies:
       mustache: 4.2.0
 
