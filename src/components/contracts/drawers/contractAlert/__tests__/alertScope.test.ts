@@ -1,4 +1,9 @@
-import { ContractAlertTypeEnum, ProductTypeEnum } from '~/generated/graphql'
+import {
+  AggregationTypeEnum,
+  ContractAlertTypeEnum,
+  ContractAlertWindowTypeEnum,
+  ProductTypeEnum,
+} from '~/generated/graphql'
 
 import {
   deriveContractScopeOptions,
@@ -7,18 +12,30 @@ import {
   isFilterDisabled,
   isProductDisabled,
   isWholeContractTaken,
+  ScopeKeyAlert,
   toScopeKey,
 } from '../alertScope'
 
-const UNITS = ContractAlertTypeEnum.UsageUnits
-const AMOUNT = ContractAlertTypeEnum.UsageAmount
+const INTERVAL = ContractAlertWindowTypeEnum.ContractInterval
+const LIFETIME = ContractAlertWindowTypeEnum.Lifetime
+const UNITS: ScopeKeyAlert = { alertType: ContractAlertTypeEnum.UsageUnits, windowType: INTERVAL }
+const AMOUNT: ScopeKeyAlert = { alertType: ContractAlertTypeEnum.UsageAmount, windowType: INTERVAL }
+const LIFETIME_UNITS: ScopeKeyAlert = { ...UNITS, windowType: LIFETIME }
+const LIFETIME_AMOUNT: ScopeKeyAlert = { ...AMOUNT, windowType: LIFETIME }
 
-const product = (code: string, productType = ProductTypeEnum.Metered) => ({
+type BillableMetricForScope = { aggregationType: AggregationTypeEnum; recurring: boolean }
+
+const product = (
+  code: string,
+  productType = ProductTypeEnum.Metered,
+  billableMetric: BillableMetricForScope | null = null,
+) => ({
   id: `id-${code}`,
   name: `Product ${code}`,
   code,
   productType,
   productCategory: null,
+  billableMetric,
 })
 
 const filter = (code: string) => ({ code, name: `Filter ${code}` })
@@ -28,10 +45,17 @@ const rateCard = (productCode: string, productType?: ProductTypeEnum, filterId?:
   rateCard: { productFilter: filterId ? filter(filterId) : null },
 })
 
-const taken = (...keys: Array<[string, string | null, string | null, boolean]>): Set<string> =>
+const meteredRateCard = (productCode: string, billableMetric: BillableMetricForScope) => ({
+  product: product(productCode, ProductTypeEnum.Metered, billableMetric),
+  rateCard: { productFilter: null },
+})
+
+const taken = (
+  ...keys: Array<[ScopeKeyAlert, string | null, string | null, boolean]>
+): Set<string> =>
   new Set(
-    keys.map(([alertType, productCode, productFilterCode, withProductFilters]) =>
-      toScopeKey({ alertType, productCode, productFilterCode, withProductFilters }),
+    keys.map(([alert, productCode, productFilterCode, withProductFilters]) =>
+      toScopeKey({ ...alert, productCode, productFilterCode, withProductFilters }),
     ),
   )
 
@@ -61,6 +85,28 @@ describe('alertScope', () => {
       })
     })
 
+    describe('WHEN the products are metered by different aggregations', () => {
+      it('THEN should list the products a lifetime units alert cannot measure', () => {
+        const { lifetimeUnsupportedProductCodes } = deriveContractScopeOptions([
+          meteredRateCard('CUSTOM', {
+            aggregationType: AggregationTypeEnum.CustomAgg,
+            recurring: false,
+          }),
+          meteredRateCard('UNIQUE', {
+            aggregationType: AggregationTypeEnum.UniqueCountAgg,
+            recurring: false,
+          }),
+          meteredRateCard('SEATS', {
+            aggregationType: AggregationTypeEnum.UniqueCountAgg,
+            recurring: true,
+          }),
+          meteredRateCard('SUM', { aggregationType: AggregationTypeEnum.SumAgg, recurring: false }),
+        ])
+
+        expect([...lifetimeUnsupportedProductCodes]).toEqual(['CUSTOM', 'UNIQUE'])
+      })
+    })
+
     describe('WHEN the edited alert scope is no longer priced', () => {
       it('THEN should append its own product and filter', () => {
         const { products, filtersByProduct } = deriveContractScopeOptions(appliedRateCards, {
@@ -86,10 +132,11 @@ describe('alertScope', () => {
 
   describe('GIVEN existing alerts', () => {
     describe('WHEN building the taken keys', () => {
-      it('THEN should encode the full 4-tuple of each alert', () => {
+      it('THEN should encode the full 5-tuple of each alert', () => {
         const keys = getTakenScopeKeys([
           {
-            alertType: UNITS,
+            alertType: ContractAlertTypeEnum.UsageUnits,
+            window: { type: INTERVAL },
             scope: [
               {
                 withProductFilters: null,
@@ -99,14 +146,21 @@ describe('alertScope', () => {
             ],
           },
           {
-            alertType: UNITS,
+            alertType: ContractAlertTypeEnum.UsageUnits,
+            window: { type: INTERVAL },
             scope: [{ withProductFilters: true, product: { code: 'Q' }, productFilters: null }],
           },
-          { alertType: AMOUNT, scope: [] },
+          { alertType: ContractAlertTypeEnum.UsageAmount, window: { type: INTERVAL }, scope: [] },
+          { alertType: ContractAlertTypeEnum.UsageAmount, window: { type: LIFETIME }, scope: [] },
         ])
 
         expect(keys).toEqual(
-          taken([UNITS, 'P', 'F1', false], [UNITS, 'Q', null, true], [AMOUNT, null, null, false]),
+          taken(
+            [UNITS, 'P', 'F1', false],
+            [UNITS, 'Q', null, true],
+            [AMOUNT, null, null, false],
+            [LIFETIME_AMOUNT, null, null, false],
+          ),
         )
       })
     })
@@ -128,6 +182,19 @@ describe('alertScope', () => {
       it('THEN should not disable F1 for the other alert type', () => {
         expect(isFilterDisabled(keys, AMOUNT, 'P', 'F1')).toBe(false)
       })
+
+      it('THEN should not disable F1 for the lifetime window', () => {
+        expect(isFilterDisabled(keys, LIFETIME_UNITS, 'P', 'F1')).toBe(false)
+      })
+    })
+
+    describe('WHEN a billing periods alert takes a product without filters', () => {
+      const keys = taken([UNITS, 'P', null, false])
+
+      it('THEN should keep the product free for a lifetime alert', () => {
+        expect(isProductDisabled(keys, UNITS, 'P', [])).toBe(true)
+        expect(isProductDisabled(keys, LIFETIME_UNITS, 'P', [])).toBe(false)
+      })
     })
 
     describe('WHEN both product-only keys and P + F1 are taken', () => {
@@ -145,7 +212,7 @@ describe('alertScope', () => {
         const allTaken = new Set([
           ...keys,
           toScopeKey({
-            alertType: UNITS,
+            ...UNITS,
             productCode: 'P',
             productFilterCode: 'F2',
             withProductFilters: false,
@@ -189,11 +256,18 @@ describe('alertScope', () => {
 
     describe('WHEN a whole-contract amount alert exists', () => {
       it('THEN should report the whole contract as taken', () => {
-        expect(isWholeContractTaken(taken([AMOUNT, null, null, false]))).toBe(true)
+        expect(isWholeContractTaken(taken([AMOUNT, null, null, false]), INTERVAL)).toBe(true)
       })
 
       it('THEN should not report it for a units alert', () => {
-        expect(isWholeContractTaken(taken([UNITS, null, null, false]))).toBe(false)
+        expect(isWholeContractTaken(taken([UNITS, null, null, false]), INTERVAL)).toBe(false)
+      })
+
+      it('THEN should only report it for the window of the existing alert', () => {
+        expect(isWholeContractTaken(taken([AMOUNT, null, null, false]), LIFETIME)).toBe(false)
+        expect(isWholeContractTaken(taken([LIFETIME_AMOUNT, null, null, false]), LIFETIME)).toBe(
+          true,
+        )
       })
     })
   })

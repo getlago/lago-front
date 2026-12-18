@@ -1660,6 +1660,7 @@ export type ContractAlert = {
   scope: Array<ContractAlertScope>;
   thresholds: Array<AlertThreshold>;
   updatedAt: Scalars['ISO8601DateTime']['output'];
+  window: ContractAlertWindow;
 };
 
 /** ContractAlertCollection type */
@@ -1693,6 +1694,20 @@ export enum ContractAlertScopeTypeEnum {
 export enum ContractAlertTypeEnum {
   UsageAmount = 'usage_amount',
   UsageUnits = 'usage_units'
+}
+
+export type ContractAlertWindow = {
+  __typename?: 'ContractAlertWindow';
+  type: ContractAlertWindowTypeEnum;
+};
+
+export type ContractAlertWindowInput = {
+  type: ContractAlertWindowTypeEnum;
+};
+
+export enum ContractAlertWindowTypeEnum {
+  ContractInterval = 'contract_interval',
+  Lifetime = 'lifetime'
 }
 
 /** Rate card applied to a contract */
@@ -2572,6 +2587,7 @@ export type CreateContractAlertInput = {
   name?: InputMaybe<Scalars['String']['input']>;
   scope: Array<ContractAlertScopeInput>;
   thresholds: Array<ThresholdInput>;
+  window?: InputMaybe<ContractAlertWindowInput>;
 };
 
 /** Attach rate card to contract input arguments */
@@ -5372,7 +5388,7 @@ export enum FeatureFlagEnum {
   CatalogWallets = 'catalog_wallets',
   ChargeFiltersSingleScan = 'charge_filters_single_scan',
   ContractAlerts = 'contract_alerts',
-  EntitlementEvents = 'entitlement_events',
+  ContractLifetimeAlerts = 'contract_lifetime_alerts',
   FixedChargeUsageDeltaMigration = 'fixed_charge_usage_delta_migration',
   IncrementalChargeCache = 'incremental_charge_cache',
   InvoiceUsageOnWalletExpiration = 'invoice_usage_on_wallet_expiration',
@@ -15286,14 +15302,14 @@ export type CreateContractMutationVariables = Exact<{
 
 export type CreateContractMutation = { __typename?: 'Mutation', createContract?: { __typename?: 'Contract', id: string, externalId: string, code?: string | null, name?: string | null, status: ContractStatusEnum, startedAt?: any | null, endedAt?: any | null, billingAnchorDate?: any | null, billingEntityId?: string | null, consolidateInvoice: boolean, skipInvoiceCustomSections: boolean, purchaseOrderNumber?: string | null, paymentMethodType: PaymentMethodTypeEnum, selectedInvoiceCustomSections?: Array<{ __typename?: 'InvoiceCustomSection', id: string, name: string }> | null, paymentMethod?: { __typename?: 'PaymentMethod', id: string } | null, customer: { __typename?: 'Customer', id: string, externalId: string, displayName: string, applicableTimezone: TimezoneEnum, billingEntity: { __typename?: 'BillingEntity', id: string } }, plan?: { __typename?: 'CatalogPlan', id: string, name: string, code: string } | null } | null };
 
-export type ContractAlertForDrawerFragment = { __typename?: 'ContractAlert', id: string, name?: string | null, code: string, alertType: ContractAlertTypeEnum, scope: Array<{ __typename?: 'ContractAlertScope', type: ContractAlertScopeTypeEnum, withProductFilters?: boolean | null, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, productFilters?: Array<{ __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null }> | null }>, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }> };
+export type ContractAlertForDrawerFragment = { __typename?: 'ContractAlert', id: string, name?: string | null, code: string, alertType: ContractAlertTypeEnum, scope: Array<{ __typename?: 'ContractAlertScope', type: ContractAlertScopeTypeEnum, withProductFilters?: boolean | null, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, productFilters?: Array<{ __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null }> | null }>, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }>, window: { __typename?: 'ContractAlertWindow', type: ContractAlertWindowTypeEnum } };
 
 export type GetContractAlertDrawerScopeOptionsQueryVariables = Exact<{
   contractId: Scalars['ID']['input'];
 }>;
 
 
-export type GetContractAlertDrawerScopeOptionsQuery = { __typename?: 'Query', contract?: { __typename?: 'Contract', id: string, appliedRateCards: Array<{ __typename?: 'ContractAppliedRateCard', id: string, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, rateCard: { __typename?: 'RateCard', id: string, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null } }> } | null };
+export type GetContractAlertDrawerScopeOptionsQuery = { __typename?: 'Query', contract?: { __typename?: 'Contract', id: string, appliedRateCards: Array<{ __typename?: 'ContractAppliedRateCard', id: string, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null, billableMetric?: { __typename?: 'BillableMetric', id: string, aggregationType: AggregationTypeEnum, recurring: boolean } | null }, rateCard: { __typename?: 'RateCard', id: string, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null } }> } | null };
 
 export type GetContractAlertsForAlertDrawerQueryVariables = Exact<{
   contractId: Scalars['ID']['input'];
@@ -15301,7 +15317,7 @@ export type GetContractAlertsForAlertDrawerQueryVariables = Exact<{
 }>;
 
 
-export type GetContractAlertsForAlertDrawerQuery = { __typename?: 'Query', contractAlerts: { __typename?: 'ContractAlertCollection', collection: Array<{ __typename?: 'ContractAlert', id: string, alertType: ContractAlertTypeEnum, scope: Array<{ __typename?: 'ContractAlertScope', withProductFilters?: boolean | null, product: { __typename?: 'Product', id: string, code: string }, productFilters?: Array<{ __typename?: 'ProductFilter', id: string, code: string }> | null }> }> } };
+export type GetContractAlertsForAlertDrawerQuery = { __typename?: 'Query', contractAlerts: { __typename?: 'ContractAlertCollection', collection: Array<{ __typename?: 'ContractAlert', id: string, alertType: ContractAlertTypeEnum, window: { __typename?: 'ContractAlertWindow', type: ContractAlertWindowTypeEnum }, scope: Array<{ __typename?: 'ContractAlertScope', withProductFilters?: boolean | null, product: { __typename?: 'Product', id: string, code: string }, productFilters?: Array<{ __typename?: 'ProductFilter', id: string, code: string }> | null }> }> } };
 
 export type CreateContractAlertMutationVariables = Exact<{
   input: CreateContractAlertInput;
@@ -15315,7 +15331,7 @@ export type UpdateContractAlertMutationVariables = Exact<{
 }>;
 
 
-export type UpdateContractAlertMutation = { __typename?: 'Mutation', updateContractAlert?: { __typename?: 'ContractAlert', id: string, name?: string | null, code: string, alertType: ContractAlertTypeEnum, scope: Array<{ __typename?: 'ContractAlertScope', type: ContractAlertScopeTypeEnum, withProductFilters?: boolean | null, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, productFilters?: Array<{ __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null }> | null }>, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }> } | null };
+export type UpdateContractAlertMutation = { __typename?: 'Mutation', updateContractAlert?: { __typename?: 'ContractAlert', id: string, name?: string | null, code: string, alertType: ContractAlertTypeEnum, scope: Array<{ __typename?: 'ContractAlertScope', type: ContractAlertScopeTypeEnum, withProductFilters?: boolean | null, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, productFilters?: Array<{ __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null }> | null }>, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }>, window: { __typename?: 'ContractAlertWindow', type: ContractAlertWindowTypeEnum } } | null };
 
 export type PublishContractMutationVariables = Exact<{
   input: PublishContractInput;
@@ -20190,7 +20206,7 @@ export type GetContractsListQueryVariables = Exact<{
 
 export type GetContractsListQuery = { __typename?: 'Query', contracts: { __typename?: 'ContractCollection', collection: Array<{ __typename?: 'Contract', id: string, name?: string | null, externalId: string, status: ContractStatusEnum, startedAt?: any | null, endedAt?: any | null, code?: string | null, billingAnchorDate?: any | null, billingEntityId?: string | null, consolidateInvoice: boolean, skipInvoiceCustomSections: boolean, purchaseOrderNumber?: string | null, paymentMethodType: PaymentMethodTypeEnum, plan?: { __typename?: 'CatalogPlan', id: string, name: string, code: string } | null, customer: { __typename?: 'Customer', id: string, applicableTimezone: TimezoneEnum, externalId: string, displayName: string, billingEntity: { __typename?: 'BillingEntity', id: string } }, selectedInvoiceCustomSections?: Array<{ __typename?: 'InvoiceCustomSection', id: string, name: string }> | null, paymentMethod?: { __typename?: 'PaymentMethod', id: string } | null }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } };
 
-export type ContractAlertForDetailsFragment = { __typename?: 'ContractAlert', id: string, contractExternalId: string, name?: string | null, code: string, alertType: ContractAlertTypeEnum, scope: Array<{ __typename?: 'ContractAlertScope', type: ContractAlertScopeTypeEnum, withProductFilters?: boolean | null, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, productFilters?: Array<{ __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null }> | null }>, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }> };
+export type ContractAlertForDetailsFragment = { __typename?: 'ContractAlert', id: string, contractExternalId: string, name?: string | null, code: string, alertType: ContractAlertTypeEnum, scope: Array<{ __typename?: 'ContractAlertScope', type: ContractAlertScopeTypeEnum, withProductFilters?: boolean | null, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, productFilters?: Array<{ __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null }> | null }>, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }>, window: { __typename?: 'ContractAlertWindow', type: ContractAlertWindowTypeEnum } };
 
 export type ContractForContractAlertDetailsFragment = { __typename?: 'Contract', id: string, name?: string | null, externalId: string, currency: CurrencyEnum, status: ContractStatusEnum, plan?: { __typename?: 'CatalogPlan', id: string, name: string } | null };
 
@@ -20200,9 +20216,9 @@ export type GetContractAlertForDetailsQueryVariables = Exact<{
 }>;
 
 
-export type GetContractAlertForDetailsQuery = { __typename?: 'Query', contractAlert?: { __typename?: 'ContractAlert', id: string, contractExternalId: string, name?: string | null, code: string, alertType: ContractAlertTypeEnum, scope: Array<{ __typename?: 'ContractAlertScope', type: ContractAlertScopeTypeEnum, withProductFilters?: boolean | null, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, productFilters?: Array<{ __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null }> | null }>, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }> } | null, contract?: { __typename?: 'Contract', id: string, name?: string | null, externalId: string, currency: CurrencyEnum, status: ContractStatusEnum, plan?: { __typename?: 'CatalogPlan', id: string, name: string } | null } | null };
+export type GetContractAlertForDetailsQuery = { __typename?: 'Query', contractAlert?: { __typename?: 'ContractAlert', id: string, contractExternalId: string, name?: string | null, code: string, alertType: ContractAlertTypeEnum, scope: Array<{ __typename?: 'ContractAlertScope', type: ContractAlertScopeTypeEnum, withProductFilters?: boolean | null, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, productFilters?: Array<{ __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null }> | null }>, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }>, window: { __typename?: 'ContractAlertWindow', type: ContractAlertWindowTypeEnum } } | null, contract?: { __typename?: 'Contract', id: string, name?: string | null, externalId: string, currency: CurrencyEnum, status: ContractStatusEnum, plan?: { __typename?: 'CatalogPlan', id: string, name: string } | null } | null };
 
-export type ContractAlertForAlertsSectionFragment = { __typename?: 'ContractAlert', id: string, name?: string | null, code: string, alertType: ContractAlertTypeEnum, scope: Array<{ __typename?: 'ContractAlertScope', type: ContractAlertScopeTypeEnum, withProductFilters?: boolean | null, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, productFilters?: Array<{ __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null }> | null }>, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }> };
+export type ContractAlertForAlertsSectionFragment = { __typename?: 'ContractAlert', id: string, name?: string | null, code: string, alertType: ContractAlertTypeEnum, scope: Array<{ __typename?: 'ContractAlertScope', type: ContractAlertScopeTypeEnum, withProductFilters?: boolean | null, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, productFilters?: Array<{ __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null }> | null }>, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }>, window: { __typename?: 'ContractAlertWindow', type: ContractAlertWindowTypeEnum } };
 
 export type GetContractAlertsForAlertsSectionQueryVariables = Exact<{
   contractId: Scalars['ID']['input'];
@@ -20211,7 +20227,7 @@ export type GetContractAlertsForAlertsSectionQueryVariables = Exact<{
 }>;
 
 
-export type GetContractAlertsForAlertsSectionQuery = { __typename?: 'Query', contractAlerts: { __typename?: 'ContractAlertCollection', collection: Array<{ __typename?: 'ContractAlert', id: string, name?: string | null, code: string, alertType: ContractAlertTypeEnum, scope: Array<{ __typename?: 'ContractAlertScope', type: ContractAlertScopeTypeEnum, withProductFilters?: boolean | null, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, productFilters?: Array<{ __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null }> | null }>, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }> }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } };
+export type GetContractAlertsForAlertsSectionQuery = { __typename?: 'Query', contractAlerts: { __typename?: 'ContractAlertCollection', collection: Array<{ __typename?: 'ContractAlert', id: string, name?: string | null, code: string, alertType: ContractAlertTypeEnum, scope: Array<{ __typename?: 'ContractAlertScope', type: ContractAlertScopeTypeEnum, withProductFilters?: boolean | null, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, productFilters?: Array<{ __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null }> | null }>, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }>, window: { __typename?: 'ContractAlertWindow', type: ContractAlertWindowTypeEnum } }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } };
 
 export type GetContractAlertsCountForOverviewNavQueryVariables = Exact<{
   contractId: Scalars['ID']['input'];
@@ -28460,6 +28476,9 @@ export const ContractAlertForDrawerFragmentDoc = gql`
     value
     notifyOn
   }
+  window {
+    type
+  }
 }
     `;
 export const ContractAlertForDetailsFragmentDoc = gql`
@@ -32911,6 +32930,11 @@ export const GetContractAlertDrawerScopeOptionsDocument = gql`
           code
           invoiceDisplayName
         }
+        billableMetric {
+          id
+          aggregationType
+          recurring
+        }
       }
       rateCard {
         id
@@ -32967,6 +32991,9 @@ export const GetContractAlertsForAlertDrawerDocument = gql`
     collection {
       id
       alertType
+      window {
+        type
+      }
       scope {
         withProductFilters
         product {

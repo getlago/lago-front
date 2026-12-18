@@ -6,6 +6,7 @@ import CentralizedDialog from '~/components/dialogs/CentralizedDialog'
 import { CENTRALIZED_DIALOG_NAME } from '~/components/dialogs/const'
 import {
   ContractAlertTypeEnum,
+  ContractAlertWindowTypeEnum,
   ContractStatusEnum,
   CurrencyEnum,
   GetContractAlertsForAlertsSectionDocument,
@@ -55,6 +56,10 @@ const drawerFields = {
   alertType: ContractAlertTypeEnum.UsageUnits,
   scope: [],
   thresholds: [],
+  window: {
+    __typename: 'ContractAlertWindow',
+    type: ContractAlertWindowTypeEnum.ContractInterval,
+  },
 }
 
 const alertsFixture = [
