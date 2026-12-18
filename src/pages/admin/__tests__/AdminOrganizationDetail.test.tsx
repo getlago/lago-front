@@ -22,10 +22,12 @@ import AdminOrganizationDetail, {
   ADMIN_ORGANIZATION_DETAIL_LINK_SANDBOX_BUTTON_TEST_ID,
   ADMIN_ORGANIZATION_DETAIL_MANAGED_BY_PRODUCTION_TEST_ID,
   ADMIN_ORGANIZATION_DETAIL_REQUEST_DELETION_BUTTON_TEST_ID,
+  ADMIN_ORGANIZATION_DETAIL_RETRY_DELETION_BUTTON_TEST_ID,
   ADMIN_ORGANIZATION_DETAIL_SAVE_BUTTON_TEST_ID,
 } from '../AdminOrganizationDetail'
 import { useLinkSandboxDialog } from '../adminOrganizationDetail/useLinkSandboxDialog'
 import { useRequestDeletionDialog } from '../adminOrganizationDetail/useRequestDeletionDialog'
+import { useRetryDeletionDialog } from '../adminOrganizationDetail/useRetryDeletionDialog'
 
 type AdminOrganization = NonNullable<AdminOrganizationQuery['adminOrganization']>
 type DeletionRequest = NonNullable<AdminOrganization['deletionRequest']>
@@ -35,12 +37,15 @@ const mockNavigate = jest.fn()
 const mockRefetch = jest.fn()
 const mockOpenLinkSandboxDialog = jest.fn()
 const mockOpenRequestDeletionDialog = jest.fn()
+const mockOpenRetryDeletionDialog = jest.fn()
 
 type UseLinkSandboxDialogProps = Parameters<typeof useLinkSandboxDialog>[0]
 type UseRequestDeletionDialogProps = Parameters<typeof useRequestDeletionDialog>[0]
+type UseRetryDeletionDialogProps = Parameters<typeof useRetryDeletionDialog>[0]
 
 const mockLinkSandboxDialogProps: Partial<UseLinkSandboxDialogProps> = {}
 const mockRequestDeletionDialogProps: Partial<UseRequestDeletionDialogProps> = {}
+const mockRetryDeletionDialogProps: Partial<UseRetryDeletionDialogProps> = {}
 const integration = Object.values(PremiumIntegrationTypeEnum)[0]
 const flag = Object.values(FeatureFlagEnum)[0]
 const mockOrg: AdminOrganization = {
@@ -98,6 +103,13 @@ jest.mock('../adminOrganizationDetail/useRequestDeletionDialog', () => ({
     mockRequestDeletionDialogProps.onRequested = props.onRequested
 
     return { openRequestDeletionDialog: mockOpenRequestDeletionDialog }
+  },
+}))
+jest.mock('../adminOrganizationDetail/useRetryDeletionDialog', () => ({
+  useRetryDeletionDialog: (props: UseRetryDeletionDialogProps) => {
+    mockRetryDeletionDialogProps.onRetried = props.onRetried
+
+    return { openRetryDeletionDialog: mockOpenRetryDeletionDialog }
   },
 }))
 
@@ -614,6 +626,44 @@ describe('AdminOrganizationDetail', () => {
 
         expect(
           screen.queryByTestId(ADMIN_ORGANIZATION_DETAIL_DELETION_ERROR_TEST_ID),
+        ).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the purge failed AND the admin retries it', () => {
+      beforeEach(() => {
+        renderWithOrganization({
+          deletionRequest: {
+            ...PENDING_DELETION_REQUEST,
+            status: AdminOrganizationDeletionRequestStatusEnum.Failed,
+            failedAt: '2027-03-15T11:00:00Z',
+          },
+        })
+      })
+
+      it('THEN should open the retry dialog for this deletion request', () => {
+        fireEvent.click(screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_RETRY_DELETION_BUTTON_TEST_ID))
+
+        expect(mockOpenRetryDeletionDialog).toHaveBeenCalledWith(PENDING_DELETION_REQUEST.id)
+      })
+
+      it('THEN should refetch the organization once the deletion is retried', () => {
+        act(() => mockRetryDeletionDialogProps.onRetried?.())
+
+        expect(mockRefetch).toHaveBeenCalledTimes(1)
+      })
+    })
+
+    describe('WHEN the deletion request has not failed', () => {
+      it.each([
+        AdminOrganizationDeletionRequestStatusEnum.Pending,
+        AdminOrganizationDeletionRequestStatusEnum.Purging,
+        AdminOrganizationDeletionRequestStatusEnum.Purged,
+      ])('THEN should not offer to retry a %s request', (status) => {
+        renderWithOrganization({ deletionRequest: { ...PENDING_DELETION_REQUEST, status } })
+
+        expect(
+          screen.queryByTestId(ADMIN_ORGANIZATION_DETAIL_RETRY_DELETION_BUTTON_TEST_ID),
         ).not.toBeInTheDocument()
       })
     })

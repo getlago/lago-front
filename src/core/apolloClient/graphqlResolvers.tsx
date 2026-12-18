@@ -7,6 +7,8 @@ export const typeDefs = gql`
     forbidden
     organization_inactive
     organization_pending_deletion
+    deletion_request_not_failed
+    deletion_request_on_hold
     feature_unavailable
     production_is_a_sandbox
     production_already_has_sandbox
