@@ -12,11 +12,9 @@ import { useFormDialog } from '~/components/dialogs/FormDialog'
 import { DialogResult } from '~/components/dialogs/types'
 import {
   addToast,
-  AUTH_ERRORS,
-  ERROR_LINK_SILENCED_CODES,
   getGraphQLErrorCode,
   hasDefinedGQLError,
-  isSilencedGQLError,
+  isSilencedByErrorLink,
 } from '~/core/apolloClient'
 import { LagoApiError, useAdminRequestOrganizationDeletionMutation } from '~/generated/graphql'
 import { useAppForm, withForm } from '~/hooks/forms/useAppform'
@@ -54,12 +52,6 @@ const REQUEST_DELETION_SILENT_ERROR_CODES: LagoApiError[] = [
   LagoApiError.UnprocessableEntity,
 ]
 
-const SILENCED_REQUEST_DELETION_ERROR_CODES: LagoApiError[] = [
-  ...REQUEST_DELETION_SILENT_ERROR_CODES,
-  ...AUTH_ERRORS,
-  ...ERROR_LINK_SILENCED_CODES,
-]
-
 type RequestDeletionFailure = {
   message: string | null
   isFinal: boolean
@@ -93,13 +85,7 @@ const getRequestDeletionFailure = (
     }
   }
 
-  if (
-    !isSilencedGQLError({
-      extensions: errors[0].extensions,
-      silentErrorCodes: SILENCED_REQUEST_DELETION_ERROR_CODES,
-      silentErrorDetails: [],
-    })
-  ) {
+  if (!isSilencedByErrorLink(errors, REQUEST_DELETION_SILENT_ERROR_CODES)) {
     return { message: null, isFinal: false }
   }
 

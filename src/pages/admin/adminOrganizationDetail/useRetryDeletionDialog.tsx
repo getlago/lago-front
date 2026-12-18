@@ -5,13 +5,7 @@ import { GraphQLFormattedError } from 'graphql'
 import { REASON_MODAL_NAME } from '~/components/admin/const'
 import { ReasonModalProps } from '~/components/admin/ReasonModal'
 import { DialogResult } from '~/components/dialogs/types'
-import {
-  addToast,
-  AUTH_ERRORS,
-  ERROR_LINK_SILENCED_CODES,
-  hasDefinedGQLError,
-  isSilencedGQLError,
-} from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError, isSilencedByErrorLink } from '~/core/apolloClient'
 import { LagoApiError, useAdminRetryOrganizationDeletionMutation } from '~/generated/graphql'
 
 gql`
@@ -26,12 +20,6 @@ gql`
 const RETRY_DELETION_SILENT_ERROR_CODES: LagoApiError[] = [
   LagoApiError.NotFound,
   LagoApiError.UnprocessableEntity,
-]
-
-const SILENCED_RETRY_DELETION_ERROR_CODES: LagoApiError[] = [
-  ...RETRY_DELETION_SILENT_ERROR_CODES,
-  ...AUTH_ERRORS,
-  ...ERROR_LINK_SILENCED_CODES,
 ]
 
 type RetryDeletionFailure = {
@@ -62,13 +50,7 @@ const getRetryDeletionFailure = (
     return { message: 'The organization no longer exists.', isFinal: true }
   }
 
-  if (
-    !isSilencedGQLError({
-      extensions: errors[0].extensions,
-      silentErrorCodes: SILENCED_RETRY_DELETION_ERROR_CODES,
-      silentErrorDetails: [],
-    })
-  ) {
+  if (!isSilencedByErrorLink(errors, RETRY_DELETION_SILENT_ERROR_CODES)) {
     return { message: null, isFinal: false }
   }
 
