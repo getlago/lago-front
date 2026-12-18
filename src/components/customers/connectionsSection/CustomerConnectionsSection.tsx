@@ -44,6 +44,7 @@ import {
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
+import { usePermissions } from '~/hooks/usePermissions'
 import EmptyImage from '~/public/images/maneki/empty.svg'
 import { tw } from '~/styles/utils'
 
@@ -111,6 +112,8 @@ type CustomerConnectionsSectionProps = {
  */
 export const CustomerConnectionsSection = ({ customer }: CustomerConnectionsSectionProps) => {
   const { translate } = useInternationalization()
+  const { hasPermissions } = usePermissions()
+  const canEditConnections = hasPermissions(['customersUpdate'])
   const centralizedDialog = useCentralizedDialog()
 
   const connectionOptions = useConnectionOptions()
@@ -297,9 +300,11 @@ export const CustomerConnectionsSection = ({ customer }: CustomerConnectionsSect
             showStatusColumn={isMultiConnectionEnabled}
             selectedRowId={selectedRow.id}
             onRowClick={(row) => setUserSelectedId(row.id)}
-            onEdit={openConnectionEdit}
-            onSetDefault={isMultiConnectionEnabled ? setConnectionAsDefault : undefined}
-            onDelete={openDeleteDialog}
+            onEdit={canEditConnections ? openConnectionEdit : undefined}
+            onSetDefault={
+              canEditConnections && isMultiConnectionEnabled ? setConnectionAsDefault : undefined
+            }
+            onDelete={canEditConnections ? openDeleteDialog : undefined}
           />
         </div>
 
@@ -308,11 +313,15 @@ export const CustomerConnectionsSection = ({ customer }: CustomerConnectionsSect
             <PageSectionTitle
               title={translate('text_645d071272418a14c1c76a9a')}
               subtitle={translate('text_1784537967970afggowvwkgz')}
-              action={{
-                title: translate('text_626162c62f790600f850b75a'),
-                onClick: () => openConnectionEdit(selectedRow),
-                dataTest: CONNECTION_DETAILS_EDIT_TEST_ID,
-              }}
+              action={
+                canEditConnections
+                  ? {
+                      title: translate('text_626162c62f790600f850b75a'),
+                      onClick: () => openConnectionEdit(selectedRow),
+                      dataTest: CONNECTION_DETAILS_EDIT_TEST_ID,
+                    }
+                  : undefined
+              }
             />
 
             <ConnectionDetailsPanel
@@ -342,14 +351,16 @@ export const CustomerConnectionsSection = ({ customer }: CustomerConnectionsSect
         title={translate('text_1785242578759er0dvb0h15r')}
         subtitle={translate('text_1785242578759s1mnwttxzgz')}
         customAction={
-          <AddConnectionMenu
-            disabled={presentCategories.length === Object.values(ConnectionCategory).length}
-            disabledCategories={presentCategories}
-            onSelect={(category, { closePopper }) => {
-              closePopper()
-              openCreate(category)
-            }}
-          />
+          canEditConnections && (
+            <AddConnectionMenu
+              disabled={presentCategories.length === Object.values(ConnectionCategory).length}
+              disabledCategories={presentCategories}
+              onSelect={(category, { closePopper }) => {
+                closePopper()
+                openCreate(category)
+              }}
+            />
+          )
         }
       />
 
