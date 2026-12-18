@@ -457,6 +457,8 @@ export enum AdjustedFeeTypeEnum {
 export enum AdminActionEnum {
   /** Organization deletion was requested */
   DeletionRequested = 'deletion_requested',
+  /** Failed organization deletion was retried */
+  DeletionRetried = 'deletion_retried',
   /** Feature set during org creation */
   OrgCreated = 'org_created',
   /** Change was rolled back */
@@ -598,6 +600,14 @@ export type AdminRequestOrganizationDeletionInput = {
   organizationId: Scalars['ID']['input'];
   /** Retyped to confirm the organization */
   organizationName: Scalars['String']['input'];
+  reason: Scalars['String']['input'];
+};
+
+/** Retry organization deletion input arguments */
+export type AdminRetryOrganizationDeletionInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  deletionRequestId: Scalars['ID']['input'];
   reason: Scalars['String']['input'];
 };
 
@@ -6833,6 +6843,8 @@ export type Mutation = {
   /** Creates a new catalog plan */
   createCatalogPlan?: Maybe<CatalogPlan>;
   /** Creates a new Charge for a Plan */
+  /** Sets a failed organization deletion request back to pending, so its purge starts again within the hour */
+  adminRetryOrganizationDeletion?: Maybe<AdminOrganizationDeletionRequest>;
   createCharge?: Maybe<Charge>;
   /** Creates a new Charge Filter */
   createChargeFilter?: Maybe<ChargeFilter>;
@@ -7416,6 +7428,11 @@ export type MutationCloneQuoteVersionArgs = {
 
 export type MutationConfirmSignupEmailArgs = {
   input: ConfirmSignupEmailInput;
+};
+
+
+export type MutationAdminRetryOrganizationDeletionArgs = {
+  input: AdminRetryOrganizationDeletionInput;
 };
 
 
