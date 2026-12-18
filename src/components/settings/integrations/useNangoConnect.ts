@@ -6,11 +6,19 @@ import {
   IntegrationTypeEnum,
   LagoApiError,
   useCreateNangoConnectSessionMutation,
+  useCreateNangoReconnectSessionMutation,
 } from '~/generated/graphql'
 
 gql`
   mutation createNangoConnectSession($input: CreateNangoConnectSessionInput!) {
     createNangoConnectSession(input: $input) {
+      token
+      providerConfigKey
+    }
+  }
+
+  mutation createNangoReconnectSession($input: CreateNangoReconnectSessionInput!) {
+    createNangoReconnectSession(input: $input) {
       token
       providerConfigKey
     }
@@ -43,6 +51,7 @@ export class NangoConnectSessionError extends Error {}
 // NangoConnectSessionError when the API gives no session, the Nango AuthError when the login fails.
 export const useNangoConnect = () => {
   const [createSession] = useCreateNangoConnectSessionMutation()
+  const [createReconnectSession] = useCreateNangoReconnectSessionMutation()
 
   const connect = async ({ integrationType, sandbox, options }: ConnectParams): Promise<string> => {
     const { data } = await createSession({
@@ -60,5 +69,22 @@ export const useNangoConnect = () => {
     return connectionId
   }
 
-  return { connect }
+  // Re-authorizes an existing connection through a connect session scoped to it by its integration record,
+  // so the login reopens only for a connection of the organization. Throws like connect when it cannot.
+  const reconnect = async ({ integrationId }: { integrationId: string }): Promise<void> => {
+    const { data } = await createReconnectSession({
+      variables: { input: { id: integrationId } },
+      context: { silentErrorCodes: NANGO_CONNECT_SILENT_ERROR_CODES },
+    })
+    const session = data?.createNangoReconnectSession
+
+    if (!session?.token) throw new NangoConnectSessionError('Nango connect session unavailable')
+
+    const Nango = (await import('@nangohq/frontend')).default
+    const nango = new Nango({ connectSessionToken: session.token })
+
+    await nango.reconnect(session.providerConfigKey)
+  }
+
+  return { connect, reconnect }
 }
