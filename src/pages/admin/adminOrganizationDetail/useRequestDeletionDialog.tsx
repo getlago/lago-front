@@ -16,6 +16,7 @@ import {
   ERROR_LINK_SILENCED_CODES,
   getGraphQLErrorCode,
   hasDefinedGQLError,
+  isSilencedGQLError,
 } from '~/core/apolloClient'
 import { LagoApiError, useAdminRequestOrganizationDeletionMutation } from '~/generated/graphql'
 import { useAppForm, withForm } from '~/hooks/forms/useAppform'
@@ -53,7 +54,7 @@ const REQUEST_DELETION_SILENT_ERROR_CODES: LagoApiError[] = [
   LagoApiError.UnprocessableEntity,
 ]
 
-const SILENCED_REQUEST_DELETION_ERROR_CODES: string[] = [
+const SILENCED_REQUEST_DELETION_ERROR_CODES: LagoApiError[] = [
   ...REQUEST_DELETION_SILENT_ERROR_CODES,
   ...AUTH_ERRORS,
   ...ERROR_LINK_SILENCED_CODES,
@@ -92,7 +93,13 @@ const getRequestDeletionFailure = (
     }
   }
 
-  if (!SILENCED_REQUEST_DELETION_ERROR_CODES.includes(code)) {
+  if (
+    !isSilencedGQLError({
+      extensions: errors[0].extensions,
+      silentErrorCodes: SILENCED_REQUEST_DELETION_ERROR_CODES,
+      silentErrorDetails: [],
+    })
+  ) {
     return { message: null, isFinal: false }
   }
 

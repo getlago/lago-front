@@ -83,7 +83,6 @@ const SandboxBanner = (): ReactElement | null => {
   )
 }
 
-// Kept out of the component, whose cognitive complexity is at the limit.
 const isPendingDeletion = (organizationId: string | undefined, pendingDeletionIds: string[]) =>
   !!organizationId && pendingDeletionIds.includes(organizationId)
 
