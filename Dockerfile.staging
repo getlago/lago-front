@@ -11,8 +11,8 @@
 # reproducible. Renovate (getlago/lago-packages renovate/lago-bases) moves tag
 # and digest together when a newer base is published; the base refresh
 # rebuilds deployed tags with a newer RUNTIME_IMAGE in between.
-ARG BUILD_IMAGE=ghcr.io/getlago/lago-front-build:20261218-r3858@sha256:a4ca5151192f51c5a3429e971ae28bf0968bf1bd794b208045870c5d8bce41d6
-ARG RUNTIME_IMAGE=ghcr.io/getlago/lago-front-base:20261216-r3708@sha256:bcae063a88f1510b647631904ce46259bf525f33cbc05cc43345667f2b5d8fbe
+ARG BUILD_IMAGE=ghcr.io/getlago/lago-front-build:20261219-r3889@sha256:6dbfe7d067a1ce4f87283afa04ef3569b5c7df4fb17902053870dfd5e1d19a05
+ARG RUNTIME_IMAGE=ghcr.io/getlago/lago-front-base:20261219-r3888@sha256:108434002fbcd1596ec3091649d3a181ff52b24d8dee9f0f54a31af58419a069
 
 # --- deps stage --------------------------------------------------------------
 # deps and build run on the runner's own platform ($BUILDPLATFORM). The dist
