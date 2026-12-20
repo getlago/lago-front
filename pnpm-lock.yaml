@@ -589,8 +589,8 @@ importers:
         specifier: 'catalog:'
         version: 30.5.2(@babel/core@8.1.5)(supports-color@8.1.1)
       baseline-browser-mapping:
-        specifier: 2.11.42
-        version: 2.11.42
+        specifier: 2.11.44
+        version: 2.11.44
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1
@@ -5101,8 +5101,8 @@ packages:
   base64-js@1.5.1:
     resolution: {integrity: sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==}
 
-  baseline-browser-mapping@2.11.42:
-    resolution: {integrity: sha512-zZavzWoNo65+3gcv5AQetEgQ86Rbsge3QPe3wjQFjl1D4/mYzqreOR6DkE0SMMBqYr95w0mLi+69+V0SSeOStQ==}
+  baseline-browser-mapping@2.11.44:
+    resolution: {integrity: sha512-PLpJYAY52EQ4M5wQLvf3P4xUN5YkMKgvSj4blxNwUphH7AqgHzXSscLg1xGVHJp0Q7bWAONvTQ8NjUo3R5ERIw==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
@@ -13639,7 +13639,7 @@ snapshots:
 
   base64-js@1.5.1: {}
 
-  baseline-browser-mapping@2.11.42: {}
+  baseline-browser-mapping@2.11.44: {}
 
   bcrypt-pbkdf@1.0.2:
     dependencies:
@@ -13672,7 +13672,7 @@ snapshots:
 
   browserslist@4.29.3:
     dependencies:
-      baseline-browser-mapping: 2.11.42
+      baseline-browser-mapping: 2.11.44
       caniuse-lite: 1.0.30001827
       electron-to-chromium: 1.5.439
       node-releases: 2.0.57
@@ -13680,7 +13680,7 @@ snapshots:
 
   browserslist@4.29.6:
     dependencies:
-      baseline-browser-mapping: 2.11.42
+      baseline-browser-mapping: 2.11.44
       caniuse-lite: 1.0.30001830
       electron-to-chromium: 1.5.492
       node-releases: 2.0.65
