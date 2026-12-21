@@ -21,6 +21,7 @@ export const INTEGRATION_TYPE_TO_CATEGORY: Partial<
   [IntegrationTypeEnum.Quickbooks]: ConnectionCategory.Accounting,
   [IntegrationTypeEnum.Anrok]: ConnectionCategory.Tax,
   [IntegrationTypeEnum.Avalara]: ConnectionCategory.Tax,
+  [IntegrationTypeEnum.Fonoa]: ConnectionCategory.Tax,
   [IntegrationTypeEnum.Hubspot]: ConnectionCategory.Crm,
   [IntegrationTypeEnum.Salesforce]: ConnectionCategory.Crm,
 }

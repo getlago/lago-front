@@ -195,13 +195,14 @@ export const CustomerConnectionsSection = ({ customer }: CustomerConnectionsSect
     }
 
     const existing = getIntegrationCustomerForCategory(customer, category)
+    const isFonoa = existing?.__typename === 'FonoaCustomer'
 
     return {
-      code: existing?.code ?? '',
+      code: (isFonoa ? existing.integrationCode : existing?.code) ?? '',
       providerCode: existing?.integrationCode ?? undefined,
       providerType: existing?.integrationType ?? undefined,
       externalCustomerId: existing?.externalCustomerId ?? '',
-      syncWithProvider: existing?.syncWithProvider ?? false,
+      syncWithProvider: (!isFonoa && existing?.syncWithProvider) ?? false,
       ...(category === ConnectionCategory.Accounting && existing && 'subsidiaryId' in existing
         ? { subsidiaryId: existing.subsidiaryId ?? '' }
         : {}),

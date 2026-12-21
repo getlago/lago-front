@@ -45,7 +45,7 @@ jest.mock('~/components/customerConnections/useCategoryIntegrationOptions', () =
 type IntegrationCustomerRow = {
   __typename: string
   id: string
-  code: string | null
+  code?: string | null
   integrationCode: string | null
   integrationType: IntegrationTypeEnum
   isDefault: boolean
@@ -84,6 +84,14 @@ const ANROK_ROW: IntegrationCustomerRow = {
   code: 'customer_anrok',
   integrationCode: 'anrok_eu',
   integrationType: IntegrationTypeEnum.Anrok,
+  isDefault: false,
+}
+
+const FONOA_ROW: IntegrationCustomerRow = {
+  __typename: 'FonoaCustomer',
+  id: 'ic-5',
+  integrationCode: 'fonoa_eu',
+  integrationType: IntegrationTypeEnum.Fonoa,
   isDefault: false,
 }
 
@@ -251,6 +259,25 @@ describe('useCustomerIntegrationConnections', () => {
         ])
 
         expect(result.current.connections.map((connection) => connection.id)).toEqual(['ic-2'])
+      })
+    })
+  })
+
+  describe('GIVEN a tax connection to Fonoa, which carries no code', () => {
+    describe('WHEN the queries resolve', () => {
+      it('THEN should keep it in the tax category with its integration code as code', async () => {
+        const { result } = await prepare(ConnectionCategory.Tax, [ANROK_ROW, FONOA_ROW])
+
+        expect(result.current.connections).toEqual([
+          expect.objectContaining({ id: 'ic-4', code: 'customer_anrok' }),
+          expect.objectContaining({
+            id: 'ic-5',
+            code: 'fonoa_eu',
+            name: 'fonoa_eu',
+            group: '',
+            integrationType: IntegrationTypeEnum.Fonoa,
+          }),
+        ])
       })
     })
   })

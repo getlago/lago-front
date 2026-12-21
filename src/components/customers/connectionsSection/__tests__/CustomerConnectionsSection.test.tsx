@@ -535,6 +535,46 @@ describe('CustomerConnectionsSection', () => {
       })
     })
 
+    describe('WHEN editing a Fonoa connection, which carries no code', () => {
+      it('THEN should prefill the drawer with its integration code and no sync', async () => {
+        const fonoaCustomer = {
+          ...customer,
+          integrationCustomers: [
+            {
+              __typename: 'FonoaCustomer',
+              id: 'fc-1',
+              integrationId: 'int-fonoa',
+              integrationCode: 'fonoa-1',
+              integrationType: IntegrationTypeEnum.Fonoa,
+              externalCustomerId: 'fonoa_cus_1',
+              isDefault: true,
+            },
+          ],
+        } as unknown as CustomerDetailsFragment
+
+        render(<CustomerConnectionsSection customer={fonoaCustomer} />)
+
+        await userEvent.click(
+          within(screen.getByTestId(getCustomerConnectionRowTestId('tax-fonoa-1'))).getAllByRole(
+            'button',
+          )[0],
+        )
+        await userEvent.click(screen.getByTestId(CONNECTION_DETAILS_EDIT_TEST_ID))
+
+        expect(mockOpenEdit).toHaveBeenCalledWith(
+          ConnectionCategory.Tax,
+          expect.objectContaining({
+            code: 'fonoa-1',
+            providerCode: 'fonoa-1',
+            providerType: IntegrationTypeEnum.Fonoa,
+            externalCustomerId: 'fonoa_cus_1',
+            syncWithProvider: false,
+          }),
+          undefined,
+        )
+      })
+    })
+
     describe('WHEN the drawer saves a code', () => {
       it('THEN should forward it, with the drawer form, to the persistence strategy', async () => {
         render(<CustomerConnectionsSection customer={customer} />)

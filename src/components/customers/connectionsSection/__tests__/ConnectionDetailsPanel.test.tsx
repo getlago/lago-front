@@ -83,6 +83,23 @@ const NETSUITE_INTEGRATION_CONNECTION = {
   subsidiaryId: 'sub-1',
 }
 
+const FONOA_INTEGRATION_CONNECTION = {
+  __typename: 'FonoaCustomer',
+  id: 'fc-1',
+  integrationId: 'int-fonoa',
+  integrationCode: 'fonoa-1',
+  integrationType: IntegrationTypeEnum.Fonoa,
+  externalCustomerId: 'fonoa_cus_1',
+  isDefault: true,
+}
+
+const TAX_FONOA_ROW: CustomerConnectionRow = {
+  id: 'tax-fonoa-1',
+  category: ConnectionCategory.Tax,
+  name: 'Fonoa EU',
+  code: 'fonoa-1',
+}
+
 const buildCustomer = (overrides: Record<string, unknown> = {}): CustomerDetailsFragment =>
   ({
     id: 'cust-1',
@@ -258,6 +275,45 @@ describe('ConnectionDetailsPanel', () => {
         )
 
         expect(screen.queryByText('ns_cus_1')).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN a Fonoa tax connection', () => {
+    describe('WHEN it is selected', () => {
+      it('THEN should show its integration code as the connection code', () => {
+        render(
+          <ConnectionDetailsPanel
+            row={TAX_FONOA_ROW}
+            customer={buildCustomer({ integrationCustomers: [FONOA_INTEGRATION_CONNECTION] })}
+            integrationsData={INTEGRATIONS_DATA}
+            integrationsLoading={false}
+          />,
+        )
+
+        const panel = screen.getByTestId(CONNECTION_DETAILS_PANEL_TEST_ID)
+
+        expect(panel).toHaveTextContent('fonoa-1')
+        expect(panel).toHaveTextContent('fonoa_cus_1')
+      })
+    })
+
+    describe('WHEN its provider customer id is missing', () => {
+      it('THEN should point the user back to the integration settings', () => {
+        render(
+          <ConnectionDetailsPanel
+            row={TAX_FONOA_ROW}
+            customer={buildCustomer({
+              integrationCustomers: [{ ...FONOA_INTEGRATION_CONNECTION, externalCustomerId: null }],
+            })}
+            integrationsData={INTEGRATIONS_DATA}
+            integrationsLoading={false}
+          />,
+        )
+
+        expect(screen.getByTestId(CONNECTION_PROVIDER_ID_PLACEHOLDER_TEST_ID)).toHaveTextContent(
+          /unable to link this customer/i,
+        )
       })
     })
   })

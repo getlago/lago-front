@@ -135,10 +135,16 @@ export const ConnectionDetailsPanel = ({
   const { translate } = useInternationalization()
   const { hasFeatureFlag } = useOrganizationInfos()
 
-  const connectionCode =
-    row.category === ConnectionCategory.Payment
-      ? getProviderPaymentConnection(customer)?.code
-      : getIntegrationCustomerForCategory(customer, row.category)?.code
+  const getConnectionCode = (): string | null | undefined => {
+    if (row.category === ConnectionCategory.Payment)
+      return getProviderPaymentConnection(customer)?.code
+
+    const integrationCustomer = getIntegrationCustomerForCategory(customer, row.category)
+
+    return integrationCustomer?.__typename === 'FonoaCustomer'
+      ? integrationCustomer.integrationCode
+      : integrationCustomer?.code
+  }
 
   // Connection identity, shown by both variants
   const identityGrid = [
@@ -148,7 +154,7 @@ export const ConnectionDetailsPanel = ({
     },
     {
       label: translate('text_6584550dc4cec7adf8615051'),
-      value: connectionCode,
+      value: getConnectionCode(),
     },
     // A payment row without a provider-customer record carries no flag at all
     // (Cashfree/Flutterwave, or sync off with no external id): asserting "No"
@@ -314,7 +320,9 @@ export const ConnectionDetailsPanel = ({
                 missingIdReason={getMissingProviderIdReason({
                   syncsOnFirstInvoice:
                     integrationCustomer?.integrationType === IntegrationTypeEnum.Anrok,
-                  syncWithProvider: integrationCustomer?.syncWithProvider,
+                  syncWithProvider:
+                    integrationCustomer?.__typename !== 'FonoaCustomer' &&
+                    integrationCustomer?.syncWithProvider,
                 })}
               />
             ),

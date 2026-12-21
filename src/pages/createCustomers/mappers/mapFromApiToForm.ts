@@ -100,6 +100,8 @@ const mapIntegrationCustomers = (
   customer: AddCustomerDrawerFragment | undefined,
 ): FormIntegrationConnections => {
   return (customer?.integrationCustomers ?? []).flatMap((integrationCustomer) => {
+    if (integrationCustomer.__typename === 'FonoaCustomer') return []
+
     const category = integrationCustomer.integrationType
       ? INTEGRATION_TYPE_TO_CATEGORY[integrationCustomer.integrationType]
       : undefined

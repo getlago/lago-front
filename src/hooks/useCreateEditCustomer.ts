@@ -75,6 +75,15 @@ gql`
         isDefault
         syncWithProvider
       }
+      ... on FonoaCustomer {
+        __typename
+        id
+        integrationId
+        externalCustomerId
+        integrationCode
+        integrationType
+        isDefault
+      }
       ... on XeroCustomer {
         __typename
         id
