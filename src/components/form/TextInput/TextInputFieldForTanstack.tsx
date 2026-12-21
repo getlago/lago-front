@@ -1,6 +1,7 @@
 import { useStore } from '@tanstack/react-form'
 
 import { getErrorToDisplay } from '~/core/form/getErrorToDisplay'
+import { translateFieldError } from '~/core/translations/translationKey'
 import { TranslateFunc, useInternationalization } from '~/hooks/core/useInternationalization'
 import { useFieldContext } from '~/hooks/forms/formContext'
 
@@ -39,7 +40,7 @@ const TextInputField = ({
 
   // Translate each error key and join them before passing to getErrorToDisplay
   const translatedError = filteredErrors
-    .map((errorKey) => (translateError ?? translate)(errorKey as string))
+    .map((message) => translateFieldError(translateError ?? translate, message as string))
     .join('\n')
 
   const finalError = getErrorToDisplay({

@@ -1,25 +1,25 @@
 import { gql, useApolloClient } from '@apollo/client'
 import { revalidateLogic } from '@tanstack/react-form'
 import { GraphQLFormattedError } from 'graphql'
-import { useId, useRef, useState } from 'react'
+import _omit from 'lodash/omit'
+import { useRef } from 'react'
 import { generatePath } from 'react-router'
 import { z } from 'zod'
 
-import { Alert } from '~/components/designSystem/Alert'
 import { Chip } from '~/components/designSystem/Chip'
 import { Typography } from '~/components/designSystem/Typography'
 import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeningDialog'
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import { Checkbox } from '~/components/form'
-import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
-import { addToast, envGlobalVar, hasDefinedGQLError } from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
 import { applyExistingCodeError } from '~/core/form/existingCodeError'
 import { useNavigate, XERO_INTEGRATION_DETAILS_ROUTE } from '~/core/router'
 import {
   GetXeroIntegrationsListDocument,
+  IntegrationTypeEnum,
   useCreateXeroIntegrationMutation,
   useDestroyNangoIntegrationMutation,
   useUpdateXeroIntegrationMutation,
@@ -28,6 +28,9 @@ import {
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { XeroIntegrationDetailsTabs } from '~/pages/settings/XeroIntegrationDetails'
+
+import { IntegrationConnectionHeader } from './IntegrationConnectionHeader'
+import { useNangoConnect } from './useNangoConnect'
 
 gql`
   fragment XeroForCreateDialogDialog on XeroIntegration {
@@ -62,6 +65,7 @@ type AddXeroFormValues = {
   syncCreditNotes: boolean
   syncInvoices: boolean
   syncPayments: boolean
+  showGlobalError: boolean
 }
 
 const defaultFormValues: AddXeroFormValues = {
@@ -70,6 +74,7 @@ const defaultFormValues: AddXeroFormValues = {
   syncCreditNotes: false,
   syncInvoices: false,
   syncPayments: false,
+  showGlobalError: false,
 }
 
 const validationSchema = z.object({
@@ -78,6 +83,7 @@ const validationSchema = z.object({
   syncCreditNotes: z.boolean(),
   syncInvoices: z.boolean(),
   syncPayments: z.boolean(),
+  showGlobalError: z.boolean(),
 })
 
 type OpenAddXeroDialogData = {
@@ -86,8 +92,7 @@ type OpenAddXeroDialogData = {
 }
 
 export const useAddXeroDialog = () => {
-  const componentId = useId()
-  const { nangoPublicKey } = envGlobalVar()
+  const { connect } = useNangoConnect()
 
   const { translate } = useInternationalization()
   const navigate = useNavigate()
@@ -96,8 +101,6 @@ export const useAddXeroDialog = () => {
 
   const dataRef = useRef<OpenAddXeroDialogData | null>(null)
   const successRef = useRef(false)
-
-  const [showGlobalError, setShowGlobalError] = useState(false)
 
   const [createIntegration] = useCreateXeroIntegrationMutation({
     onCompleted({ createXeroIntegration }) {
@@ -141,7 +144,9 @@ export const useAddXeroDialog = () => {
       onDynamic: validationSchema,
     },
     onSubmit: async ({ value, formApi }) => {
-      setShowGlobalError(false)
+      formApi.setFieldValue('showGlobalError', false)
+
+      const values = _omit(value, 'showGlobalError')
 
       const xeroProvider = dataRef.current?.provider
       const isEdition = !!xeroProvider
@@ -162,7 +167,7 @@ export const useAddXeroDialog = () => {
         const res = await updateIntegration({
           variables: {
             input: {
-              ...value,
+              ...values,
               id: xeroProvider?.id || '',
             },
           },
@@ -172,26 +177,19 @@ export const useAddXeroDialog = () => {
           handleError(res.errors)
         }
       } else {
-        const connectionId = `xero-${componentId.replaceAll(':', '')}-${Date.now()}`
-        const Nango = (await import('@nangohq/frontend')).default
-        const nango = new Nango({ publicKey: nangoPublicKey })
-
         try {
-          const nangoAuthResult = await nango.auth('xero', connectionId)
+          const connectionId = await connect({ integrationType: IntegrationTypeEnum.Xero })
+          const res = await createIntegration({
+            variables: {
+              input: { ...values, connectionId },
+            },
+          })
 
-          if (!!nangoAuthResult) {
-            const res = await createIntegration({
-              variables: {
-                input: { ...value, connectionId },
-              },
-            })
-
-            if (res.errors) {
-              handleError(res.errors)
-            }
+          if (res.errors) {
+            handleError(res.errors)
           }
         } catch {
-          setShowGlobalError(true)
+          formApi.setFieldValue('showGlobalError', true)
         }
       }
     },
@@ -209,7 +207,6 @@ export const useAddXeroDialog = () => {
   }
 
   const openAddXeroDialog = (data?: OpenAddXeroDialogData) => {
-    setShowGlobalError(false)
     dataRef.current = data ?? null
     const xeroProvider = data?.provider
     const isEdition = !!xeroProvider
@@ -236,23 +233,16 @@ export const useAddXeroDialog = () => {
         ),
         children: (
           <div className="flex flex-col gap-8 p-8">
-            {showGlobalError && (
-              <Alert type="danger">{translate('text_1749562792335fy21gc3sxn0')}</Alert>
-            )}
-
-            <NameAndCodeGroup
-              form={form}
-              fields={{ name: 'name', code: 'code' }}
-              disableAutoGenerateCode={isEdition}
-              nameProps={{
-                label: translate('text_6419c64eace749372fc72b0f'),
-                placeholder: translate('text_6584550dc4cec7adf861504f'),
-              }}
-              codeProps={{
-                label: translate('text_62876e85e32e0300e1803127'),
-                placeholder: translate('text_6584550dc4cec7adf8615053'),
-              }}
-            />
+            <form.Subscribe selector={(state) => state.values.showGlobalError}>
+              {(showGlobalError) => (
+                <IntegrationConnectionHeader
+                  form={form}
+                  fields={{ name: 'name', code: 'code' }}
+                  isEdition={isEdition}
+                  showGlobalError={showGlobalError}
+                />
+              )}
+            </form.Subscribe>
 
             <div className="flex flex-col gap-6">
               <div>
@@ -392,7 +382,6 @@ export const useAddXeroDialog = () => {
         if (response.reason === 'close' || response.reason === 'open-other-dialog') {
           form.reset()
           dataRef.current = null
-          setShowGlobalError(false)
         }
       })
   }

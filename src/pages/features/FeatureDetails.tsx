@@ -4,10 +4,16 @@ import { generatePath, useParams } from 'react-router'
 import { useDeleteFeatureDialog } from '~/components/features/DeleteFeatureDialog'
 import { FeatureDetailsActivityLogs } from '~/components/features/FeatureDetailsActivityLogs'
 import { FeatureDetailsOverview } from '~/components/features/FeatureDetailsOverview'
+import { FeatureDetailsOverviewV2 } from '~/components/features/featuresV2/FeatureDetailsOverviewV2'
+import { useFeatureDrawer } from '~/components/features/featuresV2/useFeatureDrawer'
 import { DetailsPage } from '~/components/layouts/DetailsPage'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
 import { MainHeaderAction } from '~/components/MainHeader/types'
 import { useMainHeaderTabContent } from '~/components/MainHeader/useMainHeaderTabContent'
+import {
+  COPY_TO_PRODUCTION_ACTION_TEST_ID,
+  useCopyToProduction,
+} from '~/components/sandbox/useCopyToProduction'
 import { FeatureDetailsTabsOptionsEnum } from '~/core/constants/tabsOptions'
 import {
   FEATURE_DETAILS_ROUTE,
@@ -15,14 +21,19 @@ import {
   UPDATE_FEATURE_ROUTE,
   useNavigate,
 } from '~/core/router'
+import { FeatureFlags, isFeatureFlagActive } from '~/core/utils/featureFlags'
 import {
+  CopyToProductionItemTypeEnum,
+  FeatureFlagEnum,
   FeatureForDeleteFeatureDialogFragmentDoc,
+  FeatureForFeatureDrawerFragmentDoc,
   LagoApiError,
   useGetFeatureForDetailsQuery,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { useNotFoundRedirect } from '~/hooks/useNotFoundRedirect'
+import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { usePermissions } from '~/hooks/usePermissions'
 
 gql`
@@ -32,10 +43,12 @@ gql`
       name
       code
       ...FeatureForDeleteFeatureDialog
+      ...FeatureForFeatureDrawer
     }
   }
 
   ${FeatureForDeleteFeatureDialogFragmentDoc}
+  ${FeatureForFeatureDrawerFragmentDoc}
 `
 
 const FeatureDetails = () => {
@@ -46,6 +59,12 @@ const FeatureDetails = () => {
   const { featureId } = useParams()
 
   const { openDeleteFeatureDialog } = useDeleteFeatureDialog()
+  const { openDrawer: openFeatureDrawer } = useFeatureDrawer()
+  const { canCopyToProduction, copyToProduction } = useCopyToProduction()
+  const { hasFeatureFlag } = useOrganizationInfos()
+  const isFeaturesV2Enabled =
+    hasFeatureFlag(FeatureFlagEnum.ProductCatalog) &&
+    isFeatureFlagActive(FeatureFlags.ENTITLEMENTS_V2)
 
   const {
     data: featureResult,
@@ -80,7 +99,11 @@ const FeatureDetails = () => {
               dataTest: 'feature-details-edit',
               hidden: !hasPermissions(['featuresUpdate']),
               onClick: (closePopper) => {
-                navigate(generatePath(UPDATE_FEATURE_ROUTE, { featureId: feature.id }))
+                if (isFeaturesV2Enabled) {
+                  openFeatureDrawer({ feature })
+                } else {
+                  navigate(generatePath(UPDATE_FEATURE_ROUTE, { featureId: feature.id }))
+                }
                 closePopper()
               },
             },
@@ -97,6 +120,19 @@ const FeatureDetails = () => {
                 closePopper()
               },
             },
+            {
+              label: translate('text_1795431906432py065218gdv'),
+              dataTest: COPY_TO_PRODUCTION_ACTION_TEST_ID,
+              hidden: !canCopyToProduction,
+              onClick: (closePopper) => {
+                copyToProduction({
+                  itemType: CopyToProductionItemTypeEnum.Feature,
+                  id: feature.id,
+                  code: feature.code,
+                })
+                closePopper()
+              },
+            },
           ],
         },
       ]
@@ -107,6 +143,9 @@ const FeatureDetails = () => {
   return (
     <>
       <MainHeader.Configure
+        // Only name/code drive `entity`; without this, saving a description-only edit
+        // reopens the Edit drawer seeded with the stale description.
+        snapshotKey={feature?.description || undefined}
         breadcrumb={[{ label: translate('text_1752692673070k7z0mmf0494'), path: FEATURES_ROUTE }]}
         entity={{
           viewName: feature?.name || '-',
@@ -123,8 +162,8 @@ const FeatureDetails = () => {
               tab: FeatureDetailsTabsOptionsEnum.overview,
             }),
             content: (
-              <DetailsPage.Container>
-                <FeatureDetailsOverview />
+              <DetailsPage.Container className={isFeaturesV2Enabled ? 'pb-0 pt-6' : undefined}>
+                {isFeaturesV2Enabled ? <FeatureDetailsOverviewV2 /> : <FeatureDetailsOverview />}
               </DetailsPage.Container>
             ),
           },

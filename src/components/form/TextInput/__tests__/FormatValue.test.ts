@@ -63,6 +63,7 @@ describe('Text input formatValue', () => {
       'decimal',
       'triDecimal',
       'quadDecimal',
+      'quinDecimal',
       'sextDecimal',
       'chargeDecimal',
       'positiveNumber',
@@ -158,6 +159,17 @@ describe('Text input formatValue', () => {
     expect(writtingDecimals).toBe('-29.')
   })
 
+  it('should return a number with 5 decimals for "quinDecimal" formatter', () => {
+    expect(formatValue(-12, 'quinDecimal')).toBe('-12')
+    expect(formatValue(0, 'quinDecimal')).toBe('0')
+    expect(formatValue(-13.4594841, 'quinDecimal')).toBe('-13.45948')
+    expect(formatValue('1.123456', 'quinDecimal')).toBe('1.12345')
+    expect(formatValue('.5', 'quinDecimal')).toBe('0.5')
+    expect(formatValue('random string', 'quinDecimal')).toBe(null)
+    expect(formatValue('-', 'quinDecimal')).toBe('-')
+    expect(formatValue('29.', 'quinDecimal')).toBe('29.')
+  })
+
   it('should return a number with 6 decimals for "sextDecimal" formatter', () => {
     const negativeValue = formatValue(-12, 'sextDecimal')
     const value = formatValue(15, 'sextDecimal')
@@ -227,4 +239,17 @@ describe('Text input formatValue', () => {
     expect(intPositive).toBe('11')
     expect(specificCode).toBe('cus-1234')
   })
+})
+
+it.each(['decimal', 'triDecimal', 'quadDecimal', 'sextDecimal', 'chargeDecimal'] as const)(
+  'normalizes leading decimals with %s',
+  (formatter) => {
+    expect(formatValue('.', formatter)).toBe('0.')
+    expect(formatValue('.5', formatter)).toBe('0.5')
+    expect(formatValue('-.5', formatter)).toBe('-0.5')
+    expect(formatValue('--.5', ['positiveNumber', formatter])).toBe('0.5')
+  },
+)
+it('removes all pasted minus signs for positive numbers', () => {
+  expect(formatValue('--5', ['positiveNumber', 'decimal'])).toBe('5')
 })

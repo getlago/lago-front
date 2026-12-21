@@ -54,6 +54,24 @@ describe('Admin audit filters', () => {
     expect(setFilterValue).toHaveBeenCalledWith(AdminActionEnum.SandboxLinked)
   })
 
+  it('offers the deletion requested action with its label', async () => {
+    const setFilterValue = jest.fn()
+
+    render(<FiltersItemAdminActions value={undefined} setFilterValue={setFilterValue} />)
+    fireEvent.mouseDown(screen.getByRole('combobox'))
+    fireEvent.click(await screen.findByRole('option', { name: 'Deletion requested' }))
+    expect(setFilterValue).toHaveBeenCalledWith(AdminActionEnum.DeletionRequested)
+  })
+
+  it('offers the deletion retried action with its label', async () => {
+    const setFilterValue = jest.fn()
+
+    render(<FiltersItemAdminActions value={undefined} setFilterValue={setFilterValue} />)
+    fireEvent.mouseDown(screen.getByRole('combobox'))
+    fireEvent.click(await screen.findByRole('option', { name: 'Deletion retried' }))
+    expect(setFilterValue).toHaveBeenCalledWith(AdminActionEnum.DeletionRetried)
+  })
+
   it('selects the feature type accepted by the API', async () => {
     const setFilterValue = jest.fn()
 

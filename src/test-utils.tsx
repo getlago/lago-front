@@ -1,3 +1,4 @@
+import { DefaultOptions } from '@apollo/client'
 import { loadDevMessages, loadErrorMessages } from '@apollo/client/dev'
 import { MockedProvider, MockedResponse } from '@apollo/client/testing'
 import { ThemeProvider } from '@mui/material/styles'
@@ -27,11 +28,13 @@ export const AllTheProviders = ({
   // https://github.com/apollographql/apollo-client/issues/8276#issuecomment-847064393
   // NOTE: AllTheProviders type should force forceTypenames true if mocks includes __typename
   forceTypenames = false,
+  defaultOptions,
 }: {
   children: React.ReactNode
   mocks?: TestMocksType
   useParams?: { [key: string]: string }
   forceTypenames?: boolean
+  defaultOptions?: DefaultOptions
 }) => {
   useEffect(() => {
     initializeTranslations()
@@ -45,7 +48,7 @@ export const AllTheProviders = ({
 
   return (
     <BrowserRouter basename="/" useTransitions={false}>
-      <MockedProvider addTypename={forceTypenames} mocks={mocks}>
+      <MockedProvider addTypename={forceTypenames} mocks={mocks} defaultOptions={defaultOptions}>
         <ThemeProvider theme={theme}>
           <MainHeaderProvider>{children}</MainHeaderProvider>
         </ThemeProvider>

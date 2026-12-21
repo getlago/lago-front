@@ -1,11 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 
-import { Button } from '~/components/designSystem/Button'
-import { Tooltip } from '~/components/designSystem/Tooltip'
-import { Typography } from '~/components/designSystem/Typography'
 import { CreateMoreResetBoundary } from '~/components/drawers/createMore/CreateMoreResetBoundary'
 import { CreateMoreResetSignal } from '~/components/drawers/createMore/useCreateMore'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
+import OptionalDescriptionField from '~/components/form/OptionalDescriptionField/OptionalDescriptionField'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
 import { CurrencyEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
@@ -41,36 +39,20 @@ const CatalogPlanDrawerFormSections = withForm({
     disableCurrencyInput,
   }) {
     const { translate } = useInternationalization()
-    const [shouldDisplayDescription, setShouldDisplayDescription] = useState(
-      () => !!form.state.values.description,
-    )
 
     const currencyComboboxData = useMemo(
       () => Object.values(CurrencyEnum).map((currency) => ({ value: currency, label: currency })),
       [],
     )
 
-    const handleHideDescription = (): void => {
-      // Skip the write when already empty: setFieldValue always marks the field
-      // dirty, which would arm the discard prompt after a no-op round trip.
-      if (form.state.values.description) {
-        form.setFieldValue('description', '')
-      }
-      setShouldDisplayDescription(false)
-    }
-
     return (
       <>
-        <div className="flex flex-col gap-2">
-          <Typography variant="headline" color="grey700">
-            {translate(
-              isEdit ? CATALOG_PLAN_DRAWER_TITLE_EDIT_KEY : CATALOG_PLAN_DRAWER_TITLE_CREATE_KEY,
-            )}
-          </Typography>
-          <Typography variant="body" color="grey600">
-            {translate('text_17890300495297g290y7et77')}
-          </Typography>
-        </div>
+        <CenteredPage.PageTitle
+          title={translate(
+            isEdit ? CATALOG_PLAN_DRAWER_TITLE_EDIT_KEY : CATALOG_PLAN_DRAWER_TITLE_CREATE_KEY,
+          )}
+          description={translate('text_17890300495297g290y7et77')}
+        />
 
         <CenteredPage.SubsectionWrapper>
           <CenteredPage.PageSection>
@@ -93,44 +75,13 @@ const CatalogPlanDrawerFormSections = withForm({
               }}
             />
 
-            {shouldDisplayDescription && (
-              <div className="flex items-center">
-                <form.AppField name="description">
-                  {(field) => (
-                    <field.TextInputField
-                      multiline
-                      className="mr-3 flex-1"
-                      label={translate('text_6388b923e514213fed58331c')}
-                      placeholder={translate('text_1750257831368ae3rtaclhjy')}
-                      rows="3"
-                    />
-                  )}
-                </form.AppField>
-                <Tooltip
-                  className="mt-6"
-                  placement="top-end"
-                  title={translate('text_63aa085d28b8510cd46443ff')}
-                >
-                  <Button
-                    icon="trash"
-                    variant="quaternary"
-                    onClick={handleHideDescription}
-                    data-test={CATALOG_PLAN_DRAWER_REMOVE_DESCRIPTION_TEST_ID}
-                  />
-                </Tooltip>
-              </div>
-            )}
-            {!shouldDisplayDescription && (
-              <Button
-                fitContent
-                startIcon="plus"
-                variant="inline"
-                onClick={() => setShouldDisplayDescription(true)}
-                data-test={CATALOG_PLAN_DRAWER_SHOW_DESCRIPTION_TEST_ID}
-              >
-                {translate('text_642d5eb2783a2ad10d670324')}
-              </Button>
-            )}
+            <OptionalDescriptionField
+              form={form}
+              fields={{ description: 'description' }}
+              label={translate('text_6388b923e514213fed58331c')}
+              removeDataTest={CATALOG_PLAN_DRAWER_REMOVE_DESCRIPTION_TEST_ID}
+              showDataTest={CATALOG_PLAN_DRAWER_SHOW_DESCRIPTION_TEST_ID}
+            />
 
             <form.AppField name="currency">
               {(field) => (

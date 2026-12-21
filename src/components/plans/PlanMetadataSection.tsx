@@ -1,17 +1,17 @@
 import { gql } from '@apollo/client'
 import { useStore } from '@tanstack/react-form'
-import { FC, useRef } from 'react'
+import { FC } from 'react'
 
 import { Button } from '~/components/designSystem/Button'
 import { Typography } from '~/components/designSystem/Typography'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
-import {
-  ItemMetadataDrawer,
-  ItemMetadataDrawerRef,
-  ItemMetadataFormValues,
-} from '~/components/metadata/ItemMetadataDrawer'
+import { MAX_ITEM_METADATA_COUNT } from '~/components/metadata/constants'
 import { MetadataInfo } from '~/components/metadata/MetadataInfo'
 import { useDeleteAllMetadataDialog } from '~/components/metadata/useDeleteAllMetadataDialog'
+import {
+  ItemMetadataFormValues,
+  useItemMetadataDrawer,
+} from '~/components/metadata/useItemMetadataDrawer'
 import { SectionAccordion } from '~/components/plans/details-v2/shared/SectionAccordion'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { PlanFormType } from '~/hooks/plans/usePlanForm'
@@ -35,10 +35,16 @@ interface PlanMetadataSectionProps {
 export const PlanMetadataSection: FC<PlanMetadataSectionProps> = ({ form }) => {
   const { translate } = useInternationalization()
   const { openDeleteAllMetadataDialog } = useDeleteAllMetadataDialog()
-  const planMetadataDrawerRef = useRef<ItemMetadataDrawerRef>(null)
 
   const metadata = useStore(form.store, (s) => s.values.metadata)
   const hasMetadata = !!metadata?.length
+  const isAtMaxCount = (metadata?.length ?? 0) >= MAX_ITEM_METADATA_COUNT
+
+  const { openDrawer } = useItemMetadataDrawer({
+    description: translate('text_1784536360268d9fpetpsrej'),
+    onSave: (values: ItemMetadataFormValues) => form.setFieldValue('metadata', values.metadata),
+    onDelete: () => form.setFieldValue('metadata', []),
+  })
 
   const currentDrawerValues = () => ({
     metadata: (metadata || []).map(({ key, value }) => ({ key, value: value || '' })),
@@ -46,15 +52,11 @@ export const PlanMetadataSection: FC<PlanMetadataSectionProps> = ({ form }) => {
 
   // "Add" opens with a ready-to-type empty row appended; "Edit" opens as-is.
   const openAddMetadataDrawer = () => {
-    planMetadataDrawerRef.current?.openDrawer(currentDrawerValues(), { appendEmptyRow: true })
+    openDrawer(currentDrawerValues(), { appendEmptyRow: true })
   }
 
   const openEditMetadataDrawer = () => {
-    planMetadataDrawerRef.current?.openDrawer(currentDrawerValues())
-  }
-
-  const handleDrawerSave = (values: ItemMetadataFormValues) => {
-    form.setFieldValue('metadata', values.metadata)
+    openDrawer(currentDrawerValues())
   }
 
   return (
@@ -69,6 +71,7 @@ export const PlanMetadataSection: FC<PlanMetadataSectionProps> = ({ form }) => {
               fitContent
               variant="inline"
               startIcon="plus"
+              disabled={isAtMaxCount}
               data-test={ADD_PLAN_METADATA_TEST_ID}
               onClick={openAddMetadataDrawer}
             >
@@ -123,13 +126,6 @@ export const PlanMetadataSection: FC<PlanMetadataSectionProps> = ({ form }) => {
           {translate('text_6405cac5c833dcf18cad0196')}
         </Button>
       )}
-
-      <ItemMetadataDrawer
-        ref={planMetadataDrawerRef}
-        description={translate('text_1784536360268d9fpetpsrej')}
-        onSave={handleDrawerSave}
-        onDelete={() => form.setFieldValue('metadata', [])}
-      />
     </CenteredPage.PageSection>
   )
 }

@@ -3,10 +3,16 @@ import { revalidateLogic } from '@tanstack/react-form'
 import { useRef } from 'react'
 import { generatePath, useParams } from 'react-router'
 
+import { PUBLISH_CONTRACT_ACTION_LABEL_KEY } from '~/components/contracts/usePublishContract'
+import {
+  DropdownActionButton,
+  DropdownActionButtonRef,
+} from '~/components/designSystem/DropdownActionButton'
 import { useCreateMore } from '~/components/drawers/createMore/useCreateMore'
 import { useFormDrawer } from '~/components/drawers/useDrawer'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import { addToast } from '~/core/apolloClient'
+import { hasDefinedGQLError } from '~/core/apolloClient/errorUtils'
 import { scrollToFirstInputError } from '~/core/form/scrollToFirstInputError'
 import { CONTRACT_DETAILS_ROUTE, useNavigate } from '~/core/router'
 import { prependOrgSlug } from '~/core/router/utils/prependOrgSlug'
@@ -18,8 +24,14 @@ import { useAppForm } from '~/hooks/forms/useAppform'
 import { buildCreateContractInput } from './buildContractInput'
 import {
   buildContractFormDefaults,
+  CONTRACT_DRAWER_DRAFT_CREATE_MORE_SUCCESS_KEY,
+  CONTRACT_DRAWER_DRAFT_SUCCESS_KEY,
+  CONTRACT_DRAWER_PUBLISH_ITEM_TEST_ID,
+  CONTRACT_DRAWER_SAVE_AS_DRAFT_ITEM_TEST_ID,
+  CONTRACT_DRAWER_SAVE_AS_DRAFT_LABEL_KEY,
   CONTRACT_DRAWER_SUBMIT_TEST_ID,
   CONTRACT_DRAWER_TITLE_CREATE_KEY,
+  CONTRACT_EXISTING_CODE_FIELD_ERRORS,
   CONTRACT_FORM_ID,
   ContractDrawerCustomer,
 } from './constants'
@@ -30,6 +42,7 @@ gql`
   fragment ContractForContractDrawer on Contract {
     id
     externalId
+    code
     name
     status
     startedAt
@@ -93,17 +106,28 @@ export const useContractDrawer = (): {
   // A ref, not a local: `onSubmit` is created with the form and would otherwise close
   // over the seed from whichever render built it.
   const seededCustomerRef = useRef<ContractDrawerCustomer | undefined>(undefined)
+  const popperRef = useRef<DropdownActionButtonRef>(null)
 
   const form = useAppForm({
     defaultValues: buildContractFormDefaults(),
     validationLogic: revalidateLogic(),
     validators: { onDynamic: contractSchema },
+    onSubmitMeta: { saveAsDraft: false } as { saveAsDraft: boolean },
     onSubmitInvalid: ({ formApi }) => {
       scrollToFirstInputError(CONTRACT_FORM_ID, formApi.state.errorMap.onDynamic || {})
     },
-    onSubmit: async ({ value }) => {
-      const result = await createContract({ variables: { input: buildCreateContractInput(value) } })
+    onSubmit: async ({ value, formApi, meta }) => {
+      const result = await createContract({
+        variables: { input: buildCreateContractInput(value, meta.saveAsDraft) },
+      })
       const contract = result.data?.createContract
+
+      if (hasDefinedGQLError('ValueAlreadyExist', result.errors, 'code')) {
+        // Not `applyExistingCodeError`: contract codes are unique per external ID, not org-wide.
+        formApi.setErrorMap({ onDynamic: { fields: CONTRACT_EXISTING_CODE_FIELD_ERRORS } })
+        scrollToFirstInputError(CONTRACT_FORM_ID, CONTRACT_EXISTING_CODE_FIELD_ERRORS)
+        return
+      }
 
       if (!contract || result.errors?.length) {
         addToast({ severity: 'danger', translateKey: 'text_1789552637141bjmvomefkkg' })
@@ -121,19 +145,34 @@ export const useContractDrawer = (): {
         // in the toast cannot auto-prepend the org slug; bake it in here.
         addToast({
           severity: 'success',
-          message: translate('text_1789552637141ul3xbbl8uu5', {
-            contractName: escapeDoubleQuotes(contract.name || contract.externalId),
-            contractUrl: prependOrgSlug(contractDetailsPath, organizationSlug),
-          }),
+          message: translate(
+            meta.saveAsDraft
+              ? CONTRACT_DRAWER_DRAFT_CREATE_MORE_SUCCESS_KEY
+              : 'text_1789552637141ul3xbbl8uu5',
+            {
+              contractName: escapeDoubleQuotes(contract.name || contract.externalId),
+              contractUrl: prependOrgSlug(contractDetailsPath, organizationSlug),
+            },
+          ),
         })
         return
       }
 
       drawer.close()
       navigate(contractDetailsPath)
-      addToast({ severity: 'success', translateKey: 'text_1789552637141hilxjurcb4j' })
+      addToast({
+        severity: 'success',
+        translateKey: meta.saveAsDraft
+          ? CONTRACT_DRAWER_DRAFT_SUCCESS_KEY
+          : 'text_1789552637141hilxjurcb4j',
+      })
     },
   })
+
+  const submitWithStatus = (saveAsDraft: boolean, closePopper: () => void): void => {
+    closePopper()
+    void form.handleSubmit({ saveAsDraft })
+  }
 
   const openDrawer = (args: OpenContractDrawerArgs = {}): void => {
     seededCustomerRef.current = args.customer
@@ -142,15 +181,42 @@ export const useContractDrawer = (): {
 
     drawer.open({
       title,
-      form: { id: CONTRACT_FORM_ID, submit: form.handleSubmit },
+      form: { id: CONTRACT_FORM_ID, submit: () => popperRef.current?.openPopper() },
       closeOnSubmitSuccess: false,
       onEntered: focusFirstInput,
       shouldPromptOnClose: () => form.state.isDirty,
       secondaryAction: createMoreControl,
       mainAction: (
-        <form.AppForm>
-          <form.SubmitButton dataTest={CONTRACT_DRAWER_SUBMIT_TEST_ID}>{title}</form.SubmitButton>
-        </form.AppForm>
+        <>
+          <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
+          <form.Subscribe
+            selector={(state) => ({ isSubmitting: state.isSubmitting, canSubmit: state.canSubmit })}
+          >
+            {({ isSubmitting, canSubmit }) => (
+              <DropdownActionButton
+                ref={popperRef}
+                label={translate(PUBLISH_CONTRACT_ACTION_LABEL_KEY)}
+                dataTest={CONTRACT_DRAWER_SUBMIT_TEST_ID}
+                placement="top-end"
+                endIcon="chevron-top"
+                disabled={isSubmitting || !canSubmit}
+                loading={isSubmitting}
+                items={[
+                  {
+                    label: translate(CONTRACT_DRAWER_SAVE_AS_DRAFT_LABEL_KEY),
+                    dataTest: CONTRACT_DRAWER_SAVE_AS_DRAFT_ITEM_TEST_ID,
+                    onClick: (closePopper) => submitWithStatus(true, closePopper),
+                  },
+                  {
+                    label: translate(PUBLISH_CONTRACT_ACTION_LABEL_KEY),
+                    dataTest: CONTRACT_DRAWER_PUBLISH_ITEM_TEST_ID,
+                    onClick: (closePopper) => submitWithStatus(false, closePopper),
+                  },
+                ]}
+              />
+            )}
+          </form.Subscribe>
+        </>
       ),
       children: (
         <ContractDrawerContent

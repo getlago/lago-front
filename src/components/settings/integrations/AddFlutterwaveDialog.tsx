@@ -8,6 +8,11 @@ import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeni
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
+import {
+  applySandboxCredentialsError,
+  SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+  SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
+} from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
@@ -56,6 +61,9 @@ gql`
       ... on MoneyhashProvider {
         id
       }
+      ... on WhopProvider {
+        id
+      }
     }
   }
 
@@ -94,7 +102,7 @@ const validationSchema = z.object({
   name: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
   code: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
   secretKey: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
-  successRedirectUrl: zodOptionalUrl,
+  successRedirectUrl: z.string().trim().pipe(zodOptionalUrl),
 })
 
 type OpenAddFlutterwaveDialogData = {
@@ -112,6 +120,7 @@ export const useAddFlutterwaveDialog = () => {
   const successRef = useRef(false)
 
   const [addFlutterwaveProvider] = useAddFlutterwavePaymentProviderMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted(data) {
       if (data?.addFlutterwavePaymentProvider) {
         successRef.current = true
@@ -130,6 +139,7 @@ export const useAddFlutterwaveDialog = () => {
   })
 
   const [updateFlutterwaveProvider] = useUpdateFlutterwavePaymentProviderMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted(data) {
       if (data?.updateFlutterwavePaymentProvider) {
         successRef.current = true
@@ -179,29 +189,33 @@ export const useAddFlutterwaveDialog = () => {
         return
       }
 
-      if (isEdition) {
-        await updateFlutterwaveProvider({
-          variables: {
-            input: {
-              id: flutterwaveProvider?.id || '',
-              name,
-              code,
-              successRedirectUrl: successRedirectUrl || undefined,
-            },
-          },
-        })
-      } else {
-        await addFlutterwaveProvider({
-          variables: {
-            input: {
-              name,
-              code,
-              secretKey,
-              successRedirectUrl: successRedirectUrl || undefined,
-            },
-          },
-        })
-      }
+      await applySandboxCredentialsError({
+        formApi,
+        field: 'secretKey',
+        message: SANDBOX_FLUTTERWAVE_TEST_KEYS_MESSAGE,
+        mutate: () =>
+          isEdition
+            ? updateFlutterwaveProvider({
+                variables: {
+                  input: {
+                    id: flutterwaveProvider?.id || '',
+                    name,
+                    code,
+                    successRedirectUrl: successRedirectUrl.trim() || undefined,
+                  },
+                },
+              })
+            : addFlutterwaveProvider({
+                variables: {
+                  input: {
+                    name,
+                    code,
+                    secretKey,
+                    successRedirectUrl: successRedirectUrl.trim() || undefined,
+                  },
+                },
+              }),
+      })
     },
   })
 

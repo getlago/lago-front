@@ -26,6 +26,7 @@ gql`
     $dimensionKeys: [String!]
     $page: Int
     $limit: Int
+    $externalContractId: String
     $externalCustomerId: String
     $externalSubscriptionId: String
     $fromDatetime: ISO8601DateTime
@@ -36,6 +37,7 @@ gql`
       dimensionKeys: $dimensionKeys
       page: $page
       limit: $limit
+      externalContractId: $externalContractId
       externalCustomerId: $externalCustomerId
       externalSubscriptionId: $externalSubscriptionId
       fromDatetime: $fromDatetime

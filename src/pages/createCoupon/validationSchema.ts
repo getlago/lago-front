@@ -1,10 +1,12 @@
 import { DateTime } from 'luxon'
 import { z } from 'zod'
 
+import { addUnparseableDateIssue } from '~/formValidation/zodCustoms'
 import {
   BillableMetricsForCouponsFragment,
   CouponExpiration,
   CouponFrequency,
+  CouponLimitationFeeTypesEnum,
   CouponTypeEnum,
   CurrencyEnum,
   PlansForCouponsFragment,
@@ -13,6 +15,12 @@ import {
 // Custom Zod types for complex objects
 const planSchema = z.custom<PlansForCouponsFragment>()
 const billableMetricSchema = z.custom<BillableMetricsForCouponsFragment>()
+
+export const COUPON_EXPIRATION_REQUIRED_ERROR = 'text_1771402708247nxe22ntllvd'
+export const COUPON_EXPIRATION_PAST_ERROR = 'text_632d68358f1fedc68eed3ef2'
+export const COUPON_LIMIT_REQUIRED_ERROR = 'text_1771402708247jyowmhc424h'
+
+export const getCouponMinExpirationDate = (): DateTime => DateTime.now().minus({ days: 1 })
 
 export const couponValidationSchema = z
   .object({
@@ -32,6 +40,8 @@ export const couponValidationSchema = z
     limitPlansList: z.array(planSchema),
     hasBillableMetricLimit: z.boolean(),
     limitBillableMetricsList: z.array(billableMetricSchema),
+    hasFeeTypeLimit: z.boolean(),
+    limitFeeTypesList: z.array(z.enum(CouponLimitationFeeTypesEnum)),
   })
   // Validate amountCents when couponType is FixedAmount
   .refine(
@@ -106,35 +116,46 @@ export const couponValidationSchema = z
     },
   )
   // Validate expirationAt when expiration is TimeLimit
+  .refine((data) => data.expiration !== CouponExpiration.TimeLimit || !!data.expirationAt, {
+    message: COUPON_EXPIRATION_REQUIRED_ERROR,
+    path: ['expirationAt'],
+  })
+  .superRefine((data, ctx) => {
+    if (data.expiration === CouponExpiration.TimeLimit) {
+      addUnparseableDateIssue(ctx, data.expirationAt, ['expirationAt'])
+    }
+  })
   .refine(
     (data) => {
-      if (data.expiration !== CouponExpiration.TimeLimit) {
+      if (data.expiration !== CouponExpiration.TimeLimit || !data.expirationAt) {
         return true
       }
 
-      if (!data.expirationAt) {
-        return false
+      if (!DateTime.fromISO(data.expirationAt).isValid) {
+        return true
       }
 
-      const expirationDate = DateTime.fromISO(data.expirationAt)
-      const minDate = DateTime.now().plus({ days: -1 })
-
-      return expirationDate >= minDate
+      return DateTime.fromISO(data.expirationAt) >= getCouponMinExpirationDate()
     },
     {
-      message: 'text_632d68358f1fedc68eed3ef2',
+      message: COUPON_EXPIRATION_PAST_ERROR,
       path: ['expirationAt'],
     },
   )
   // Validate limitPlansList when hasPlanLimit is true
   .refine((data) => !data.hasPlanLimit || data.limitPlansList.length > 0, {
-    message: 'text_1771344249653qh6ka7v6ot2',
+    message: COUPON_LIMIT_REQUIRED_ERROR,
     path: ['limitPlansList'],
   })
   // Validate limitBillableMetricsList when hasBillableMetricLimit is true
   .refine((data) => !data.hasBillableMetricLimit || data.limitBillableMetricsList.length > 0, {
-    message: 'text_1771344249653wx8dh32y28w',
+    message: COUPON_LIMIT_REQUIRED_ERROR,
     path: ['limitBillableMetricsList'],
+  })
+  // Validate limitFeeTypesList when hasFeeTypeLimit is true
+  .refine((data) => !data.hasFeeTypeLimit || data.limitFeeTypesList.length > 0, {
+    message: COUPON_LIMIT_REQUIRED_ERROR,
+    path: ['limitFeeTypesList'],
   })
 
 export type CouponFormValues = z.infer<typeof couponValidationSchema>
@@ -156,4 +177,6 @@ export const emptyCouponDefaultValues: CouponFormValues = {
   limitPlansList: [],
   hasBillableMetricLimit: false,
   limitBillableMetricsList: [],
+  hasFeeTypeLimit: false,
+  limitFeeTypesList: [],
 }

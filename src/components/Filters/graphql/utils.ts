@@ -114,6 +114,7 @@ import {
   type ProductsQueryVariables,
   type ProductTypeEnum,
 } from '~/generated/graphql'
+import { getResourceTypeValueTranslationKey } from '~/hooks/activityLogs/useActivityLogsInformation'
 import { TranslateFunc } from '~/hooks/core/useInternationalization'
 
 export const keyWithPrefix = (key: string, prefix?: string) => (prefix ? `${prefix}_${key}` : key)
@@ -206,7 +207,7 @@ export const formatMetadataFilter = (metadata: { key: string; value: string }[])
 // Dimension keys are JSON, whose commas would split the comma-separated filter value.
 export const encodeRealtimeDimensionKey = (key: string): string => encodeURIComponent(key)
 
-export const decodeRealtimeDimensionKey = (value: string): string =>
+const decodeRealtimeDimensionKey = (value: string): string =>
   decodeURIComponent(value.split(filterDataInlineSeparator)[0])
 
 /**
@@ -289,6 +290,8 @@ export const FILTER_VALUE_MAP: Record<AvailableFiltersEnum, Function> = {
   [AvailableFiltersEnum.billingEntityCode]: (value: string) => value,
   [AvailableFiltersEnum.contractAffiliatedEntityIds]: (value: string) =>
     value.split(',').map((v) => v.split(filterDataInlineSeparator)[0]),
+  [AvailableFiltersEnum.contractExternalId]: (value: string) =>
+    value.split(filterDataInlineSeparator)[0],
   [AvailableFiltersEnum.contractPlanCode]: (value: string) =>
     value.split(filterDataInlineSeparator)[0],
   [AvailableFiltersEnum.contractRateOverrides]: (value: string) => value === 'true',
@@ -1251,6 +1254,15 @@ export const formatActiveFilterValueDisplay = (
         .split(',')
         .map((v) => formatActivityType(v as ActivityTypeEnum))
         .join(', ')
+    case AvailableFiltersEnum.resourceTypes:
+      return value
+        .split(',')
+        .map((resourceType) => {
+          const translationKey = getResourceTypeValueTranslationKey(resourceType)
+
+          return (translationKey && translate?.(translationKey)) || resourceType
+        })
+        .join(', ')
     case AvailableFiltersEnum.customerExternalId:
     case AvailableFiltersEnum.billingEntityId:
     case AvailableFiltersEnum.contractPlanCode:
@@ -1353,6 +1365,7 @@ export const formatActiveFilterValueDisplay = (
     case AvailableFiltersEnum.rateCardProduct:
     case AvailableFiltersEnum.rateCardProductFilter:
     case AvailableFiltersEnum.realtimeDimensions:
+    case AvailableFiltersEnum.contractExternalId:
     case AvailableFiltersEnum.subscriptionExternalId:
       return value
         .split(',')

@@ -1,3 +1,5 @@
+import { getCurrentDocumentTitle } from '~/hooks/core/useDocumentTitle'
+
 export const printHtmlContent = (html: string, options?: { title?: string }): void => {
   const iframe = document.createElement('iframe')
 
@@ -154,18 +156,15 @@ export const printHtmlContent = (html: string, options?: { title?: string }): vo
         return
       }
 
-      // The browser's "Save as PDF" dialog derives its suggested filename from
-      // the TOP document's title (not the iframe's), so temporarily swap it to
-      // the requested title and restore it once printing finishes.
-      const previousDocumentTitle = document.title
-
+      // "Save as PDF" names the file after the top document's title, not the iframe's.
+      // Restore reads getCurrentDocumentTitle(), not a pre-swap snapshot that could go stale.
       if (options?.title) {
         document.title = options.title
       }
 
       const cleanup = (): void => {
         if (options?.title) {
-          document.title = previousDocumentTitle
+          document.title = getCurrentDocumentTitle()
         }
         iframe.remove()
       }

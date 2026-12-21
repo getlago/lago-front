@@ -130,6 +130,7 @@ export const TopUpSection = withForm({
         <ConnectionPaymentSettingsSelector
           viewType={ViewTypeEnum.WalletTopUp}
           customerId={customerId}
+          parentConnections={null}
           connection={walletValues.paymentConnection}
           paymentMethod={walletValues.paymentMethod}
           onChange={({ connection, paymentMethod }) => {
@@ -145,6 +146,7 @@ export const TopUpSection = withForm({
       <AdditionalIntegrationSettingsSelector
         viewType={ViewTypeEnum.WalletTopUp}
         customerId={customerId}
+        parentConnections={null}
         values={{
           [ConnectionCategory.Accounting]: walletValues.accountingConnection,
           [ConnectionCategory.Crm]: walletValues.crmConnection,

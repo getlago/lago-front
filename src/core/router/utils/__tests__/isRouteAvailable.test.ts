@@ -1,3 +1,4 @@
+import { FeatureFlags, setFeatureFlags } from '~/core/utils/featureFlags'
 import { EventsStoreEnum, FeatureFlagEnum } from '~/generated/graphql'
 
 import { isRouteGated, isRouteUnlocked } from '../isRouteAvailable'
@@ -35,6 +36,40 @@ describe('isRouteUnlocked', () => {
           hasFeatureFlag,
         }),
       ).toBe(expected)
+    })
+  })
+
+  describe('GIVEN a route hidden by a feature flag and revealed by a local feature flag', () => {
+    const route = {
+      hiddenWithFeatureFlag: FeatureFlagEnum.AccountTree,
+      revealedByLocalFeatureFlag: FeatureFlags.ENTITLEMENTS_V2,
+    }
+
+    afterEach(() => {
+      localStorage.clear()
+    })
+
+    it.each([
+      ['unlocked', 'the hiding flag is inactive', () => false, [], true],
+      [
+        'unlocked',
+        'the hiding flag is inactive and the local flag is on',
+        () => false,
+        [FeatureFlags.ENTITLEMENTS_V2],
+        true,
+      ],
+      ['locked', 'the hiding flag is active and the local flag is off', hasAccountTree, [], false],
+      [
+        'unlocked',
+        'the hiding flag is active and the local flag is on',
+        hasAccountTree,
+        [FeatureFlags.ENTITLEMENTS_V2],
+        true,
+      ],
+    ])('THEN should be %s when %s', (_, __, hasFeatureFlag, localFlags, expected) => {
+      setFeatureFlags(localFlags)
+
+      expect(isRouteUnlocked({ route, hasFeatureFlag })).toBe(expected)
     })
   })
 

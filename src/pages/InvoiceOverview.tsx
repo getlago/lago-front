@@ -1,11 +1,11 @@
 import { gql } from '@apollo/client'
 import Stack from '@mui/material/Stack'
-import { Icon } from 'lago-design-system'
 import { memo } from 'react'
 import { generatePath, LinkProps, useParams } from 'react-router'
 
 import { Alert } from '~/components/designSystem/Alert'
 import { GenericPlaceholder } from '~/components/designSystem/GenericPlaceholder'
+import { Icon } from '~/components/designSystem/Icon'
 import { Skeleton } from '~/components/designSystem/Skeleton'
 import { Typography } from '~/components/designSystem/Typography'
 import { useEditFeeDrawer } from '~/components/invoices/details/editFeeDrawer/useEditFeeDrawer'
@@ -13,16 +13,19 @@ import {
   InvoiceDetailsTable,
   InvoiceTableSection,
 } from '~/components/invoices/details/InvoiceDetailsTable'
+import { InvoiceDetailsTableFooter } from '~/components/invoices/details/InvoiceDetailsTableFooter'
 import { ViewFeeDetailsDrawerProvider } from '~/components/invoices/details/ViewFeeDetailsDrawer'
 import { InvoiceCustomerInfos } from '~/components/invoices/InvoiceCustomerInfos'
 import { InvoiceOverviewHeaderButtons } from '~/components/invoices/InvoiceOverviewHeaderButtons'
 import { Metadatas } from '~/components/invoices/Metadatas'
+import { InvoiceProductCatalogSection } from '~/components/invoices/productCatalog/InvoiceProductCatalogSection'
 import { envGlobalVar } from '~/core/apolloClient'
 import {
   buildAnrokInvoiceUrl,
   buildAvalaraObjectId,
   buildHubspotInvoiceUrl,
   buildNetsuiteInvoiceUrl,
+  buildQuickbooksInvoiceUrl,
   buildSalesforceUrl,
   buildXeroInvoiceUrl,
 } from '~/core/constants/externalUrls'
@@ -33,6 +36,7 @@ import {
   AllInvoiceDetailsForCustomerInvoiceDetailsFragment,
   AvalaraIntegrationInfosForInvoiceOverviewFragment,
   BillingEntity,
+  CurrencyEnum,
   CustomerAccountTypeEnum,
   CustomerForInvoiceOverviewFragment,
   DownloadInvoiceItemMutationFn,
@@ -41,9 +45,11 @@ import {
   FeeForInvoiceDetailsTableFooterFragmentDoc,
   FeeForViewFeeDetailsDrawerFragmentDoc,
   HubspotIntegrationInfosForInvoiceOverviewFragment,
+  InvoiceProductCatalogContractFragment,
   InvoiceStatusTypeEnum,
   LagoApiError,
   NetsuiteIntegrationInfosForInvoiceOverviewFragment,
+  QuickbooksIntegrationInfosForInvoiceOverviewFragment,
   RefreshInvoiceMutationFn,
   RetryInvoiceMutationFn,
   RetryTaxProviderVoidingMutationFn,
@@ -175,6 +181,11 @@ gql`
     name
   }
 
+  fragment QuickbooksIntegrationInfosForInvoiceOverview on QuickbooksIntegration {
+    id
+    sandbox
+  }
+
   fragment HubspotIntegrationInfosForInvoiceOverview on HubspotIntegration {
     id
     portalId
@@ -199,6 +210,7 @@ gql`
 `
 
 interface InvoiceOverviewProps {
+  productCatalogContracts?: InvoiceProductCatalogContractFragment[] | null
   customer?: CustomerForInvoiceOverviewFragment | null
   downloadInvoice: DownloadInvoiceItemMutationFn
   downloadInvoiceXml: DownloadInvoiceItemMutationFn
@@ -216,6 +228,7 @@ interface InvoiceOverviewProps {
   retryInvoice: RetryInvoiceMutationFn
   retryTaxProviderVoiding: RetryTaxProviderVoidingMutationFn
   connectedNetsuiteIntegration: NetsuiteIntegrationInfosForInvoiceOverviewFragment | undefined
+  connectedQuickbooksIntegration: QuickbooksIntegrationInfosForInvoiceOverviewFragment | undefined
   connectedHubspotIntegration: HubspotIntegrationInfosForInvoiceOverviewFragment | undefined
   connectedSalesforceIntegration: SalesforceIntegrationInfosForInvoiceOverviewFragment | undefined
   connectedAvalaraIntegration: AvalaraIntegrationInfosForInvoiceOverviewFragment | undefined
@@ -384,6 +397,7 @@ const InvoiceOverview = memo(
     retryInvoice,
     retryTaxProviderVoiding,
     connectedNetsuiteIntegration,
+    connectedQuickbooksIntegration,
     connectedHubspotIntegration,
     connectedSalesforceIntegration,
     connectedAvalaraIntegration,
@@ -394,6 +408,7 @@ const InvoiceOverview = memo(
     loadingSyncSalesforceIntegrationInvoice,
     customer,
     fees,
+    productCatalogContracts = null,
   }: InvoiceOverviewProps) => {
     const { formattedDateWithTimezone } = useFormatterDateHelper()
     const { translate } = useInternationalization()
@@ -425,14 +440,25 @@ const InvoiceOverview = memo(
     const showNetsuiteSection =
       !!connectedNetsuiteIntegration?.accountId && !!invoice?.externalIntegrationId
 
+    const showQuickbooksSection =
+      !!connectedQuickbooksIntegration && !!invoice?.externalIntegrationId
+
     // `taxProviderVoidable` is tax-provider-agnostic, so each re-sync row must be scoped to the
     // tax provider the customer is actually connected to.
     const showTaxProviderReSyncButton = invoice?.taxProviderVoidable
     const showAnrokReSyncButton = !!showTaxProviderReSyncButton && !!customer?.anrokCustomer
     const showAvalaraReSyncButton = !!showTaxProviderReSyncButton && !!customer?.avalaraCustomer
 
+    const hasFees =
+      productCatalogContracts === null
+        ? !!fees?.length
+        : productCatalogContracts.some(({ productCatalogSections }) =>
+            productCatalogSections.some(({ products }) =>
+              products.some(({ feesCount }) => feesCount > 0),
+            ),
+          )
     const showAnrokLink = isInvoiceFinalizedOrVoided && !!customer?.anrokCustomer?.externalAccountId
-    const showAnrokSection = (showAnrokReSyncButton || showAnrokLink) && !!fees?.length
+    const showAnrokSection = (showAnrokReSyncButton || showAnrokLink) && hasFees
 
     const showAvalaraLink =
       isInvoiceFinalizedOrVoided &&
@@ -441,7 +467,7 @@ const InvoiceOverview = memo(
       !!connectedAvalaraIntegration?.accountId &&
       !!invoice?.taxProviderId
 
-    const showAvalaraSection = (showAvalaraLink || showAvalaraReSyncButton) && !!fees?.length
+    const showAvalaraSection = (showAvalaraLink || showAvalaraReSyncButton) && hasFees
 
     const showHubspotReSyncButton = invoice?.integrationHubspotSyncable
     const showHubspotLink =
@@ -463,12 +489,50 @@ const InvoiceOverview = memo(
     const showExternalAppsSection =
       showAvalaraSection ||
       showXeroSection ||
+      showQuickbooksSection ||
       showNetsuiteSection ||
       showAnrokSection ||
       showHubspotSection ||
       showSalesforceSection
 
     const isDraft = invoice?.status === InvoiceStatusTypeEnum.Draft
+
+    const renderFeesSection = (): JSX.Element => {
+      if (productCatalogContracts !== null && invoice) {
+        return (
+          <>
+            <InvoiceTableSection>
+              {/* eslint-disable-next-line lago/use-design-system -- InvoiceDetailsTableFooter requires tfoot; Table has no footer slot. */}
+              <table>
+                <InvoiceDetailsTableFooter
+                  invoice={invoice}
+                  canHaveUnitPrice={
+                    invoice.versionNumber >= 4 || invoice.status === InvoiceStatusTypeEnum.Draft
+                  }
+                  hasTaxProviderError={hasTaxProviderError}
+                />
+              </table>
+            </InvoiceTableSection>
+            <InvoiceProductCatalogSection
+              invoiceId={invoice.id}
+              contracts={productCatalogContracts}
+              currency={invoice.currency || CurrencyEnum.Usd}
+              customerTimezone={customer?.applicableTimezone}
+              hasTaxProviderError={hasTaxProviderError}
+            />
+          </>
+        )
+      }
+
+      return (
+        <InvoiceDetailsTable
+          customer={customer}
+          invoice={invoice}
+          openEditFeeDrawer={openEditFeeDrawer}
+          fees={fees}
+        />
+      )
+    }
 
     return (
       <ViewFeeDetailsDrawerProvider>
@@ -572,12 +636,7 @@ const InvoiceOverview = memo(
                 invoice={invoice}
                 billingEntity={billingEntity}
               />
-              <InvoiceDetailsTable
-                customer={customer}
-                invoice={invoice}
-                openEditFeeDrawer={openEditFeeDrawer}
-                fees={fees}
-              />
+              {renderFeesSection()}
               {showExternalAppsSection && (
                 <Stack marginTop={8} gap={6}>
                   <SectionHeader variant="subhead1">
@@ -734,6 +793,32 @@ const InvoiceOverview = memo(
                     </div>
                   )}
 
+                  {showQuickbooksSection && (
+                    <div>
+                      <InfoLine>
+                        <Typography variant="caption" color="grey600" noWrap>
+                          {translate('text_1796231282142p4b1gofpc2u')}
+                        </Typography>
+                        <InlineLink
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          to={buildQuickbooksInvoiceUrl(
+                            invoice?.externalIntegrationId,
+                            connectedQuickbooksIntegration?.sandbox,
+                          )}
+                        >
+                          <Typography
+                            className="flex items-center gap-1"
+                            variant="body"
+                            color="info600"
+                          >
+                            {invoice?.externalIntegrationId} <Icon name="outside" />
+                          </Typography>
+                        </InlineLink>
+                      </InfoLine>
+                    </div>
+                  )}
+
                   {showHubspotSection && (
                     <InfoLine>
                       <Typography variant="caption" color="grey600" noWrap>
@@ -835,7 +920,8 @@ const InvoiceOverview = memo(
                   )}
                 </Stack>
               )}
-              {invoice?.status !== InvoiceStatusTypeEnum.Draft && <Metadatas />}
+              {productCatalogContracts === null &&
+                invoice?.status !== InvoiceStatusTypeEnum.Draft && <Metadatas />}
             </>
           )}
         </>

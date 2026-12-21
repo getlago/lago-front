@@ -4,10 +4,10 @@ import { resolve } from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import { createHtmlPlugin } from 'vite-plugin-html'
 import svgr from 'vite-plugin-svgr'
-import topLevelAwait from 'vite-plugin-top-level-await'
 import wasm from 'vite-plugin-wasm'
 
 import { version } from './package.json'
+import { versionStampPlugin } from './src/core/appVersion/versionStampPlugin'
 
 const icons: Record<string, string> = {
   development: '/favicon-local.svg',
@@ -42,7 +42,6 @@ export default defineConfig(({ mode }) => {
   const plugins = [
     react(),
     wasm(),
-    topLevelAwait(),
 
     svgr({
       include: '**/*.svg',
@@ -59,6 +58,8 @@ export default defineConfig(({ mode }) => {
         },
       },
     }),
+
+    versionStampPlugin(),
   ]
 
   // Add Sentry plugin only in production builds with required env vars
@@ -125,7 +126,7 @@ export default defineConfig(({ mode }) => {
       LAGO_US_FRONT_URL: JSON.stringify(env.LAGO_US_FRONT_URL),
       LAGO_EU_FRONT_URL: JSON.stringify(env.LAGO_EU_FRONT_URL),
       LAGO_RECAPTCHA_SITE_KEY: JSON.stringify(env.LAGO_RECAPTCHA_SITE_KEY),
-      NANGO_PUBLIC_KEY: JSON.stringify(env.NANGO_PUBLIC_KEY),
+      LAGO_BILLING_ACCOUNTS_URL: JSON.stringify(env.LAGO_BILLING_ACCOUNTS_URL),
       SENTRY_DSN: JSON.stringify(env.SENTRY_DSN),
       LAGO_DISABLE_PDF_GENERATION: JSON.stringify(env.LAGO_DISABLE_PDF_GENERATION),
       LAGO_SUPERSET_URL: JSON.stringify(env.LAGO_SUPERSET_URL),
@@ -189,7 +190,7 @@ export default defineConfig(({ mode }) => {
         'formik',
         'yup',
       ],
-      exclude: ['lago-design-system', 'lago-configs', 'lago-ui'],
+      exclude: ['lago-configs', 'lago-ui'],
     },
     preview: {
       port,
@@ -202,7 +203,7 @@ export default defineConfig(({ mode }) => {
         output: {
           // Prefix Shiki language/theme chunks with `shiki-lang-` /
           // `shiki-theme-` so the Sentry uploader can ignore them via a
-          // single glob (see `uploadLegacySourcemaps.ignore` above). This
+          // single glob (see `sourcemaps.ignore` above). This
           // does NOT change runtime behavior — chunks remain individually
           // code-split and lazy-loaded, only the output filename changes.
           chunkFileNames: (chunkInfo) => {
@@ -216,16 +217,8 @@ export default defineConfig(({ mode }) => {
             return 'assets/[name].[hash].js'
           },
           entryFileNames: 'assets/[name].[hash].js',
-          sourcemapFileNames: (chunkInfo) => {
-            const id = chunkInfo.facadeModuleId || ''
-            if (/[\\/]shiki[\\/](?:dist[\\/])?langs[\\/]/.test(id) || /@shikijs[\\/]langs[\\/]/.test(id)) {
-              return 'assets/shiki-lang-[name].[hash].js.map'
-            }
-            if (/[\\/]shiki[\\/](?:dist[\\/])?themes[\\/]/.test(id) || /@shikijs[\\/]themes[\\/]/.test(id)) {
-              return 'assets/shiki-theme-[name].[hash].js.map'
-            }
-            return 'assets/[name].[hash].js.map'
-          },
+          // No `sourcemapFileNames`: Vite only patches a map named `<chunk>.js.map` after it
+          // prepends `__vite__mapDeps`, so a custom name ships maps shifted by one line.
           manualChunks: {
             'vendor-react': ['react', 'react-dom', 'react-router'],
             'vendor-apollo': ['@apollo/client', 'graphql'],

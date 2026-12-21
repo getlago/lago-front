@@ -43,6 +43,8 @@ const CreateInvoiceCustomSection = lazyLoad(
 
 const TaxesSettings = lazyLoad(() => import('~/pages/settings/TaxesSettings'))
 const GovernanceSettings = lazyLoad(() => import('~/pages/settings/governance/GovernanceSettings'))
+const BillingSettings = lazyLoad(() => import('~/pages/settings/billing/BillingSettings'))
+const BillingPlanDetails = lazyLoad(() => import('~/pages/settings/billing/BillingPlanDetails'))
 const OrganizationGeneralSettings = lazyLoad(
   () => import('~/pages/settings/OrganizationGeneralSettings/OrganizationGeneralSettings'),
 )
@@ -54,6 +56,12 @@ const AvalaraIntegrationDetails = lazyLoad(
   () => import('~/pages/settings/AvalaraIntegrationDetails'),
 )
 const AvalaraIntegrations = lazyLoad(() => import('~/pages/settings/AvalaraIntegrations'))
+const AgentStorefrontIntegrations = lazyLoad(
+  () => import('~/pages/settings/AgentStorefrontIntegrations'),
+)
+const AgentStorefrontIntegrationDetails = lazyLoad(
+  () => import('~/pages/settings/AgentStorefrontIntegrationDetails'),
+)
 const AdyenIntegrations = lazyLoad(() => import('~/pages/settings/AdyenIntegrations'))
 const NetsuiteIntegrations = lazyLoad(() => import('~/pages/settings/NetsuiteIntegrations'))
 const AdyenIntegrationDetails = lazyLoad(() => import('~/pages/settings/AdyenIntegrationDetails'))
@@ -70,6 +78,8 @@ const SalesforceIntegrationDetails = lazyLoad(
 )
 const StripeIntegrations = lazyLoad(() => import('~/pages/settings/StripeIntegrations'))
 const StripeIntegrationDetails = lazyLoad(() => import('~/pages/settings/StripeIntegrationDetails'))
+const X402Integrations = lazyLoad(() => import('~/pages/settings/X402Integrations'))
+const X402IntegrationDetails = lazyLoad(() => import('~/pages/settings/X402IntegrationDetails'))
 const CashfreeIntegrations = lazyLoad(() => import('~/pages/settings/CashfreeIntegrations'))
 const CashfreeIntegrationDetails = lazyLoad(
   () => import('~/pages/settings/CashfreeIntegrationDetails'),
@@ -82,6 +92,8 @@ const FlutterwaveIntegrations = lazyLoad(() => import('~/pages/settings/Flutterw
 const FlutterwaveIntegrationDetails = lazyLoad(
   () => import('~/pages/settings/FlutterwaveIntegrationDetails'),
 )
+const WhopIntegrations = lazyLoad(() => import('~/pages/settings/WhopIntegrations'))
+const WhopIntegrationDetails = lazyLoad(() => import('~/pages/settings/WhopIntegrationDetails'))
 const GocardlessIntegrationOauthCallback = lazyLoad(
   () => import('~/pages/settings/GocardlessIntegrationOauthCallback'),
 )
@@ -91,6 +103,10 @@ const GocardlessIntegrationDetails = lazyLoad(
 )
 const TaxManagementIntegration = lazyLoad(
   () => import('~/pages/settings/LagoTaxManagementIntegration'),
+)
+const QuickbooksIntegrations = lazyLoad(() => import('~/pages/settings/QuickbooksIntegrations'))
+const QuickbooksIntegrationDetails = lazyLoad(
+  () => import('~/pages/settings/QuickbooksIntegrationDetails'),
 )
 const XeroIntegrations = lazyLoad(() => import('~/pages/settings/XeroIntegrations'))
 const XeroIntegrationDetails = lazyLoad(() => import('~/pages/settings/XeroIntegrationDetails'))
@@ -121,6 +137,9 @@ export const INVOICE_SETTINGS_ROUTE = `${SETTINGS_ROUTE}/invoice-sections`
 export const TAXES_SETTINGS_ROUTE = `${SETTINGS_ROUTE}/taxes`
 export const GOVERNANCE_SETTINGS_ROUTE = `${SETTINGS_ROUTE}/governance`
 export const GOVERNANCE_SETTINGS_TAB_ROUTE = `${GOVERNANCE_SETTINGS_ROUTE}/:tab`
+export const BILLING_SETTINGS_ROUTE = `${SETTINGS_ROUTE}/billing`
+export const BILLING_SETTINGS_TAB_ROUTE = `${BILLING_SETTINGS_ROUTE}/:tab`
+export const BILLING_PLAN_DETAILS_ROUTE = `${BILLING_SETTINGS_ROUTE}/plan/details`
 export const GENERAL_SETTINGS_ROUTE = `${SETTINGS_ROUTE}/general`
 const ROOT_INTEGRATIONS_ROUTE = `${SETTINGS_ROUTE}/integrations`
 
@@ -131,6 +150,8 @@ export const ANROK_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/anrok`
 export const ANROK_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/anrok/:integrationId/:tab`
 export const AVALARA_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/avalara`
 export const AVALARA_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/avalara/:integrationId/:tab`
+export const AGENT_STOREFRONT_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/agent-storefront`
+export const AGENT_STOREFRONT_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/agent-storefront/:integrationId`
 export const ADYEN_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/adyen`
 export const ADYEN_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/adyen/:integrationId`
 export const HUBSPOT_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/hubspot`
@@ -141,18 +162,24 @@ export const SALESFORCE_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/salesforce`
 export const SALESFORCE_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/salesforce/:integrationId`
 export const STRIPE_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/stripe`
 export const STRIPE_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/stripe/:integrationId`
+export const X402_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/coinbase`
+export const X402_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/coinbase/:integrationId`
 export const CASHFREE_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/cashfree`
 export const CASHFREE_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/cashfree/:integrationId`
 export const MONEYHASH_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/moneyhash`
 export const MONEYHASH_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/moneyhash/:integrationId`
 export const FLUTTERWAVE_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/flutterwave`
 export const FLUTTERWAVE_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/flutterwave/:integrationId`
+export const WHOP_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/whop`
+export const WHOP_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/whop/:integrationId`
 export const GOCARDLESS_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/gocardless`
 const GOCARDLESS_INTEGRATION_OAUTH_CALLBACK_ROUTE = `${ROOT_INTEGRATIONS_ROUTE}/gocardless/callback`
 
 export const GOCARDLESS_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/gocardless/:integrationId`
 export const TAX_MANAGEMENT_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/lago-tax-management`
 
+export const QUICKBOOKS_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/quickbooks`
+export const QUICKBOOKS_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/quickbooks/:integrationId/:tab`
 export const XERO_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/xero`
 export const XERO_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/xero/:integrationId/:tab`
 export const DUNNINGS_SETTINGS_ROUTE = `${SETTINGS_ROUTE}/dunnings`
@@ -261,6 +288,16 @@ export const settingRoutes: CustomRouteObject[] = [
         requiresUsageGovernance: true,
       },
       {
+        path: [BILLING_SETTINGS_ROUTE, BILLING_SETTINGS_TAB_ROUTE],
+        private: true,
+        element: <BillingSettings />,
+      },
+      {
+        path: BILLING_PLAN_DETAILS_ROUTE,
+        private: true,
+        element: <BillingPlanDetails />,
+      },
+      {
         path: [GENERAL_SETTINGS_ROUTE],
         private: true,
         element: <OrganizationGeneralSettings />,
@@ -320,6 +357,18 @@ export const settingRoutes: CustomRouteObject[] = [
         element: <AvalaraIntegrationDetails />,
         permissions: ['organizationIntegrationsView'],
       },
+      {
+        path: AGENT_STOREFRONT_INTEGRATION_ROUTE,
+        private: true,
+        element: <AgentStorefrontIntegrations />,
+        permissions: ['organizationIntegrationsView'],
+      },
+      {
+        path: AGENT_STOREFRONT_INTEGRATION_DETAILS_ROUTE,
+        private: true,
+        element: <AgentStorefrontIntegrationDetails />,
+        permissions: ['organizationIntegrationsView'],
+      },
 
       {
         path: HUBSPOT_INTEGRATION_ROUTE,
@@ -376,6 +425,22 @@ export const settingRoutes: CustomRouteObject[] = [
         permissions: ['organizationIntegrationsView'],
       },
       {
+        path: X402_INTEGRATION_ROUTE,
+        private: true,
+        element: <X402Integrations />,
+        permissions: ['organizationIntegrationsView'],
+        featureFlag: FeatureFlagEnum.X402Payments,
+        premium: true,
+      },
+      {
+        path: X402_INTEGRATION_DETAILS_ROUTE,
+        private: true,
+        element: <X402IntegrationDetails />,
+        permissions: ['organizationIntegrationsView'],
+        featureFlag: FeatureFlagEnum.X402Payments,
+        premium: true,
+      },
+      {
         path: GOCARDLESS_INTEGRATION_OAUTH_CALLBACK_ROUTE,
         private: true,
         element: <GocardlessIntegrationOauthCallback />,
@@ -418,6 +483,18 @@ export const settingRoutes: CustomRouteObject[] = [
         permissions: ['organizationIntegrationsView'],
       },
       {
+        path: WHOP_INTEGRATION_DETAILS_ROUTE,
+        private: true,
+        element: <WhopIntegrationDetails />,
+        permissions: ['organizationIntegrationsView'],
+      },
+      {
+        path: WHOP_INTEGRATION_ROUTE,
+        private: true,
+        element: <WhopIntegrations />,
+        permissions: ['organizationIntegrationsView'],
+      },
+      {
         path: GOCARDLESS_INTEGRATION_ROUTE,
         private: true,
         element: <GocardlessIntegrations />,
@@ -434,6 +511,20 @@ export const settingRoutes: CustomRouteObject[] = [
         private: true,
         element: <TaxManagementIntegration />,
         permissions: ['organizationIntegrationsView'],
+      },
+      {
+        path: QUICKBOOKS_INTEGRATION_DETAILS_ROUTE,
+        private: true,
+        element: <QuickbooksIntegrationDetails />,
+        permissions: ['organizationIntegrationsView'],
+        hiddenWithFeatureFlag: FeatureFlagEnum.ProductCatalog,
+      },
+      {
+        path: QUICKBOOKS_INTEGRATION_ROUTE,
+        private: true,
+        element: <QuickbooksIntegrations />,
+        permissions: ['organizationIntegrationsView'],
+        hiddenWithFeatureFlag: FeatureFlagEnum.ProductCatalog,
       },
       {
         path: XERO_INTEGRATION_DETAILS_ROUTE,

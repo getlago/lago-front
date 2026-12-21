@@ -6,7 +6,12 @@ import { COMBOBOX_LOADING_TEST_ID } from '~/components/form/ComboBox/ComboBoxInp
 import { COMBOBOX_ADD_VALUE_ITEM_TEST_ID } from '~/components/form/ComboBox/ComboBoxItemWrapper'
 import { ComboBoxProps } from '~/components/form/ComboBox/types'
 import {
+  PAGE_TITLE_DESCRIPTION_TEST_ID,
+  PAGE_TITLE_TEST_ID,
+} from '~/components/layouts/CenteredPage'
+import {
   AggregationTypeEnum,
+  ContractAppliedRateCardBillingScopeEnum,
   CurrencyEnum,
   GetProductFiltersForAppliedRateCardDrawerDocument,
   GetProductsForAppliedRateCardDrawerDocument,
@@ -30,11 +35,13 @@ import {
 import { RATE_PHASE_FORM_DEFAULTS } from '../../ratePhase/ratePhaseFormSchema'
 import {
   APPLIED_RATE_CARD_DRAWER_ADD_PHASE_TEST_ID,
+  APPLIED_RATE_CARD_DRAWER_BILLING_SCOPE_TEST_ID,
   APPLIED_RATE_CARD_DRAWER_PRODUCT_FILTER_TEST_ID,
   APPLIED_RATE_CARD_DRAWER_PRODUCT_TEST_ID,
   APPLIED_RATE_CARD_DRAWER_RATE_CARD_TEST_ID,
   APPLIED_RATE_CARD_DRAWER_REMOVE_FILTER_TEST_ID,
   APPLIED_RATE_CARD_DRAWER_SHOW_FILTER_TEST_ID,
+  APPLIED_RATE_CARD_DRAWER_UNITS_TEST_ID,
   AppliedRateCardDrawerContent,
   AppliedRateCardParent,
 } from '../AppliedRateCardDrawerContent'
@@ -93,6 +100,14 @@ const CATEGORIZED_PRODUCT: ProductForAppliedRateCardDrawerFragment = {
     code: 'infra',
     invoiceDisplayName: null,
   },
+}
+const FIXED_PRODUCT: ProductForAppliedRateCardDrawerFragment = {
+  ...PRODUCT,
+  id: 'product-fixed-1',
+  code: 'prod-fixed-1',
+  name: 'Setup fee',
+  productType: ProductTypeEnum.Fixed,
+  billableMetric: null,
 }
 const PRODUCT_FILTER = {
   __typename: 'ProductFilter',
@@ -191,6 +206,7 @@ const CONTRACT_PARENT: AppliedRateCardParent = { context: 'contract', contractId
 const RATE_CARD_ID_PROBE_TEST_ID = 'rate-card-id-probe'
 const PRODUCT_FILTER_ID_PROBE_TEST_ID = 'product-filter-id-probe'
 const RATE_PHASES_LENGTH_PROBE_TEST_ID = 'rate-phases-length-probe'
+const BILLING_SCOPE_PROBE_TEST_ID = 'billing-scope-probe'
 const RATE_PHASE_CODES_PROBE_TEST_ID = 'rate-phase-codes-probe'
 
 const Host = ({ parent }: { parent: AppliedRateCardParent }): JSX.Element => {
@@ -201,6 +217,9 @@ const Host = ({ parent }: { parent: AppliedRateCardParent }): JSX.Element => {
       <button type="button" onClick={() => form.setFieldValue('productId', PRODUCT.id)}>
         select product
       </button>
+      <button type="button" onClick={() => form.setFieldValue('productId', FIXED_PRODUCT.id)}>
+        select fixed product
+      </button>
       <form.Subscribe selector={(state) => state.values.rateCardId}>
         {(rateCardId) => <output data-test={RATE_CARD_ID_PROBE_TEST_ID}>{rateCardId}</output>}
       </form.Subscribe>
@@ -208,6 +227,9 @@ const Host = ({ parent }: { parent: AppliedRateCardParent }): JSX.Element => {
         {(productFilterId) => (
           <output data-test={PRODUCT_FILTER_ID_PROBE_TEST_ID}>{productFilterId}</output>
         )}
+      </form.Subscribe>
+      <form.Subscribe selector={(state) => state.values.billingScope}>
+        {(billingScope) => <output data-test={BILLING_SCOPE_PROBE_TEST_ID}>{billingScope}</output>}
       </form.Subscribe>
       <form.Subscribe selector={(state) => state.values.ratePhases.length}>
         {(length) => <output data-test={RATE_PHASES_LENGTH_PROBE_TEST_ID}>{length}</output>}
@@ -257,6 +279,13 @@ describe('AppliedRateCardDrawerContent, product/filter/rate-card cascade', () =>
   beforeEach(() => {
     jest.clearAllMocks()
     mockHasPermissions.mockImplementation(() => true)
+  })
+
+  it('GIVEN the drawer body is rendered THEN the shared page title header renders', () => {
+    renderContent([productsMock()])
+
+    expect(screen.getByTestId(PAGE_TITLE_TEST_ID)).toBeInTheDocument()
+    expect(screen.getByTestId(PAGE_TITLE_DESCRIPTION_TEST_ID)).toBeInTheDocument()
   })
 
   it('GIVEN no product selected THEN only the product combobox renders', () => {
@@ -1038,6 +1067,104 @@ describe('AppliedRateCardDrawerContent, contract lifecycle dates', () => {
 
     expect(screen.queryByText('Billing anchor date')).not.toBeInTheDocument()
     expect(screen.queryByText(/effective date/i)).not.toBeInTheDocument()
+  })
+})
+
+describe('AppliedRateCardDrawerContent, billing scope', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockHasPermissions.mockImplementation(() => true)
+  })
+
+  it('GIVEN a product is selected AND no rate card yet THEN the billing scope does not render', async () => {
+    renderContent([productsMock(), rateCardsMock(() => undefined)])
+
+    await userEvent.click(screen.getByRole('button', { name: 'select product' }))
+
+    expect(
+      screen.queryByTestId(APPLIED_RATE_CARD_DRAWER_BILLING_SCOPE_TEST_ID),
+    ).not.toBeInTheDocument()
+  })
+
+  it('GIVEN a rate card is selected THEN the billing scope renders both options', async () => {
+    renderContent([productsMock(), rateCardsMock(() => undefined)])
+
+    await userEvent.click(screen.getByRole('button', { name: 'select product' }))
+    await selectRateCard()
+
+    const billingScope = await screen.findByTestId(APPLIED_RATE_CARD_DRAWER_BILLING_SCOPE_TEST_ID)
+
+    expect(within(billingScope).getByText(/^Cycle/)).toBeInTheDocument()
+    expect(within(billingScope).getByText(/^Segment/)).toBeInTheDocument()
+  })
+
+  it('GIVEN Segment is picked WHEN the product changes THEN the billing scope resets to Cycle', async () => {
+    renderContent([productsMock([PRODUCT, FIXED_PRODUCT]), rateCardsMock(() => undefined)])
+
+    await userEvent.click(screen.getByRole('button', { name: 'select product' }))
+    await selectRateCard()
+
+    const billingScope = await screen.findByTestId(APPLIED_RATE_CARD_DRAWER_BILLING_SCOPE_TEST_ID)
+
+    await userEvent.click(within(billingScope).getByText(/^Segment/))
+    expect(screen.getByTestId(BILLING_SCOPE_PROBE_TEST_ID)).toHaveTextContent(
+      ContractAppliedRateCardBillingScopeEnum.Segment,
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'select fixed product' }))
+
+    expect(screen.getByTestId(BILLING_SCOPE_PROBE_TEST_ID)).toHaveTextContent(
+      ContractAppliedRateCardBillingScopeEnum.Cycle,
+    )
+  })
+})
+
+describe('AppliedRateCardDrawerContent, units for fixed products', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockHasPermissions.mockImplementation(() => true)
+  })
+
+  it('GIVEN a metered product is selected THEN the units field does not render', async () => {
+    renderContent([productsMock(), rateCardsMock(() => undefined)])
+
+    await userEvent.click(screen.getByRole('button', { name: 'select product' }))
+    await selectRateCard()
+
+    expect(screen.queryByTestId(APPLIED_RATE_CARD_DRAWER_UNITS_TEST_ID)).not.toBeInTheDocument()
+  })
+
+  it('GIVEN a fixed product is selected THEN the units field renders', async () => {
+    renderContent([productsMock([PRODUCT, FIXED_PRODUCT]), rateCardsMock(() => undefined)])
+
+    await userEvent.click(screen.getByRole('button', { name: 'select fixed product' }))
+    await selectRateCard()
+
+    expect(await screen.findByTestId(APPLIED_RATE_CARD_DRAWER_UNITS_TEST_ID)).toBeInTheDocument()
+  })
+
+  it('GIVEN units is typed on a fixed product WHEN the product changes THEN units resets and stays empty if it is re-selected', async () => {
+    renderContent([productsMock([PRODUCT, FIXED_PRODUCT]), rateCardsMock(() => undefined)])
+
+    await userEvent.click(screen.getByRole('button', { name: 'select fixed product' }))
+    await selectRateCard()
+
+    const unitsInput = (
+      await screen.findByTestId(APPLIED_RATE_CARD_DRAWER_UNITS_TEST_ID)
+    ).querySelector('input') as HTMLInputElement
+
+    await userEvent.type(unitsInput, '5')
+    expect(unitsInput).toHaveValue('5')
+
+    await userEvent.click(screen.getByRole('button', { name: 'select product' }))
+    expect(screen.queryByTestId(APPLIED_RATE_CARD_DRAWER_UNITS_TEST_ID)).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'select fixed product' }))
+    await selectRateCard()
+
+    expect(
+      (await screen.findByTestId(APPLIED_RATE_CARD_DRAWER_UNITS_TEST_ID)).querySelector('input'),
+    ).toHaveValue('')
   })
 })
 

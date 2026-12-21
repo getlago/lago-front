@@ -1,3 +1,4 @@
+import { FeatureFlags } from '~/core/utils/featureFlags'
 import { FeatureFlagEnum } from '~/generated/graphql'
 
 import { CustomRouteObject } from './types'
@@ -50,6 +51,9 @@ const FeatureDetails = lazyLoad(() => import('~/pages/features/FeatureDetails'))
 const WalletDetails = lazyLoad(() => import('~/pages/wallet/WalletDetails'))
 const WalletAlertForm = lazyLoad(() => import('~/pages/wallet/WalletAlertForm'))
 const ContractDetails = lazyLoad(() => import('~/pages/contracts/ContractDetails'))
+const ContractAlertDetails = lazyLoad(
+  () => import('~/pages/contracts/details/ContractAlertDetails'),
+)
 const ContractRateCardDetails = lazyLoad(
   () => import('~/pages/contracts/details/ContractRateCardDetails'),
 )
@@ -161,6 +165,7 @@ export const FEATURE_DETAILS_ROUTE = '/feature/:featureId/:tab'
 export const CONTRACT_DETAILS_ROUTE = '/contracts/:id'
 export const CONTRACT_DETAILS_TAB_ROUTE = '/contracts/:id/:tab'
 export const CONTRACT_DETAILS_SECTION_ROUTE = '/contracts/:id/overview/:section'
+export const CONTRACT_ALERT_DETAILS_ROUTE = '/contracts/:id/alerts/:alertId'
 export const CONTRACT_RATE_CARD_DETAILS_ROUTE = '/contracts/:id/rate-cards/:appliedRateCardId'
 export const CONTRACT_RATE_CARD_DETAILS_TAB_ROUTE =
   '/contracts/:id/rate-cards/:appliedRateCardId/:tab'
@@ -235,6 +240,7 @@ export const objectListRoutes: CustomRouteObject[] = [
     element: <FeaturesList />,
     permissions: ['featuresView'],
     hiddenWithFeatureFlag: FeatureFlagEnum.ProductCatalog,
+    revealedByLocalFeatureFlag: FeatureFlags.ENTITLEMENTS_V2,
   },
   {
     path: [WALLET_DETAILS_ROUTE],
@@ -386,6 +392,13 @@ export const objectCreationRoutes: CustomRouteObject[] = [
 
 export const objectDetailsRoutes: CustomRouteObject[] = [
   {
+    path: [CONTRACT_ALERT_DETAILS_ROUTE],
+    private: true,
+    element: <ContractAlertDetails />,
+    permissions: ['contractsView'],
+    featureFlag: FeatureFlagEnum.ProductCatalog,
+  },
+  {
     path: [CONTRACT_RATE_CARD_PHASE_DETAILS_ROUTE, CONTRACT_RATE_CARD_PHASE_DETAILS_TAB_ROUTE],
     private: true,
     element: <ContractRateCardPhaseDetails />,
@@ -452,5 +465,6 @@ export const objectDetailsRoutes: CustomRouteObject[] = [
     element: <FeatureDetails />,
     permissions: ['featuresView'],
     hiddenWithFeatureFlag: FeatureFlagEnum.ProductCatalog,
+    revealedByLocalFeatureFlag: FeatureFlags.ENTITLEMENTS_V2,
   },
 ]

@@ -1,5 +1,6 @@
-import { stringifyOptionValue } from '../stringifyOptionValue'
-import { xeroMappingValidationSchema } from '../validationSchema'
+import { stringifyOptionValue } from '~/pages/settings/integrations/common/stringifyOptionValue'
+
+import { xeroMappingValidationSchema, xeroTaxMappingValidationSchema } from '../validationSchema'
 
 const COMPLETE_OPTION = stringifyOptionValue({
   externalId: 'id',
@@ -20,5 +21,20 @@ describe('xeroMappingValidationSchema', () => {
 
       expect(result.success).toBe(expected)
     })
+  })
+})
+
+describe('xeroTaxMappingValidationSchema', () => {
+  it.each([
+    ['an empty value', '', true],
+    ['an undefined value', undefined, true],
+    ['a tax type', 'OUTPUT2', true],
+    ['a lowercase tax type with spaces around', ' tax001 ', true],
+    ['a tax rate name', '20% (VAT on Income)', false],
+    ['a value with a space', 'OUTPUT 2', false],
+  ])('THEN should only accept tax type codes with %s', (_, selectedElementValue, expected) => {
+    const result = xeroTaxMappingValidationSchema.safeParse({ default: { selectedElementValue } })
+
+    expect(result.success).toBe(expected)
   })
 })

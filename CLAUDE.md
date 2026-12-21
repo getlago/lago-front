@@ -4,11 +4,10 @@
 
 - The project uses pnpm workspaces with packages in `packages/*`:
   - `packages/configs/` — shared ESLint, TypeScript, Tailwind configs
-  - `packages/design-system/` — shared UI components and icons
   - `packages/ui/` (`lago-ui`) — v2 design system, work in progress. Only when a task explicitly
     asks for v2: read `packages/ui/README.md` first (rules, component index, one guide per
     component), import from `lago-ui/<name>`, never `@radix-ui/*` or `lucide-react` directly
-- After changes to workspace packages, run `pnpm install` to trigger postinstall scripts
+- After changing a workspace package's dependencies, run `pnpm install` to relink the workspace
 
 ## Project Stack
 
@@ -39,7 +38,7 @@
 - Use hooks and utilities in `src/hooks/`
 - GraphQL queries/mutations for API calls (generated types in `src/generated/`)
 - **After any GraphQL schema/query/fragment changes, run `pnpm codegen`**
-- Store translations in `translations/base.json` — **never manually create translation keys**, use `pnpm translations:add <number>`
+- Store translations in `translations/base.json` — **never manually create translation keys**, use `pnpm translations:add <number>`. A key always starts with `text_` (or `TZ_`); a string without that prefix is never translated (`TRANSLATION_KEY_PATTERN`, `src/core/translations/translationKey.ts`, enforced by `translations:ensure-consistency`)
 - Apollo Client reactive variables for global state (`src/core/apolloClient/reactiveVars/`)
 - Follow serialization patterns in `src/core/serializers/`
 
@@ -97,6 +96,26 @@ rules from memory or from the nearest existing file.
 Before opening any PR, loop or not, run `scripts/pattern-preflight.sh` and
 `scripts/diff-hygiene.sh`, then fix each item or say in the PR why it does not apply.
 
+## Customer-visible changes: whole app, one system
+
+Applies to every agent, inside the loop pipeline or not.
+
+- A ticket's proposed solution is a hypothesis, not the scope. Before coding a
+  customer-visible change, walk `.agents/docs/app-surfaces.md` and mark each surface
+  covered or out of scope, with the reason, in the PR body. A surface with an intended
+  difference (the customer portal's own branding) is listed, not silently skipped.
+- Existing mechanism first: search the design system, shared hooks and global layers
+  (Apollo error link, toast layer, router wrappers) before writing a component, hook or
+  util; reuse or extend, never duplicate.
+- One policy, one module: format, sanitizing, fallbacks and env rules for a concern live
+  in a single place; each surface only supplies its inputs, and an intended per-surface
+  difference is a parameter of that module, not a second copy of it.
+- When forgetting is the risk, make it a type or lint error (a required prop) rather
+  than a rule someone has to remember.
+- Prefer the framework's guarantees. Global counters, `queueMicrotask` or timers used to
+  sequence React lifecycles mean the model is wrong: redesign it before patching it.
+- Test the transitions between surfaces (A to B to A), not each surface alone.
+
 ## Cypress e2e tests
 
 - Authenticated navigation goes through `cy.visitApp(path)`, not `cy.visit(path)`.
@@ -135,6 +154,7 @@ automatically into every session (bare `@` reference, not backtick-wrapped):
 Read these on demand when working on the relevant area (backtick-wrapped so they
 are referenced, not auto-loaded):
 
+- **App surfaces (customer-visible changes)**: `@.agents/docs/app-surfaces.md`
 - **Folder architecture**: `@.agents/docs/folder-architecture.md`
 - **Coding styleguide (Notion mirror)**: `@.agents/docs/frontend-coding-styleguide.md`
 - **Library documentation**: `@.agents/docs/documentation.md`

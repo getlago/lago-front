@@ -73,13 +73,6 @@ const KNOWN_UNSAFE_SELECTIONS: Conflicts = {
   ],
   'FeatureObject.privileges': ['GetSubscriptionDataForEntitlementForm'],
   'FeatureObjectCollection.collection': ['GetSubscriptionDataForEntitlementForm'],
-  'Invoice.payments': [
-    'GetCustomerInvoices',
-    'GetInvoicesList',
-    'RetryInvoicePayment',
-    'UpdateInvoicePaymentStatus',
-    'VoidInvoice',
-  ],
   'Quote.currentVersion': ['GetOrderFormForVoid'],
   'Subscription.usageThresholds': ['ResetSubscriptionProgressiveBilling'],
 }

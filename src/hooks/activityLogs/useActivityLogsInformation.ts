@@ -1,6 +1,6 @@
 import { intlFormatNumber } from '~/core/formats/intlFormatNumber'
 import { deserializeAmount } from '~/core/serializers/serializeAmount'
-import { ActivityTypeEnum, CurrencyEnum } from '~/generated/graphql'
+import { ActivityTypeEnum, CurrencyEnum, ResourceTypeEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
 import { isEmailActivity } from './typeguards'
@@ -19,15 +19,35 @@ const exhaustiveCheck = (value: never): never => {
 const activityTypeTranslations: Record<ActivityTypeEnum, string> = {
   [ActivityTypeEnum.ContractCreated]: 'text_1791921842761by5ureagbe9',
   [ActivityTypeEnum.ContractUpdated]: 'text_1791921974802th7lzdwh96w',
+  [ActivityTypeEnum.ContractPublished]: 'text_1795463201390brdh9tn75s0',
   [ActivityTypeEnum.ContractStarted]: 'text_1791921974802xc0m2b09axm',
   [ActivityTypeEnum.ContractTerminated]: 'text_1791921974802gn196zpm2rp',
   [ActivityTypeEnum.ContractCanceled]: 'text_1791921974802vliv1zlrf36',
+  [ActivityTypeEnum.ContractEntitlementCreated]: 'text_1795681244641o5k04d8p5bn',
+  [ActivityTypeEnum.ContractEntitlementDeleted]: 'text_1795681244641oqqrptwqj9s',
+  [ActivityTypeEnum.ContractEntitlementUpdated]: 'text_17956812446425r8x6i3ttiq',
   [ActivityTypeEnum.ContractRateCardCreated]: 'text_17919219748028qs8slf9r4r',
   [ActivityTypeEnum.ContractRateCardDeleted]: 'text_1791921974802buml62fqqaz',
   [ActivityTypeEnum.ContractRateCardUpdated]: 'text_1791921974802geeg4bwwkvk',
+  [ActivityTypeEnum.ContractWalletCreated]: 'text_1795454086814mzvn73ebgux',
+  [ActivityTypeEnum.ContractWalletDeleted]: 'text_1795454086814j2ad501cmlx',
+  [ActivityTypeEnum.ContractWalletUpdated]: 'text_1795454086814egs32zmws65',
+  [ActivityTypeEnum.ContractWalletCreditAllocationCreated]: 'text_1797366120131kwad0pwk5t0',
+  [ActivityTypeEnum.ContractWalletCreditAllocationDeleted]: 'text_1797366120132ykvclhp92cy',
+  [ActivityTypeEnum.ContractWalletCreditAllocationUpdated]: 'text_1797366120132jzbshd3wngz',
+  [ActivityTypeEnum.PlanEntitlementCreated]: 'text_1795681244642hq1kpnc87as',
+  [ActivityTypeEnum.PlanEntitlementDeleted]: 'text_1795681244642pqdx58sovxo',
+  [ActivityTypeEnum.PlanEntitlementUpdated]: 'text_1795681244642rjqw91vilsx',
   [ActivityTypeEnum.PlanRateCardCreated]: 'text_1791921974802ltk52urixbp',
   [ActivityTypeEnum.PlanRateCardDeleted]: 'text_17919219748027k069qsq455',
   [ActivityTypeEnum.PlanRateCardUpdated]: 'text_1791921974802pda62e0zdtv',
+  [ActivityTypeEnum.PlanRateCardCopiedToProduction]: 'text_179579307534542xjwmjsb0y',
+  [ActivityTypeEnum.PlanWalletCreated]: 'text_1795093921133goym1lmktoq',
+  [ActivityTypeEnum.PlanWalletDeleted]: 'text_1795093921133a8yyd8l1i37',
+  [ActivityTypeEnum.PlanWalletUpdated]: 'text_1795093921133stwkpx4uv8x',
+  [ActivityTypeEnum.PlanWalletCreditAllocationCreated]: 'text_1797366120132ypzcsc3sraa',
+  [ActivityTypeEnum.PlanWalletCreditAllocationDeleted]: 'text_17973661201322zeu3fg5e9z',
+  [ActivityTypeEnum.PlanWalletCreditAllocationUpdated]: 'text_17973661201324bh22acoh9u',
   [ActivityTypeEnum.RateCardRateCreated]: 'text_1791921974803r2tomq2nay3',
   [ActivityTypeEnum.RateCardRateDeleted]: 'text_1791921974803zghgbb7drn4',
   [ActivityTypeEnum.RateCardRateUpdated]: 'text_1791921974803lfnnssptes9',
@@ -36,12 +56,14 @@ const activityTypeTranslations: Record<ActivityTypeEnum, string> = {
   [ActivityTypeEnum.BillableMetricCreated]: 'text_17474046566318icwya96cm4',
   [ActivityTypeEnum.BillableMetricDeleted]: 'text_17474046566319c9b81v2r5b',
   [ActivityTypeEnum.BillableMetricUpdated]: 'text_17474046566311zhsu2i0thx',
+  [ActivityTypeEnum.BillableMetricCopiedToProduction]: 'text_1795793075337v018byteyw2',
   [ActivityTypeEnum.BillingEntitiesCreated]: 'text_1747404806714wz80iiebunk',
   [ActivityTypeEnum.BillingEntitiesDeleted]: 'text_1747404806714fiv08w2gvok',
   [ActivityTypeEnum.BillingEntitiesUpdated]: 'text_1747404806714s6gku7iz6n0',
   [ActivityTypeEnum.CouponCreated]: 'text_1747404806714yvdfvc0bveg',
   [ActivityTypeEnum.CouponDeleted]: 'text_1747404806714vk3273sh3d1',
   [ActivityTypeEnum.CouponUpdated]: 'text_1747404806714pksbcbh2a0l',
+  [ActivityTypeEnum.CouponCopiedToProduction]: 'text_1795793075339qrkwpru7akp',
   [ActivityTypeEnum.CreditNoteCreated]: 'text_1747404806714iqx0zaabim9',
   [ActivityTypeEnum.CreditNoteGenerated]: 'text_1747404806714x3lucaeii8l',
   [ActivityTypeEnum.CreditNoteRefundFailure]: 'text_1747404806714jb0pjc1kh7r',
@@ -52,6 +74,7 @@ const activityTypeTranslations: Record<ActivityTypeEnum, string> = {
   [ActivityTypeEnum.FeatureCreated]: 'text_1754570508183f0dl9q0pqtx',
   [ActivityTypeEnum.FeatureDeleted]: 'text_1754570508183pw3m9k2lv68',
   [ActivityTypeEnum.FeatureUpdated]: 'text_1754570508183pw3m9k2lv69',
+  [ActivityTypeEnum.FeatureCopiedToProduction]: 'text_17957930753404g3xlvt79fp',
   [ActivityTypeEnum.InvoiceCreated]: 'text_174740465663205ip0mama6w',
   [ActivityTypeEnum.InvoiceDeleted]: 'text_17842142209100wegryv1st3',
   [ActivityTypeEnum.InvoiceDrafted]: 'text_1747404656632jux35a9cxrt',
@@ -79,12 +102,15 @@ const activityTypeTranslations: Record<ActivityTypeEnum, string> = {
   [ActivityTypeEnum.PlanCreated]: 'text_17474046566311qv73xswmnm',
   [ActivityTypeEnum.PlanDeleted]: 'text_1747404656631vh02b35uq80',
   [ActivityTypeEnum.PlanUpdated]: 'text_1747404656631mkfxe18tzkx',
+  [ActivityTypeEnum.PlanCopiedToProduction]: 'text_179579307534548e2gpyiemrg',
   [ActivityTypeEnum.ProductCategoryCreated]: 'text_1786365890845g3bnsrpvkkn',
   [ActivityTypeEnum.ProductCategoryDeleted]: 'text_1786365890845nletp3u06fp',
   [ActivityTypeEnum.ProductCategoryUpdated]: 'text_17863658908458ygd1210nj1',
+  [ActivityTypeEnum.ProductCategoryCopiedToProduction]: 'text_1795793075341zvlricdmzwp',
   [ActivityTypeEnum.ProductCreated]: 'text_17863658908457bi7j06nkm1',
   [ActivityTypeEnum.ProductDeleted]: 'text_1786365890845upo9l4n9ec8',
   [ActivityTypeEnum.ProductUpdated]: 'text_17863658908452gqonndfq1c',
+  [ActivityTypeEnum.ProductCopiedToProduction]: 'text_1795793075342fmsv59d8i7n',
   [ActivityTypeEnum.ProductFilterCreated]: 'text_1786365890845d2vq3ufddsd',
   [ActivityTypeEnum.ProductFilterDeleted]: 'text_1786365890845pml4uzbtp7c',
   [ActivityTypeEnum.ProductFilterUpdated]: 'text_1786365890845pt4roxdajsk',
@@ -96,6 +122,7 @@ const activityTypeTranslations: Record<ActivityTypeEnum, string> = {
   [ActivityTypeEnum.RateCardCreated]: 'text_1786367738116xtz2r6c9eoz',
   [ActivityTypeEnum.RateCardDeleted]: 'text_1786367738117541mevhwa63',
   [ActivityTypeEnum.RateCardUpdated]: 'text_1786367738117gbjclk29or1',
+  [ActivityTypeEnum.RateCardCopiedToProduction]: 'text_17957930753430kgtot0j0d2',
   [ActivityTypeEnum.SubscriptionCanceled]: 'text_1777471747994p4c7cm9pri6',
   [ActivityTypeEnum.SubscriptionIncomplete]: 'text_17774717479940xot2f14xbr',
   [ActivityTypeEnum.SubscriptionStarted]: 'text_1747404806714xgkold0s07a',
@@ -108,13 +135,26 @@ const activityTypeTranslations: Record<ActivityTypeEnum, string> = {
   [ActivityTypeEnum.WalletUpdated]: 'text_1747404806714x0expgzlcnt',
 }
 
-const resourceTypeTranslations: Record<string, string> = {
+type ActivityLogDocumentTypename = 'ContractAppliedRateCard' | 'PlanAppliedRateCard'
+
+const resourceTypeTranslations: Record<
+  keyof typeof ResourceTypeEnum | ActivityLogDocumentTypename,
+  string
+> = {
   Contract: 'text_1791921974803dy39wywfdfl',
   ContractAppliedRateCard: 'text_1791921974803pyof8qcdfk5',
+  ContractRateCard: 'text_1791921974803pyof8qcdfk5',
+  ContractWallet: 'text_1796116810319xoxy435q3jd',
+  ContractWalletCreditAllocation: 'text_1797366120132lbupp8qimsr',
+  Feature: 'text_1796116810320pt8h8cfh6bq',
   PlanAppliedRateCard: 'text_1791921974803v4u3b2dekrv',
+  PlanRateCard: 'text_1791921974803v4u3b2dekrv',
+  PlanWallet: 'text_1796116810319m0z7gmi5gsb',
+  PlanWalletCreditAllocation: 'text_17973661201327s4a1m6n83w',
   RateCardRate: 'text_17919219748033tsf7k2uaro',
   BillableMetric: 'text_64352657267c3d916f962757',
   BillingEntity: 'text_1743077296189ms0shds6g53',
+  CatalogPlan: 'text_17961258421175ipp4v33wnj',
   Coupon: 'text_628b8c693e464200e00e4677',
   CreditNote: 'text_1748341883774iypsrgem3hr',
   Customer: 'text_65201c5a175a4b0238abf29a',
@@ -133,14 +173,27 @@ const resourceTypeTranslations: Record<string, string> = {
   PaymentReceipt: 'text_1769180515750z7jxssqkdvu',
 }
 
+const isTranslatedResourceTypename = (
+  typename: string,
+): typename is keyof typeof resourceTypeTranslations =>
+  Object.hasOwn(resourceTypeTranslations, typename)
+
+const getResourceTypenameTranslationKey = (typename: string): string | undefined =>
+  isTranslatedResourceTypename(typename) ? resourceTypeTranslations[typename] : undefined
+
+export const getResourceTypeValueTranslationKey = (value: string): string | undefined => {
+  const typename = Object.entries(ResourceTypeEnum).find(
+    ([, resourceType]) => resourceType === value,
+  )?.[0]
+
+  return typename ? getResourceTypenameTranslationKey(typename) : undefined
+}
+
 export const useActivityLogsInformation = () => {
   const { translate } = useInternationalization()
 
-  const getResourceType = (resourceType: string): string => {
-    const description = resourceTypeTranslations[resourceType] || resourceType
-
-    return translate(description)
-  }
+  const getResourceType = (resourceType: string): string =>
+    translate(getResourceTypenameTranslationKey(resourceType) || resourceType)
 
   const getActivityDescription = (
     activityType: ActivityTypeEnum | undefined,
@@ -171,9 +224,11 @@ export const useActivityLogsInformation = () => {
       case ActivityTypeEnum.BillableMetricCreated:
       case ActivityTypeEnum.BillableMetricDeleted:
       case ActivityTypeEnum.BillableMetricUpdated:
+      case ActivityTypeEnum.BillableMetricCopiedToProduction:
       case ActivityTypeEnum.PlanCreated:
       case ActivityTypeEnum.PlanDeleted:
       case ActivityTypeEnum.PlanUpdated:
+      case ActivityTypeEnum.PlanCopiedToProduction:
         parameters = {
           code: activityObject.code,
         }
@@ -188,21 +243,42 @@ export const useActivityLogsInformation = () => {
       case ActivityTypeEnum.CouponCreated:
       case ActivityTypeEnum.CouponDeleted:
       case ActivityTypeEnum.CouponUpdated:
+      case ActivityTypeEnum.CouponCopiedToProduction:
         parameters = {
           couponCode: activityObject.code,
         }
         break
       case ActivityTypeEnum.ContractCreated:
       case ActivityTypeEnum.ContractUpdated:
+      case ActivityTypeEnum.ContractPublished:
       case ActivityTypeEnum.ContractStarted:
       case ActivityTypeEnum.ContractTerminated:
       case ActivityTypeEnum.ContractCanceled:
+      case ActivityTypeEnum.ContractEntitlementCreated:
+      case ActivityTypeEnum.ContractEntitlementDeleted:
+      case ActivityTypeEnum.ContractEntitlementUpdated:
       case ActivityTypeEnum.ContractRateCardCreated:
       case ActivityTypeEnum.ContractRateCardDeleted:
       case ActivityTypeEnum.ContractRateCardUpdated:
+      case ActivityTypeEnum.ContractWalletCreated:
+      case ActivityTypeEnum.ContractWalletDeleted:
+      case ActivityTypeEnum.ContractWalletUpdated:
+      case ActivityTypeEnum.ContractWalletCreditAllocationCreated:
+      case ActivityTypeEnum.ContractWalletCreditAllocationDeleted:
+      case ActivityTypeEnum.ContractWalletCreditAllocationUpdated:
+      case ActivityTypeEnum.PlanEntitlementCreated:
+      case ActivityTypeEnum.PlanEntitlementDeleted:
+      case ActivityTypeEnum.PlanEntitlementUpdated:
       case ActivityTypeEnum.PlanRateCardCreated:
       case ActivityTypeEnum.PlanRateCardDeleted:
       case ActivityTypeEnum.PlanRateCardUpdated:
+      case ActivityTypeEnum.PlanRateCardCopiedToProduction:
+      case ActivityTypeEnum.PlanWalletCreated:
+      case ActivityTypeEnum.PlanWalletDeleted:
+      case ActivityTypeEnum.PlanWalletUpdated:
+      case ActivityTypeEnum.PlanWalletCreditAllocationCreated:
+      case ActivityTypeEnum.PlanWalletCreditAllocationDeleted:
+      case ActivityTypeEnum.PlanWalletCreditAllocationUpdated:
       case ActivityTypeEnum.RateCardRateCreated:
       case ActivityTypeEnum.RateCardRateDeleted:
       case ActivityTypeEnum.RateCardRateUpdated:
@@ -265,6 +341,7 @@ export const useActivityLogsInformation = () => {
       case ActivityTypeEnum.FeatureCreated:
       case ActivityTypeEnum.FeatureDeleted:
       case ActivityTypeEnum.FeatureUpdated:
+      case ActivityTypeEnum.FeatureCopiedToProduction:
         parameters = {
           featureCode: activityObject.code,
         }
@@ -293,6 +370,7 @@ export const useActivityLogsInformation = () => {
       case ActivityTypeEnum.ProductCategoryCreated:
       case ActivityTypeEnum.ProductCategoryDeleted:
       case ActivityTypeEnum.ProductCategoryUpdated:
+      case ActivityTypeEnum.ProductCategoryCopiedToProduction:
         parameters = {
           productCategoryCode: activityObject.code,
         }
@@ -300,6 +378,7 @@ export const useActivityLogsInformation = () => {
       case ActivityTypeEnum.ProductCreated:
       case ActivityTypeEnum.ProductDeleted:
       case ActivityTypeEnum.ProductUpdated:
+      case ActivityTypeEnum.ProductCopiedToProduction:
         parameters = {
           productCode: activityObject.code,
         }
@@ -330,6 +409,7 @@ export const useActivityLogsInformation = () => {
       case ActivityTypeEnum.RateCardCreated:
       case ActivityTypeEnum.RateCardDeleted:
       case ActivityTypeEnum.RateCardUpdated:
+      case ActivityTypeEnum.RateCardCopiedToProduction:
         parameters = {
           rateCardCode: activityObject.code,
         }

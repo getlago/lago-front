@@ -27,6 +27,9 @@ gql`
       billingEntitiesCreate
       billingEntitiesUpdate
       billingEntitiesDelete
+      chargesCreate
+      chargesDelete
+      chargesUpdate
       contractsCreate
       contractsTerminate
       contractsUpdate
@@ -58,12 +61,14 @@ gql`
       featuresView
       invoiceCustomSectionsCreate
       invoiceCustomSectionsUpdate
+      invoiceCustomSectionsDelete
       invoicesCreate
       invoicesDelete
       invoicesSend
       invoicesUpdate
       invoicesView
       invoicesVoid
+      copyToProductionCreate
       invoicesSend
       organizationEmailsUpdate
       organizationEmailsView

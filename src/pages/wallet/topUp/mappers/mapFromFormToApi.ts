@@ -1,3 +1,4 @@
+import { formatConnections } from '~/components/connectionSelection/formatConnections'
 import { InvoiceCustomSectionInput } from '~/components/invoceCustomFooter/types'
 import { toInvoiceCustomSectionReference } from '~/components/invoceCustomFooter/utils'
 import { normalizePurchaseOrderNumber } from '~/components/purchaseOrder/PO'
@@ -12,7 +13,7 @@ import { TWalletTopUpDataForm } from '~/pages/wallet/topUp/types'
  */
 export const mapFormToCreateInput = (
   formValues: TWalletTopUpDataForm,
-  { walletId }: { walletId: string },
+  { walletId, isMultiConnectionEnabled }: { walletId: string; isMultiConnectionEnabled: boolean },
 ): CreateCustomerWalletTransactionInput => {
   const {
     grantedCredits,
@@ -23,6 +24,10 @@ export const mapFormToCreateInput = (
     paymentMethod,
     priority,
     purchaseOrderNumber,
+    paymentConnection,
+    accountingConnection,
+    crmConnection,
+    taxConnection,
     ...rest
   } = formValues
 
@@ -38,6 +43,10 @@ export const mapFormToCreateInput = (
     paymentMethod,
     invoiceCustomSection: toInvoiceCustomSectionReference(
       invoiceCustomSection as InvoiceCustomSectionInput,
+    ),
+    ...formatConnections(
+      { paymentConnection, accountingConnection, crmConnection, taxConnection },
+      isMultiConnectionEnabled,
     ),
   }
 }

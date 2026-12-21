@@ -93,6 +93,7 @@ describe('ConnectionPaymentSettings method control', () => {
           <ConnectionPaymentSettingsSelector
             viewType={ViewTypeEnum.WalletTopUp}
             customerId="customer-1"
+            parentConnections={null}
             connection={{ code: OTHER_CONNECTION.code }}
             paymentMethod={{
               paymentMethodId: 'pm_1',

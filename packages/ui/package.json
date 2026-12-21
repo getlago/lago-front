@@ -17,7 +17,9 @@
     "./utils": "./src/lib/utils.ts",
     "./styles.css": "./src/styles/index.css",
     "./styles/*": "./src/styles/*",
-    "./tailwind-preset": "./tailwind-preset.ts"
+    "./tailwind-preset": "./tailwind-preset.ts",
+    "./combobox/*": null,
+    "./amount-input/*": null
   },
   "scripts": {
     "lint": "prettier --check . && eslint .",
@@ -28,11 +30,8 @@
     "test:docs": "node --test scripts/docs.test.mjs"
   },
   "dependencies": {
-    "@radix-ui/react-dropdown-menu": "catalog:",
-    "@radix-ui/react-separator": "catalog:",
-    "@radix-ui/react-slot": "catalog:",
-    "@radix-ui/react-tabs": "catalog:",
-    "@radix-ui/react-tooltip": "catalog:",
+    "@base-ui/react": "catalog:",
+    "@tanstack/react-virtual": "catalog:",
     "class-variance-authority": "catalog:",
     "lucide-react": "catalog:",
     "tailwind-merge": "catalog:"
@@ -42,9 +41,9 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@storybook/addon-a11y": "10.6.5",
-    "@storybook/addon-docs": "10.6.5",
-    "@storybook/react-vite": "10.6.5",
+    "@storybook/addon-a11y": "11.0.5",
+    "@storybook/addon-docs": "11.0.5",
+    "@storybook/react-vite": "11.0.5",
     "@testing-library/dom": "catalog:",
     "@testing-library/jest-dom": "catalog:",
     "@testing-library/react": "catalog:",
@@ -65,7 +64,7 @@
     "prettier-plugin-tailwindcss": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "storybook": "10.6.5",
+    "storybook": "11.0.5",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"

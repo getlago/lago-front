@@ -10,6 +10,7 @@ import {
 } from '~/components/layouts/Settings'
 import { TEAM_AND_SECURITY_GROUP_ROUTE, TEAM_AND_SECURITY_TAB_ROUTE } from '~/core/router'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { usePermissions } from '~/hooks/usePermissions'
 
 import { useCreateInviteDialog } from './dialogs/CreateInviteDialog'
 import MembersInvitationList from './MembersInvitationList'
@@ -20,9 +21,12 @@ import {
   teamAndSecurityTabOptions,
 } from '../common/teamAndSecurityConst'
 
+export const MEMBERS_CREATE_INVITE_BUTTON_TEST_ID = 'create-invite-button'
+
 const Members = () => {
   const { translate } = useInternationalization()
   const { openCreateInviteDialog } = useCreateInviteDialog()
+  const { hasPermissions } = usePermissions()
 
   return (
     <SettingsWithTabsPaddedContainer className="min-h-0 flex-1 pb-0">
@@ -32,13 +36,15 @@ const Members = () => {
             label={translate('text_63208b630aaf8df6bbfb2657')}
             sublabel={translate('text_63208b630aaf8df6bbfb2659')}
             action={
-              <Button
-                variant="inline"
-                onClick={openCreateInviteDialog}
-                data-test="create-invite-button"
-              >
-                {translate('text_63208b630aaf8df6bbfb265b')}
-              </Button>
+              hasPermissions(['organizationMembersCreate']) ? (
+                <Button
+                  variant="inline"
+                  onClick={openCreateInviteDialog}
+                  data-test={MEMBERS_CREATE_INVITE_BUTTON_TEST_ID}
+                >
+                  {translate('text_63208b630aaf8df6bbfb265b')}
+                </Button>
+              ) : undefined
             }
           />
           <NavigationTab

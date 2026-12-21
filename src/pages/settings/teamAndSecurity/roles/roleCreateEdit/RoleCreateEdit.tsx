@@ -177,12 +177,7 @@ const RoleCreateEdit = () => {
         className="flex min-h-full flex-col"
         onSubmit={handleSubmit}
       >
-        <CenteredPage.Header>
-          <Typography variant="bodyHl" noWrap>
-            {formTitle}
-          </Typography>
-          <Button variant="quaternary" icon="close" onClick={handleAbort} />
-        </CenteredPage.Header>
+        <CenteredPage.Header title={formTitle} onClose={handleAbort} />
 
         {!isFormReady && (
           <CenteredPage.Container>

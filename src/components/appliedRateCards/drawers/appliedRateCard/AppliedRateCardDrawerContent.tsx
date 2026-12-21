@@ -1,7 +1,8 @@
 import { gql } from '@apollo/client'
 import { useStore } from '@tanstack/react-form'
-import { ReactNode, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
+import { AppliedRateCardUnitsField } from '~/components/appliedRateCards/AppliedRateCardUnitsField'
 import { buildRateCardForRatePhaseFields } from '~/components/appliedRateCards/buildRateCardForRatePhaseFields'
 import {
   getInsertIndex,
@@ -16,10 +17,9 @@ import { RatePhaseTable } from '~/components/appliedRateCards/RatePhaseTable'
 import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
 import { Tooltip } from '~/components/designSystem/Tooltip'
-import { Typography } from '~/components/designSystem/Typography'
-import { ComboboxDataGrouped } from '~/components/form/ComboBox'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
 import { SectionHeader } from '~/components/plans/details-v2/shared/SectionHeader'
+import { buildProductsComboboxData } from '~/components/products/buildProductsComboboxData'
 import {
   MUI_INPUT_BASE_ROOT_CLASSNAME,
   SEARCH_PRODUCT_FILTER_FOR_APPLIED_RATE_CARD_CLASSNAME,
@@ -27,13 +27,14 @@ import {
 import { scrollToAndClickElement } from '~/core/utils/domUtils'
 import {
   ActiveRateForRatePhaseFragmentDoc,
+  ContractAppliedRateCardBillingScopeEnum,
   CurrencyEnum,
-  ProductForAppliedRateCardDrawerFragment,
+  ProductTypeEnum,
   useGetProductFiltersForAppliedRateCardDrawerLazyQuery,
   useGetProductsForAppliedRateCardDrawerLazyQuery,
   useGetRateCardsForAppliedRateCardDrawerLazyQuery,
 } from '~/generated/graphql'
-import { TranslateFunc, useInternationalization } from '~/hooks/core/useInternationalization'
+import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { withForm } from '~/hooks/forms/useAppform'
 import { usePermissions } from '~/hooks/usePermissions'
 import type { useRateCardDrawer } from '~/pages/catalog/drawers/rateCard/useRateCardDrawer'
@@ -52,6 +53,9 @@ export const APPLIED_RATE_CARD_DRAWER_PRODUCT_FILTER_TEST_ID =
 export const APPLIED_RATE_CARD_DRAWER_REMOVE_FILTER_TEST_ID =
   'applied-rate-card-drawer-remove-filter'
 export const APPLIED_RATE_CARD_DRAWER_RATE_CARD_TEST_ID = 'applied-rate-card-drawer-rate-card'
+export const APPLIED_RATE_CARD_DRAWER_UNITS_TEST_ID = 'applied-rate-card-drawer-units'
+export const APPLIED_RATE_CARD_DRAWER_BILLING_SCOPE_TEST_ID =
+  'applied-rate-card-drawer-billing-scope'
 export const APPLIED_RATE_CARD_DRAWER_ADD_PHASE_TEST_ID = 'applied-rate-card-drawer-add-phase'
 
 gql`
@@ -146,51 +150,6 @@ gql`
   ${ActiveRateForRatePhaseFragmentDoc}
 `
 
-const STANDALONE_PRODUCTS_GROUP_KEY = 'standalone-products'
-
-const getDisplayName = (entity: { name: string; invoiceDisplayName?: string | null }): string =>
-  entity.invoiceDisplayName || entity.name
-
-const buildProductsComboboxData = (
-  products: ProductForAppliedRateCardDrawerFragment[],
-  translate: TranslateFunc,
-): { data: ComboboxDataGrouped[]; renderGroupHeader: Record<string, ReactNode> } => {
-  const renderGroupHeader: Record<string, ReactNode> = {}
-
-  const data = products.map((product) => {
-    const category = product.productCategory
-    const group = category?.code ?? STANDALONE_PRODUCTS_GROUP_KEY
-
-    if (!renderGroupHeader[group]) {
-      renderGroupHeader[group] = (
-        <div className="flex items-center gap-1">
-          <Typography variant="captionHl" color="grey700" noWrap>
-            {category ? getDisplayName(category) : translate('text_1791833366841w7sywhfkvcq')}
-          </Typography>
-          <Typography variant="caption" color="grey600" noWrap>
-            {category ? category.code : `• ${translate('text_17918333668416t409ijtqn3')}`}
-          </Typography>
-        </div>
-      )
-    }
-
-    return {
-      value: product.id,
-      label: category
-        ? translate('text_1791833366841uuvaufyxeoc', {
-            productName: getDisplayName(product),
-            productCategoryName: getDisplayName(category),
-          })
-        : getDisplayName(product),
-      labelNode: product.name,
-      description: product.code,
-      group,
-    }
-  })
-
-  return { data, renderGroupHeader }
-}
-
 const toPhaseReferences = (phases: RatePhaseFormValues[]): RatePhaseReference[] =>
   phases.map(({ code, name }) => ({ code, name }))
 
@@ -243,6 +202,7 @@ export const AppliedRateCardDrawerContent = withForm({
 
     const productId = useStore(form.store, (state) => state.values.productId)
     const productFilterId = useStore(form.store, (state) => state.values.productFilterId)
+    const productType = useStore(form.store, (state) => state.values.productType)
     const rateCardId = useStore(form.store, (state) => state.values.rateCardId)
     const ratePhases = useStore(form.store, (state) => state.values.ratePhases)
 
@@ -395,7 +355,10 @@ export const AppliedRateCardDrawerContent = withForm({
 
     const resetFields = (
       fields: Array<
-        keyof Pick<typeof APPLIED_RATE_CARD_FORM_DEFAULTS, 'productFilterId' | 'rateCardId'>
+        keyof Pick<
+          typeof APPLIED_RATE_CARD_FORM_DEFAULTS,
+          'productFilterId' | 'rateCardId' | 'units' | 'billingScope'
+        >
       >,
     ): void => {
       fields.forEach((field) => {
@@ -409,8 +372,13 @@ export const AppliedRateCardDrawerContent = withForm({
       if (form.state.values.ratePhases.length > 0) form.setFieldValue('ratePhases', [])
     }
 
-    const handleProductChange = (): void => {
-      resetFields(['productFilterId', 'rateCardId'])
+    const handleProductChange = ({ value }: { value: string }): void => {
+      const newProductType = (productsData?.products.collection ?? []).find(
+        (product) => product.id === value,
+      )?.productType
+
+      form.setFieldValue('productType', newProductType ?? undefined)
+      resetFields(['productFilterId', 'rateCardId', 'units', 'billingScope'])
       resetRatePhases()
       setShouldDisplayFilter(false)
     }
@@ -437,14 +405,10 @@ export const AppliedRateCardDrawerContent = withForm({
 
     return (
       <>
-        <div className="flex flex-col gap-2">
-          <Typography variant="headline" color="grey700">
-            {translate('text_1791833366840i00h4qnyjbw')}
-          </Typography>
-          <Typography variant="body" color="grey600">
-            {translate('text_1791833366840xz4ct9r0a0b')}
-          </Typography>
-        </div>
+        <CenteredPage.PageTitle
+          title={translate('text_1791833366840i00h4qnyjbw')}
+          description={translate('text_1791833366840xz4ct9r0a0b')}
+        />
 
         <CenteredPage.SubsectionWrapper>
           <CenteredPage.PageSection>
@@ -539,6 +503,39 @@ export const AppliedRateCardDrawerContent = withForm({
                   />
                 )}
               </form.AppField>
+
+              {productType === ProductTypeEnum.Fixed && (
+                <AppliedRateCardUnitsField
+                  form={form}
+                  fields={{ units: 'units' }}
+                  dataTest={APPLIED_RATE_CARD_DRAWER_UNITS_TEST_ID}
+                />
+              )}
+
+              {!!rateCardId && (
+                <div data-test={APPLIED_RATE_CARD_DRAWER_BILLING_SCOPE_TEST_ID}>
+                  <form.AppField name="billingScope">
+                    {(field) => (
+                      <field.RadioGroupField
+                        label={translate('text_17968328066333wz8yk5f3zz')}
+                        description={translate('text_1796832806634p5ouxqci5xo')}
+                        optionLabelVariant="body"
+                        optionsGapSpacing={1}
+                        options={[
+                          {
+                            label: translate('text_1796832806634o8km40tvoao'),
+                            value: ContractAppliedRateCardBillingScopeEnum.Cycle,
+                          },
+                          {
+                            label: translate('text_1796832806634k1u0qo2tfrw'),
+                            value: ContractAppliedRateCardBillingScopeEnum.Segment,
+                          },
+                        ]}
+                      />
+                    )}
+                  </form.AppField>
+                </div>
+              )}
             </CenteredPage.PageSection>
           )}
 

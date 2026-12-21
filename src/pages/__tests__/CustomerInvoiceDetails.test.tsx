@@ -12,11 +12,15 @@ import {
   CurrencyEnum,
   InvoiceStatusTypeEnum,
   InvoiceTaxStatusTypeEnum,
+  InvoiceTypeEnum,
   LagoApiError,
 } from '~/generated/graphql'
 import { render, testMockNavigateFn } from '~/test-utils'
 
-import CustomerInvoiceDetails from '../CustomerInvoiceDetails'
+import CustomerInvoiceDetails, {
+  INVOICE_DRAFT_TAXES_PENDING_ALERT_TEST_ID,
+  INVOICE_PENDING_FINALIZATION_ALERT_TEST_ID,
+} from '../CustomerInvoiceDetails'
 
 let capturedConfig: MainHeaderConfig | null = null
 
@@ -52,10 +56,12 @@ jest.mock('~/hooks/useCurrentUser', () => ({
 }))
 
 let mockIsProductCatalogEnabled = false
+let mockOrganization: object | undefined = {}
 
 jest.mock('~/hooks/useOrganizationInfos', () => ({
   useOrganizationInfos: () => ({
     hasFeatureFlag: () => mockIsProductCatalogEnabled,
+    organization: mockOrganization,
   }),
 }))
 
@@ -143,6 +149,7 @@ const mockCustomerData = {
 
 const mockUseGetInvoiceDetailsQuery = jest.fn()
 const mockUseGetInvoiceFeesQuery = jest.fn()
+const mockUseGetInvoiceProductCatalogContractsQuery = jest.fn()
 const mockUseGetInvoiceCustomerQuery = jest.fn()
 const mockRefreshInvoice = jest.fn()
 const mockRetryInvoice = jest.fn()
@@ -160,7 +167,9 @@ const mockMutationOptions: Record<string, any> = {}
 jest.mock('~/generated/graphql', () => ({
   ...jest.requireActual('~/generated/graphql'),
   useGetInvoiceDetailsQuery: () => mockUseGetInvoiceDetailsQuery(),
-  useGetInvoiceFeesQuery: () => mockUseGetInvoiceFeesQuery(),
+  useGetInvoiceFeesQuery: (options: unknown) => mockUseGetInvoiceFeesQuery(options),
+  useGetInvoiceProductCatalogContractsQuery: (options: unknown) =>
+    mockUseGetInvoiceProductCatalogContractsQuery(options),
   useGetInvoiceCustomerQuery: () => mockUseGetInvoiceCustomerQuery(),
   useIntegrationsListForCustomerInvoiceDetailsQuery: () => mockUseIntegrationsListQuery(),
 
@@ -239,9 +248,15 @@ jest.mock('~/pages/invoiceDetails/common/useInvoiceAuthorizations', () => ({
   useInvoiceAuthorizations: () => mockUseInvoiceAuthorizations(),
 }))
 
+const mockInvoiceOverview = jest.fn()
+
 jest.mock('~/pages/InvoiceOverview', () => ({
   __esModule: true,
-  default: () => <div data-test="invoice-overview-mock">InvoiceOverview</div>,
+  default: (props: unknown) => {
+    mockInvoiceOverview(props)
+
+    return <div data-test="invoice-overview-mock">InvoiceOverview</div>
+  },
 }))
 
 jest.mock('~/components/invoices/DeleteInvoiceDialog', () => ({
@@ -262,8 +277,8 @@ jest.mock('~/components/invoices/DisputeInvoiceDialog', () => ({
   useDisputeInvoiceDialog: () => ({ openDisputeInvoiceDialog: jest.fn() }),
 }))
 
-jest.mock('~/components/invoices/AddMetadataDrawer', () => ({
-  AddMetadataDrawer: () => null,
+jest.mock('~/components/invoices/addMetadataDrawer/useAddMetadataDrawer', () => ({
+  useAddMetadataDrawer: () => ({ openDrawer: jest.fn() }),
 }))
 
 jest.mock('~/components/dialogs/PremiumWarningDialog', () => ({
@@ -289,6 +304,11 @@ describe('CustomerInvoiceDetails', () => {
     jest.clearAllMocks()
     capturedConfig = null
     mockIsProductCatalogEnabled = false
+    mockOrganization = {}
+    mockUseGetInvoiceProductCatalogContractsQuery.mockReturnValue({
+      data: { invoice: { id: 'invoice-123', productCatalogContracts: null } },
+      loading: false,
+    })
     mockHasPermissions.mockReturnValue(true)
     mockUseCurrentUser.mockReturnValue({ isPremium: true })
     mockUseInvoiceAuthorizations.mockReturnValue(mockDefaultAuthorizationsReturn)
@@ -594,6 +614,130 @@ describe('CustomerInvoiceDetails', () => {
         expect(capturedConfig?.tabs).toHaveLength(3)
       })
     })
+
+    describe.each([InvoiceStatusTypeEnum.Pending, InvoiceStatusTypeEnum.Open])(
+      'WHEN the invoice is waiting to be finalized with status %s',
+      (status) => {
+        beforeEach(() => {
+          mockUseGetInvoiceDetailsQuery.mockReturnValue({
+            data: {
+              invoice: {
+                ...mockInvoiceData.invoice,
+                status,
+                taxStatus: InvoiceTaxStatusTypeEnum.Pending,
+              },
+            },
+            loading: false,
+            error: null,
+            refetch: jest.fn(),
+          })
+        })
+
+        it('THEN should show the pending finalization alert', () => {
+          render(<CustomerInvoiceDetails />)
+
+          expect(screen.getByTestId(INVOICE_PENDING_FINALIZATION_ALERT_TEST_ID)).toBeInTheDocument()
+        })
+
+        it('THEN should not show the draft taxes pending alert', () => {
+          render(<CustomerInvoiceDetails />)
+
+          expect(
+            screen.queryByTestId(INVOICE_DRAFT_TAXES_PENDING_ALERT_TEST_ID),
+          ).not.toBeInTheDocument()
+        })
+      },
+    )
+
+    describe('WHEN the invoice is still a draft', () => {
+      beforeEach(() => {
+        mockUseGetInvoiceDetailsQuery.mockReturnValue({
+          data: {
+            invoice: {
+              ...mockInvoiceData.invoice,
+              status: InvoiceStatusTypeEnum.Draft,
+              taxStatus: InvoiceTaxStatusTypeEnum.Pending,
+            },
+          },
+          loading: false,
+          error: null,
+          refetch: jest.fn(),
+        })
+      })
+
+      it('THEN should show the draft taxes pending alert', () => {
+        render(<CustomerInvoiceDetails />)
+
+        expect(screen.getByTestId(INVOICE_DRAFT_TAXES_PENDING_ALERT_TEST_ID)).toBeInTheDocument()
+      })
+
+      // Regression: a draft was told it was "pending finalization" while the tax
+      // provider was still computing its taxes.
+      it('THEN should not show the pending finalization alert', () => {
+        render(<CustomerInvoiceDetails />)
+
+        expect(
+          screen.queryByTestId(INVOICE_PENDING_FINALIZATION_ALERT_TEST_ID),
+        ).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the invoice also carries an error', () => {
+      beforeEach(() => {
+        mockUseGetInvoiceDetailsQuery.mockReturnValue({
+          data: {
+            invoice: {
+              ...mockInvoiceData.invoice,
+              status: InvoiceStatusTypeEnum.Draft,
+              taxStatus: InvoiceTaxStatusTypeEnum.Pending,
+              errorDetails: [{ errorCode: 'tax_error', errorDetails: 'Tax failed' }],
+            },
+          },
+          loading: false,
+          error: null,
+          refetch: jest.fn(),
+        })
+
+        mockUseInvoiceAuthorizations.mockReturnValue({
+          ...mockDefaultAuthorizationsReturn,
+          hasTaxProviderError: true,
+          errorMessage: 'tax-provider-error',
+        })
+      })
+
+      it.each([
+        ['pending finalization', INVOICE_PENDING_FINALIZATION_ALERT_TEST_ID],
+        ['draft taxes pending', INVOICE_DRAFT_TAXES_PENDING_ALERT_TEST_ID],
+      ])('THEN should not show the %s alert', (_, testId) => {
+        render(<CustomerInvoiceDetails />)
+
+        expect(screen.queryByTestId(testId)).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN the invoice has no pending tax status', () => {
+    describe('WHEN the invoice is a draft', () => {
+      beforeEach(() => {
+        mockUseGetInvoiceDetailsQuery.mockReturnValue({
+          data: {
+            invoice: { ...mockInvoiceData.invoice, status: InvoiceStatusTypeEnum.Draft },
+          },
+          loading: false,
+          error: null,
+          refetch: jest.fn(),
+        })
+      })
+
+      it.each([
+        ['pending finalization', INVOICE_PENDING_FINALIZATION_ALERT_TEST_ID],
+        ['draft taxes pending', INVOICE_DRAFT_TAXES_PENDING_ALERT_TEST_ID],
+      ])('THEN should not show the %s alert', (_, testId) => {
+        render(<CustomerInvoiceDetails />)
+
+        expect(screen.queryByTestId(testId)).not.toBeInTheDocument()
+      })
+    })
   })
 
   describe('GIVEN the user does not have auditLogsView permission', () => {
@@ -871,6 +1015,92 @@ describe('CustomerInvoiceDetails', () => {
     })
   })
 
+  describe('GIVEN a customer linked to QuickBooks', () => {
+    beforeEach(() => {
+      mockUseGetInvoiceCustomerQuery.mockReturnValue({
+        data: {
+          customer: {
+            ...mockCustomerData.customer,
+            integrationCustomers: [
+              { __typename: 'QuickbooksCustomer', id: 'qb-cust-1', integrationId: 'qb-int-1' },
+            ],
+          },
+        },
+        loading: false,
+      })
+
+      mockUseIntegrationsListQuery.mockReturnValue({
+        data: {
+          integrations: {
+            collection: [
+              { __typename: 'QuickbooksIntegration', id: 'qb-int-2', sandbox: false },
+              { __typename: 'QuickbooksIntegration', id: 'qb-int-1', sandbox: true },
+            ],
+          },
+        },
+      })
+    })
+
+    describe('WHEN the integrations load after the first render', () => {
+      it('THEN should pass the linked QuickBooks integration to the overview', () => {
+        const integrationsData = mockUseIntegrationsListQuery()
+
+        mockUseIntegrationsListQuery.mockReturnValueOnce({ data: undefined })
+
+        const { rerender } = render(<CustomerInvoiceDetails />)
+
+        mockUseIntegrationsListQuery.mockReturnValue(integrationsData)
+        rerender(<CustomerInvoiceDetails />)
+        render(<>{capturedConfig?.tabs?.[0]?.content}</>)
+
+        expect(mockInvoiceOverview).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            connectedQuickbooksIntegration: expect.objectContaining({
+              id: 'qb-int-1',
+              sandbox: true,
+            }),
+          }),
+        )
+      })
+    })
+  })
+
+  describe('GIVEN a customer linked to QuickBooks and Xero', () => {
+    beforeEach(() => {
+      mockUseGetInvoiceCustomerQuery.mockReturnValue({
+        data: {
+          customer: {
+            ...mockCustomerData.customer,
+            xeroCustomer: { id: 'xero-cust-1', integrationId: 'xero-int-1' },
+            integrationCustomers: [
+              { __typename: 'QuickbooksCustomer', id: 'qb-cust-1', integrationId: 'qb-int-1' },
+            ],
+          },
+        },
+        loading: false,
+      })
+
+      mockUseIntegrationsListQuery.mockReturnValue({
+        data: {
+          integrations: {
+            collection: [{ __typename: 'QuickbooksIntegration', id: 'qb-int-1', sandbox: true }],
+          },
+        },
+      })
+    })
+
+    describe('WHEN the overview renders', () => {
+      it('THEN should not pass it a QuickBooks integration', () => {
+        render(<CustomerInvoiceDetails />)
+        render(<>{capturedConfig?.tabs?.[0]?.content}</>)
+
+        expect(mockInvoiceOverview).toHaveBeenLastCalledWith(
+          expect.objectContaining({ connectedQuickbooksIntegration: undefined }),
+        )
+      })
+    })
+  })
+
   describe('GIVEN customer has integration connections', () => {
     beforeEach(() => {
       mockUseGetInvoiceCustomerQuery.mockReturnValue({
@@ -1095,6 +1325,110 @@ describe('CustomerInvoiceDetails', () => {
     })
   })
 
+  describe('GIVEN accounting sync is allowed', () => {
+    const SYNC_TO_QUICKBOOKS_LABEL = 'text_1796287323273s3q10ggybad'
+    const SYNC_TO_XERO_LABEL = 'text_6690ef918777230093114d90'
+
+    const getVisibleDropdownLabels = (): Array<string | undefined> => {
+      const dropdownAction = capturedConfig?.actions?.items[0]
+
+      if (dropdownAction?.type !== 'dropdown') return []
+
+      return dropdownAction.items.filter((item) => !item.hidden).map((item) => item.label)
+    }
+
+    const mockCustomer = (customer: Record<string, unknown>) =>
+      mockUseGetInvoiceCustomerQuery.mockReturnValue({
+        data: { customer: { ...mockCustomerData.customer, ...customer } },
+        loading: false,
+      })
+
+    beforeEach(() => {
+      mockUseInvoiceAuthorizations.mockReturnValue({
+        ...mockDefaultAuthorizationsReturn,
+        authorizations: { ...mockDefaultAuthorizations, canSyncAccountingIntegration: true },
+      })
+    })
+
+    describe('WHEN the customer is connected to QuickBooks only', () => {
+      beforeEach(() => {
+        mockCustomer({
+          integrationCustomers: [
+            { __typename: 'QuickbooksCustomer', id: 'qb-cust-1', integrationId: 'qb-int-1' },
+          ],
+        })
+      })
+
+      it('THEN should offer to sync the invoice to QuickBooks', () => {
+        render(<CustomerInvoiceDetails />)
+
+        expect(getVisibleDropdownLabels()).toContain(SYNC_TO_QUICKBOOKS_LABEL)
+        expect(getVisibleDropdownLabels()).not.toContain(SYNC_TO_XERO_LABEL)
+      })
+
+      it('THEN should confirm the QuickBooks sync in the toast', () => {
+        render(<CustomerInvoiceDetails />)
+
+        mockMutationOptions.syncIntegration?.onCompleted?.({
+          syncIntegrationInvoice: { invoiceId: 'invoice-123' },
+        })
+
+        expect(addToast).toHaveBeenCalledWith(
+          expect.objectContaining({ translateKey: 'text_1796287323273zkj6fm2njps' }),
+        )
+      })
+    })
+
+    describe('WHEN the customer is connected to Xero', () => {
+      beforeEach(() => {
+        mockCustomer({ xeroCustomer: { id: 'xero-cust-1', integrationId: 'xero-int-1' } })
+      })
+
+      it('THEN should offer to sync the invoice to Xero', () => {
+        render(<CustomerInvoiceDetails />)
+
+        expect(getVisibleDropdownLabels()).toContain(SYNC_TO_XERO_LABEL)
+        expect(getVisibleDropdownLabels()).not.toContain(SYNC_TO_QUICKBOOKS_LABEL)
+      })
+    })
+
+    describe('WHEN the customer is connected to NetSuite', () => {
+      beforeEach(() => {
+        mockCustomer({
+          netsuiteCustomer: {
+            id: 'ns-cust-1',
+            integrationId: 'ns-int-1',
+            externalCustomerId: 'ext-1',
+          },
+        })
+      })
+
+      it('THEN should offer to sync the invoice to NetSuite', () => {
+        render(<CustomerInvoiceDetails />)
+
+        expect(getVisibleDropdownLabels()).toContain('text_6650b36fc702a4014c8788fd')
+      })
+    })
+
+    describe('WHEN the customer is connected to QuickBooks and Xero', () => {
+      beforeEach(() => {
+        mockCustomer({
+          xeroCustomer: { id: 'xero-cust-1', integrationId: 'xero-int-1' },
+          integrationCustomers: [
+            { __typename: 'QuickbooksCustomer', id: 'qb-cust-1', integrationId: 'qb-int-1' },
+          ],
+        })
+      })
+
+      it('THEN should keep the Xero label', () => {
+        render(<CustomerInvoiceDetails />)
+
+        expect(getVisibleDropdownLabels()).toContain(SYNC_TO_XERO_LABEL)
+        expect(getVisibleDropdownLabels()).not.toContain(SYNC_TO_QUICKBOOKS_LABEL)
+      })
+    })
+  })
+
   describe('GIVEN the regenerate authorization is granted', () => {
     const REGENERATE_LABEL = 'text_1750678506388oynw9hd01l9'
     const VOID_AND_REGENERATE_LABEL = 'text_1750678506388d4fr5etxbhh'
@@ -1150,6 +1484,162 @@ describe('CustomerInvoiceDetails', () => {
         expect(getVisibleDropdownLabels()).toContain(VOID_LABEL)
         expect(getVisibleDropdownLabels()).not.toContain(VOID_AND_REGENERATE_LABEL)
       })
+    })
+  })
+  describe('GIVEN catalog invoice gating', () => {
+    it.each([
+      { enabled: false, contracts: null, legacy: false, skeleton: true },
+      { enabled: true, contracts: null, legacy: false, skeleton: false },
+      { enabled: true, contracts: [], legacy: true, skeleton: false },
+    ])(
+      'THEN uses legacy skip=$legacy and skeleton skip=$skeleton when enabled=$enabled and contracts=$contracts',
+      ({ enabled, contracts, legacy, skeleton }) => {
+        mockIsProductCatalogEnabled = enabled
+        mockUseGetInvoiceProductCatalogContractsQuery.mockReturnValue({
+          data: { invoice: { id: 'invoice-123', productCatalogContracts: contracts } },
+          loading: false,
+        })
+        render(<CustomerInvoiceDetails />)
+        expect(mockUseGetInvoiceFeesQuery).toHaveBeenLastCalledWith(
+          expect.objectContaining({ skip: legacy }),
+        )
+        expect(mockUseGetInvoiceProductCatalogContractsQuery).toHaveBeenLastCalledWith(
+          expect.objectContaining({ skip: skeleton }),
+        )
+        expect(capturedConfig?.tabs?.some(({ link }) => link?.endsWith('/metadata'))).toBe(
+          enabled && contracts !== null,
+        )
+      },
+    )
+
+    it('THEN skips both queries until the organization is available', () => {
+      mockOrganization = undefined
+      render(<CustomerInvoiceDetails />)
+      expect(mockUseGetInvoiceFeesQuery).toHaveBeenLastCalledWith(
+        expect.objectContaining({ skip: true }),
+      )
+      expect(mockUseGetInvoiceProductCatalogContractsQuery).toHaveBeenLastCalledWith(
+        expect.objectContaining({ skip: true }),
+      )
+    })
+
+    it.each([
+      { data: undefined, loading: true },
+      { data: undefined, loading: false, error: new Error('skeleton failed') },
+    ])(
+      'THEN never falls back to the full fee list while catalog detection is unresolved',
+      (state) => {
+        mockIsProductCatalogEnabled = true
+        mockUseGetInvoiceProductCatalogContractsQuery.mockReturnValue(state)
+        render(<CustomerInvoiceDetails />)
+        expect(mockUseGetInvoiceFeesQuery).toHaveBeenLastCalledWith(
+          expect.objectContaining({ skip: true }),
+        )
+      },
+    )
+
+    it('THEN hides Metadata for draft catalog invoices and refreshes both catalog operations without legacy fees', () => {
+      mockIsProductCatalogEnabled = true
+      mockUseGetInvoiceProductCatalogContractsQuery.mockReturnValue({
+        data: { invoice: { id: 'invoice-123', productCatalogContracts: [] } },
+        loading: false,
+      })
+      mockUseGetInvoiceDetailsQuery.mockReturnValue({
+        data: { invoice: { ...mockInvoiceData.invoice, status: InvoiceStatusTypeEnum.Draft } },
+        loading: false,
+      })
+      render(<CustomerInvoiceDetails />)
+      expect(capturedConfig?.tabs?.some(({ link }) => link?.endsWith('/metadata'))).toBe(false)
+      expect(mockMutationOptions.refreshInvoice.variables.includeLegacyFees).toBe(false)
+      expect(mockMutationOptions.refreshInvoice.refetchQueries).toEqual(
+        expect.arrayContaining(['getInvoiceProductCatalogContracts', 'getInvoiceProductFees']),
+      )
+    })
+
+    it('THEN fails closed on a skeleton error instead of showing the legacy fee list', () => {
+      mockIsProductCatalogEnabled = true
+      mockUseGetInvoiceProductCatalogContractsQuery.mockReturnValue({
+        data: undefined,
+        loading: false,
+        error: new Error('skeleton failed'),
+      })
+
+      render(<CustomerInvoiceDetails />)
+
+      expect(screen.getByText('text_634812d6f16b31ce5cbf4111')).toBeInTheDocument()
+      expect(screen.queryByText('InvoiceOverview')).not.toBeInTheDocument()
+    })
+
+    it.each([
+      { contracts: null, expected: ['getInvoiceFees'] },
+      {
+        contracts: [],
+        expected: ['getInvoiceProductCatalogContracts', 'getInvoiceProductFees'],
+      },
+    ])('THEN refetches $expected on retry when contracts=$contracts', ({ contracts, expected }) => {
+      mockIsProductCatalogEnabled = true
+      mockUseGetInvoiceProductCatalogContractsQuery.mockReturnValue({
+        data: { invoice: { id: 'invoice-123', productCatalogContracts: contracts } },
+        loading: false,
+      })
+
+      render(<CustomerInvoiceDetails />)
+
+      expect(mockMutationOptions.retryInvoice.refetchQueries).toEqual(expected)
+    })
+
+    describe('WHEN the catalog query resolves a credit purchase invoice', () => {
+      beforeEach(() => {
+        mockIsProductCatalogEnabled = true
+        mockUseGetInvoiceProductCatalogContractsQuery.mockReturnValue({
+          data: {
+            invoice: {
+              id: 'invoice-123',
+              invoiceType: InvoiceTypeEnum.CreditPurchase,
+              productCatalogContracts: [],
+            },
+          },
+          loading: false,
+        })
+        render(<CustomerInvoiceDetails />)
+      })
+
+      it('THEN loads the legacy fees instead of the catalog view', () => {
+        expect(mockUseGetInvoiceFeesQuery).toHaveBeenLastCalledWith(
+          expect.objectContaining({ skip: false }),
+        )
+        expect(capturedConfig?.tabs?.some(({ link }) => link?.endsWith('/metadata'))).toBe(false)
+      })
+
+      it('THEN refreshes and retries through the legacy fees', () => {
+        expect(mockMutationOptions.refreshInvoice.variables.includeLegacyFees).toBe(true)
+        expect(mockMutationOptions.retryInvoice.refetchQueries).toEqual(['getInvoiceFees'])
+      })
+    })
+
+    it('THEN changes the header snapshot when the skeleton changes on the same mounted page', () => {
+      mockIsProductCatalogEnabled = true
+      mockUseGetInvoiceProductCatalogContractsQuery.mockReturnValue({
+        data: { invoice: { id: 'invoice-123', productCatalogContracts: [] } },
+        loading: false,
+      })
+      const { rerender } = render(<CustomerInvoiceDetails />)
+      const initialSnapshot = capturedConfig?.snapshotKey
+
+      mockUseGetInvoiceProductCatalogContractsQuery.mockReturnValue({
+        data: {
+          invoice: {
+            id: 'invoice-123',
+            productCatalogContracts: [
+              { contract: { id: 'contract-1' }, productCatalogSections: [] },
+            ],
+          },
+        },
+        loading: false,
+      })
+      rerender(<CustomerInvoiceDetails />)
+      expect(capturedConfig?.snapshotKey).not.toBe(initialSnapshot)
+      expect(capturedConfig?.tabs?.at(-1)?.link).toMatch(/\/metadata$/)
     })
   })
 })

@@ -1,11 +1,15 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ComponentProps } from 'react'
 
 import { CatalogPlanOverviewSectionsEnum } from '~/core/constants/tabsOptions'
 import { CurrencyEnum } from '~/generated/graphql'
 import { AllTheProviders } from '~/test-utils'
 
 import { CatalogPlanDetailsOverview } from '../CatalogPlanDetailsOverview'
+import type { CatalogPlanMetadataSection } from '../CatalogPlanMetadataSection'
+import type { CatalogPlanOverviewNav } from '../CatalogPlanOverviewNav'
+import type { CatalogPlanOverviewSection } from '../CatalogPlanOverviewSection'
 
 const mockParams = { catalogPlanId: 'plan-1', section: undefined as string | undefined }
 const mockNavigate = jest.fn()
@@ -37,7 +41,9 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
 // Captures the prop passed down instead of rendering the real section, so the
 // test can trigger it directly rather than reaching through its own markup.
 jest.mock('../CatalogPlanOverviewSection', () => ({
-  CatalogPlanOverviewSection: ({ onAssignRateCard }: { onAssignRateCard?: () => void }) => (
+  CatalogPlanOverviewSection: ({
+    onAssignRateCard,
+  }: ComponentProps<typeof CatalogPlanOverviewSection>) => (
     <div data-test="plan-overview-section">
       {onAssignRateCard && (
         <button data-test="assign-rate-card" onClick={onAssignRateCard}>
@@ -55,19 +61,33 @@ jest.mock('../CatalogPlanRateCardsSection', () => ({
   CatalogPlanRateCardsSection: () => <div data-test="rate-cards-section" />,
 }))
 
+jest.mock('../CatalogPlanMetadataSection', () => ({
+  CatalogPlanMetadataSection: ({
+    catalogPlanId,
+    metadata,
+    hasError,
+  }: ComponentProps<typeof CatalogPlanMetadataSection>) => (
+    <div
+      data-test="metadata-section"
+      data-plan-id={catalogPlanId}
+      data-count={metadata?.length}
+      data-loaded={String(metadata !== undefined)}
+      data-has-error={String(hasError)}
+    />
+  ),
+}))
+
 jest.mock('../CatalogPlanOverviewNav', () => ({
   CatalogPlanOverviewNav: ({
     activeSection,
+    metadataCount,
     rateCardsCount,
     loading,
-  }: {
-    activeSection: string
-    rateCardsCount?: number
-    loading?: boolean
-  }) => (
+  }: ComponentProps<typeof CatalogPlanOverviewNav>) => (
     <div
       data-test="nav"
       data-active={activeSection}
+      data-metadata-count={metadataCount}
       data-rate-cards-count={rateCardsCount}
       data-loading={String(loading)}
     />
@@ -124,6 +144,62 @@ describe('CatalogPlanDetailsOverview', () => {
     expect(screen.queryByTestId('plan-overview-section')).not.toBeInTheDocument()
     expect(screen.getByTestId('rate-cards-section')).toBeInTheDocument()
     expect(screen.getByTestId('nav')).toHaveAttribute('data-active', 'rate-cards')
+  })
+
+  it('GIVEN the metadata section THEN renders it with the plan metadata and its count in the nav', () => {
+    mockParams.section = CatalogPlanOverviewSectionsEnum.metadata
+    render(
+      <CatalogPlanDetailsOverview
+        currency={CurrencyEnum.Usd}
+        isRateCardsLocked={false}
+        metadata={[
+          { key: 'region', value: 'eu' },
+          { key: 'tier', value: 'gold' },
+        ]}
+      />,
+      { wrapper: AllTheProviders },
+    )
+
+    expect(screen.queryByTestId('plan-overview-section')).not.toBeInTheDocument()
+    expect(screen.getByTestId('metadata-section')).toHaveAttribute('data-plan-id', 'plan-1')
+    expect(screen.getByTestId('metadata-section')).toHaveAttribute('data-count', '2')
+    expect(screen.getByTestId('nav')).toHaveAttribute('data-active', 'metadata')
+    expect(screen.getByTestId('nav')).toHaveAttribute('data-metadata-count', '2')
+  })
+
+  it('GIVEN an empty metadata list THEN the section gets an empty list and the nav shows 0', () => {
+    mockParams.section = CatalogPlanOverviewSectionsEnum.metadata
+    render(
+      <CatalogPlanDetailsOverview
+        currency={CurrencyEnum.Usd}
+        isRateCardsLocked={false}
+        metadata={[]}
+      />,
+      { wrapper: AllTheProviders },
+    )
+
+    expect(screen.getByTestId('metadata-section')).toHaveAttribute('data-count', '0')
+    expect(screen.getByTestId('metadata-section')).toHaveAttribute('data-loaded', 'true')
+    expect(screen.getByTestId('nav')).toHaveAttribute('data-metadata-count', '0')
+  })
+
+  it('GIVEN the plan is not loaded THEN does not turn the missing metadata into an empty list', () => {
+    mockParams.section = CatalogPlanOverviewSectionsEnum.metadata
+    render(
+      <CatalogPlanDetailsOverview
+        currency={undefined}
+        isRateCardsLocked={false}
+        loading
+        hasError
+      />,
+      { wrapper: AllTheProviders },
+    )
+
+    const section = screen.getByTestId('metadata-section')
+
+    expect(section).toHaveAttribute('data-loaded', 'false')
+    expect(section).toHaveAttribute('data-has-error', 'true')
+    expect(screen.getByTestId('nav')).not.toHaveAttribute('data-metadata-count')
   })
 
   it('GIVEN an unknown section THEN falls back to the plan overview section', () => {

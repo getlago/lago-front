@@ -1,4 +1,3 @@
-import { Icon } from 'lago-design-system'
 import { ReactNode } from 'react'
 
 import { CustomerConnectionRow } from '~/components/customerConnections/CustomerConnectionsList'
@@ -15,6 +14,7 @@ import {
   getProviderPaymentConnection,
 } from '~/components/customers/connectionsSection/utils'
 import { getConnectedIntegrations } from '~/components/customers/utils'
+import { Icon } from '~/components/designSystem/Icon'
 import { Skeleton } from '~/components/designSystem/Skeleton'
 import { Typography } from '~/components/designSystem/Typography'
 import { DetailsPage } from '~/components/layouts/DetailsPage'
@@ -23,6 +23,7 @@ import {
   buildAvalaraCustomerUrl,
   buildHubspotObjectUrl,
   buildNetsuiteCustomerUrl,
+  buildQuickbooksCustomerUrl,
   buildSalesforceUrl,
   buildStripeCustomerUrl,
   buildXeroCustomerUrl,
@@ -46,10 +47,12 @@ type ConnectionDetailsPanelProps = {
 }
 
 /** Why the provider-side customer id is not there (yet) */
-type MissingProviderIdReason = 'firstInvoiceSync' | 'syncInProgress' | 'unavailable'
+type MissingProviderIdReason =
+  'firstInvoiceSync' | 'paymentMethodSetup' | 'syncInProgress' | 'unavailable'
 
 const MISSING_PROVIDER_ID_COPY: Record<MissingProviderIdReason, string> = {
   firstInvoiceSync: 'text_1785753711141igxsly7fb5n',
+  paymentMethodSetup: 'text_1797233804760h0t17y6vk44',
   syncInProgress: 'text_1785759690733l7pmkg66hx1',
   unavailable: 'text_1785753711141yk91407ohum',
 }
@@ -62,12 +65,15 @@ const MISSING_PROVIDER_ID_COPY: Record<MissingProviderIdReason, string> = {
  */
 const getMissingProviderIdReason = ({
   syncsOnFirstInvoice,
+  syncsOnPaymentMethodSetup = false,
   syncWithProvider,
 }: {
   syncsOnFirstInvoice: boolean
+  syncsOnPaymentMethodSetup?: boolean
   syncWithProvider?: boolean | null
 }): MissingProviderIdReason => {
   if (syncsOnFirstInvoice) return 'firstInvoiceSync'
+  if (syncsOnPaymentMethodSetup && syncWithProvider) return 'paymentMethodSetup'
   if (syncWithProvider) return 'syncInProgress'
 
   return 'unavailable'
@@ -183,6 +189,7 @@ export const ConnectionDetailsPanel = ({
                   }
                   missingIdReason={getMissingProviderIdReason({
                     syncsOnFirstInvoice: false,
+                    syncsOnPaymentMethodSetup: customer.paymentProvider === ProviderTypeEnum.Whop,
                     syncWithProvider: providerCustomer?.syncWithProvider,
                   })}
                 />
@@ -232,6 +239,17 @@ export const ConnectionDetailsPanel = ({
         }
         case IntegrationTypeEnum.Xero:
           return buildXeroCustomerUrl(externalCustomerId)
+        case IntegrationTypeEnum.Quickbooks: {
+          const quickbooks = getConnectedIntegrations(
+            integrationsData,
+            'QuickbooksIntegration',
+            integrationId,
+          )
+
+          return quickbooks
+            ? buildQuickbooksCustomerUrl(externalCustomerId, quickbooks.sandbox)
+            : undefined
+        }
         case IntegrationTypeEnum.Anrok: {
           const anrok = getConnectedIntegrations(
             integrationsData,

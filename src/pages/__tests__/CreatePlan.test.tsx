@@ -252,14 +252,15 @@ describe('CreatePlan', () => {
 
   describe('GIVEN the form submission', () => {
     describe('WHEN the submit button is clicked', () => {
-      it('THEN should call handleSubmit', async () => {
+      it('THEN should call handleSubmit once', async () => {
         const user = userEvent.setup()
 
         render(<CreatePlan />)
 
         await user.click(screen.getByTestId('submit'))
 
-        expect(mockHandleSubmit).toHaveBeenCalled()
+        // A second call fires a duplicate createPlan since form-core 1.33.1 dropped its re-submit guard
+        expect(mockHandleSubmit).toHaveBeenCalledTimes(1)
       })
     })
 

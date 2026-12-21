@@ -10,7 +10,12 @@ import { ReasonModalProps } from '~/components/admin/ReasonModal'
 import { dialogFormProps } from '~/components/dialogs/dialogFormProps'
 import { useFormDialog } from '~/components/dialogs/FormDialog'
 import { DialogResult } from '~/components/dialogs/types'
-import { addToast, getGraphQLErrorCode, hasDefinedGQLError } from '~/core/apolloClient'
+import {
+  addToast,
+  getGraphQLErrorCode,
+  hasDefinedGQLError,
+  isSilencedByErrorLink,
+} from '~/core/apolloClient'
 import {
   LagoApiError,
   useAdminLinkSandboxOrganizationMutation,
@@ -89,10 +94,15 @@ type LinkRefusalCode =
   | LagoApiError.SandboxHasSsoIntegration
   | LagoApiError.SandboxHasExtraPremiumIntegrations
   | LagoApiError.SandboxHasExtraFeatureFlags
+  | LagoApiError.SandboxHasMainnetX402Connection
   | LagoApiError.SandboxHasStricterAuthentication
   | LagoApiError.SandboxHasPendingInvites
   | LagoApiError.SandboxHasOtherMembers
+  | LagoApiError.SandboxHasOtherRoles
+  | LagoApiError.SandboxHasOtherMemberRoles
+  | LagoApiError.SandboxHasLivePaymentProvider
   | LagoApiError.LockAcquisitionFailed
+  | LagoApiError.OrganizationPendingDeletion
 
 const LINK_REFUSAL_MESSAGES: Record<LinkRefusalCode, string> = {
   [LagoApiError.SelfServeDisabled]:
@@ -111,13 +121,23 @@ const LINK_REFUSAL_MESSAGES: Record<LinkRefusalCode, string> = {
     'This organization has premium integrations the production organization lacks. Linking would remove them: align them first.',
   [LagoApiError.SandboxHasExtraFeatureFlags]:
     'This organization has feature flags the production organization lacks. Linking would remove them: align them first.',
+  [LagoApiError.SandboxHasMainnetX402Connection]:
+    'This organization has an x402 connection on mainnet, and a sandbox runs x402 on testnet only. Delete that connection first.',
   [LagoApiError.SandboxHasStricterAuthentication]:
     'The production organization allows login methods this organization refuses. Align its login methods first.',
   [LagoApiError.SandboxHasPendingInvites]:
     'This organization has pending invites. Revoke them before linking.',
   [LagoApiError.SandboxHasOtherMembers]:
     'This organization has members the production organization lacks. Remove them before linking.',
+  [LagoApiError.SandboxHasOtherRoles]:
+    'This organization has custom roles the production organization lacks or defines differently. Align them first.',
+  [LagoApiError.SandboxHasOtherMemberRoles]:
+    'Some members hold other roles here than on the production organization. Align their roles first.',
+  [LagoApiError.SandboxHasLivePaymentProvider]:
+    'This organization has a live payment provider, or one a sandbox cannot use. Remove it before linking.',
   [LagoApiError.LockAcquisitionFailed]: 'Another link is in progress. Try again in a moment.',
+  [LagoApiError.OrganizationPendingDeletion]:
+    'One of these organizations is pending deletion, so they cannot be linked.',
 }
 
 const isLinkRefusalCode = (code: string): code is LinkRefusalCode =>
@@ -153,7 +173,9 @@ const getLinkErrorMessage = (errors: readonly GraphQLFormattedError[]): string |
   if (isLinkRefusalCode(code)) return LINK_REFUSAL_MESSAGES[code]
 
   // Unsilenced codes already get the global error toast
-  if (!LINK_SILENT_ERROR_CODES.some((silentCode) => silentCode === code)) return null
+  if (!isSilencedByErrorLink(errors, LINK_SILENT_ERROR_CODES)) {
+    return null
+  }
 
   return GENERIC_LINK_ERROR_MESSAGE
 }

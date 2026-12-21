@@ -155,10 +155,15 @@ const LINK_REFUSAL_CODES = [
   LagoApiError.SandboxHasSsoIntegration,
   LagoApiError.SandboxHasExtraPremiumIntegrations,
   LagoApiError.SandboxHasExtraFeatureFlags,
+  LagoApiError.SandboxHasMainnetX402Connection,
   LagoApiError.SandboxHasStricterAuthentication,
   LagoApiError.SandboxHasPendingInvites,
   LagoApiError.SandboxHasOtherMembers,
+  LagoApiError.SandboxHasOtherRoles,
+  LagoApiError.SandboxHasOtherMemberRoles,
+  LagoApiError.SandboxHasLivePaymentProvider,
   LagoApiError.LockAcquisitionFailed,
+  LagoApiError.OrganizationPendingDeletion,
 ]
 
 const buildErrorResult = (code: string, details?: Record<string, unknown>) => ({
@@ -451,6 +456,10 @@ describe('useLinkSandboxDialog', () => {
           'This organization has feature flags the production organization lacks. Linking would remove them: align them first.',
         ],
         [
+          LagoApiError.SandboxHasMainnetX402Connection,
+          'This organization has an x402 connection on mainnet, and a sandbox runs x402 on testnet only. Delete that connection first.',
+        ],
+        [
           LagoApiError.SandboxHasStricterAuthentication,
           'The production organization allows login methods this organization refuses. Align its login methods first.',
         ],
@@ -462,7 +471,23 @@ describe('useLinkSandboxDialog', () => {
           LagoApiError.SandboxHasOtherMembers,
           'This organization has members the production organization lacks. Remove them before linking.',
         ],
+        [
+          LagoApiError.SandboxHasOtherRoles,
+          'This organization has custom roles the production organization lacks or defines differently. Align them first.',
+        ],
+        [
+          LagoApiError.SandboxHasOtherMemberRoles,
+          'Some members hold other roles here than on the production organization. Align their roles first.',
+        ],
+        [
+          LagoApiError.SandboxHasLivePaymentProvider,
+          'This organization has a live payment provider, or one a sandbox cannot use. Remove it before linking.',
+        ],
         [LagoApiError.LockAcquisitionFailed, 'Another link is in progress. Try again in a moment.'],
+        [
+          LagoApiError.OrganizationPendingDeletion,
+          'One of these organizations is pending deletion, so they cannot be linked.',
+        ],
       ])('THEN should show the %s refusal message', async (code, message) => {
         mockLinkSandbox.mockResolvedValue(buildErrorResult(code))
 
@@ -512,6 +537,22 @@ describe('useLinkSandboxDialog', () => {
 
         expect(addToast).toHaveBeenCalledWith({ severity: 'danger', message })
       })
+
+      it.each([LagoApiError.Forbidden, LagoApiError.OrganizationInactive])(
+        'THEN should show the generic link error when the error link silences %s',
+        async (code) => {
+          mockLinkSandbox.mockResolvedValue(buildErrorResult(code))
+
+          await submitValidPicker()
+          await confirmReason(reasonModal)
+
+          expect(addToast).toHaveBeenCalledTimes(1)
+          expect(addToast).toHaveBeenCalledWith({
+            severity: 'danger',
+            message: 'Failed to link the organizations. Please try again.',
+          })
+        },
+      )
 
       it('THEN should leave an unknown error code to the global error toast and reopen the picker', async () => {
         mockLinkSandbox.mockResolvedValue(buildErrorResult('internal_error'))

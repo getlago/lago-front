@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28
+# syntax=docker/dockerfile:1.29
 
 # Hardened Wolfi/apko image. Replaces the node:24-alpine -> nginx:1.31-alpine
 # chain, which ran as root with a writable root filesystem. FROMs the bases
@@ -23,8 +23,8 @@
 # Current pins: build lago-packages b24fd68 (20261023-r69, Node 24 since
 # lago-packages#33), runtime e2374ae (20261023-r68). Both ship
 # ca-certificates-bundle 20260909-r3, without the eMudhra/emSign roots.
-ARG BUILD_IMAGE=ghcr.io/getlago/lago-front-build:20261112-r1772@sha256:f16ee96853d7f937ca5b0b49214c5be5b5baca67fbf721aeb2f0f2548cefc4fc
-ARG RUNTIME_IMAGE=ghcr.io/getlago/lago-front-base:20261111-r1727@sha256:40f1134c639ed6a101be50cee6f93191e9504f8f5a4a1f16412c5d32bb0684dc
+ARG BUILD_IMAGE=ghcr.io/getlago/lago-front-build:20261218-r3858@sha256:a4ca5151192f51c5a3429e971ae28bf0968bf1bd794b208045870c5d8bce41d6
+ARG RUNTIME_IMAGE=ghcr.io/getlago/lago-front-base:20261216-r3708@sha256:bcae063a88f1510b647631904ce46259bf525f33cbc05cc43345667f2b5d8fbe
 
 # --- deps stage --------------------------------------------------------------
 FROM ${BUILD_IMAGE} AS deps
@@ -32,12 +32,10 @@ FROM ${BUILD_IMAGE} AS deps
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches/ ./patches/
 COPY packages/configs/package.json        ./packages/configs/
-COPY packages/design-system/package.json  ./packages/design-system/
 COPY packages/ui/package.json             ./packages/ui/
 
-# --ignore-scripts: postinstall builds workspace sources not copied yet;
-# `pnpm build` (prebuild) does it in the next stage.
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
     pnpm install --frozen-lockfile --ignore-scripts
 

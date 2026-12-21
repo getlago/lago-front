@@ -434,6 +434,21 @@ describe('CustomerInvoiceBalancesBreakdown', () => {
 
         expect(screen.queryByTestId(/^table-row-/)).not.toBeInTheDocument()
       })
+
+      it('THEN should render a single skeleton row', () => {
+        render(
+          <CustomerInvoiceBalancesBreakdown
+            grossRevenues={[]}
+            overdueBalances={[]}
+            customerBillingEntity={null}
+            isLoading
+          />,
+        )
+
+        const table = screen.getByTestId('table-customer-invoice-balances-breakdown')
+
+        expect(table.querySelectorAll('tbody tr')).toHaveLength(1)
+      })
     })
   })
 })

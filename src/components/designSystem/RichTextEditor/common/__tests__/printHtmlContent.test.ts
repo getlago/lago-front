@@ -1,4 +1,10 @@
+import { getCurrentDocumentTitle } from '~/hooks/core/useDocumentTitle'
+
 import { printHtmlContent } from '../printHtmlContent'
+
+jest.mock('~/hooks/core/useDocumentTitle', () => ({
+  getCurrentDocumentTitle: jest.fn(),
+}))
 
 describe('printHtmlContent', () => {
   let appendChildSpy: jest.SpyInstance
@@ -371,7 +377,7 @@ describe('printHtmlContent', () => {
       it('THEN should swap the parent document title to it and restore it after printing', async () => {
         const originalTitle = document.title
 
-        document.title = 'Lago - Local'
+        jest.mocked(getCurrentDocumentTitle).mockReturnValue('Lago - Local')
 
         const mockDoc = createMockIframeDoc()
         const captured: { onafterprint: (() => void) | null } = { onafterprint: null }

@@ -1,4 +1,3 @@
-import { tw } from 'lago-design-system'
 import { useState } from 'react'
 import { generatePath, useParams } from 'react-router'
 
@@ -26,8 +25,10 @@ import { ANALYTIC_TABS_ROUTE, useNavigate } from '~/core/router'
 import { deserializeAmount } from '~/core/serializers/serializeAmount'
 import { CurrencyEnum, TimeGranularityEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import ErrorImage from '~/public/images/maneki/error.svg'
 import { theme } from '~/styles'
+import { tw } from '~/styles/utils'
 
 const TRANSLATIONS_MAP: Record<UsageBreakdownType, string> = {
   [UsageBreakdownType.Units]: 'text_17465414264637hzft31ck6c',
@@ -85,6 +86,8 @@ const UsageBillableMetric = () => {
     billableMetricCode: billableMetricCode as string,
     breakdownType,
   })
+
+  useAppDocumentTitle([translate('text_634812d6f16b31ce5cbf4126')])
 
   if (hasError) {
     return (

@@ -5,6 +5,10 @@ import { GraphQLError } from 'graphql'
 import { ReactNode } from 'react'
 
 import { CREATE_MORE_SWITCH_TEST_ID } from '~/components/drawers/createMore/CreateMoreControl'
+import {
+  PAGE_TITLE_DESCRIPTION_TEST_ID,
+  PAGE_TITLE_TEST_ID,
+} from '~/components/layouts/CenteredPage'
 import { addToast } from '~/core/apolloClient'
 import {
   CreateProductCategoryDocument,
@@ -136,6 +140,18 @@ describe('useProductCategoryDrawer', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     lastDrawerArgs = null
+  })
+
+  describe('GIVEN the drawer body is rendered', () => {
+    it('THEN should render the shared page title header', () => {
+      const { result } = renderDrawerHook()
+
+      act(() => result.current.openDrawer())
+      renderDrawerBody()
+
+      expect(screen.getByTestId(PAGE_TITLE_TEST_ID)).toBeInTheDocument()
+      expect(screen.getByTestId(PAGE_TITLE_DESCRIPTION_TEST_ID)).not.toBeEmptyDOMElement()
+    })
   })
 
   describe('GIVEN create mode (no productCategory argument)', () => {

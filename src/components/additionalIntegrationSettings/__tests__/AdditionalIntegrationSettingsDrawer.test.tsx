@@ -7,12 +7,13 @@ import {
   CONNECTION_FIELDS_SKIP_RADIO_TEST_ID,
   CONNECTION_FIELDS_SPECIFIC_RADIO_TEST_ID,
 } from '~/components/connectionSelection/ConnectionBehaviorFields'
-import { ConnectionBehavior } from '~/components/connectionSelection/types'
+import { ConnectionBehavior, ParentConnections } from '~/components/connectionSelection/types'
 import {
   ConnectionCategory,
   IntegrationConnectionCategory,
 } from '~/components/customerConnections/types'
 import {
+  VIEW_TYPE_INHERIT_LABEL_KEYS,
   VIEW_TYPE_INTEGRATIONS_CAPTION_KEYS,
   ViewTypeEnum,
 } from '~/core/constants/billingObjectViewTypes'
@@ -24,6 +25,7 @@ import { ADDITIONAL_INTEGRATION_CATEGORIES } from '../additionalIntegrationSetti
 import {
   ADDITIONAL_INTEGRATION_TAX_DISCLAIMER_TEST_ID,
   getAdditionalIntegrationDefaultChipTestId,
+  getAdditionalIntegrationNoConnectionChipTestId,
   getAdditionalIntegrationNoDefaultChipTestId,
   getAdditionalIntegrationSectionTestId,
 } from '../AdditionalIntegrationSettingsSection'
@@ -61,6 +63,15 @@ const ANROK_CONNECTION: CustomerIntegrationConnection = {
   group: 'Anrok',
   integrationType: IntegrationTypeEnum.Anrok,
   isDefault: true,
+}
+
+const AVALARA_CONNECTION: CustomerIntegrationConnection = {
+  id: 'ic-4',
+  code: 'customer_avalara',
+  name: 'Avalara US',
+  group: 'Avalara',
+  integrationType: IntegrationTypeEnum.Avalara,
+  isDefault: false,
 }
 
 const CONNECTION_BY_CATEGORY: Record<IntegrationConnectionCategory, CustomerIntegrationConnection> =
@@ -126,6 +137,7 @@ const openDrawerFromSelector = async (
     <AdditionalIntegrationSettingsSelector
       viewType={ViewTypeEnum.WalletTopUp}
       customerId="customer-1"
+      parentConnections={null}
       values={{
         [ConnectionCategory.Accounting]: undefined,
         [ConnectionCategory.Crm]: undefined,
@@ -163,6 +175,19 @@ describe('AdditionalIntegrationSettingsSelector', () => {
     },
   )
 
+  it.each([
+    ViewTypeEnum.Subscription,
+    ViewTypeEnum.WalletTransactionTopUp,
+    ViewTypeEnum.WalletRecurringTopUp,
+  ])('labels the inherit option of every category for %s', async (viewType) => {
+    const { opened } = await openDrawerFromSelector({ viewType })
+
+    render(<>{opened.children}</>)
+    expect(
+      screen.getAllByText(VIEW_TYPE_INHERIT_LABEL_KEYS[viewType].integrationOption),
+    ).toHaveLength(ADDITIONAL_INTEGRATION_CATEGORIES.length)
+  })
+
   beforeEach(() => {
     jest.clearAllMocks()
     mockConnectionsLoading.current = false
@@ -186,6 +211,7 @@ describe('AdditionalIntegrationSettingsSelector', () => {
           <AdditionalIntegrationSettingsSelector
             viewType={ViewTypeEnum.WalletTopUp}
             customerId="customer-1"
+            parentConnections={null}
             values={EMPTY_VALUES}
             onChange={jest.fn()}
             autoOpen
@@ -198,6 +224,7 @@ describe('AdditionalIntegrationSettingsSelector', () => {
           <AdditionalIntegrationSettingsSelector
             viewType={ViewTypeEnum.WalletTopUp}
             customerId="customer-1"
+            parentConnections={null}
             values={EMPTY_VALUES}
             onChange={jest.fn()}
             autoOpen
@@ -216,6 +243,7 @@ describe('AdditionalIntegrationSettingsSelector', () => {
           <AdditionalIntegrationSettingsSelector
             viewType={ViewTypeEnum.WalletTopUp}
             customerId="customer-1"
+            parentConnections={null}
             values={{
               [ConnectionCategory.Accounting]: undefined,
               [ConnectionCategory.Crm]: undefined,
@@ -238,6 +266,7 @@ describe('AdditionalIntegrationSettingsSelector', () => {
           <AdditionalIntegrationSettingsSelector
             viewType={ViewTypeEnum.WalletTopUp}
             customerId="customer-1"
+            parentConnections={null}
             values={{
               [ConnectionCategory.Accounting]: undefined,
               [ConnectionCategory.Crm]: undefined,
@@ -283,6 +312,7 @@ describe('AdditionalIntegrationSettingsSelector', () => {
           <AdditionalIntegrationSettingsSelector
             viewType={ViewTypeEnum.WalletTopUp}
             customerId="customer-1"
+            parentConnections={null}
             values={{
               [ConnectionCategory.Accounting]: { code: 'customer_netsuite' },
               [ConnectionCategory.Crm]: { behavior: ConnectionBehaviorEnum.Skip },
@@ -301,7 +331,7 @@ describe('AdditionalIntegrationSettingsSelector', () => {
           ADDITIONAL_INTEGRATION_SUMMARY_KEY_BY_BEHAVIOR[ConnectionBehavior.SKIP],
         )
         expect(card).not.toHaveTextContent(
-          ADDITIONAL_INTEGRATION_SUMMARY_KEY_BY_BEHAVIOR[ConnectionBehavior.INHERIT],
+          VIEW_TYPE_INHERIT_LABEL_KEYS[ViewTypeEnum.WalletTopUp].integrationSummary,
         )
       })
 
@@ -310,6 +340,7 @@ describe('AdditionalIntegrationSettingsSelector', () => {
           <AdditionalIntegrationSettingsSelector
             viewType={ViewTypeEnum.WalletTopUp}
             customerId="customer-1"
+            parentConnections={null}
             values={{
               [ConnectionCategory.Accounting]: undefined,
               [ConnectionCategory.Crm]: undefined,
@@ -322,7 +353,7 @@ describe('AdditionalIntegrationSettingsSelector', () => {
         const card = screen.getByTestId(ADDITIONAL_INTEGRATION_SETTINGS_SELECTOR_TEST_ID)
 
         expect(card).toHaveTextContent(
-          ADDITIONAL_INTEGRATION_SUMMARY_KEY_BY_BEHAVIOR[ConnectionBehavior.INHERIT],
+          VIEW_TYPE_INHERIT_LABEL_KEYS[ViewTypeEnum.WalletTopUp].integrationSummary,
         )
         expect(card).not.toHaveTextContent(
           ADDITIONAL_INTEGRATION_SUMMARY_KEY_BY_BEHAVIOR[ConnectionBehavior.SPECIFIC],
@@ -331,6 +362,29 @@ describe('AdditionalIntegrationSettingsSelector', () => {
           ADDITIONAL_INTEGRATION_SUMMARY_KEY_BY_BEHAVIOR[ConnectionBehavior.SKIP],
         )
       })
+
+      it.each([ViewTypeEnum.WalletTransactionTopUp, ViewTypeEnum.WalletRecurringTopUp])(
+        'THEN should name the wallet in the untouched summary of a %s',
+        async (viewType) => {
+          render(
+            <AdditionalIntegrationSettingsSelector
+              viewType={viewType}
+              customerId="customer-1"
+              parentConnections={null}
+              values={{
+                [ConnectionCategory.Accounting]: undefined,
+                [ConnectionCategory.Crm]: undefined,
+                [ConnectionCategory.Tax]: undefined,
+              }}
+              onChange={jest.fn()}
+            />,
+          )
+
+          expect(
+            screen.getByTestId(ADDITIONAL_INTEGRATION_SETTINGS_SELECTOR_TEST_ID),
+          ).toHaveTextContent(VIEW_TYPE_INHERIT_LABEL_KEYS[viewType].integrationSummary)
+        },
+      )
     })
   })
 
@@ -522,6 +576,72 @@ describe('AdditionalIntegrationSettingsSelector', () => {
             chipTestId,
           ),
         ).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN an object that inherits from a parent before the customer', () => {
+    const parentConnections: ParentConnections = {
+      [ConnectionCategory.Payment]: undefined,
+      [ConnectionCategory.Accounting]: { behavior: ConnectionBehaviorEnum.Skip },
+      [ConnectionCategory.Crm]: undefined,
+      [ConnectionCategory.Tax]: { code: AVALARA_CONNECTION.code },
+    }
+
+    beforeEach(() => {
+      mockConnectionsByCategory.current[ConnectionCategory.Tax] = [
+        ANROK_CONNECTION,
+        AVALARA_CONNECTION,
+      ]
+    })
+
+    describe('WHEN the parent routes a category to a specific connection', () => {
+      it("THEN should name the parent's connection on the inherit option, not the customer default", async () => {
+        const { opened } = await openDrawerFromSelector({ parentConnections })
+
+        render(<>{opened.children}</>)
+
+        const chip = within(sectionOf(ConnectionCategory.Tax)).getByTestId(
+          getAdditionalIntegrationDefaultChipTestId(ConnectionCategory.Tax),
+        )
+
+        expect(chip).toHaveTextContent(AVALARA_CONNECTION.code)
+        expect(chip).not.toHaveTextContent(ANROK_CONNECTION.code)
+      })
+    })
+
+    describe('WHEN the parent skips a category', () => {
+      it('THEN should say no connection is used on the inherit option', async () => {
+        const { opened } = await openDrawerFromSelector({ parentConnections })
+
+        render(<>{opened.children}</>)
+
+        const section = within(sectionOf(ConnectionCategory.Accounting))
+
+        expect(
+          section.getByTestId(
+            getAdditionalIntegrationNoConnectionChipTestId(ConnectionCategory.Accounting),
+          ),
+        ).toBeInTheDocument()
+        expect(
+          section.queryByTestId(
+            getAdditionalIntegrationDefaultChipTestId(ConnectionCategory.Accounting),
+          ),
+        ).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the parent inherits a category too', () => {
+      it('THEN should fall back to the customer default', async () => {
+        const { opened } = await openDrawerFromSelector({ parentConnections })
+
+        render(<>{opened.children}</>)
+
+        expect(
+          within(sectionOf(ConnectionCategory.Crm)).getByTestId(
+            getAdditionalIntegrationDefaultChipTestId(ConnectionCategory.Crm),
+          ),
+        ).toHaveTextContent(HUBSPOT_CONNECTION.code)
       })
     })
   })

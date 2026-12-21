@@ -1,3 +1,4 @@
+import { ApolloError } from '@apollo/client'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -8,6 +9,7 @@ import {
   INHERIT_FROM_CUSTOMER_LABEL_KEY,
   INHERIT_UNRESOLVED_LABEL_KEY,
 } from '~/components/paymentTerms/utils'
+import { onNetworkError } from '~/core/apolloClient'
 import {
   CurrencyEnum,
   CustomerAccountTypeEnum,
@@ -26,6 +28,11 @@ import CreateInvoice, {
   CREATE_INVOICE_SUBMIT_BUTTON_TEST_ID,
   resolveCustomerApplicableTax,
 } from '../CreateInvoice'
+
+jest.mock('~/core/apolloClient', () => ({
+  ...jest.requireActual('~/core/apolloClient'),
+  onNetworkError: jest.fn(),
+}))
 
 jest.mock('~/pages/invoiceDetails/common/useInvoiceBuildRegenerationPreview', () => ({
   useInvoiceBuildRegenerationPreview: jest.fn(),
@@ -56,9 +63,12 @@ jest.mock('~/hooks/useOrganizationInfos', () => ({
   }),
 }))
 
+const mockCanVoid = jest.fn(() => false)
+const mockVoidInvoice = jest.fn()
+
 jest.mock('~/hooks/usePermissionsInvoiceActions', () => ({
   usePermissionsInvoiceActions: () => ({
-    canVoid: jest.fn(() => false),
+    canVoid: () => mockCanVoid(),
     canCreate: jest.fn(() => true),
   }),
 }))
@@ -96,7 +106,7 @@ jest.mock('~/generated/graphql', () => {
     ]),
     useFetchDraftInvoiceTaxesMutation: jest.fn(() => [jest.fn(), {}]),
     useCreateInvoiceMutation: jest.fn(() => [jest.fn(), {}]),
-    useVoidInvoiceMutation: jest.fn(() => [jest.fn(), {}]),
+    useVoidInvoiceMutation: jest.fn(() => [mockVoidInvoice, {}]),
   }
 })
 
@@ -369,6 +379,7 @@ describe('CreateInvoice - form behavior', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
+    mockCanVoid.mockReturnValue(false)
     mockUseInvoiceBuildRegenerationPreview.mockReturnValue({
       invoiceBuildRegenerationPreview: undefined,
       loading: false,
@@ -397,6 +408,51 @@ describe('CreateInvoice - form behavior', () => {
         expect(
           screen.queryByTestId(FEES_SECTION_AT_LEAST_ONE_FEE_ERROR_TEST_ID),
         ).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN voiding the invoice to replace fails with a network error', () => {
+      it('THEN should report it and not create the invoice', async () => {
+        const networkError = new ApolloError({
+          networkError: new Error('Response not successful: Received status code 500'),
+        })
+
+        mockCanVoid.mockReturnValue(true)
+        mockVoidInvoice.mockRejectedValueOnce(networkError)
+        mockUseInvoiceBuildRegenerationPreview.mockReturnValue({
+          invoiceBuildRegenerationPreview: {
+            id: 'voided-invoice-1',
+            fees: [
+              {
+                id: 'fee_1',
+                addOn: { id: 'addon_1' },
+                itemName: 'Setup fee',
+                description: '',
+                invoiceDisplayName: null,
+                preciseUnitAmount: 10,
+                units: 1,
+                appliedTaxes: [],
+                properties: null,
+              },
+            ],
+          },
+          loading: false,
+          error: undefined,
+        })
+
+        const user = userEvent.setup()
+
+        render(<CreateInvoice />, {
+          useParams: { customerId: 'cus_1', voidedInvoiceId: 'voided-invoice-1' },
+        })
+
+        await user.click(screen.getByTestId(CREATE_INVOICE_SUBMIT_BUTTON_TEST_ID))
+
+        await waitFor(() => {
+          expect(onNetworkError).toHaveBeenCalledWith(networkError)
+        })
+
+        expect(mockCreateInvoice).not.toHaveBeenCalled()
       })
     })
 

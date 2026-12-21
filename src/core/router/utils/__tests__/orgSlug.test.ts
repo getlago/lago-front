@@ -1,10 +1,11 @@
-import { OrgSlugResolverDataFragment } from '~/generated/graphql'
+import { OrganizationActivationStatusEnum, OrgSlugResolverDataFragment } from '~/generated/graphql'
 
 import {
   ensureSlugPrefix,
   findRefusedOrganization,
   getAccessibleMemberships,
-  isAccessibleOrgSlug,
+  getLandingMemberships,
+  isLandingOrgSlug,
   pathHasValidSlug,
   pathTargetsInaccessibleOrg,
   resolveOrgSlug,
@@ -12,10 +13,12 @@ import {
 
 const mockGetCurrentOrganizationId = jest.fn()
 const mockGetPersistedOrganizationSlug = jest.fn()
+const mockPendingDeletionOrganizationIds = jest.fn((): string[] => [])
 
 jest.mock('~/core/apolloClient/reactiveVars', () => ({
   getCurrentOrganizationId: () => mockGetCurrentOrganizationId(),
   getPersistedOrganizationSlug: () => mockGetPersistedOrganizationSlug(),
+  pendingDeletionOrganizationIdsVar: () => mockPendingDeletionOrganizationIds(),
 }))
 
 type CurrentUser = OrgSlugResolverDataFragment | undefined
@@ -36,6 +39,14 @@ const defaultMemberships: OrgSlugResolverDataFragment['memberships'] = [
     organization: { id: 'org-b', slug: 'org-b', accessibleByCurrentSession: true },
   },
 ]
+
+const pendingOrgA = {
+  ...defaultMemberships[0],
+  organization: {
+    ...defaultMemberships[0].organization,
+    activationStatus: OrganizationActivationStatusEnum.PendingPaymentMethod,
+  },
+}
 
 describe('resolveOrgSlug', () => {
   beforeEach(() => {
@@ -130,6 +141,33 @@ describe('resolveOrgSlug', () => {
       mockGetPersistedOrganizationSlug.mockReturnValue('org-b')
 
       expect(resolveOrgSlug(buildCurrentUser([lockedOrgA, lockedOrgB]))).toBeUndefined()
+    })
+  })
+
+  describe('GIVEN a production organization waiting for a payment method', () => {
+    it('THEN should skip it as the in-memory current org', () => {
+      mockGetCurrentOrganizationId.mockReturnValue('org-a')
+
+      expect(resolveOrgSlug(buildCurrentUser([pendingOrgA, defaultMemberships[1]]))).toBe('org-b')
+    })
+
+    it('THEN should skip it as the persisted slug', () => {
+      mockGetCurrentOrganizationId.mockReturnValue(undefined)
+      mockGetPersistedOrganizationSlug.mockReturnValue('org-a')
+
+      expect(resolveOrgSlug(buildCurrentUser([pendingOrgA, defaultMemberships[1]]))).toBe('org-b')
+    })
+
+    it('THEN should skip it as the first membership', () => {
+      mockGetCurrentOrganizationId.mockReturnValue(undefined)
+
+      expect(resolveOrgSlug(buildCurrentUser([pendingOrgA, defaultMemberships[1]]))).toBe('org-b')
+    })
+
+    it('THEN should still return it when it is the only organization the session can open', () => {
+      mockGetCurrentOrganizationId.mockReturnValue(undefined)
+
+      expect(resolveOrgSlug(buildCurrentUser([pendingOrgA]))).toBe('org-a')
     })
   })
 
@@ -318,7 +356,99 @@ describe('getAccessibleMemberships', () => {
   })
 })
 
-describe('isAccessibleOrgSlug', () => {
+describe('getLandingMemberships', () => {
+  const lockedOrgB = {
+    ...defaultMemberships[1],
+    organization: { ...defaultMemberships[1].organization, accessibleByCurrentSession: false },
+  }
+  const pendingOrgB = {
+    ...defaultMemberships[1],
+    organization: {
+      ...defaultMemberships[1].organization,
+      activationStatus: OrganizationActivationStatusEnum.PendingPaymentMethod,
+    },
+  }
+
+  describe('GIVEN a pending organization next to an open one', () => {
+    it('THEN should keep only the open one', () => {
+      expect(getLandingMemberships(buildCurrentUser([pendingOrgA, defaultMemberships[1]]))).toEqual(
+        [defaultMemberships[1]],
+      )
+    })
+  })
+
+  describe('GIVEN the only accessible organization is pending', () => {
+    it('THEN should keep the pending one rather than nothing', () => {
+      expect(getLandingMemberships(buildCurrentUser([pendingOrgA, lockedOrgB]))).toEqual([
+        pendingOrgA,
+      ])
+    })
+  })
+
+  describe('GIVEN an inaccessible organization', () => {
+    it('THEN should leave it out', () => {
+      expect(getLandingMemberships(buildCurrentUser([defaultMemberships[0], lockedOrgB]))).toEqual([
+        defaultMemberships[0],
+      ])
+    })
+  })
+
+  describe('GIVEN an organization the API refused as pending deletion', () => {
+    beforeEach(() => {
+      mockPendingDeletionOrganizationIds.mockReturnValue(['org-a'])
+    })
+
+    afterEach(() => {
+      mockPendingDeletionOrganizationIds.mockReturnValue([])
+    })
+
+    describe('WHEN another organization can be opened', () => {
+      it('THEN should keep only the other one', () => {
+        expect(getLandingMemberships(buildCurrentUser(defaultMemberships))).toEqual([
+          defaultMemberships[1],
+        ])
+      })
+
+      it('THEN should not land on it from its slug', () => {
+        expect(isLandingOrgSlug('org-a', buildCurrentUser(defaultMemberships))).toBe(false)
+      })
+    })
+
+    describe('WHEN the only other organization is waiting for a payment method', () => {
+      it('THEN should keep the waiting organization, not the closed one', () => {
+        expect(
+          getLandingMemberships(buildCurrentUser([defaultMemberships[0], pendingOrgB])),
+        ).toEqual([pendingOrgB])
+      })
+    })
+
+    describe('WHEN every organization the session can open is closed', () => {
+      it('THEN should keep them all rather than nothing', () => {
+        mockPendingDeletionOrganizationIds.mockReturnValue(['org-a', 'org-b'])
+
+        expect(getLandingMemberships(buildCurrentUser(defaultMemberships))).toEqual(
+          defaultMemberships,
+        )
+      })
+    })
+
+    describe('WHEN it is the only organization the session can open', () => {
+      it('THEN should keep it rather than nothing', () => {
+        expect(
+          getLandingMemberships(buildCurrentUser([defaultMemberships[0], lockedOrgB])),
+        ).toEqual([defaultMemberships[0]])
+      })
+    })
+  })
+
+  describe('GIVEN an undefined user', () => {
+    it('THEN should return an empty list', () => {
+      expect(getLandingMemberships(undefined)).toEqual([])
+    })
+  })
+})
+
+describe('isLandingOrgSlug', () => {
   const lockedOrgB = {
     ...defaultMemberships[1],
     organization: { ...defaultMemberships[1].organization, accessibleByCurrentSession: false },
@@ -326,11 +456,23 @@ describe('isAccessibleOrgSlug', () => {
   const currentUser = buildCurrentUser([defaultMemberships[0], lockedOrgB])
 
   it('THEN should return true for an organization the session can open', () => {
-    expect(isAccessibleOrgSlug('org-a', currentUser)).toBe(true)
+    expect(isLandingOrgSlug('org-a', currentUser)).toBe(true)
   })
 
   it.each(['org-b', 'unknown', '', undefined])('THEN should return false for %s', (slug) => {
-    expect(isAccessibleOrgSlug(slug, currentUser)).toBe(false)
+    expect(isLandingOrgSlug(slug, currentUser)).toBe(false)
+  })
+
+  describe('GIVEN a pending organization next to an open one', () => {
+    const userWithPendingOrg = buildCurrentUser([pendingOrgA, defaultMemberships[1]])
+
+    it('THEN should return false for the pending organization', () => {
+      expect(isLandingOrgSlug('org-a', userWithPendingOrg)).toBe(false)
+    })
+
+    it('THEN should return true for the open organization', () => {
+      expect(isLandingOrgSlug('org-b', userWithPendingOrg)).toBe(true)
+    })
   })
 })
 

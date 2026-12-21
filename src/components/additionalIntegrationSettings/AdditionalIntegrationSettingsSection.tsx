@@ -1,7 +1,12 @@
 import { integrationAvatarMapping } from '~/components/avatarMappings'
 import { ConnectionBehaviorFields } from '~/components/connectionSelection/ConnectionBehaviorFields'
 import { CustomerIntegrationConnectionComboBox } from '~/components/connectionSelection/CustomerIntegrationConnectionComboBox'
-import { ConnectionBehavior, SelectedConnection } from '~/components/connectionSelection/types'
+import {
+  ConnectionBehavior,
+  ParentConnections,
+  resolveInheritedConnection,
+  SelectedConnection,
+} from '~/components/connectionSelection/types'
 import {
   ConnectionCategory,
   IntegrationConnectionCategory,
@@ -10,6 +15,7 @@ import { Alert } from '~/components/designSystem/Alert'
 import { Avatar } from '~/components/designSystem/Avatar'
 import { Chip } from '~/components/designSystem/Chip'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
+import { VIEW_TYPE_INHERIT_LABEL_KEYS, ViewTypeEnum } from '~/core/constants/billingObjectViewTypes'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useCustomerIntegrationConnections } from '~/hooks/customer/useCustomerIntegrationConnections'
 
@@ -24,6 +30,10 @@ export const getAdditionalIntegrationDefaultChipTestId = (
 export const getAdditionalIntegrationNoDefaultChipTestId = (
   category: IntegrationConnectionCategory,
 ): string => `additional-integration-no-default-chip-${category}`
+
+export const getAdditionalIntegrationNoConnectionChipTestId = (
+  category: IntegrationConnectionCategory,
+): string => `additional-integration-no-connection-chip-${category}`
 
 export const ADDITIONAL_INTEGRATION_TAX_DISCLAIMER_TEST_ID = 'additional-integration-tax-disclaimer'
 
@@ -60,6 +70,8 @@ const SKIP_SUBLABEL_KEYS: Record<IntegrationConnectionCategory, string> = {
 interface AdditionalIntegrationSettingsSectionProps {
   category: IntegrationConnectionCategory
   customerId: string
+  viewType: ViewTypeEnum
+  parentConnections: ParentConnections | null
   value: SelectedConnection
   onChange: (value: SelectedConnection) => void
   error?: string
@@ -68,18 +80,45 @@ interface AdditionalIntegrationSettingsSectionProps {
 export const AdditionalIntegrationSettingsSection = ({
   category,
   customerId,
+  viewType,
+  parentConnections,
   value,
   onChange,
   error,
 }: AdditionalIntegrationSettingsSectionProps) => {
   const { translate } = useInternationalization()
-  const { defaultConnection, loading } = useCustomerIntegrationConnections({ customerId, category })
+  const { connections, defaultConnection, loading } = useCustomerIntegrationConnections({
+    customerId,
+    category,
+  })
+
+  const inheritedConnection = resolveInheritedConnection(parentConnections, category)
+
+  const getInheritedConnection = () => {
+    if (inheritedConnection.source === 'specific') {
+      return connections.find((item) => item.code === inheritedConnection.code)
+    }
+
+    return defaultConnection
+  }
 
   const renderBadge = (optionBehavior: ConnectionBehavior) => {
     if (optionBehavior !== ConnectionBehavior.INHERIT) return null
     if (loading) return null
 
-    if (!defaultConnection) {
+    if (inheritedConnection.source === 'skip') {
+      return (
+        <Chip
+          color="grey600"
+          label={translate('text_1789472252793x3dxbqu3x10')}
+          data-test={getAdditionalIntegrationNoConnectionChipTestId(category)}
+        />
+      )
+    }
+
+    const badgeConnection = getInheritedConnection()
+
+    if (!badgeConnection) {
       return (
         <Chip
           color="grey600"
@@ -93,12 +132,12 @@ export const AdditionalIntegrationSettingsSection = ({
       <Chip
         label={
           <span className="flex items-center gap-2">
-            {!!integrationAvatarMapping[defaultConnection.integrationType] && (
+            {!!integrationAvatarMapping[badgeConnection.integrationType] && (
               <Avatar size="small" variant="connector-full">
-                {integrationAvatarMapping[defaultConnection.integrationType]}
+                {integrationAvatarMapping[badgeConnection.integrationType]}
               </Avatar>
             )}
-            {defaultConnection.code}
+            {badgeConnection.code}
           </span>
         }
         data-test={getAdditionalIntegrationDefaultChipTestId(category)}
@@ -142,7 +181,7 @@ export const AdditionalIntegrationSettingsSection = ({
           onChange={onChange}
           labels={{
             [ConnectionBehavior.INHERIT]: {
-              label: translate('text_1789484418605ewe86zu0g4c'),
+              label: translate(VIEW_TYPE_INHERIT_LABEL_KEYS[viewType].integrationOption),
             },
             [ConnectionBehavior.SPECIFIC]: {
               label: translate('text_1789374590509lq5ubwjbszf'),

@@ -1,9 +1,11 @@
 import { MockedProvider } from '@apollo/client/testing'
-import { act, render, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 
-import Login from '../Login'
+import { envGlobalVar } from '~/core/apolloClient'
+
+import Login, { LOGIN_DATA_REGION_TEST_ID } from '../Login'
 
 const getByDataTest = (testId: string) => document.querySelector(`[data-test="${testId}"]`)
 
@@ -41,8 +43,25 @@ jest.mock('~/components/auth/GoogleAuthButton', () => ({
 
 jest.mock('~/core/apolloClient', () => ({
   ...jest.requireActual('~/core/apolloClient'),
+  envGlobalVar: jest.fn(jest.requireActual('~/core/apolloClient').envGlobalVar),
   hasDefinedGQLError: (...args: unknown[]) => mockHasDefinedGQLError(...args),
   onLogIn: (...args: unknown[]) => mockOnLogIn(...args),
+}))
+
+// The combobox list is virtualized: jsdom has no layout, so every option is rendered.
+jest.mock('@tanstack/react-virtual', () => ({
+  useVirtualizer: (config: { count: number; estimateSize: (index: number) => number }) => ({
+    getVirtualItems: () =>
+      Array.from({ length: config.count }, (_, index) => ({
+        index,
+        key: index,
+        size: config.estimateSize(index),
+        start: index * config.estimateSize(index),
+      })),
+    getTotalSize: () => config.count * config.estimateSize(0),
+    scrollToIndex: jest.fn(),
+    measureElement: jest.fn(),
+  }),
 }))
 
 jest.mock('~/generated/graphql', () => ({
@@ -59,6 +78,45 @@ jest.mock('~/generated/graphql', () => ({
     return [mockLoginUser, { error: undefined }]
   },
 }))
+
+type EnvGlobal = ReturnType<typeof envGlobalVar>
+
+const PAGE_ORIGIN = window.location.origin
+const EU_FRONT_URL = 'https://app.eu.getlago.com/'
+const UNITED_STATES_KEY = 'text_1793895787929iv5tx54sh92'
+const EUROPEAN_UNION_KEY = 'text_1793895787929a6fnl607ebf'
+
+const mockedEnvGlobalVar = jest.mocked(envGlobalVar)
+
+const mockRegionFrontUrls = ({
+  usFrontUrl,
+  euFrontUrl,
+}: Pick<EnvGlobal, 'usFrontUrl' | 'euFrontUrl'>): void => {
+  mockedEnvGlobalVar.mockReturnValue({
+    ...jest
+      .requireActual<typeof import('~/core/apolloClient')>('~/core/apolloClient')
+      .envGlobalVar(),
+    usFrontUrl,
+    euFrontUrl,
+  })
+}
+
+// jsdom makes window.location.assign read-only, so the spy goes on the object it delegates to
+const spyOnLocationAssign = (): jest.SpyInstance => {
+  const implSymbol = Object.getOwnPropertySymbols(window.location).find(
+    (symbol) => symbol.description === 'impl',
+  ) as symbol
+  const locationImpl = (window.location as unknown as Record<symbol, Pick<Location, 'assign'>>)[
+    implSymbol
+  ]
+
+  return jest.spyOn(locationImpl, 'assign').mockImplementation(() => undefined)
+}
+
+const getRegionInput = (): HTMLInputElement =>
+  within(getByDataTest(LOGIN_DATA_REGION_TEST_ID) as HTMLElement).getByRole(
+    'combobox',
+  ) as HTMLInputElement
 
 const renderLogin = async (initialEntries: string[] = ['/login']) => {
   let result
@@ -229,6 +287,63 @@ describe('Login', () => {
       ) as HTMLButtonElement
 
       expect(entraIdLoginButton.querySelector('[data-test="microsoft/medium"]')).toBeInTheDocument()
+    })
+  })
+
+  describe('GIVEN the region front URLs', () => {
+    afterEach(() => {
+      mockedEnvGlobalVar.mockReset()
+      mockedEnvGlobalVar.mockImplementation(
+        jest.requireActual<typeof import('~/core/apolloClient')>('~/core/apolloClient')
+          .envGlobalVar,
+      )
+    })
+
+    it('THEN should show the data region select only when both are valid, on the current region', async () => {
+      mockRegionFrontUrls({ usFrontUrl: '', euFrontUrl: EU_FRONT_URL })
+
+      const { unmount } = (await renderLogin()) as unknown as { unmount: () => void }
+
+      expect(getByDataTest(LOGIN_DATA_REGION_TEST_ID)).not.toBeInTheDocument()
+
+      unmount()
+      mockRegionFrontUrls({ usFrontUrl: PAGE_ORIGIN, euFrontUrl: EU_FRONT_URL })
+
+      await renderLogin()
+
+      expect(getRegionInput()).toHaveValue(UNITED_STATES_KEY)
+    })
+
+    it.each(['/login?sfdc=true', '/login?ifrm=true'])(
+      'THEN should hide the data region select when embedded in an iframe (%s)',
+      async (path) => {
+        mockRegionFrontUrls({ usFrontUrl: PAGE_ORIGIN, euFrontUrl: EU_FRONT_URL })
+
+        await renderLogin([path])
+
+        expect(getByDataTest(LOGIN_DATA_REGION_TEST_ID)).not.toBeInTheDocument()
+      },
+    )
+
+    it('THEN should open the other region login page when the user picks it', async () => {
+      const assignSpy = spyOnLocationAssign()
+      const user = userEvent.setup()
+
+      mockRegionFrontUrls({ usFrontUrl: PAGE_ORIGIN, euFrontUrl: EU_FRONT_URL })
+
+      await renderLogin()
+
+      await user.click(getRegionInput())
+
+      const options = await screen.findAllByRole('option')
+
+      await user.click(
+        options.find((option) => option.textContent === EUROPEAN_UNION_KEY) as HTMLElement,
+      )
+
+      expect(assignSpy).toHaveBeenCalledWith('https://app.eu.getlago.com/login')
+
+      assignSpy.mockRestore()
     })
   })
 })

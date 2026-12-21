@@ -120,7 +120,17 @@ export const Popper = forwardRef<PopperRef, PopperProps>(
     }, [popperGroupName, close])
 
     useImperativeHandle(ref, () => ({
-      openPopper: () => updateIsOpen(true),
+      openPopper: () => {
+        if (!isOpen) {
+          setTimeout(() => {
+            if (cardRef.current) {
+              cardRef.current.tabIndex = -1
+              cardRef.current.focus()
+            }
+          }, 200)
+        }
+        updateIsOpen(true)
+      },
       closePopper: () => updateIsOpen(false),
     }))
 

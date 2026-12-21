@@ -186,7 +186,7 @@ export const SubscriptionEntitlementsTabContent = () => {
                             openDeleteSubscriptionEntitlementDialog({
                               subscriptionId,
                               featureCode: entitlement.code,
-                              featureName: entitlement.name,
+                              featureName: entitlement.name || entitlement.code,
                             })
                             closePopper()
                           }}

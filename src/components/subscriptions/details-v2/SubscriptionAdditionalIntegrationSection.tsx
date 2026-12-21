@@ -47,6 +47,7 @@ export const SubscriptionAdditionalIntegrationSection = ({
   const { saveAdditionalIntegrations } = useUpdateSubscriptionSettings(subscription.id)
   const { openDrawer } = useAdditionalIntegrationSettingsDrawer({
     customerId: subscription.customer?.id ?? '',
+    parentConnections: null,
     viewType: ViewTypeEnum.Subscription,
     onSave: saveAdditionalIntegrations,
   })

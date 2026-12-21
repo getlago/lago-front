@@ -27,7 +27,10 @@ describe('useActivityLogsInformation', () => {
       ['Contract', 'text_1791921974803dy39wywfdfl'],
       ['ContractAppliedRateCard', 'text_1791921974803pyof8qcdfk5'],
       ['PlanAppliedRateCard', 'text_1791921974803v4u3b2dekrv'],
+      ['ContractRateCard', 'text_1791921974803pyof8qcdfk5'],
+      ['PlanRateCard', 'text_1791921974803v4u3b2dekrv'],
       ['RateCardRate', 'text_17919219748033tsf7k2uaro'],
+      ['CatalogPlan', 'text_17961258421175ipp4v33wnj'],
     ])('should return translation key for %s', (resourceType, key) => {
       const { result } = renderHook(() => useActivityLogsInformation())
 
@@ -70,9 +73,29 @@ describe('useActivityLogsInformation', () => {
 
   describe('getActivityDescription', () => {
     it.each([
+      [ActivityTypeEnum.ContractEntitlementCreated, 'text_1795681244641o5k04d8p5bn'],
+      [ActivityTypeEnum.ContractEntitlementDeleted, 'text_1795681244641oqqrptwqj9s'],
+      [ActivityTypeEnum.ContractEntitlementUpdated, 'text_17956812446425r8x6i3ttiq'],
+      [ActivityTypeEnum.ContractPublished, 'text_1795463201390brdh9tn75s0'],
       [ActivityTypeEnum.ContractStarted, 'text_1791921974802xc0m2b09axm'],
       [ActivityTypeEnum.ContractRateCardUpdated, 'text_1791921974802geeg4bwwkvk'],
+      [ActivityTypeEnum.ContractWalletCreated, 'text_1795454086814mzvn73ebgux'],
+      [ActivityTypeEnum.ContractWalletDeleted, 'text_1795454086814j2ad501cmlx'],
+      [ActivityTypeEnum.ContractWalletUpdated, 'text_1795454086814egs32zmws65'],
+      [ActivityTypeEnum.ContractWalletCreditAllocationCreated, 'text_1797366120131kwad0pwk5t0'],
+      [ActivityTypeEnum.ContractWalletCreditAllocationDeleted, 'text_1797366120132ykvclhp92cy'],
+      [ActivityTypeEnum.ContractWalletCreditAllocationUpdated, 'text_1797366120132jzbshd3wngz'],
+      [ActivityTypeEnum.PlanEntitlementCreated, 'text_1795681244642hq1kpnc87as'],
+      [ActivityTypeEnum.PlanEntitlementDeleted, 'text_1795681244642pqdx58sovxo'],
+      [ActivityTypeEnum.PlanEntitlementUpdated, 'text_1795681244642rjqw91vilsx'],
       [ActivityTypeEnum.PlanRateCardCreated, 'text_1791921974802ltk52urixbp'],
+      [ActivityTypeEnum.PlanRateCardCopiedToProduction, 'text_179579307534542xjwmjsb0y'],
+      [ActivityTypeEnum.PlanWalletCreated, 'text_1795093921133goym1lmktoq'],
+      [ActivityTypeEnum.PlanWalletDeleted, 'text_1795093921133a8yyd8l1i37'],
+      [ActivityTypeEnum.PlanWalletUpdated, 'text_1795093921133stwkpx4uv8x'],
+      [ActivityTypeEnum.PlanWalletCreditAllocationCreated, 'text_1797366120132ypzcsc3sraa'],
+      [ActivityTypeEnum.PlanWalletCreditAllocationDeleted, 'text_17973661201322zeu3fg5e9z'],
+      [ActivityTypeEnum.PlanWalletCreditAllocationUpdated, 'text_17973661201324bh22acoh9u'],
       [ActivityTypeEnum.RateCardRateDeleted, 'text_1791921974803zghgbb7drn4'],
     ])('should return translation key for %s', (activityType, key) => {
       const { result } = renderHook(() => useActivityLogsInformation())
@@ -80,6 +103,32 @@ describe('useActivityLogsInformation', () => {
       expect(result.current.getActivityDescription(activityType, { activityObject: {} })).toBe(
         `translated:${key}:{}`,
       )
+    })
+
+    it.each([
+      [ActivityTypeEnum.BillableMetricCopiedToProduction, 'text_1795793075337v018byteyw2', 'code'],
+      [ActivityTypeEnum.PlanCopiedToProduction, 'text_179579307534548e2gpyiemrg', 'code'],
+      [ActivityTypeEnum.CouponCopiedToProduction, 'text_1795793075339qrkwpru7akp', 'couponCode'],
+      [ActivityTypeEnum.FeatureCopiedToProduction, 'text_17957930753404g3xlvt79fp', 'featureCode'],
+      [
+        ActivityTypeEnum.ProductCategoryCopiedToProduction,
+        'text_1795793075341zvlricdmzwp',
+        'productCategoryCode',
+      ],
+      [ActivityTypeEnum.ProductCopiedToProduction, 'text_1795793075342fmsv59d8i7n', 'productCode'],
+      [
+        ActivityTypeEnum.RateCardCopiedToProduction,
+        'text_17957930753430kgtot0j0d2',
+        'rateCardCode',
+      ],
+    ])('should return description for %s with the copied code', (activityType, key, parameter) => {
+      const { result } = renderHook(() => useActivityLogsInformation())
+
+      expect(
+        result.current.getActivityDescription(activityType, {
+          activityObject: { code: 'copied_code' },
+        }),
+      ).toBe(`translated:${key}:${JSON.stringify({ [parameter]: 'copied_code' })}`)
     })
 
     it('should return description for AppliedCouponCreated', () => {

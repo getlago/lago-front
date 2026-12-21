@@ -24,6 +24,7 @@ import {
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { usePermissions } from '~/hooks/usePermissions'
+import { useSandbox } from '~/hooks/useSandbox'
 import Gocardless from '~/public/images/gocardless.svg'
 import { MenuPopper, PopperOpener } from '~/styles'
 
@@ -52,12 +53,15 @@ gql`
   ${AddGocardlessProviderDialogFragmentDoc}
 `
 
+export const GOCARDLESS_INTEGRATIONS_ADD_BUTTON_TEST_ID = 'gocardless-integrations-add-button'
+
 const GocardlessIntegrations = () => {
   const navigate = useNavigate()
   const { hasPermissions } = usePermissions()
   const { openAddGocardlessDialog } = useAddGocardlessDialog()
   const { openDeleteGocardlessIntegrationDialog } = useDeleteGocardlessIntegrationDialog()
   const { translate } = useInternationalization()
+  const { isSandbox } = useSandbox()
   const { data, loading } = useGetGocardlessIntegrationsListQuery({
     variables: { limit: 1000, type: ProviderTypeEnum.Gocardless },
   })
@@ -72,7 +76,7 @@ const GocardlessIntegrations = () => {
           )
       : undefined
 
-  const canCreateIntegration = hasPermissions(['organizationIntegrationsCreate'])
+  const canCreateIntegration = hasPermissions(['organizationIntegrationsCreate']) && !isSandbox
   const canEditIntegration = hasPermissions(['organizationIntegrationsUpdate'])
   const canDeleteIntegration = hasPermissions(['organizationIntegrationsDelete'])
 
@@ -102,6 +106,7 @@ const GocardlessIntegrations = () => {
               label: translate('text_65846763e6140b469140e235'),
               variant: 'primary',
               hidden: !canCreateIntegration,
+              dataTest: GOCARDLESS_INTEGRATIONS_ADD_BUTTON_TEST_ID,
               onClick: () => {
                 openAddGocardlessDialog()
               },

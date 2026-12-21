@@ -7,6 +7,10 @@ import { MainHeader } from '~/components/MainHeader/MainHeader'
 import { MainHeaderAction } from '~/components/MainHeader/types'
 import { useMainHeaderTabContent } from '~/components/MainHeader/useMainHeaderTabContent'
 import {
+  COPY_TO_PRODUCTION_ACTION_TEST_ID,
+  useCopyToProduction,
+} from '~/components/sandbox/useCopyToProduction'
+import {
   ProductCatalogTabsOptionsEnum,
   ProductCategoryDetailsTabsOptionsEnum,
 } from '~/core/constants/tabsOptions'
@@ -16,6 +20,7 @@ import {
   useNavigate,
 } from '~/core/router'
 import {
+  CopyToProductionItemTypeEnum,
   LagoApiError,
   ProductCategoryForDeleteProductCategoryDialogFragmentDoc,
   ProductCategoryForProductCategoryDrawerFragmentDoc,
@@ -32,6 +37,7 @@ import { ProductCategoryDetailsOverview } from './ProductCategoryDetailsOverview
 import { ProductCategoryDetailsProducts } from './ProductCategoryDetailsProducts'
 
 import { useDeleteProductCategoryDialog } from '../dialogs/useDeleteProductCategoryDialog'
+import { useProductDrawer } from '../drawers/product/useProductDrawer'
 import { useProductCategoryDrawer } from '../drawers/productCategory/useProductCategoryDrawer'
 
 gql`
@@ -58,6 +64,9 @@ const PRODUCTS_LIST_PATH = generatePath(PRODUCT_CATALOG_TAB_ROUTE, {
   tab: ProductCatalogTabsOptionsEnum.productCategories,
 })
 
+export const PRODUCT_CATEGORY_DETAILS_CREATE_PRODUCT_TEST_ID =
+  'product-category-details-create-product'
+
 const ProductCategoryDetails = () => {
   const navigate = useNavigate()
   const { translate } = useInternationalization()
@@ -65,7 +74,9 @@ const ProductCategoryDetails = () => {
   const { isPremium } = useCurrentUser()
   const { hasPermissions } = usePermissions()
   const { openDrawer: openEditProductCategoryDrawer } = useProductCategoryDrawer()
+  const { openDrawer: openProductDrawer } = useProductDrawer()
   const { openDeleteProductCategoryDialog } = useDeleteProductCategoryDialog()
+  const { canCopyToProduction, copyToProduction } = useCopyToProduction()
 
   const { data, loading, error } = useGetProductCategoryForDetailsQuery({
     variables: { id: productCategoryId as string },
@@ -98,6 +109,30 @@ const ProductCategoryDetails = () => {
           },
         },
         {
+          label: translate('text_1783622030703m9jlurg4jsn'),
+          dataTest: PRODUCT_CATEGORY_DETAILS_CREATE_PRODUCT_TEST_ID,
+          hidden: !hasPermissions(['productsCreate']),
+          onClick: (closePopper) => {
+            if (productCategory) openProductDrawer({ attachToProductCategory: productCategory })
+            closePopper()
+          },
+        },
+        {
+          label: translate('text_1795431906432py065218gdv'),
+          dataTest: COPY_TO_PRODUCTION_ACTION_TEST_ID,
+          hidden: !canCopyToProduction || !productCategory,
+          onClick: (closePopper) => {
+            if (!productCategory) return
+
+            copyToProduction({
+              itemType: CopyToProductionItemTypeEnum.ProductCategory,
+              id: productCategory.id,
+              code: productCategory.code,
+            })
+            closePopper()
+          },
+        },
+        {
           label: translate('text_629728388c4d2300e2d38182'),
           dataTest: 'product-details-delete',
           hidden: !hasPermissions(['productsDelete']),
@@ -124,7 +159,7 @@ const ProductCategoryDetails = () => {
         // closures capture `productCategory` from the last push. Encode the mutable
         // fields the closures depend on (but that the header does not display)
         // so an edit touching only those re-pushes fresh closures.
-        snapshotKey={`${productCategory?.description}|${productCategory?.invoiceDisplayName}|${productCategory?.attachedToPlanOrSubscription}`}
+        snapshotKey={`${productCategory?.code}|${productCategory?.description}|${productCategory?.invoiceDisplayName}|${productCategory?.attachedToPlanOrSubscription}`}
         breadcrumb={[
           { label: translate('text_1783019143196z1oi70j03vt'), path: PRODUCTS_LIST_PATH },
           { label: translate('text_1786374750349h8y80oq55h9') },

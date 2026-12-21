@@ -1,6 +1,6 @@
-import { IconName } from 'lago-design-system'
 import { generatePath } from 'react-router'
 
+import { IconName } from '~/components/designSystem/Icon'
 import { Skeleton } from '~/components/designSystem/Skeleton'
 import { Typography } from '~/components/designSystem/Typography'
 import { VerticalMenu } from '~/components/designSystem/VerticalMenu'
@@ -18,6 +18,7 @@ type ContractOverviewNavItem = {
   icon: IconName
   labelKey: string
   count?: number
+  isCountLoading?: boolean
 }
 
 type ContractOverviewNavProps = {
@@ -25,6 +26,8 @@ type ContractOverviewNavProps = {
   activeSection: ContractOverviewSectionsEnum
   rateCardsCount?: number
   loading?: boolean
+  alertsCount?: number
+  alertsCountLoading: boolean
 }
 
 export const ContractOverviewNav = ({
@@ -32,6 +35,8 @@ export const ContractOverviewNav = ({
   activeSection,
   rateCardsCount,
   loading = false,
+  alertsCount,
+  alertsCountLoading,
 }: ContractOverviewNavProps): JSX.Element => {
   const { translate } = useInternationalization()
   const overviewPath = generatePath(CONTRACT_DETAILS_TAB_ROUTE, {
@@ -50,12 +55,19 @@ export const ContractOverviewNav = ({
       icon: 'book',
       labelKey: 'text_1783104239825nxqno33u945',
       count: rateCardsCount,
+      isCountLoading: loading,
+    },
+    {
+      section: ContractOverviewSectionsEnum.alerts,
+      icon: 'bell',
+      labelKey: 'text_17465238490269pahbvl3s2m',
+      count: alertsCount,
+      isCountLoading: alertsCountLoading,
     },
   ]
 
   const renderCount = (item: ContractOverviewNavItem): JSX.Element | undefined => {
-    if (item.section !== ContractOverviewSectionsEnum.rateCards) return undefined
-    if (loading) return <Skeleton variant="text" className="w-4" />
+    if (item.isCountLoading) return <Skeleton variant="text" className="w-4" />
     if (item.count === undefined) return undefined
 
     return (

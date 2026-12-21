@@ -87,9 +87,7 @@ const getCurrentUserOrganization = async (client: ApolloClient<object>, token: s
 
         ${CurrentUserFragmentDoc}
       `,
-      context: {
-        fetchPolicy: 'network-only',
-      },
+      fetchPolicy: 'network-only',
     })
 
     return response as ApolloQueryResult<GetCurrentUserInfosForLoginQuery>

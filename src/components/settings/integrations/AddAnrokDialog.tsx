@@ -1,24 +1,23 @@
 import { FetchResult, gql, useApolloClient } from '@apollo/client'
 import { revalidateLogic } from '@tanstack/react-form'
-import { useId, useRef } from 'react'
+import { useRef } from 'react'
 import { generatePath } from 'react-router'
 import { z } from 'zod'
 
 import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeningDialog'
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
-import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
-import { addToast, envGlobalVar, hasDefinedGQLError } from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
-import { applyExistingCodeError } from '~/core/form/existingCodeError'
+import { EXISTING_CODE_FIELD_ERRORS } from '~/core/form/existingCodeError'
 import { ANROK_INTEGRATION_DETAILS_ROUTE, useNavigate } from '~/core/router'
 import {
   AddAnrokIntegrationDialogFragment,
   AnrokIntegrationDetailsFragmentDoc,
   CreateAnrokIntegrationMutation,
   GetAnrokIntegrationsListDocument,
-  LagoApiError,
+  IntegrationTypeEnum,
   UpdateAnrokIntegrationMutation,
   useCreateAnrokIntegrationMutation,
   useDestroyNangoIntegrationMutation,
@@ -27,6 +26,14 @@ import {
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { AnrokIntegrationDetailsTabs } from '~/pages/settings/AnrokIntegrationDetails'
+
+import { IntegrationConnectionHeader } from './IntegrationConnectionHeader'
+import {
+  getIntegrationConnectionFieldErrors,
+  INTEGRATION_CONNECTION_SILENT_ERROR_CODES,
+  shouldShowIntegrationConnectionGlobalError,
+} from './integrationConnectionSubmitErrors'
+import { useNangoConnect } from './useNangoConnect'
 
 gql`
   fragment AddAnrokIntegrationDialog on AnrokIntegration {
@@ -61,19 +68,24 @@ type AddAnrokFormValues = {
   name: string
   code: string
   apiKey: string
+  showGlobalError: boolean
 }
 
 const defaultFormValues: AddAnrokFormValues = {
   name: '',
   code: '',
   apiKey: '',
+  showGlobalError: false,
 }
 
 const validationSchema = z.object({
   name: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
   code: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
   apiKey: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
+  showGlobalError: z.boolean(),
 })
+
+const ANROK_SERVER_ERROR_FIELDS = ['name', 'code', 'apiKey'] as const
 
 type OpenAddAnrokDialogData = {
   integration?: AddAnrokIntegrationDialogFragment
@@ -81,8 +93,7 @@ type OpenAddAnrokDialogData = {
 }
 
 export const useAddAnrokDialog = () => {
-  const componentId = useId()
-  const { nangoPublicKey } = envGlobalVar()
+  const { connect } = useNangoConnect()
   const navigate = useNavigate()
   const formDialogOpeningDialog = useFormDialogOpeningDialog()
   const { translate } = useInternationalization()
@@ -132,32 +143,35 @@ export const useAddAnrokDialog = () => {
       onDynamic: validationSchema,
     },
     onSubmit: async ({ value, formApi }) => {
+      formApi.setFieldValue('showGlobalError', false)
+
       const anrokIntegration = dataRef.current?.integration
       const isEdition = !!anrokIntegration
-      const { apiKey, ...values } = value
+      const apiKey = value.apiKey
+      const values = { name: value.name, code: value.code }
 
       let res: FetchResult<CreateAnrokIntegrationMutation | UpdateAnrokIntegrationMutation> = {}
 
       if (isEdition) {
-        res = await updateApiKey({
-          variables: {
-            input: {
-              id: anrokIntegration?.id || '',
-              ...values,
-            },
-          },
-          context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },
-        })
-      } else {
-        const Nango = (await import('@nangohq/frontend')).default
-        const connectionId = `anrok-${componentId.replaceAll(':', '')}-${Date.now()}`
-        const nango = new Nango({ publicKey: nangoPublicKey })
-
         try {
-          const nangoApiKeyConnection = await nango.auth('anrok', connectionId, {
-            credentials: {
-              apiKey,
+          res = await updateApiKey({
+            variables: {
+              input: {
+                id: anrokIntegration?.id || '',
+                ...values,
+                ...(apiKey !== (anrokIntegration.apiKey || '') && { apiKey }),
+              },
             },
+            context: { silentErrorCodes: INTEGRATION_CONNECTION_SILENT_ERROR_CODES },
+          })
+        } catch {
+          formApi.setFieldValue('showGlobalError', true)
+        }
+      } else {
+        try {
+          const connectionId = await connect({
+            integrationType: IntegrationTypeEnum.Anrok,
+            options: { credentials: { apiKey } },
           })
 
           res = await addAnrok({
@@ -165,22 +179,31 @@ export const useAddAnrokDialog = () => {
               input: {
                 ...values,
                 apiKey,
-                connectionId: nangoApiKeyConnection?.connectionId || '',
+                connectionId,
               },
             },
-            context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },
+            context: { silentErrorCodes: INTEGRATION_CONNECTION_SILENT_ERROR_CODES },
           })
         } catch {
-          // Nango auth failed — nothing to report to the form
+          formApi.setFieldValue('showGlobalError', true)
         }
       }
 
-      if (hasDefinedGQLError('ValueAlreadyExist', res.errors)) {
-        if (hasDefinedGQLError('ValueAlreadyExist', res.errors, 'code')) {
-          applyExistingCodeError(formApi)
-        } else {
-          addToast({ severity: 'danger', translateKey: 'text_622f7a3dc32ce100c46a5154' })
-        }
+      const fieldErrors = getIntegrationConnectionFieldErrors(res.errors, ANROK_SERVER_ERROR_FIELDS)
+      const hasExistingCodeError = hasDefinedGQLError('ValueAlreadyExist', res.errors, 'code')
+
+      if (hasExistingCodeError) {
+        Object.assign(fieldErrors, EXISTING_CODE_FIELD_ERRORS)
+      }
+
+      if (Object.keys(fieldErrors).length) {
+        formApi.setErrorMap({ onDynamic: { fields: fieldErrors } })
+      }
+
+      if (hasDefinedGQLError('ValueAlreadyExist', res.errors) && !hasExistingCodeError) {
+        addToast({ severity: 'danger', translateKey: 'text_622f7a3dc32ce100c46a5154' })
+      } else if (shouldShowIntegrationConnectionGlobalError(res.errors, fieldErrors)) {
+        formApi.setFieldValue('showGlobalError', true)
       }
     },
   })
@@ -221,24 +244,20 @@ export const useAddAnrokDialog = () => {
         ),
         children: (
           <div className="flex flex-col gap-6 p-8">
-            <NameAndCodeGroup
-              form={form}
-              fields={{ name: 'name', code: 'code' }}
-              disableAutoGenerateCode={isEdition}
-              nameProps={{
-                label: translate('text_6584550dc4cec7adf861504d'),
-                placeholder: translate('text_6584550dc4cec7adf861504f'),
-              }}
-              codeProps={{
-                label: translate('text_6584550dc4cec7adf8615051'),
-                placeholder: translate('text_6584550dc4cec7adf8615053'),
-              }}
-            />
+            <form.Subscribe selector={(state) => state.values.showGlobalError}>
+              {(showGlobalError) => (
+                <IntegrationConnectionHeader
+                  form={form}
+                  fields={{ name: 'name', code: 'code' }}
+                  isEdition={isEdition}
+                  showGlobalError={showGlobalError}
+                />
+              )}
+            </form.Subscribe>
 
             <form.AppField name="apiKey">
               {(field) => (
                 <field.TextInputField
-                  disabled={isEdition}
                   label={translate('text_6668821d94e4da4dfd8b38d5')}
                   placeholder={translate('text_666887f6c4d092aa1e1a847e')}
                 />

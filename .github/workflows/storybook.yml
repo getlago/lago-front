@@ -6,6 +6,15 @@ on:
       - main
     paths:
       - "packages/ui/**"
+      - "patches/**"
+      - "src/stories/v2/**"
+      - "src/components/form/AmountInput/formatting.ts"
+      - "src/components/form/TextInput/formatValue.ts"
+      - "translations/base.json"
+      - "src/core/apolloClient/reactiveVars/**"
+      - "src/hooks/core/useInternationalization.ts"
+      - "src/core/serializers/serializeAmount.ts"
+      - "src/generated/graphql.tsx"
       - "packages/configs/**"
       - "package.json"
       - "pnpm-lock.yaml"
@@ -29,7 +38,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v6.1.0
+        uses: pnpm/action-setup@v6.1.1
 
       - name: Set up Node.js
         uses: actions/setup-node@v6.5.0

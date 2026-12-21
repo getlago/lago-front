@@ -16,6 +16,10 @@ import { LAST_USED_ORGANIZATION_LS_KEY } from '~/core/utils/localStorageKeys'
  */
 export const currentOrganizationVar = makeVar<string | null>(null)
 
+// Organizations the API refused with `organization_pending_deletion` in this tab: nothing in
+// `currentUser` says an organization is pending deletion, only that error does.
+export const pendingDeletionOrganizationIdsVar = makeVar<string[]>([])
+
 export const getCurrentOrganizationId = (): string | null => currentOrganizationVar()
 
 export const setCurrentOrganizationId = (id: string | null): void => {

@@ -28,6 +28,7 @@ import {
 } from '~/generated/graphql'
 import { useIsAuthenticated } from '~/hooks/auth/useIsAuthenticated'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { Card, Page, StyledLogo, Subtitle, Title } from '~/styles/auth'
 
@@ -182,6 +183,19 @@ const Invitation = () => {
 
     return invite.existingUser ? 'logInRequired' : 'signUp'
   }, [invite, isAuthenticated, currentUser])
+
+  const getPageTitle = (): string => {
+    if (isAuthenticated && (currentUserError || !currentUser)) {
+      return translate('text_641d6ae1d947c400671e6abb')
+    }
+    if (error || !invite || !mode) return translate('text_63246f875e2228ab7b63dcf4')
+
+    return translate('text_664c90c9b2b6c2012aa50bcd', { orgnisationName: invite.organization.name })
+  }
+
+  // The title already names the invited organization, which may differ from the one the
+  // current session belongs to — appending the latter would show two conflicting names.
+  useAppDocumentTitle([getPageTitle()], { includeOrganization: false })
 
   // Land on the organization of the invitation. Without it the home page would resolve the last
   // used organization, which is not the one that was just joined.

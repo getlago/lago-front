@@ -84,6 +84,10 @@ jest.mock('~/hooks/auth/useIsAuthenticated', () => ({
   }),
 }))
 
+jest.mock('~/hooks/useOrganizationInfos', () => ({
+  useOrganizationInfos: () => ({ organization: undefined }),
+}))
+
 jest.mock('~/core/utils/recaptcha', () => ({
   getRecaptchaToken: jest.fn(),
   unloadRecaptcha: jest.fn(),

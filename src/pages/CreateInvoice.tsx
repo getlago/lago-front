@@ -50,7 +50,6 @@ import {
   useGetBillingEntityQuery,
   useGetBillingEntityTaxesForCreateInvoiceQuery,
   useGetInfosForCreateInvoiceQuery,
-  useVoidInvoiceMutation,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useLocationHistory } from '~/hooks/core/useLocationHistory'
@@ -59,6 +58,7 @@ import { useBillingEntitiesOptions } from '~/hooks/useBillingEntitiesOptions'
 import { useIframeConfig } from '~/hooks/useIframeConfig'
 import { useInheritedPaymentTerm } from '~/hooks/useInheritedPaymentTerm'
 import { usePermissionsInvoiceActions } from '~/hooks/usePermissionsInvoiceActions'
+import { useVoidInvoice } from '~/hooks/useVoidInvoice'
 import { FeesSection } from '~/pages/createInvoice/components/FeesSection'
 import { invoiceFormValidationSchema } from '~/pages/createInvoice/formInitialization/validationSchema'
 import { mapFromApiToForm } from '~/pages/createInvoice/mappers/mapFromApiToForm'
@@ -337,7 +337,7 @@ const CreateInvoice = () => {
     },
   })
 
-  const [voidInvoice] = useVoidInvoiceMutation({})
+  const { voidInvoice } = useVoidInvoice()
 
   const form = useAppForm({
     // Recomputed inline on every render: TanStack re-seeds an untouched form
@@ -356,16 +356,9 @@ const CreateInvoice = () => {
     },
     onSubmit: async ({ value }) => {
       if (voidedInvoiceId && prefillInvoice?.id && actions.canVoid(prefillInvoice)) {
-        const res = await voidInvoice({
-          variables: {
-            input: {
-              id: voidedInvoiceId,
-              generateCreditNote: false,
-            },
-          },
-        })
+        const res = await voidInvoice({ id: voidedInvoiceId, generateCreditNote: false })
 
-        if (!res.data?.voidInvoice?.id) {
+        if (!res?.data?.voidInvoice?.id) {
           return
         }
       }

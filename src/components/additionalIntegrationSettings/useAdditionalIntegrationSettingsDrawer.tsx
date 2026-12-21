@@ -1,5 +1,6 @@
 import { revalidateLogic } from '@tanstack/react-form'
 
+import { ParentConnections } from '~/components/connectionSelection/types'
 import { useFormDrawer } from '~/components/drawers/useDrawer'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import { ViewTypeEnum } from '~/core/constants/billingObjectViewTypes'
@@ -20,6 +21,7 @@ const ADDITIONAL_INTEGRATION_SETTINGS_SAVE_TEST_ID = 'additional-integration-set
 interface UseAdditionalIntegrationSettingsDrawerProps {
   customerId: string
   viewType: ViewTypeEnum
+  parentConnections: ParentConnections | null
   onSave: (values: AdditionalIntegrationSettingsValues) => void | Promise<void>
 }
 
@@ -30,6 +32,7 @@ interface UseAdditionalIntegrationSettingsDrawerReturn {
 export const useAdditionalIntegrationSettingsDrawer = ({
   customerId,
   viewType,
+  parentConnections,
   onSave,
 }: UseAdditionalIntegrationSettingsDrawerProps): UseAdditionalIntegrationSettingsDrawerReturn => {
   const { translate } = useInternationalization()
@@ -67,6 +70,7 @@ export const useAdditionalIntegrationSettingsDrawer = ({
           form={form}
           customerId={customerId}
           viewType={viewType}
+          parentConnections={parentConnections}
         />
       ),
       mainAction: (

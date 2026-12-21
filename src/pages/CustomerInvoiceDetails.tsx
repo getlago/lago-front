@@ -1,6 +1,6 @@
 import { gql } from '@apollo/client'
 import Stack from '@mui/material/Stack'
-import { useCallback, useMemo, useRef } from 'react'
+import { ReactNode, useCallback, useMemo } from 'react'
 import { generatePath, useParams } from 'react-router'
 
 import { createCreditNoteForInvoiceButtonProps } from '~/components/creditNote/utils'
@@ -9,7 +9,7 @@ import { GenericPlaceholder } from '~/components/designSystem/GenericPlaceholder
 import { Typography } from '~/components/designSystem/Typography'
 import { usePremiumWarningDialog } from '~/components/dialogs/PremiumWarningDialog'
 import { buildInvoiceDocumentData } from '~/components/emails/buildDocumentData'
-import { AddMetadataDrawer, AddMetadataDrawerRef } from '~/components/invoices/AddMetadataDrawer'
+import { useAddMetadataDrawer } from '~/components/invoices/addMetadataDrawer/useAddMetadataDrawer'
 import { useDeleteInvoiceDialog } from '~/components/invoices/DeleteInvoiceDialog'
 import { useDisputeInvoiceDialog } from '~/components/invoices/DisputeInvoiceDialog'
 import { useUpdateInvoicePaymentStatusDialog } from '~/components/invoices/EditInvoicePaymentStatusDialog'
@@ -17,6 +17,7 @@ import { useFinalizeInvoiceDialog } from '~/components/invoices/FinalizeInvoiceD
 import { InvoiceActivityLogs } from '~/components/invoices/InvoiceActivityLogs'
 import { InvoiceCreditNoteList } from '~/components/invoices/InvoiceCreditNoteList'
 import { InvoicePaymentList } from '~/components/invoices/InvoicePaymentList'
+import { Metadatas } from '~/components/invoices/Metadatas'
 import { DetailsPage } from '~/components/layouts/DetailsPage'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
 import { useMainHeaderTabContent } from '~/components/MainHeader/useMainHeaderTabContent'
@@ -57,21 +58,25 @@ import {
   Invoice,
   InvoiceDetailsForInvoiceOverviewFragmentDoc,
   InvoiceForDeleteInvoiceFragmentDoc,
-  InvoiceForDetailsTableFragmentDoc,
+  InvoiceForDetailsTableWithoutFeesFragmentDoc,
   InvoiceForFinalizeInvoiceFragmentDoc,
   InvoiceForFormatInvoiceItemMapFragmentDoc,
   InvoiceForInvoiceInfosFragmentDoc,
   InvoiceForUpdateInvoicePaymentStatusFragmentDoc,
+  InvoiceProductCatalogContractFragmentDoc,
   InvoiceStatusTypeEnum,
   InvoiceTaxStatusTypeEnum,
+  InvoiceTypeEnum,
   LagoApiError,
   NetsuiteIntegration,
   NetsuiteIntegrationInfosForInvoiceOverviewFragmentDoc,
+  QuickbooksIntegrationInfosForInvoiceOverviewFragmentDoc,
   SalesforceIntegration,
   SalesforceIntegrationInfosForInvoiceOverviewFragmentDoc,
   useGetInvoiceCustomerQuery,
   useGetInvoiceDetailsQuery,
   useGetInvoiceFeesQuery,
+  useGetInvoiceProductCatalogContractsQuery,
   useIntegrationsListForCustomerInvoiceDetailsQuery,
   useRefreshInvoiceMutation,
   useRetryInvoiceMutation,
@@ -127,7 +132,7 @@ gql`
     }
 
     ...InvoiceDetailsForInvoiceOverview
-    ...InvoiceForDetailsTable
+    ...InvoiceForDetailsTableWithoutFees
     ...InvoiceForInvoiceInfos
     ...InvoiceForFinalizeInvoice
     ...InvoiceForUpdateInvoicePaymentStatus
@@ -166,6 +171,12 @@ gql`
       id
       integrationId
     }
+    integrationCustomers {
+      ... on QuickbooksCustomer {
+        id
+        integrationId
+      }
+    }
     hubspotCustomer {
       id
       integrationId
@@ -180,9 +191,15 @@ gql`
     invoice(id: $id) {
       id
       ...AllInvoiceDetailsForCustomerInvoiceDetails
-      fees {
-        id
-        ...FeeAppliedTaxesForInvoiceDetails
+    }
+  }
+
+  query getInvoiceProductCatalogContracts($id: ID!) {
+    invoice(id: $id) {
+      id
+      invoiceType
+      productCatalogContracts {
+        ...InvoiceProductCatalogContract
       }
     }
   }
@@ -234,6 +251,12 @@ gql`
           ...NetsuiteIntegrationInfosForInvoiceOverview
         }
 
+        ... on QuickbooksIntegration {
+          __typename
+          id
+          ...QuickbooksIntegrationInfosForInvoiceOverview
+        }
+
         ... on HubspotIntegration {
           __typename
           id
@@ -255,10 +278,10 @@ gql`
     }
   }
 
-  mutation refreshInvoice($input: RefreshInvoiceInput!) {
+  mutation refreshInvoice($input: RefreshInvoiceInput!, $includeLegacyFees: Boolean! = true) {
     refreshInvoice(input: $input) {
       id
-      fees {
+      fees @include(if: $includeLegacyFees) {
         ...FeeForInvoiceDetailsTable
       }
     }
@@ -294,7 +317,8 @@ gql`
     }
   }
 
-  ${InvoiceForDetailsTableFragmentDoc}
+  ${InvoiceProductCatalogContractFragmentDoc}
+  ${InvoiceForDetailsTableWithoutFeesFragmentDoc}
   ${InvoiceForInvoiceInfosFragmentDoc}
   ${InvoiceDetailsForInvoiceOverviewFragmentDoc}
   ${AllInvoiceDetailsForCustomerInvoiceDetailsFragmentDoc}
@@ -302,6 +326,7 @@ gql`
   ${InvoiceForUpdateInvoicePaymentStatusFragmentDoc}
   ${InvoiceForDeleteInvoiceFragmentDoc}
   ${NetsuiteIntegrationInfosForInvoiceOverviewFragmentDoc}
+  ${QuickbooksIntegrationInfosForInvoiceOverviewFragmentDoc}
   ${HubspotIntegrationInfosForInvoiceOverviewFragmentDoc}
   ${SalesforceIntegrationInfosForInvoiceOverviewFragmentDoc}
   ${AvalaraIntegrationInfosForInvoiceOverviewFragmentDoc}
@@ -311,20 +336,35 @@ gql`
   ${FeeForInvoiceDetailsTableFooterFragmentDoc}
 `
 
+export const INVOICE_PENDING_FINALIZATION_ALERT_TEST_ID = 'invoice-pending-finalization-alert'
+export const INVOICE_DRAFT_TAXES_PENDING_ALERT_TEST_ID = 'invoice-draft-taxes-pending-alert'
+
+const TAX_STATUS_PENDING_ALERTS = {
+  draft: {
+    testId: INVOICE_DRAFT_TAXES_PENDING_ALERT_TEST_ID,
+    titleKey: 'text_1794896528911d809xmb50qq',
+    descriptionKey: 'text_1794896528911z9fydq9ftum',
+  },
+  pendingFinalization: {
+    testId: INVOICE_PENDING_FINALIZATION_ALERT_TEST_ID,
+    titleKey: 'text_1735045451930tezr0et3e6l',
+    descriptionKey: 'text_1735045451931zfgc6yvvcfm',
+  },
+} as const
+
 const CustomerInvoiceDetails = () => {
   const { translate } = useInternationalization()
   const { customerId, invoiceId } = useParams()
   const navigate = useNavigate()
   const { goBack } = useLocationHistory()
   const { isPremium } = useCurrentUser()
-  const { hasFeatureFlag } = useOrganizationInfos()
+  const { organization, hasFeatureFlag } = useOrganizationInfos()
   const isProductCatalogEnabled = hasFeatureFlag(FeatureFlagEnum.ProductCatalog)
   const { hasPermissions } = usePermissions()
   const { openFinalizeInvoiceDialog } = useFinalizeInvoiceDialog()
   const { openDeleteInvoiceDialog } = useDeleteInvoiceDialog()
   const { open: openPremiumWarningDialog } = usePremiumWarningDialog()
   const { openUpdateInvoicePaymentStatusDialog } = useUpdateInvoicePaymentStatusDialog()
-  const addMetadataDrawerDialogRef = useRef<AddMetadataDrawerRef>(null)
   const { openDisputeInvoiceDialog } = useDisputeInvoiceDialog()
   const activeTabContent = useMainHeaderTabContent()
 
@@ -343,18 +383,43 @@ const CustomerInvoiceDetails = () => {
     translateKey: 'text_1777995443788zg01psy967w',
   })
   const {
+    data: catalogData,
+    loading: catalogLoading,
+    error: catalogError,
+  } = useGetInvoiceProductCatalogContractsQuery({
+    variables: { id: invoiceId || '' },
+    skip: !invoiceId || !organization || !isProductCatalogEnabled,
+    fetchPolicy: 'network-only',
+    nextFetchPolicy: 'network-only',
+    notifyOnNetworkStatusChange: true,
+    context: { silentErrorCodes: [LagoApiError.NotFound] },
+  })
+  const catalogResolved = catalogData?.invoice?.id === invoiceId
+  const isCreditPurchaseInvoice =
+    catalogData?.invoice?.invoiceType === InvoiceTypeEnum.CreditPurchase
+  const productCatalogContracts =
+    isProductCatalogEnabled && catalogResolved && !isCreditPurchaseInvoice
+      ? (catalogData?.invoice?.productCatalogContracts ?? null)
+      : null
+  const isCatalogInvoice = productCatalogContracts !== null
+  const waitingForCatalog =
+    !!organization && isProductCatalogEnabled && !catalogResolved && !catalogError
+
+  const {
     data: feesData,
     loading: feesLoading,
     error: feesError,
   } = useGetInvoiceFeesQuery({
     variables: { id: invoiceId as string },
-    skip: !invoiceId,
+    skip: !invoiceId || !organization || waitingForCatalog || isCatalogInvoice || !!catalogError,
     context: { silentErrorCodes: [LagoApiError.NotFound] },
     fetchPolicy: 'cache-and-network',
     notifyOnNetworkStatusChange: true,
   })
   const invoice = data?.invoice
   const invoiceFees = feesData?.invoice?.fees
+
+  const { openDrawer: openAddMetadataDrawer } = useAddMetadataDrawer({ invoiceId: invoice?.id })
 
   const { data: customerData, loading: customerLoading } = useGetInvoiceCustomerQuery({
     variables: { id: invoice?.customer?.id as string },
@@ -375,7 +440,10 @@ const CustomerInvoiceDetails = () => {
     useInvoiceAuthorizations({ invoice, customer })
 
   const [refreshInvoice, { loading: loadingRefreshInvoice }] = useRefreshInvoiceMutation({
-    variables: { input: { id: invoiceId || '' } },
+    variables: { input: { id: invoiceId || '' }, includeLegacyFees: !isCatalogInvoice },
+    refetchQueries: isCatalogInvoice
+      ? ['getInvoiceDetails', 'getInvoiceProductCatalogContracts', 'getInvoiceProductFees']
+      : [],
     context: {
       silentErrorCodes: [LagoApiError.UnprocessableEntity, LagoApiError.InternalError],
     },
@@ -394,6 +462,9 @@ const CustomerInvoiceDetails = () => {
   })
   const [retryInvoice, { loading: loadingRetryInvoice }] = useRetryInvoiceMutation({
     variables: { input: { id: invoiceId || '' } },
+    refetchQueries: isCatalogInvoice
+      ? ['getInvoiceProductCatalogContracts', 'getInvoiceProductFees']
+      : ['getInvoiceFees'],
     context: {
       silentErrorCodes: [
         LagoApiError.UnprocessableEntity,
@@ -449,6 +520,23 @@ const CustomerInvoiceDetails = () => {
       },
     })
 
+  // The invoice's external id comes from one accounting connection without saying which, so a
+  // QuickBooks link is only built when QuickBooks is the customer's only accounting connection.
+  const hasOtherAccountingConnection = !!customer?.netsuiteCustomer || !!customer?.xeroCustomer
+  const quickbooksLink = customer?.integrationCustomers?.find((link) => 'integrationId' in link)
+  const quickbooksIntegrationId =
+    !hasOtherAccountingConnection && quickbooksLink && 'integrationId' in quickbooksLink
+      ? quickbooksLink.integrationId
+      : undefined
+
+  // A customer linked to QuickBooks and another accounting provider keeps that provider's label.
+  const getAccountingSyncKey = (netsuiteKey: string, quickbooksKey: string, xeroKey: string) => {
+    if (customer?.netsuiteCustomer) return netsuiteKey
+    if (quickbooksIntegrationId) return quickbooksKey
+
+    return xeroKey
+  }
+
   const [syncIntegrationInvoice, { loading: loadingSyncIntegrationInvoice }] =
     useSyncIntegrationInvoiceMutation({
       variables: { input: { invoiceId: invoiceId || '' } },
@@ -456,9 +544,11 @@ const CustomerInvoiceDetails = () => {
         if (syncIntegrationInvoiceResult?.invoiceId) {
           addToast({
             severity: 'success',
-            translateKey: !!customer?.netsuiteCustomer
-              ? 'text_6655a88569eed300ee8c4d44'
-              : 'text_17268445285571pwim3q27vl',
+            translateKey: getAccountingSyncKey(
+              'text_6655a88569eed300ee8c4d44',
+              'text_1796287323273zkj6fm2njps',
+              'text_17268445285571pwim3q27vl',
+            ),
           })
         }
       },
@@ -497,6 +587,7 @@ const CustomerInvoiceDetails = () => {
     variables: { limit: 1000 },
     skip:
       !customer?.netsuiteCustomer?.integrationId &&
+      !quickbooksIntegrationId &&
       !customer?.xeroCustomer?.integrationId &&
       !customer?.hubspotCustomer?.integrationId &&
       !customer?.salesforceCustomer?.integrationId &&
@@ -522,6 +613,12 @@ const CustomerInvoiceDetails = () => {
   const connectedNetsuiteIntegration = allNetsuiteIntegrations?.find(
     (integration) => integration?.id === customer?.netsuiteCustomer?.integrationId,
   ) as NetsuiteIntegration
+
+  const connectedQuickbooksIntegration = integrationsData?.integrations?.collection.find(
+    (integration) =>
+      integration.__typename === 'QuickbooksIntegration' &&
+      integration.id === quickbooksIntegrationId,
+  )
 
   const connectedHubspotIntegration = allHubspotIntegrations?.find(
     (integration) => integration?.id === customer?.hubspotCustomer?.integrationId,
@@ -549,8 +646,16 @@ const CustomerInvoiceDetails = () => {
     errorDetails,
   } = (invoice as AllInvoiceDetailsForCustomerInvoiceDetailsFragment) || {}
 
-  const isLoading = loading || customerLoading || feesLoading
-  const hasError = (!!error || !!feesError || !data?.invoice) && !isLoading
+  const isLoading =
+    loading ||
+    customerLoading ||
+    (!isCatalogInvoice && feesLoading) ||
+    !organization ||
+    waitingForCatalog ||
+    (catalogLoading && !catalogData)
+  const hasError =
+    (!!error || (!isCatalogInvoice && !!feesError) || !!catalogError || !data?.invoice) &&
+    !isLoading
 
   const { disabledIssueCreditNoteButton, disabledIssueCreditNoteButtonLabel } =
     createCreditNoteForInvoiceButtonProps({
@@ -604,6 +709,7 @@ const CustomerInvoiceDetails = () => {
             loading={isLoading}
             customer={customer}
             fees={invoiceFees}
+            productCatalogContracts={productCatalogContracts}
             loadingInvoiceDownload={loadingInvoiceDownload}
             loadingInvoiceXmlDownload={loadingInvoiceXmlDownload}
             loadingRefreshInvoice={loadingRefreshInvoice}
@@ -613,6 +719,11 @@ const CustomerInvoiceDetails = () => {
             retryInvoice={retryInvoice}
             retryTaxProviderVoiding={retryTaxProviderVoiding}
             connectedNetsuiteIntegration={connectedNetsuiteIntegration}
+            connectedQuickbooksIntegration={
+              connectedQuickbooksIntegration?.__typename === 'QuickbooksIntegration'
+                ? connectedQuickbooksIntegration
+                : undefined
+            }
             connectedHubspotIntegration={connectedHubspotIntegration}
             connectedSalesforceIntegration={connectedSalesforceIntegration}
             connectedAvalaraIntegration={connectedAvalaraIntegration}
@@ -695,6 +806,21 @@ const CustomerInvoiceDetails = () => {
       })
     }
 
+    if (isCatalogInvoice && status !== InvoiceStatusTypeEnum.Draft) {
+      const metadataPath = generatePath(CUSTOMER_INVOICE_DETAILS_ROUTE, {
+        customerId: customerId || '',
+        invoiceId: invoiceId || '',
+        tab: CustomerInvoiceDetailsTabsOptionsEnum.metadata,
+      })
+
+      tabs.push({
+        title: translate('text_63fcc3218d35b9377840f59b'),
+        link: metadataPath,
+        match: [metadataPath],
+        content: <Metadatas className="mt-0" />,
+      })
+    }
+
     return tabs
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -709,6 +835,8 @@ const CustomerInvoiceDetails = () => {
     isLoading,
     customer,
     invoiceFees,
+    productCatalogContracts,
+    isCatalogInvoice,
     loadingInvoiceDownload,
     loadingRefreshInvoice,
     loadingRetryInvoice,
@@ -717,6 +845,7 @@ const CustomerInvoiceDetails = () => {
     retryInvoice,
     retryTaxProviderVoiding,
     connectedNetsuiteIntegration,
+    connectedQuickbooksIntegration,
     connectedHubspotIntegration,
     connectedSalesforceIntegration,
     connectedAvalaraIntegration,
@@ -924,15 +1053,17 @@ const CustomerInvoiceDetails = () => {
           label: translate('text_1739289860782ljvy21lcake'),
           hidden: !authorizations.canUpdatePaymentStatus,
           onClick: (closePopper: () => void) => {
-            addMetadataDrawerDialogRef.current?.openDrawer()
+            openAddMetadataDrawer()
             closePopper()
           },
         },
         {
           label: translate(
-            customer?.netsuiteCustomer
-              ? 'text_6650b36fc702a4014c8788fd'
-              : 'text_6690ef918777230093114d90',
+            getAccountingSyncKey(
+              'text_6650b36fc702a4014c8788fd',
+              'text_1796287323273s3q10ggybad',
+              'text_6690ef918777230093114d90',
+            ),
           ),
           hidden: !authorizations.canSyncAccountingIntegration,
           disabled: loadingSyncIntegrationInvoice,
@@ -1015,6 +1146,29 @@ const CustomerInvoiceDetails = () => {
     },
   ]
 
+  const renderTaxStatusPendingAlert = (): ReactNode => {
+    if (!!errorMessage || taxStatus !== InvoiceTaxStatusTypeEnum.Pending) return null
+
+    const { testId, titleKey, descriptionKey } =
+      status === InvoiceStatusTypeEnum.Draft
+        ? TAX_STATUS_PENDING_ALERTS.draft
+        : TAX_STATUS_PENDING_ALERTS.pendingFinalization
+
+    return (
+      <Alert fullWidth className="md:px-12" type="info">
+        <div className="flex flex-col" data-test={testId}>
+          <Typography variant="body" color="grey700">
+            {translate(titleKey)}
+          </Typography>
+
+          <Typography variant="caption" color="grey600">
+            {translate(descriptionKey)}
+          </Typography>
+        </div>
+      </Alert>
+    )
+  }
+
   return (
     <>
       <MainHeader.Configure
@@ -1022,6 +1176,29 @@ const CustomerInvoiceDetails = () => {
         entity={headerEntity}
         actions={{ items: headerActions, loading: isLoading }}
         tabs={tabsOptions}
+        snapshotKey={JSON.stringify([
+          invoice,
+          customer,
+          invoiceFees,
+          productCatalogContracts,
+          isLoading,
+          hasError,
+          loadingRefreshInvoice,
+          loadingRetryInvoice,
+          loadingRetryTaxProviderVoiding,
+          loadingInvoiceDownload,
+          loadingInvoiceXmlDownload,
+          loadingSyncHubspotIntegrationInvoice,
+          loadingSyncSalesforceIntegrationInvoice,
+          connectedNetsuiteIntegration,
+          connectedQuickbooksIntegration,
+          connectedHubspotIntegration,
+          connectedSalesforceIntegration,
+          connectedAvalaraIntegration,
+          authorizations,
+          hasTaxProviderError,
+          canRecordPayment,
+        ])}
       />
 
       {!!errorMessage && (
@@ -1035,19 +1212,7 @@ const CustomerInvoiceDetails = () => {
           </Stack>
         </Alert>
       )}
-      {!errorMessage && taxStatus === InvoiceTaxStatusTypeEnum.Pending && (
-        <Alert fullWidth className="md:px-12" type="info">
-          <div className="flex flex-col">
-            <Typography variant="body" color="grey700">
-              {translate('text_1735045451930tezr0et3e6l')}
-            </Typography>
-
-            <Typography variant="caption" color="grey600">
-              {translate('text_1735045451931zfgc6yvvcfm')}
-            </Typography>
-          </div>
-        </Alert>
-      )}
+      {renderTaxStatusPendingAlert()}
       {status === InvoiceStatusTypeEnum.Draft && (
         <Alert fullWidth className="md:px-12" type="info">
           <div className="flex flex-col">
@@ -1073,8 +1238,6 @@ const CustomerInvoiceDetails = () => {
       ) : (
         <DetailsPage.Container>{activeTabContent}</DetailsPage.Container>
       )}
-
-      {!!invoice && <AddMetadataDrawer ref={addMetadataDrawerDialogRef} invoiceId={invoice.id} />}
     </>
   )
 }

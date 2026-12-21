@@ -26,9 +26,9 @@ jest.mock('~/core/apolloClient', () => ({
     usFrontUrl: '',
     euFrontUrl: '',
     recaptchaSiteKey: '',
+    billingAccountsUrl: '',
     appVersion: 'test',
     sentryDsn: 'test',
-    nangoPublicKey: 'test',
   })),
   initializeTranslations: jest.fn(),
 }))
@@ -128,9 +128,9 @@ describe('usePermissionsInvoiceActions', () => {
       usFrontUrl: '',
       euFrontUrl: '',
       recaptchaSiteKey: '',
+      billingAccountsUrl: '',
       appVersion: 'test',
       sentryDsn: 'test',
-      nangoPublicKey: 'test',
       lagoSupersetUrl: '',
     })
   })
@@ -214,9 +214,9 @@ describe('usePermissionsInvoiceActions', () => {
         usFrontUrl: '',
         euFrontUrl: '',
         recaptchaSiteKey: '',
+        billingAccountsUrl: '',
         appVersion: 'test',
         sentryDsn: 'test',
-        nangoPublicKey: 'test',
         lagoSupersetUrl: '',
       })
 

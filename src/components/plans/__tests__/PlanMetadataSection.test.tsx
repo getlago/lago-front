@@ -1,6 +1,8 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
+import { MAX_ITEM_METADATA_COUNT } from '~/components/metadata/constants'
+import type { UseItemMetadataDrawerProps } from '~/components/metadata/useItemMetadataDrawer'
 import type { PlanFormType } from '~/hooks/plans/usePlanForm'
 import { render } from '~/test-utils'
 
@@ -28,24 +30,16 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
   }),
 }))
 
-// Capture the drawer props + imperative handle so we can assert wiring.
 const mockOpenDrawer = jest.fn()
-let capturedDrawerProps: {
-  onSave: (values: { metadata: MetadataPair[] }) => void
-  onDelete?: () => void
-} = { onSave: jest.fn() }
+let capturedDrawerProps: UseItemMetadataDrawerProps = { description: '', onSave: jest.fn() }
 
-jest.mock('~/components/metadata/ItemMetadataDrawer', () => {
-  const { forwardRef, useImperativeHandle } = jest.requireActual('react')
-
-  const ItemMetadataDrawer = forwardRef((props: typeof capturedDrawerProps, ref: unknown) => {
+jest.mock('~/components/metadata/useItemMetadataDrawer', () => ({
+  useItemMetadataDrawer: (props: UseItemMetadataDrawerProps) => {
     capturedDrawerProps = props
-    useImperativeHandle(ref, () => ({ openDrawer: mockOpenDrawer, closeDrawer: jest.fn() }))
-    return null
-  })
 
-  return { __esModule: true, ItemMetadataDrawer }
-})
+    return { openDrawer: mockOpenDrawer }
+  },
+}))
 
 const mockSetFieldValue = jest.fn()
 const mockForm = { store: {}, setFieldValue: mockSetFieldValue } as unknown as PlanFormType
@@ -152,6 +146,35 @@ describe('PlanMetadataSection', () => {
       capturedDrawerProps.onDelete?.()
 
       expect(mockSetFieldValue).toHaveBeenCalledWith('metadata', [])
+    })
+  })
+
+  describe('GIVEN the drawer copy', () => {
+    it('THEN uses the default v1 copy, with no overrides', () => {
+      render(<PlanMetadataSection form={mockForm} />)
+
+      expect(capturedDrawerProps.copy).toBeUndefined()
+    })
+  })
+
+  describe('GIVEN the pair cap', () => {
+    const buildPairs = (count: number): MetadataPair[] =>
+      Array.from({ length: count }, (_, index) => ({ key: `key_${index}`, value: 'value' }))
+
+    it('WHEN the plan has 49 pairs THEN the add button is enabled', () => {
+      mockMetadata = buildPairs(MAX_ITEM_METADATA_COUNT - 1)
+
+      render(<PlanMetadataSection form={mockForm} />)
+
+      expect(screen.getByTestId(ADD_PLAN_METADATA_TEST_ID)).toBeEnabled()
+    })
+
+    it('WHEN the plan has 50 pairs THEN the add button is disabled', () => {
+      mockMetadata = buildPairs(MAX_ITEM_METADATA_COUNT)
+
+      render(<PlanMetadataSection form={mockForm} />)
+
+      expect(screen.getByTestId(ADD_PLAN_METADATA_TEST_ID)).toBeDisabled()
     })
   })
 })

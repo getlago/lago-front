@@ -6,6 +6,9 @@ import { TimezoneEnum } from '~/generated/graphql'
 export const CONTRACT_FORM_ID = 'contract-drawer-form'
 
 export const CONTRACT_DRAWER_SUBMIT_TEST_ID = 'contract-drawer-submit'
+export const CONTRACT_DRAWER_SAVE_AS_DRAFT_ITEM_TEST_ID = 'contract-drawer-save-as-draft'
+export const CONTRACT_DRAWER_PUBLISH_ITEM_TEST_ID = 'contract-drawer-publish'
+export const CONTRACT_DRAWER_CODE_INPUT_TEST_ID = 'contract-drawer-code-input'
 export const CONTRACT_DRAWER_SHOW_NAME_TEST_ID = 'contract-drawer-show-name'
 export const CONTRACT_DRAWER_SHOW_EXTERNAL_ID_TEST_ID = 'contract-drawer-show-external-id'
 export const CONTRACT_DRAWER_REMOVE_EXTERNAL_ID_TEST_ID = 'contract-drawer-remove-external-id'
@@ -18,6 +21,13 @@ export const CONTRACT_DRAWER_PLAN_COMBOBOX_TEST_ID = 'contract-drawer-plan-combo
 export const VALUE_REQUIRED_KEY = 'text_620bc4d4269a55014d493f98'
 
 export const CONTRACT_DRAWER_TITLE_CREATE_KEY = 'text_1789552637140uev14bbwspq'
+export const CONTRACT_DRAWER_SAVE_AS_DRAFT_LABEL_KEY = 'text_1796067291727seku7m8n1nr'
+export const CONTRACT_DRAWER_DRAFT_SUCCESS_KEY = 'text_1796067291727pez4wzylnwd'
+export const CONTRACT_DRAWER_DRAFT_CREATE_MORE_SUCCESS_KEY = 'text_1796076139835etnyg1gasnk'
+
+export const CONTRACT_EXISTING_CODE_FIELD_ERRORS = {
+  code: { message: 'text_1795033589870p2xxngsuzlk', path: ['code'] },
+}
 
 /**
  * `externalCustomerId` and `planCode` mirror `CreateContractInput`, which is keyed on
@@ -28,6 +38,7 @@ export const CONTRACT_DRAWER_TITLE_CREATE_KEY = 'text_1789552637140uev14bbwspq'
 export interface ContractFormValues {
   externalCustomerId: string
   externalId: string
+  code: string
   planCode: string
   name: string
   billingEntityId?: string
@@ -63,6 +74,7 @@ export const buildContractFormDefaults = (
   return {
     externalCustomerId: customer?.externalId ?? '',
     externalId: '',
+    code: '',
     planCode: '',
     name: '',
     billingEntityId: customer?.billingEntityId,
@@ -86,6 +98,7 @@ export const buildContractFormDefaults = (
 export const CONTRACT_FORM_DEFAULTS: ContractFormValues = {
   externalCustomerId: '',
   externalId: '',
+  code: '',
   planCode: '',
   name: '',
   billingEntityId: undefined,

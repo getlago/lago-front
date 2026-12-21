@@ -49,6 +49,9 @@ gql`
       ... on FlutterwaveProvider {
         id
       }
+      ... on WhopProvider {
+        id
+      }
       ... on AdyenProvider {
         id
       }
@@ -104,7 +107,7 @@ const validationSchema = z.object({
   code: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
   clientId: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
   clientSecret: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
-  successRedirectUrl: zodOptionalUrl,
+  successRedirectUrl: z.string().trim().pipe(zodOptionalUrl),
 })
 
 type OpenAddCashfreeDialogData = {
@@ -199,7 +202,7 @@ export const useAddCashfreeDialog = () => {
               id: cashfreeProvider?.id || '',
               name,
               code,
-              successRedirectUrl: successRedirectUrl || undefined,
+              successRedirectUrl: successRedirectUrl.trim() || undefined,
             },
           },
         })
@@ -211,7 +214,7 @@ export const useAddCashfreeDialog = () => {
               code,
               clientId,
               clientSecret,
-              successRedirectUrl: successRedirectUrl || undefined,
+              successRedirectUrl: successRedirectUrl.trim() || undefined,
             },
           },
         })

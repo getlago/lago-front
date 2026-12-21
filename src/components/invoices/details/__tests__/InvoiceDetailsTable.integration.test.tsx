@@ -5,6 +5,7 @@ import {
   INVOICE_DETAILS_TABLE_SUBSCRIPTION_TEST_ID,
   InvoiceDetailsTable,
 } from '~/components/invoices/details/InvoiceDetailsTable'
+import { FEE_ROW_TEST_ID_PREFIX } from '~/components/invoices/details/invoiceDetailsTestIds'
 import {
   ChargeModelEnum,
   CurrencyEnum,
@@ -929,6 +930,85 @@ describe('InvoiceDetailsTable - Integration Tests', () => {
 
       // Component should render successfully with default acceptNewChargeFees=false
       expect(screen.getByText('API Calls')).toBeInTheDocument()
+    })
+  })
+
+  describe('GIVEN a credit purchase invoice', () => {
+    const creditPurchaseInvoice = {
+      id: 'invoice-credit-purchase',
+      invoiceType: InvoiceTypeEnum.CreditPurchase,
+      status: InvoiceStatusTypeEnum.Finalized,
+      subTotalExcludingTaxesAmountCents: 10000,
+      subTotalIncludingTaxesAmountCents: 12000,
+      totalAmountCents: 12000,
+      totalDueAmountCents: 12000,
+      totalSettledAmountCents: 0,
+      currency: CurrencyEnum.Usd,
+      issuingDate: '2024-01-31',
+      allChargesHaveFees: true,
+      allFixedChargesHaveFees: true,
+      versionNumber: 4,
+      appliedTaxes: [
+        {
+          id: 'applied-tax-1',
+          amountCents: 2000,
+          feesAmountCents: 10000,
+          taxableAmountCents: 10000,
+          taxRate: 20,
+          taxName: 'VAT',
+          taxCode: 'vat',
+          enumedTaxCode: null,
+        },
+      ],
+      fees: [
+        {
+          id: 'fee-credit-purchase',
+          amountCents: 10000,
+          currency: CurrencyEnum.Usd,
+          feeType: FeeTypesEnum.CreditPurchase,
+          invoiceDisplayName: null,
+          itemName: 'credit_purchase',
+          units: 100,
+          preciseUnitAmount: '1',
+          appliedTaxes: [{ id: 'fee-tax-1', taxRate: 20 }],
+        },
+      ],
+      subscriptions: [],
+      invoiceSubscriptions: [],
+    } as unknown as InvoiceForDetailsTableFragment
+
+    describe('WHEN the table renders', () => {
+      beforeEach(() => {
+        render(
+          <InvoiceDetailsTable
+            customer={mockCustomer}
+            invoice={creditPurchaseInvoice}
+            openEditFeeDrawer={mockOpenEditFeeDrawer}
+            fees={creditPurchaseInvoice.fees as FeeDetailsForInvoiceOverviewFragment[]}
+          />,
+        )
+      })
+
+      it('THEN should render one purchase line with the prepaid credits label', () => {
+        expect(
+          screen.getByTestId(`${FEE_ROW_TEST_ID_PREFIX}-fee-credit-purchase`),
+        ).toHaveTextContent('Prepaid credits')
+        expect(
+          screen.queryByTestId(INVOICE_DETAILS_TABLE_SUBSCRIPTION_TEST_ID),
+        ).not.toBeInTheDocument()
+      })
+
+      it('THEN should render the invoice taxes', () => {
+        expect(screen.getByTestId('invoice-details-table-footer-tax-0-value')).toHaveTextContent(
+          '$20.00',
+        )
+      })
+
+      it('THEN should render the total', () => {
+        expect(screen.getByTestId('invoice-details-table-footer-total-value')).toHaveTextContent(
+          '$120.00',
+        )
+      })
     })
   })
 

@@ -4,13 +4,16 @@ import {
   useGetAddOnsForAnrokItemsListLazyQuery,
   useGetAddOnsForAvalaraItemsListLazyQuery,
   useGetAddOnsForNetsuiteItemsListLazyQuery,
+  useGetAddOnsForQuickbooksItemsListLazyQuery,
   useGetAddOnsForXeroItemsListLazyQuery,
   useGetBillableMetricsForAnrokItemsListLazyQuery,
   useGetBillableMetricsForAvalaraItemsListLazyQuery,
   useGetBillableMetricsForNetsuiteItemsListLazyQuery,
+  useGetBillableMetricsForQuickbooksItemsListLazyQuery,
   useGetBillableMetricsForXeroItemsListLazyQuery,
   useGetProductsForAnrokItemsListLazyQuery,
   useGetProductsForAvalaraItemsListLazyQuery,
+  useGetTaxesForXeroItemsListLazyQuery,
 } from '~/generated/graphql'
 import {
   FetchableIntegrationItemsListData,
@@ -19,7 +22,10 @@ import {
 } from '~/pages/settings/integrations/common'
 
 type SupportedMappableType =
-  MappableTypeEnum.AddOn | MappableTypeEnum.BillableMetric | MappableTypeEnum.Product
+  | MappableTypeEnum.AddOn
+  | MappableTypeEnum.BillableMetric
+  | MappableTypeEnum.Product
+  | MappableTypeEnum.Tax
 
 export type FetchMoreFunction = ReturnType<
   | typeof useGetAddOnsForNetsuiteItemsListLazyQuery
@@ -30,8 +36,11 @@ export type FetchMoreFunction = ReturnType<
   | typeof useGetBillableMetricsForAvalaraItemsListLazyQuery
   | typeof useGetAddOnsForXeroItemsListLazyQuery
   | typeof useGetBillableMetricsForXeroItemsListLazyQuery
+  | typeof useGetAddOnsForQuickbooksItemsListLazyQuery
+  | typeof useGetBillableMetricsForQuickbooksItemsListLazyQuery
   | typeof useGetProductsForAnrokItemsListLazyQuery
   | typeof useGetProductsForAvalaraItemsListLazyQuery
+  | typeof useGetTaxesForXeroItemsListLazyQuery
 >[1]['fetchMore']
 
 export type FetchIntegrationItemsListProps = {

@@ -1,9 +1,10 @@
 import { gql } from '@apollo/client'
-import { Icon } from 'lago-design-system'
 import { useParams } from 'react-router'
 
+import { COUPON_LIMITATION_FEE_TYPE_LABEL_KEYS } from '~/components/coupons/couponLimitationFeeTypes'
 import { formatCouponValue } from '~/components/coupons/utils'
 import { Card } from '~/components/designSystem/Card'
+import { Icon } from '~/components/designSystem/Icon'
 import { Status } from '~/components/designSystem/Status'
 import { Typography } from '~/components/designSystem/Typography'
 import { TypographyWithCopy } from '~/components/designSystem/TypographyWithCopy'
@@ -35,6 +36,7 @@ gql`
     amountCents
     amountCurrency
     percentageRate
+    feeTypes
     billableMetrics {
       id
       name
@@ -78,7 +80,8 @@ export const CouponDetailsOverview = () => {
     !!coupon?.reusable ||
     !!coupon?.expirationAt ||
     !!coupon?.billableMetrics?.length ||
-    !!coupon?.plans?.length
+    !!coupon?.plans?.length ||
+    !!coupon?.feeTypes?.length
 
   if (!coupon && loading) {
     return <DetailsPage.Skeleton />
@@ -231,6 +234,39 @@ export const CouponDetailsOverview = () => {
                           <Icon name={coupon?.plans?.length ? 'board' : 'pulse'} color="dark" />
                           <Typography variant="body" color="grey700">
                             {element.name}
+                          </Typography>
+                        </div>
+                      ))}
+                    </div>,
+                  ],
+                ]}
+              />
+            )}
+            {!!coupon?.feeTypes?.length && (
+              <DetailsPage.TableDisplay
+                name="limitation-fee-types"
+                header={[
+                  <div
+                    key="limitation-fee-types-header"
+                    className="flex flex-row items-center gap-2"
+                  >
+                    <Icon name="validate-filled" size="small" />
+                    <Typography variant="captionHl">
+                      {translate('text_1797258953772wb9gwsztrf8')}
+                    </Typography>
+                  </div>,
+                ]}
+                body={[
+                  [
+                    <div key="limitation-fee-types-body" className="py-4">
+                      {coupon.feeTypes.map((feeType) => (
+                        <div
+                          className="flex flex-row items-center gap-2"
+                          key={`limitation-fee-types-body-${feeType}`}
+                        >
+                          <Icon name="board" color="dark" />
+                          <Typography variant="body" color="grey700">
+                            {translate(COUPON_LIMITATION_FEE_TYPE_LABEL_KEYS[feeType])}
                           </Typography>
                         </div>
                       ))}

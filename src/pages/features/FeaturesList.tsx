@@ -1,17 +1,22 @@
 import { gql } from '@apollo/client'
-import { Icon, tw } from 'lago-design-system'
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { generatePath } from 'react-router'
 
 import { Avatar } from '~/components/designSystem/Avatar'
+import { Icon } from '~/components/designSystem/Icon'
 import { PaginatedContent, usePageSearchParam } from '~/components/designSystem/Pagination'
-import { Table } from '~/components/designSystem/Table/Table'
+import { Table, TableColumn } from '~/components/designSystem/Table/Table'
 import { ActionItem } from '~/components/designSystem/Table/types'
 import { Typography } from '~/components/designSystem/Typography'
 import { TypographyWithCopy } from '~/components/designSystem/TypographyWithCopy'
 import { useDeleteFeatureDialog } from '~/components/features/DeleteFeatureDialog'
+import { useFeatureDrawer } from '~/components/features/featuresV2/useFeatureDrawer'
 import { formatCountToMetadata } from '~/components/MainHeader/formatCountToMetadata'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
+import {
+  COPY_TO_PRODUCTION_ACTION_TEST_ID,
+  useCopyToProduction,
+} from '~/components/sandbox/useCopyToProduction'
 import { SearchInput } from '~/components/SearchInput'
 import { DEFAULT_PAGE_SIZE } from '~/core/constants/pagination'
 import { FeatureDetailsTabsOptionsEnum } from '~/core/constants/tabsOptions'
@@ -22,10 +27,19 @@ import {
   UPDATE_FEATURE_ROUTE,
 } from '~/core/router/ObjectsRoutes'
 import { DateFormat, intlFormatDateTime } from '~/core/timezone'
-import { useGetFeaturesListLazyQuery } from '~/generated/graphql'
+import { FeatureFlags, isFeatureFlagActive } from '~/core/utils/featureFlags'
+import {
+  CopyToProductionItemTypeEnum,
+  FeatureFlagEnum,
+  FeatureForFeatureDrawerFragmentDoc,
+  FeatureForFeaturesListFragment,
+  useGetFeaturesListLazyQuery,
+} from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useDebouncedSearch } from '~/hooks/useDebouncedSearch'
+import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { usePermissions } from '~/hooks/usePermissions'
+import { tw } from '~/styles/utils'
 
 gql`
   fragment FeatureForFeaturesList on FeatureObject {
@@ -34,6 +48,8 @@ gql`
     code
     createdAt
     subscriptionsCount
+    privilegesCount
+    ...FeatureForFeatureDrawer
   }
 
   query getFeaturesList($limit: Int, $page: Int, $searchTerm: String) {
@@ -48,13 +64,20 @@ gql`
       }
     }
   }
+
+  ${FeatureForFeatureDrawerFragmentDoc}
 `
 
 const FeaturesList = () => {
   const navigate = useNavigate()
   const { openDeleteFeatureDialog } = useDeleteFeatureDialog()
+  const { openDrawer: openFeatureDrawer } = useFeatureDrawer()
   const { hasPermissions } = usePermissions()
   const { translate } = useInternationalization()
+  const { hasFeatureFlag } = useOrganizationInfos()
+  const isFeaturesV2Enabled =
+    hasFeatureFlag(FeatureFlagEnum.ProductCatalog) &&
+    isFeatureFlagActive(FeatureFlags.ENTITLEMENTS_V2)
 
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
   const { page, goToPage } = usePageSearchParam()
@@ -79,6 +102,16 @@ const FeaturesList = () => {
 
   const canUpdateFeatures = hasPermissions(['featuresUpdate'])
   const canDeleteFeatures = hasPermissions(['featuresDelete'])
+  const { canCopyToProduction, copyToProduction } = useCopyToProduction()
+
+  const handleCreateFeature = useCallback((): void => {
+    if (isFeaturesV2Enabled) {
+      openFeatureDrawer()
+      return
+    }
+
+    navigate(CREATE_FEATURE_ROUTE)
+  }, [isFeaturesV2Enabled, openFeatureDrawer, navigate])
 
   const tablePlaceholder = useMemo(
     () => ({
@@ -104,18 +137,79 @@ const FeaturesList = () => {
             subtitle: translate('text_17526926730702mizvc3o8vm'),
             ...(hasPermissions(['featuresCreate']) && {
               buttonTitle: translate('text_17526926730703ysbxa2g5fj'),
-              buttonAction: () => navigate(CREATE_FEATURE_ROUTE),
+              buttonAction: handleCreateFeature,
               buttonVariant: 'primary' as const,
             }),
           },
     }),
-    [featuresVariables?.searchTerm, translate, hasPermissions, navigate],
+    [featuresVariables?.searchTerm, translate, hasPermissions, handleCreateFeature],
   )
 
   const featuresTotalCount = featuresData?.features?.metadata?.totalCount
 
+  const countColumn: TableColumn<FeatureForFeaturesListFragment> = isFeaturesV2Enabled
+    ? {
+        key: 'privilegesCount',
+        minWidth: 140,
+        textAlign: 'right',
+        title: translate('text_179640945105641z8uv6s9li'),
+        content: ({ privilegesCount }) => (
+          <Typography color="grey600" variant="body">
+            {privilegesCount}
+          </Typography>
+        ),
+      }
+    : {
+        key: 'subscriptionsCount',
+        minWidth: 140,
+        textAlign: 'right',
+        title: translate('text_62d95e42c1e1dfe7376fdf35'),
+        content: ({ subscriptionsCount }) => (
+          <Typography color="grey600" variant="body">
+            {subscriptionsCount}
+          </Typography>
+        ),
+      }
+
+  const columns: TableColumn<FeatureForFeaturesListFragment>[] = [
+    {
+      key: 'name',
+      title: translate('text_6419c64eace749372fc72b0f'),
+      maxSpace: true,
+      minWidth: 200,
+      content: (feature) => (
+        <div className="flex items-center gap-3">
+          {!isFeaturesV2Enabled && (
+            <Avatar size="big" variant="connector">
+              <Icon name="switch" color="dark" />
+            </Avatar>
+          )}
+          <div>
+            <Typography variant="bodyHl" color="grey700">
+              {feature.name || '-'}
+            </Typography>
+            <TypographyWithCopy compact variant="caption" color="grey600">
+              {feature.code}
+            </TypographyWithCopy>
+          </div>
+        </div>
+      ),
+    },
+    countColumn,
+    {
+      key: 'createdAt',
+      minWidth: 140,
+      title: translate('text_62442e40cea25600b0b6d858'),
+      content: ({ createdAt }) => (
+        <Typography color="grey600" variant="body">
+          {intlFormatDateTime(createdAt, { formatDate: DateFormat.DATE_MED }).date}
+        </Typography>
+      ),
+    },
+  ]
+
   return (
-    <>
+    <div className={tw('flex flex-1 flex-col', isFeaturesV2Enabled && 'px-4 md:px-12')}>
       <MainHeader.Configure
         entity={{
           viewName: translate('text_1752692673070k7z0mmf0494'),
@@ -129,7 +223,7 @@ const FeaturesList = () => {
               label: translate('text_1752693359315fi592i0bpyz'),
               variant: 'primary',
               hidden: !hasPermissions(['featuresCreate']),
-              onClick: () => navigate(CREATE_FEATURE_ROUTE),
+              onClick: handleCreateFeature,
             },
           ],
         }}
@@ -145,7 +239,7 @@ const FeaturesList = () => {
       />
 
       <PaginatedContent
-        insetPager
+        insetPager={!isFeaturesV2Enabled}
         metadata={featuresData?.features?.metadata}
         loading={isLoading}
         pageSize={pageSize}
@@ -161,11 +255,8 @@ const FeaturesList = () => {
           hasError={!!featuresError}
           data={featuresData?.features?.collection ?? []}
           loadingRowCount={pageSize}
-          containerSize={{
-            default: 16,
-            md: 48,
-          }}
-          containerClassName={tw('border-t border-grey-300')}
+          containerSize={isFeaturesV2Enabled ? 4 : { default: 16, md: 48 }}
+          containerClassName={tw('-mb-px h-auto shrink-0 border-t border-grey-300')}
           rowSize={72}
           onRowActionLink={(feature) =>
             generatePath(FEATURE_DETAILS_ROUTE, {
@@ -179,61 +270,17 @@ const FeaturesList = () => {
               ? () => translate('text_626162c62f790600f850b7b6')
               : undefined
           }
-          columns={[
-            {
-              key: 'name',
-              title: translate('text_6419c64eace749372fc72b0f'),
-              maxSpace: true,
-              minWidth: 200,
-              content: (feature) => (
-                <div className="flex items-center gap-3">
-                  <Avatar size="big" variant="connector">
-                    <Icon name="switch" color="dark" />
-                  </Avatar>
-                  <div>
-                    <Typography variant="bodyHl" color="grey700">
-                      {feature.name || '-'}
-                    </Typography>
-                    <TypographyWithCopy compact variant="caption" color="grey600">
-                      {feature.code}
-                    </TypographyWithCopy>
-                  </div>
-                </div>
-              ),
-            },
-            {
-              key: 'subscriptionsCount',
-              minWidth: 140,
-              textAlign: 'right',
-              title: translate('text_62d95e42c1e1dfe7376fdf35'),
-              content: ({ subscriptionsCount }) => (
-                <Typography color="grey600" variant="body">
-                  {subscriptionsCount}
-                </Typography>
-              ),
-            },
-
-            {
-              key: 'createdAt',
-              minWidth: 140,
-              title: translate('text_62442e40cea25600b0b6d858'),
-              content: ({ createdAt }) => {
-                return (
-                  <Typography color="grey600" variant="body">
-                    {
-                      intlFormatDateTime(createdAt, {
-                        formatDate: DateFormat.DATE_MED,
-                      }).date
-                    }
-                  </Typography>
-                )
-              },
-            },
-          ]}
+          columns={columns}
           actionColumn={(feature) => {
             const actions: ActionItem<typeof feature>[] = []
 
-            if (canUpdateFeatures) {
+            if (canUpdateFeatures && isFeaturesV2Enabled) {
+              actions.push({
+                title: translate('text_63e51ef4985f0ebd75c212fc'),
+                startIcon: 'pen',
+                onAction: () => openFeatureDrawer({ feature }),
+              })
+            } else if (canUpdateFeatures) {
               actions.push({
                 title: translate('text_63e51ef4985f0ebd75c212fc'),
                 startIcon: 'pen',
@@ -253,11 +300,25 @@ const FeaturesList = () => {
               })
             }
 
+            if (canCopyToProduction) {
+              actions.push({
+                title: translate('text_1795431906432py065218gdv'),
+                dataTest: COPY_TO_PRODUCTION_ACTION_TEST_ID,
+                startIcon: 'outside',
+                onAction: () =>
+                  copyToProduction({
+                    itemType: CopyToProductionItemTypeEnum.Feature,
+                    id: feature.id,
+                    code: feature.code,
+                  }),
+              })
+            }
+
             return actions
           }}
         />
       </PaginatedContent>
-    </>
+    </div>
   )
 }
 

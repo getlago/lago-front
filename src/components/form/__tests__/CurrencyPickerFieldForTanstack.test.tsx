@@ -117,12 +117,12 @@ describe('CurrencyPickerFieldForTanstack', () => {
     describe('WHEN the picker renders', () => {
       it('THEN should display the translated error', () => {
         mockedUseFieldContext.mockReturnValue(
-          createMockField(undefined, [{ message: 'error_key' }]),
+          createMockField(undefined, [{ message: 'text_error_key' }]),
         )
 
         render(<CurrencyPickerField />)
 
-        expect(screen.getByText('translated_error_key')).toBeInTheDocument()
+        expect(screen.getByText('translated_text_error_key')).toBeInTheDocument()
       })
     })
   })

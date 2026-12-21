@@ -14,7 +14,7 @@ import { TranslateFunc } from '~/hooks/core/useInternationalization'
 import { DIMENSION_COLORS, SERIES_KEY_PREFIX } from './constants'
 import { DimensionSeries, RealtimeUsageReport } from './types'
 
-export const dimensionLabelOf = (
+const dimensionLabelOf = (
   dimension: { name?: string | null; other: boolean },
   translate: TranslateFunc,
 ): string => {
@@ -24,7 +24,7 @@ export const dimensionLabelOf = (
 }
 
 // The usage of no dimension is grey next to named ones, but alone it is the whole chart.
-export const dimensionColorOf = (
+const dimensionColorOf = (
   dimension: { name?: string | null; other: boolean },
   rank: number,
   isAlone = false,

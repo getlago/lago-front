@@ -1,7 +1,7 @@
 import { create, useModal } from '@ebay/nice-modal-react'
-import { tw } from 'lago-design-system'
 
 import { Button } from '~/components/designSystem/Button'
+import { tw } from '~/styles/utils'
 
 import BaseDialog from './BaseDialog'
 import { CentralizedDialogProps, useCentralizedDialog } from './CentralizedDialog'
@@ -18,6 +18,7 @@ import { useDialogActions } from './useDialogActions'
 
 export type FormDialogOpeningDialogProps = FormDialogProps & {
   canOpenDialog?: boolean
+  disableOpenDialog?: boolean
   openDialogText: string
   otherDialogProps: CentralizedDialogProps
 }
@@ -35,6 +36,7 @@ const FormDialogOpeningDialog = create(
     onEntered,
     form,
     canOpenDialog,
+    disableOpenDialog,
     openDialogText,
     otherDialogProps,
   }: FormDialogOpeningDialogProps) => {
@@ -65,6 +67,7 @@ const FormDialogOpeningDialog = create(
           <Button
             danger
             variant="quaternary"
+            disabled={disableOpenDialog}
             onClick={() => {
               const otherDialogPromise = centralizedDialog.open(otherDialogProps)
 

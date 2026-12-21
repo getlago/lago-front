@@ -3,6 +3,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { TRANSLATION_KEY_PATTERN } from '../../src/core/translations/translationKey.ts'
+
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
@@ -27,6 +29,20 @@ function readJsonFile(filePath) {
     console.info(`${colors.red}Error reading ${filePath}:${colors.reset}`, error.message)
     process.exit(1)
   }
+}
+
+// `JSON.parse` silently keeps only the last occurrence of a duplicate top-level key,
+// so a check over the parsed object can never see one: this scans the raw text instead.
+function findDuplicateKeys(rawContent) {
+  const keyCounts = new Map()
+
+  for (const [, key] of rawContent.matchAll(/^\s*"([^"]+)":/gm)) {
+    keyCounts.set(key, (keyCounts.get(key) || 0) + 1)
+  }
+
+  return Array.from(keyCounts.entries())
+    .filter(([, count]) => count > 1)
+    .map(([key]) => key)
 }
 
 function getAllKeys(obj, prefix = '') {
@@ -165,6 +181,38 @@ function main() {
       })
       console.info()
     }
+  }
+
+  // base.json is a flat single-level object; a duplicate top-level key there
+  // parses away silently, so check the raw text before `hasErrors` is final.
+  const baseJsonPath = path.join(TRANSLATIONS_DIR, 'base.json')
+  const duplicateKeys = findDuplicateKeys(fs.readFileSync(baseJsonPath, 'utf8'))
+
+  if (duplicateKeys.length > 0) {
+    hasErrors = true
+    console.info(`${colors.red}✗ base.json has duplicate keys${colors.reset}`)
+    console.info(`  ${colors.red}Duplicate keys: ${duplicateKeys.length}${colors.reset}`)
+    duplicateKeys.forEach((key) => {
+      console.info(`    - ${key}`)
+    })
+    console.info()
+  }
+
+  const malformedKeys = Object.keys(readJsonFile(baseJsonPath)).filter(
+    (key) => !TRANSLATION_KEY_PATTERN.test(key),
+  )
+
+  if (malformedKeys.length > 0) {
+    hasErrors = true
+    console.info(`${colors.red}✗ base.json has keys that are not translation keys${colors.reset}`)
+    console.info(
+      `  A key must match ${TRANSLATION_KEY_PATTERN}: a string without the \`text_\` prefix is never translated.`,
+    )
+    console.info('  Generate keys with `pnpm translations:add <count>`.')
+    malformedKeys.forEach((key) => {
+      console.info(`    - ${key}`)
+    })
+    console.info()
   }
 
   // Summary (counts every checked file: the locales + base.json + pt-BR.json)

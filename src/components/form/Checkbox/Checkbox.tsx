@@ -1,6 +1,7 @@
 import { ChangeEvent, useId, useRef, useState } from 'react'
 
 import { Typography } from '~/components/designSystem/Typography'
+import { translateFieldError } from '~/core/translations/translationKey'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { tw } from '~/styles/utils'
 
@@ -91,7 +92,7 @@ export const Checkbox = ({
       </div>
       {!!error && (
         <Typography className="mt-1" variant="caption" color="danger600">
-          {translate(error)}
+          {translateFieldError(translate, error)}
         </Typography>
       )}
     </label>

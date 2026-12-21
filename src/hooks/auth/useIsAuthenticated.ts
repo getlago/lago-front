@@ -1,6 +1,6 @@
 import { useReactiveVar } from '@apollo/client'
 
-import { authTokenVar, customerPortalTokenVar } from '~/core/apolloClient'
+import { authTokenVar, customerPortalTokenVar } from '~/core/apolloClient/reactiveVars'
 
 type useIsAuthenticatedReturn = () => {
   isAuthenticated: boolean

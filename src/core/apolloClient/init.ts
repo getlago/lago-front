@@ -2,20 +2,20 @@ import { ApolloClient, ApolloLink, Operation, split } from '@apollo/client'
 import { onError } from '@apollo/client/link/error'
 import { RetryLink } from '@apollo/client/link/retry'
 import { getMainDefinition } from '@apollo/client/utilities'
-import { captureException, captureMessage } from '@sentry/react'
+import { captureException } from '@sentry/react'
 import ApolloLinkTimeout from 'apollo-link-timeout'
-import { createUploadLink } from 'apollo-upload-client'
+import createUploadLink from 'apollo-upload-client/createUploadLink.mjs'
 
 // IMPORTANT: Keep reactiveVars import before cacheUtils
 import {
   addToast,
   AUTH_TOKEN_LS_KEY,
   envGlobalVar,
-  getCurrentOrganizationId,
+  pendingDeletionOrganizationIdsVar,
   updateAuthTokenVar,
 } from '~/core/apolloClient/reactiveVars'
 import { buildWebSocketUrl } from '~/core/apolloClient/websocketUrl'
-import { isCustomerPortalPath } from '~/core/router/utils/isCustomerPortalPath'
+import { isPublicTokenPath } from '~/core/router/utils/isPublicTokenPath'
 import { getItemFromLS } from '~/core/utils/localStorage'
 import { LagoApiError } from '~/generated/graphql'
 
@@ -24,17 +24,18 @@ import { CableSubscriptionError, createCableLink, refreshCableConsumer } from '.
 import { cache } from './cache'
 import { setupCachePersistor } from './cachePersistor'
 import { omitDeep } from './cacheUtils'
-import { buildGraphQLErrorFingerprint, getGraphQLErrorCode, isSilencedGQLError } from './errorUtils'
+import {
+  AUTH_ERRORS,
+  buildGraphQLErrorFingerprint,
+  getErrorLinkSilencedCodes,
+  getGraphQLErrorCode,
+  isSilencedGQLError,
+  redactSensitiveVariables,
+} from './errorUtils'
 import { resolvers, typeDefs } from './graphqlResolvers'
-
-const AUTH_ERRORS = [
-  LagoApiError.ExpiredJwtToken,
-  LagoApiError.TokenEncodingError,
-  LagoApiError.Unauthorized,
-]
+import { attemptCountLink, slowQueryLink } from './slowQueryLink'
 
 const TIMEOUT = 300000 // 5 minutes timeout
-const SLOW_QUERY_THRESHOLD_MS = 8000 // threshold for considering a query as "slow" and logging it in Sentry
 
 const { apiUrl, appVersion } = envGlobalVar()
 
@@ -97,51 +98,6 @@ export const initializeApolloClient = async () => {
     return forward(operation)
   })
 
-  // Sits before retryLink in the chain, so durationMs is the total wall-clock
-  // time the user waited — retries included. Intentional: a query that took 7s
-  // because of 2 retries is still bad UX, even if each attempt was "fast".
-  const slowQueryLink = new ApolloLink((operation, forward) => {
-    const definition = getMainDefinition(operation.query)
-    const operationType =
-      definition.kind === 'OperationDefinition' ? definition.operation : 'unknown'
-
-    // Subscriptions are long-lived WebSocket streams — duration is not meaningful.
-    if (operationType === 'subscription') return forward(operation)
-
-    const { disableSlowQueryTracking = false } = operation.getContext()
-
-    if (disableSlowQueryTracking) return forward(operation)
-
-    const startTime = performance.now()
-
-    return forward(operation).map((response) => {
-      const durationMs = performance.now() - startTime
-
-      if (durationMs > SLOW_QUERY_THRESHOLD_MS) {
-        captureMessage(
-          `Slow GraphQL operation: ${operation.operationName || 'unknown'} (${(durationMs / 1000).toFixed(2)}s)`,
-          {
-            level: 'warning',
-            tags: {
-              slowQuery: true,
-              operation: operationType,
-              operationName: operation.operationName || 'unknown',
-              organizationId: getCurrentOrganizationId() || 'unknown',
-            },
-            extra: {
-              durationMs: Math.round(durationMs),
-              thresholdMs: SLOW_QUERY_THRESHOLD_MS,
-              variables: operation.variables,
-            },
-            fingerprint: ['slow-graphql', operation.operationName || 'unknown'],
-          },
-        )
-      }
-
-      return response
-    })
-  })
-
   const timeoutLink = new ApolloLinkTimeout(TIMEOUT)
 
   const retryLink = new RetryLink({
@@ -182,10 +138,11 @@ export const initializeApolloClient = async () => {
       silentError = false,
       silentErrorCodes = [],
       silentErrorDetails = [],
+      silentErrorDetailsAllMatch = [],
     } = operation.getContext()
 
     // Silent auth and permissions related errors by default
-    silentErrorCodes.push(...AUTH_ERRORS, LagoApiError.Forbidden)
+    const silencedCodes = getErrorLinkSilencedCodes(silentErrorCodes)
 
     // Get operation type (query/mutation/subscription) for better grouping in Sentry
     const definition = getMainDefinition(operation.query)
@@ -195,75 +152,105 @@ export const initializeApolloClient = async () => {
     if (graphQLErrors) {
       graphQLErrors.forEach((value) => {
         const { message, path, locations, extensions } = value
+        // graphql-ruby copies a refused `$input` into `extensions.value`, credentials included.
+        const redactedExtensions = redactSensitiveVariables(extensions) as typeof extensions
 
         const isUnauthorized = extensions && AUTH_ERRORS.includes(extensions?.code as LagoApiError)
 
         if (isUnauthorized) {
-          // Skip logout in customer portal context — the portal handles auth errors
-          // via query data (isUnauthenticated flag) and doesn't use the onAuthError callback
-          const isCustomerPortal = isCustomerPortalPath(window.location.pathname)
+          // Skip logout on public token pages: they send no admin Bearer, so an
+          // authenticated root query failing there must not end the admin session
+          const isPublicPath = isPublicTokenPath(window.location.pathname)
 
-          if (!isCustomerPortal && onAuthError) {
+          if (!isPublicPath && onAuthError) {
             onAuthError()
+          }
+        }
+
+        // An admin mutation answers this code about its target organization, and silences it.
+        if (
+          extensions?.code === LagoApiError.OrganizationPendingDeletion &&
+          !silentErrorCodes.includes(LagoApiError.OrganizationPendingDeletion)
+        ) {
+          const organizationId: unknown = operation.getContext().headers?.['x-lago-organization']
+          const pendingDeletionOrganizationIds = pendingDeletionOrganizationIdsVar()
+
+          if (
+            typeof organizationId === 'string' &&
+            !pendingDeletionOrganizationIds.includes(organizationId)
+          ) {
+            pendingDeletionOrganizationIdsVar([...pendingDeletionOrganizationIds, organizationId])
           }
         }
 
         // Capture non-silent GraphQL errors with Sentry
         if (
           !silentError &&
-          !isSilencedGQLError({ extensions, silentErrorCodes, silentErrorDetails }) &&
+          !isSilencedGQLError({
+            extensions,
+            silentErrorCodes: silencedCodes,
+            silentErrorDetails,
+            silentErrorDetailsAllMatch,
+          }) &&
           !isUnauthorized &&
           message !== 'PersistedQueryNotFound'
         ) {
-          // Create proper Error object for better stack traces
-          const graphQLError = new Error(`GraphQL Error: ${message}`)
-
-          graphQLError.name = 'GraphQLError'
-
           const errorCode = getGraphQLErrorCode(extensions)
 
-          // Capture in Sentry with operation details
-          captureException(graphQLError, {
-            tags: {
-              errorType: 'GraphQLError',
-              operation: operationType,
-              operationName: operation.operationName || 'unknown',
-              errorCode,
-            },
-            fingerprint: buildGraphQLErrorFingerprint(operation.operationName, errorCode),
-            extra: {
-              path,
-              locations,
-              extensions,
-              // Stringify and truncate to avoid Sentry size limits (default maxValueLength is 250)
-              errorDetails: (() => {
-                if (!extensions?.details) return undefined
-                const MAX_LENGTH = 2000
+          if (errorCode === LagoApiError.SandboxManagedByProduction) {
+            addToast({
+              severity: 'danger',
+              translateKey: 'text_17942211870635zfjx3ojmyy',
+            })
+          } else {
+            // Create proper Error object for better stack traces
+            const graphQLError = new Error(`GraphQL Error: ${message}`)
 
-                const str =
-                  typeof extensions.details === 'object'
-                    ? JSON.stringify(extensions.details)
-                    : String(extensions.details)
+            graphQLError.name = 'GraphQLError'
 
-                return str.length > MAX_LENGTH ? `${str.slice(0, MAX_LENGTH)}...[truncated]` : str
-              })(),
-              value,
-              variables: operation.variables,
-              operationQuery: operation.query?.loc?.source?.body || 'unknown',
-            },
-          })
+            // Capture in Sentry with operation details
+            captureException(graphQLError, {
+              tags: {
+                errorType: 'GraphQLError',
+                operation: operationType,
+                operationName: operation.operationName || 'unknown',
+                errorCode,
+              },
+              fingerprint: buildGraphQLErrorFingerprint(operation.operationName, errorCode),
+              extra: {
+                path,
+                locations,
+                extensions: redactedExtensions,
+                // Stringify and truncate to avoid Sentry size limits (default maxValueLength is 250)
+                errorDetails: (() => {
+                  if (!redactedExtensions?.details) return undefined
+                  const MAX_LENGTH = 2000
 
-          addToast({
-            severity: 'danger',
-            translateKey: 'text_622f7a3dc32ce100c46a5154',
-          })
+                  const str =
+                    typeof redactedExtensions.details === 'object'
+                      ? JSON.stringify(redactedExtensions.details)
+                      : String(redactedExtensions.details)
+
+                  return str.length > MAX_LENGTH ? `${str.slice(0, MAX_LENGTH)}...[truncated]` : str
+                })(),
+                value: redactSensitiveVariables(value),
+                variables: redactSensitiveVariables(operation.variables),
+                operationQuery: operation.query?.loc?.source?.body || 'unknown',
+              },
+            })
+
+            addToast({
+              severity: 'danger',
+              translateKey: 'text_622f7a3dc32ce100c46a5154',
+            })
+          }
         }
 
         // eslint-disable-next-line no-console
         console.warn(
           `[GraphQL error]: Message: ${message}, Path: ${path}, Location: ${JSON.stringify(
             locations,
-          )}, Extensions: ${JSON.stringify(extensions)}`,
+          )}, Extensions: ${JSON.stringify(redactedExtensions)}`,
         )
       })
     }
@@ -283,6 +270,7 @@ export const initializeApolloClient = async () => {
     cleanupLink,
     slowQueryLink,
     retryLink,
+    attemptCountLink,
     timeoutLink,
     errorLink,
     splitLink,

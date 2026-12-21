@@ -1,10 +1,10 @@
 import { gql } from '@apollo/client'
-import { Icon } from 'lago-design-system'
 import { DateTime } from 'luxon'
 import { generatePath, useSearchParams } from 'react-router'
 
 import { AnalyticsStateProvider } from '~/components/analytics/AnalyticsStateContext'
 import { GenericPlaceholder } from '~/components/designSystem/GenericPlaceholder'
+import { Icon } from '~/components/designSystem/Icon'
 import { PaginatedContent, usePageSearchParam } from '~/components/designSystem/Pagination'
 import { Skeleton } from '~/components/designSystem/Skeleton'
 import { Typography } from '~/components/designSystem/Typography'
@@ -30,6 +30,7 @@ gql`
   query getRealtimeUsageBillableMetrics(
     $page: Int
     $limit: Int
+    $externalContractId: String
     $externalCustomerId: String
     $externalSubscriptionId: String
     $fromDatetime: ISO8601DateTime
@@ -38,6 +39,7 @@ gql`
     realtimeUsageBillableMetrics(
       page: $page
       limit: $limit
+      externalContractId: $externalContractId
       externalCustomerId: $externalCustomerId
       externalSubscriptionId: $externalSubscriptionId
       fromDatetime: $fromDatetime
@@ -61,8 +63,8 @@ gql`
   ${RealtimeUsageBarChartReportFragmentDoc}
 `
 
-export const REALTIME_USAGE_BILLABLE_METRICS_SECTION_TEST_ID =
-  'realtime-usage-billable-metrics-section'
+const REALTIME_USAGE_BILLABLE_METRICS_SECTION_TEST_ID = 'realtime-usage-billable-metrics-section'
+
 export const REALTIME_USAGE_BILLABLE_METRICS_EMPTY_TEST_ID = 'realtime-usage-billable-metrics-empty'
 export const REALTIME_USAGE_BILLABLE_METRIC_LINK_TEST_ID = 'realtime-usage-billable-metric-link'
 

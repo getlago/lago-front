@@ -3,7 +3,11 @@ import { gql } from '@apollo/client'
 import { Typography } from '~/components/designSystem/Typography'
 import { useCentralizedDialog } from '~/components/dialogs/CentralizedDialog'
 import { addToast } from '~/core/apolloClient'
-import { ContractStatusEnum, useTerminateContractMutation } from '~/generated/graphql'
+import {
+  ContractForContractDrawerFragment,
+  ContractStatusEnum,
+  useTerminateContractMutation,
+} from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
 gql`
@@ -42,16 +46,14 @@ const CANCEL_COPY: ContractTerminationCopy = {
 export const getContractTerminationCopy = (
   status: ContractStatusEnum,
 ): ContractTerminationCopy | null => {
-  if (status === ContractStatusEnum.Pending) return CANCEL_COPY
+  if (status === ContractStatusEnum.Pending || status === ContractStatusEnum.Draft)
+    return CANCEL_COPY
   if (status === ContractStatusEnum.Active) return TERMINATE_COPY
 
   return null
 }
 
-type ContractTerminationTarget = {
-  externalId: string
-  status: ContractStatusEnum
-}
+type ContractTerminationTarget = Pick<ContractForContractDrawerFragment, 'id' | 'status'>
 
 export const useTerminateContractDialog = () => {
   const centralizedDialog = useCentralizedDialog()
@@ -73,7 +75,7 @@ export const useTerminateContractDialog = () => {
       closeOnError: false,
       onAction: async () => {
         const result = await terminateContract({
-          variables: { input: { externalId: contract.externalId } },
+          variables: { input: { id: contract.id } },
         })
 
         if (!result.data?.terminateContract) {

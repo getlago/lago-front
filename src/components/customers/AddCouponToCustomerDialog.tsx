@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { z } from 'zod'
 
 import { CouponCaption } from '~/components/coupons/CouponCaption'
+import { COUPON_LIMITATION_FEE_TYPE_LABEL_KEYS } from '~/components/coupons/couponLimitationFeeTypes'
 import { Alert } from '~/components/designSystem/Alert'
 import { Chip } from '~/components/designSystem/Chip'
 import { Typography } from '~/components/designSystem/Typography'
@@ -21,7 +22,7 @@ import {
   CouponBillableMetricsForCustomerFragmentDoc,
   CouponCaptionFragmentDoc,
   CouponFrequency,
-  CouponItemFragment,
+  CouponLimitationFeeTypesEnum,
   CouponPlansForCustomerFragment,
   CouponPlansForCustomerFragmentDoc,
   CouponStatusEnum,
@@ -66,6 +67,7 @@ gql`
         percentageRate
         frequency
         frequencyDuration
+        feeTypes
         plans {
           ...CouponPlansForCustomer
         }
@@ -105,6 +107,7 @@ type AddCouponFormValues = {
   frequencyDuration: string | undefined
   plans: CouponPlansForCustomerFragment[] | undefined
   billableMetrics: CouponBillableMetricsForCustomerFragment[] | undefined
+  feeTypes: CouponLimitationFeeTypesEnum[] | undefined
 }
 
 const defaultFormValues: AddCouponFormValues = {
@@ -117,6 +120,7 @@ const defaultFormValues: AddCouponFormValues = {
   frequencyDuration: undefined,
   plans: undefined,
   billableMetrics: undefined,
+  feeTypes: undefined,
 }
 
 const validationSchema = z
@@ -130,6 +134,7 @@ const validationSchema = z
     frequencyDuration: numericInputSchema,
     plans: z.any().optional(),
     billableMetrics: z.any().optional(),
+    feeTypes: z.any().optional(),
   })
   .superRefine((value, ctx) => {
     if (value.couponType === CouponTypeEnum.FixedAmount) {
@@ -198,6 +203,7 @@ const AddCouponToCustomerDialogContent = withForm({
     const frequency = useStore(form.store, (state) => state.values.frequency)
     const plans = useStore(form.store, (state) => state.values.plans)
     const billableMetrics = useStore(form.store, (state) => state.values.billableMetrics)
+    const feeTypes = useStore(form.store, (state) => state.values.feeTypes)
     const amountCurrency = useStore(form.store, (state) => state.values.amountCurrency)
     const fieldMeta = useStore(form.store, (state) => state.fieldMeta)
 
@@ -212,7 +218,7 @@ const AddCouponToCustomerDialogContent = withForm({
               <Typography variant="body" color="grey700" noWrap>
                 {name}
               </Typography>
-              <CouponCaption coupon={coupon as CouponItemFragment} variant="caption" />
+              <CouponCaption coupon={coupon} variant="caption" />
             </ComboboxItem>
           ),
           value: id,
@@ -255,6 +261,7 @@ const AddCouponToCustomerDialogContent = withForm({
               form.setFieldValue('frequencyDuration', coupon.frequencyDuration?.toString())
               form.setFieldValue('plans', coupon.plans ?? undefined)
               form.setFieldValue('billableMetrics', coupon.billableMetrics ?? undefined)
+              form.setFieldValue('feeTypes', coupon.feeTypes ?? undefined)
             } else {
               form.setFieldValue('couponId', '')
             }
@@ -283,6 +290,22 @@ const AddCouponToCustomerDialogContent = withForm({
             <div className="flex flex-wrap gap-1">
               {billableMetrics.map((bm) => (
                 <Chip key={`coupon-billable-metric-appied-to-${bm.id}`} label={bm.name} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {!!feeTypes?.length && (
+          <div data-test="fee-type-limitation-section">
+            <Typography className="mb-1" variant="captionHl" color="grey700">
+              {translate('text_63d66aa2471035c8ff598857')}
+            </Typography>
+            <div className="flex flex-wrap gap-1">
+              {feeTypes.map((feeType) => (
+                <Chip
+                  key={`coupon-fee-type-applied-to-${feeType}`}
+                  label={translate(COUPON_LIMITATION_FEE_TYPE_LABEL_KEYS[feeType])}
+                />
               ))}
             </div>
           </div>

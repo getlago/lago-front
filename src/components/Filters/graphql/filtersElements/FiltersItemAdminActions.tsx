@@ -10,6 +10,10 @@ const ACTION_LABELS: Record<AdminActionEnum, string> = {
   [AdminActionEnum.OrgCreated]: 'Org created',
   [AdminActionEnum.Rollback]: 'Rollback',
   [AdminActionEnum.SandboxLinked]: 'Sandbox linked',
+  [AdminActionEnum.DeletionRequested]: 'Deletion requested',
+  [AdminActionEnum.DeletionRetried]: 'Deletion retried',
+  [AdminActionEnum.OrgDeactivated]: 'Organization deactivated',
+  [AdminActionEnum.OrgReactivated]: 'Organization reactivated',
 }
 
 type FiltersItemAdminActionsProps = {

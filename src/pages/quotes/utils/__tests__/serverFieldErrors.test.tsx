@@ -7,7 +7,7 @@ import { clearServerFieldErrors, setServerFieldErrors } from '../serverFieldErro
 
 jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({
-    translate: (k: string) => (k === 'FIELD_KEY' ? 'REJECTED_TEXT' : k),
+    translate: (k: string) => (k === 'text_FIELD_KEY' ? 'REJECTED_TEXT' : k),
   }),
 }))
 
@@ -15,8 +15,8 @@ const Harness = ({ action }: { action: 'set' | 'clear' }) => {
   const form = useAppForm({ defaultValues: { amount: '' } })
 
   useEffect(() => {
-    setServerFieldErrors(form as never, [{ path: 'amount', code: 'x' }], 'FIELD_KEY')
-    if (action === 'clear') clearServerFieldErrors(form as never, ['amount'], 'FIELD_KEY')
+    setServerFieldErrors(form as never, [{ path: 'amount', code: 'x' }], 'text_FIELD_KEY')
+    if (action === 'clear') clearServerFieldErrors(form as never, ['amount'], 'text_FIELD_KEY')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

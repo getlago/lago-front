@@ -13,10 +13,14 @@ const renderNav = ({
   activeSection = ContractOverviewSectionsEnum.contractOverview,
   rateCardsCount = 0,
   loading = false,
+  alertsCount,
+  alertsCountLoading = false,
 }: {
   activeSection?: ContractOverviewSectionsEnum
   rateCardsCount?: number
   loading?: boolean
+  alertsCount?: number
+  alertsCountLoading?: boolean
 } = {}) =>
   render(
     <ContractOverviewNav
@@ -24,6 +28,8 @@ const renderNav = ({
       activeSection={activeSection}
       rateCardsCount={rateCardsCount}
       loading={loading}
+      alertsCount={alertsCount}
+      alertsCountLoading={alertsCountLoading}
     />,
     { wrapper: AllTheProviders },
   )
@@ -53,5 +59,43 @@ describe('ContractOverviewNav', () => {
     expect(overviewLink.querySelector('.animate-pulse')).not.toBeInTheDocument()
     expect(rateCardsLink.querySelector('.animate-pulse')).toBeInTheDocument()
     expect(screen.queryByText('0')).not.toBeInTheDocument()
+  })
+
+  describe('GIVEN the nav is rendered', () => {
+    describe('WHEN no alerts count is known yet', () => {
+      it('THEN should link the alerts section as the third item', () => {
+        renderNav()
+
+        const links = screen.getAllByRole('link')
+
+        expect(links).toHaveLength(3)
+        expect(links[2]).toHaveAttribute('href', '/contracts/contract-1/overview/alerts')
+      })
+    })
+  })
+
+  describe('GIVEN the alerts count', () => {
+    describe('WHEN it is loaded', () => {
+      it('THEN should show it next to alerts while rate cards keep their own count', () => {
+        renderNav({ alertsCount: 7, rateCardsCount: 3 })
+
+        const links = screen.getAllByRole('link')
+
+        expect(within(links[2]).getByText('7')).toBeInTheDocument()
+        expect(within(links[1]).getByText('3')).toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN it is loading', () => {
+      it('THEN should show a skeleton on the alerts link only', () => {
+        renderNav({ alertsCount: 7, alertsCountLoading: true })
+
+        const links = screen.getAllByRole('link')
+
+        expect(links[2].querySelector('.animate-pulse')).toBeInTheDocument()
+        expect(within(links[2]).queryByText('7')).not.toBeInTheDocument()
+        expect(links[1].querySelector('.animate-pulse')).not.toBeInTheDocument()
+      })
+    })
   })
 })

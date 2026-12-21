@@ -197,7 +197,33 @@ describe('submitIntegrationMapItemMappings', () => {
             default: drawerData.itemMappings.default,
             'be-1': createdMapping,
           },
+          errorsPerBillingEntity: {},
         })
+      })
+    })
+
+    describe('WHEN a billing entity is refused by the API', () => {
+      it('THEN should return its errors under its key', async () => {
+        const errors = [
+          {
+            message: 'Unprocessable Entity',
+            extensions: { code: 'unprocessable_entity', details: { externalId: ['x'] } },
+          },
+        ]
+
+        mockHandleMutation
+          .mockResolvedValueOnce({ success: true })
+          .mockResolvedValueOnce({ success: false, errors })
+
+        const result = await submitIntegrationMapItemMappings({
+          values,
+          drawerData: buildDrawerData(),
+          mappingFunctions,
+          provider: IntegrationTypeEnum.Anrok,
+        })
+
+        expect(result.success).toBe(false)
+        expect(result.errorsPerBillingEntity).toEqual({ 'be-1': errors })
       })
     })
 

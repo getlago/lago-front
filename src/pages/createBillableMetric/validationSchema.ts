@@ -65,13 +65,16 @@ export const billableMetricValidationSchema = z
   })
   .superRefine((data, ctx) => {
     data.filters.forEach((filter, index) => {
-      if (!filter.key) {
+      if (!filter.key.trim()) {
         ctx.addIssue({ code: 'custom', message: REQUIRED_ERROR, path: ['filters', index, 'key'] })
 
         return
       }
 
-      const isKeyDuplicated = data.filters.filter((other) => other.key === filter.key).length > 1
+      // Compared trimmed: `mapFromFormToApi` trims every key, so two keys differing
+      // only by whitespace would otherwise pass here as distinct and collide on save.
+      const isKeyDuplicated =
+        data.filters.filter((other) => other.key.trim() === filter.key.trim()).length > 1
 
       if (isKeyDuplicated) {
         ctx.addIssue({

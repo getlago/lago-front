@@ -49,56 +49,68 @@ describe('TextInputFieldForTanstack', () => {
 
   describe('showOnlyErrors filtering', () => {
     it('shows all errors when showOnlyErrors is not provided', () => {
-      const errors = [{ message: 'error_1' }, { message: 'error_2' }, { message: 'error_3' }]
+      const errors = [
+        { message: 'text_error_1' },
+        { message: 'text_error_2' },
+        { message: 'text_error_3' },
+      ]
 
       mockedUseFieldContext.mockReturnValue(createMockField(errors))
 
       render(<TextInputField />)
 
-      expect(mockTranslate).toHaveBeenCalledWith('error_1')
-      expect(mockTranslate).toHaveBeenCalledWith('error_2')
-      expect(mockTranslate).toHaveBeenCalledWith('error_3')
+      expect(mockTranslate).toHaveBeenCalledWith('text_error_1')
+      expect(mockTranslate).toHaveBeenCalledWith('text_error_2')
+      expect(mockTranslate).toHaveBeenCalledWith('text_error_3')
     })
 
     it('filters errors to only show specified ones when showOnlyErrors is provided', () => {
-      const errors = [{ message: 'error_1' }, { message: 'error_2' }, { message: 'error_3' }]
+      const errors = [
+        { message: 'text_error_1' },
+        { message: 'text_error_2' },
+        { message: 'text_error_3' },
+      ]
 
       mockedUseFieldContext.mockReturnValue(createMockField(errors))
 
-      render(<TextInputField showOnlyErrors={['error_2']} />)
+      render(<TextInputField showOnlyErrors={['text_error_2']} />)
 
-      expect(mockTranslate).not.toHaveBeenCalledWith('error_1')
-      expect(mockTranslate).toHaveBeenCalledWith('error_2')
-      expect(mockTranslate).not.toHaveBeenCalledWith('error_3')
+      expect(mockTranslate).not.toHaveBeenCalledWith('text_error_1')
+      expect(mockTranslate).toHaveBeenCalledWith('text_error_2')
+      expect(mockTranslate).not.toHaveBeenCalledWith('text_error_3')
     })
 
     it('shows multiple specified errors when showOnlyErrors contains multiple values', () => {
-      const errors = [{ message: 'error_1' }, { message: 'error_2' }, { message: 'error_3' }]
+      const errors = [
+        { message: 'text_error_1' },
+        { message: 'text_error_2' },
+        { message: 'text_error_3' },
+      ]
 
       mockedUseFieldContext.mockReturnValue(createMockField(errors))
 
-      render(<TextInputField showOnlyErrors={['error_1', 'error_3']} />)
+      render(<TextInputField showOnlyErrors={['text_error_1', 'text_error_3']} />)
 
-      expect(mockTranslate).toHaveBeenCalledWith('error_1')
-      expect(mockTranslate).not.toHaveBeenCalledWith('error_2')
-      expect(mockTranslate).toHaveBeenCalledWith('error_3')
+      expect(mockTranslate).toHaveBeenCalledWith('text_error_1')
+      expect(mockTranslate).not.toHaveBeenCalledWith('text_error_2')
+      expect(mockTranslate).toHaveBeenCalledWith('text_error_3')
     })
 
     it('shows no errors when showOnlyErrors does not match any errors', () => {
-      const errors = [{ message: 'error_1' }, { message: 'error_2' }]
+      const errors = [{ message: 'text_error_1' }, { message: 'text_error_2' }]
 
       mockedUseFieldContext.mockReturnValue(createMockField(errors))
 
       render(<TextInputField showOnlyErrors={['non_existent_error']} />)
 
-      expect(mockTranslate).not.toHaveBeenCalledWith('error_1')
-      expect(mockTranslate).not.toHaveBeenCalledWith('error_2')
+      expect(mockTranslate).not.toHaveBeenCalledWith('text_error_1')
+      expect(mockTranslate).not.toHaveBeenCalledWith('text_error_2')
     })
 
     it('shows no errors when there are no errors and showOnlyErrors is provided', () => {
       mockedUseFieldContext.mockReturnValue(createMockField([]))
 
-      render(<TextInputField showOnlyErrors={['error_1']} />)
+      render(<TextInputField showOnlyErrors={['text_error_1']} />)
 
       expect(mockTranslate).not.toHaveBeenCalled()
     })
@@ -113,19 +125,32 @@ describe('TextInputFieldForTanstack', () => {
   })
 
   it('translates errors once using the contextual translator', () => {
-    mockedUseFieldContext.mockReturnValue(createMockField([{ message: 'error_1' }]))
+    mockedUseFieldContext.mockReturnValue(createMockField([{ message: 'text_error_1' }]))
     const translateError = jest.fn(() => 'Erreur du client')
     const { getByText } = render(<TextInputField translateError={translateError} />)
 
     expect(getByText('Erreur du client')).toBeInTheDocument()
-    expect(translateError).toHaveBeenCalledWith('error_1')
+    expect(translateError).toHaveBeenCalledWith('text_error_1')
     expect(mockTranslate).not.toHaveBeenCalledWith('Erreur du client')
-    expect(mockTranslate).not.toHaveBeenCalledWith('error_1')
+    expect(mockTranslate).not.toHaveBeenCalledWith('text_error_1')
+  })
+
+  describe('GIVEN a server error already translated before reaching the field', () => {
+    describe('WHEN it is rendered', () => {
+      it('THEN should display the sentence without translating it again', () => {
+        mockedUseFieldContext.mockReturnValue(createMockField([{ message: 'Le code existe déjà' }]))
+
+        const { getByText } = render(<TextInputField />)
+
+        expect(getByText('Le code existe déjà')).toBeInTheDocument()
+        expect(mockTranslate).not.toHaveBeenCalled()
+      })
+    })
   })
 
   describe('errorOverride', () => {
     it('replaces the field errors with the override string', () => {
-      mockedUseFieldContext.mockReturnValue(createMockField([{ message: 'error_1' }]))
+      mockedUseFieldContext.mockReturnValue(createMockField([{ message: 'text_error_1' }]))
 
       const { getByText, queryByText } = render(
         <TextInputField errorOverride="Custom override error" />,
@@ -133,15 +158,15 @@ describe('TextInputFieldForTanstack', () => {
 
       expect(getByText('Custom override error')).toBeInTheDocument()
       // the field meta error is not displayed
-      expect(queryByText('translated_error_1')).not.toBeInTheDocument()
+      expect(queryByText('translated_text_error_1')).not.toBeInTheDocument()
     })
 
     it('falls back to the field errors when omitted', () => {
-      mockedUseFieldContext.mockReturnValue(createMockField([{ message: 'error_1' }]))
+      mockedUseFieldContext.mockReturnValue(createMockField([{ message: 'text_error_1' }]))
 
       render(<TextInputField />)
 
-      expect(mockTranslate).toHaveBeenCalledWith('error_1')
+      expect(mockTranslate).toHaveBeenCalledWith('text_error_1')
     })
   })
 })

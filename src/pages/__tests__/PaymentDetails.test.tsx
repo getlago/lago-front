@@ -1,17 +1,29 @@
 import { screen, within } from '@testing-library/react'
 
 import { MainHeaderConfig } from '~/components/MainHeader/types'
-import { addToast } from '~/core/apolloClient'
+import { addToast, initializeTranslations } from '~/core/apolloClient'
 import { copyToClipboard } from '~/core/utils/copyToClipboard'
 import {
   CurrencyEnum,
   PayablePaymentStatusEnum,
   PaymentTypeEnum,
   ProviderTypeEnum,
+  X402AssetEnum,
+  X402SettlementKindEnum,
+  X402SettlementStatusEnum,
 } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
-import PaymentDetails from '../PaymentDetails'
+import PaymentDetails, {
+  PAYMENT_DETAILS_DOWNLOAD_RECEIPT_ITEM_TEST_ID,
+  PAYMENT_DETAILS_DOWNLOAD_RECEIPT_PDF_ITEM_TEST_ID,
+  PAYMENT_DETAILS_DOWNLOAD_RECEIPT_XML_ITEM_TEST_ID,
+  PAYMENT_METHOD_TEST_ID,
+  X402_SETTLEMENT_CREDIT_GRANTED_TEST_ID,
+  X402_SETTLEMENT_KIND_TEST_ID,
+  X402_SETTLEMENT_SECTION_TEST_ID,
+  X402_SETTLEMENT_STATUS_TEST_ID,
+} from '../PaymentDetails'
 
 let capturedConfig: MainHeaderConfig | null = null
 
@@ -37,6 +49,12 @@ jest.mock('~/hooks/useOrganizationInfos', () => ({
 }))
 
 const mockHasPermissions = jest.fn().mockReturnValue(true)
+
+let mockIsSandbox = false
+
+jest.mock('~/hooks/useSandbox', () => ({
+  useSandbox: () => ({ isSandbox: mockIsSandbox, productionPath: null }),
+}))
 
 jest.mock('~/hooks/usePermissions', () => ({
   usePermissions: () => ({
@@ -134,6 +152,7 @@ describe('PaymentDetails', () => {
     jest.clearAllMocks()
     capturedConfig = null
     mockHasPermissions.mockReturnValue(true)
+    mockIsSandbox = false
 
     const useParamsMock = jest.requireMock('react-router').useParams as jest.Mock
 
@@ -212,6 +231,162 @@ describe('PaymentDetails', () => {
     })
   })
 
+  describe('GIVEN a Whop payment', () => {
+    const renderWhopPayment = (paymentProvider: {
+      accountId: string | null
+      sandbox: boolean
+    }): void => {
+      mockUseGetPaymentDetailsQuery.mockReturnValue({
+        data: {
+          payment: {
+            ...mockPaymentData.payment,
+            paymentType: PaymentTypeEnum.Provider,
+            paymentProviderType: ProviderTypeEnum.Whop,
+            providerPaymentId: 'pay_123',
+            paymentProvider: { __typename: 'WhopProvider', id: 'whop-1', ...paymentProvider },
+          },
+        },
+        loading: false,
+      })
+
+      render(<PaymentDetails />)
+    }
+
+    describe('WHEN the connection is live', () => {
+      it('THEN links the payment ID to the Whop dashboard', () => {
+        renderWhopPayment({ accountId: 'biz_123', sandbox: false })
+
+        expect(screen.getByRole('link', { name: /pay_123/ })).toHaveAttribute(
+          'href',
+          'https://whop.com/dashboard/biz_123/payments/pay_123',
+        )
+      })
+    })
+
+    describe('WHEN the connection is a Whop sandbox', () => {
+      it('THEN links the payment ID to the Whop sandbox dashboard', () => {
+        renderWhopPayment({ accountId: 'biz_123', sandbox: true })
+
+        expect(screen.getByRole('link', { name: /pay_123/ })).toHaveAttribute(
+          'href',
+          'https://sandbox.whop.com/dashboard/biz_123/payments/pay_123',
+        )
+      })
+    })
+
+    describe('WHEN the account ID is not readable', () => {
+      it('THEN shows the payment ID as plain text', () => {
+        renderWhopPayment({ accountId: null, sandbox: false })
+
+        expect(screen.getByText('pay_123')).toBeInTheDocument()
+        expect(screen.queryByRole('link', { name: /pay_123/ })).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN a manual payment for a customer linked to a provider', () => {
+    it('THEN shows the manual payment method, not the provider', () => {
+      mockUseGetPaymentDetailsQuery.mockReturnValue({
+        data: {
+          payment: { ...mockPaymentData.payment, paymentProviderType: ProviderTypeEnum.Stripe },
+        },
+        loading: false,
+      })
+
+      render(<PaymentDetails />)
+
+      expect(screen.getByTestId(PAYMENT_METHOD_TEST_ID)).toHaveTextContent(
+        'text_173799550683709p2rqkoqd5',
+      )
+    })
+  })
+
+  describe('GIVEN an x402 payment', () => {
+    beforeAll(async () => {
+      await initializeTranslations()
+    })
+
+    const x402Payment = (settlement: Record<string, unknown>) => ({
+      data: {
+        payment: {
+          ...mockPaymentData.payment,
+          amountCents: '1000',
+          paymentType: PaymentTypeEnum.X402,
+          x402Settlement: {
+            id: 'settlement-1',
+            kind: X402SettlementKindEnum.CreditPurchase,
+            status: X402SettlementStatusEnum.Settled,
+            network: 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp',
+            asset: X402AssetEnum.Usdc,
+            payerAddress: '0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359',
+            payeeAddress: '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed',
+            settledAmountCents: '1000',
+            creditAmount: '10.0',
+            ...settlement,
+          },
+        },
+      },
+      loading: false,
+    })
+
+    it('THEN shows the method and the settlement section from the API', () => {
+      mockUseGetPaymentDetailsQuery.mockReturnValue(x402Payment({}))
+
+      render(<PaymentDetails />)
+
+      const section = screen.getByTestId(X402_SETTLEMENT_SECTION_TEST_ID)
+
+      expect(screen.getByTestId(PAYMENT_METHOD_TEST_ID)).toHaveTextContent(
+        'text_1793137178564a1ls2ponepm',
+      )
+      expect(screen.getByTestId(X402_SETTLEMENT_KIND_TEST_ID)).toHaveTextContent(
+        'text_1793137178565p638pj01m11',
+      )
+      expect(
+        within(section).getByText('0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359'),
+      ).toBeInTheDocument()
+      expect(
+        within(section).getByText('0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'),
+      ).toBeInTheDocument()
+      expect(within(section).getByText('Solana')).toBeInTheDocument()
+      expect(within(section).getByText('USDC')).toBeInTheDocument()
+      expect(screen.getByTestId(X402_SETTLEMENT_STATUS_TEST_ID)).toHaveTextContent('Succeeded')
+      expect(screen.getByTestId(X402_SETTLEMENT_CREDIT_GRANTED_TEST_ID)).toHaveTextContent('10')
+    })
+
+    it('WHEN it paid an invoice THEN shows no credit granted and a pending status', () => {
+      mockUseGetPaymentDetailsQuery.mockReturnValue(
+        x402Payment({
+          kind: X402SettlementKindEnum.InvoicePayment,
+          status: X402SettlementStatusEnum.Pending,
+          creditAmount: null,
+        }),
+      )
+
+      render(<PaymentDetails />)
+
+      expect(screen.getByTestId(X402_SETTLEMENT_KIND_TEST_ID)).toHaveTextContent(
+        'text_1793137178565lnwwik8dvve',
+      )
+      expect(screen.getByTestId(X402_SETTLEMENT_CREDIT_GRANTED_TEST_ID)).toHaveTextContent('-')
+      expect(screen.getByTestId(X402_SETTLEMENT_STATUS_TEST_ID)).toHaveTextContent('Pending')
+    })
+
+    it('WHEN the cached payment refreshes THEN keeps the settlement section', () => {
+      mockUseGetPaymentDetailsQuery.mockReturnValue({ ...x402Payment({}), loading: true })
+
+      render(<PaymentDetails />)
+
+      expect(screen.getByTestId(X402_SETTLEMENT_SECTION_TEST_ID)).toBeInTheDocument()
+    })
+
+    it('WHEN the payment has no settlement THEN shows no settlement section', () => {
+      render(<PaymentDetails />)
+
+      expect(screen.queryByTestId(X402_SETTLEMENT_SECTION_TEST_ID)).not.toBeInTheDocument()
+    })
+  })
+
   describe('GIVEN the page is loading', () => {
     beforeEach(() => {
       mockUseGetPaymentDetailsQuery.mockReturnValue({
@@ -244,6 +419,63 @@ describe('PaymentDetails', () => {
           expect(copyToClipboard).toHaveBeenCalledWith('payment-123')
           expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'info' }))
         }
+      })
+    })
+  })
+
+  describe.each([
+    [
+      'e-invoicing is on',
+      {
+        customer: {
+          ...mockPaymentData.payment.customer,
+          billingEntity: { ...mockPaymentData.payment.customer.billingEntity, einvoicing: true },
+        },
+      },
+    ],
+    [
+      'an XML receipt exists',
+      {
+        paymentReceipt: {
+          ...mockPaymentData.payment.paymentReceipt,
+          xmlUrl: 'https://example.com/receipt.xml',
+        },
+      },
+    ],
+  ])('GIVEN %s', (_, overrides) => {
+    const isVisible = (testId: string): boolean => {
+      const dropdownAction = capturedConfig?.actions?.items[0]
+
+      if (dropdownAction?.type !== 'dropdown') return false
+
+      return dropdownAction.items.some((item) => item.dataTest === testId && !item.hidden)
+    }
+
+    beforeEach(() => {
+      mockUseGetPaymentDetailsQuery.mockReturnValue({
+        data: { payment: { ...mockPaymentData.payment, ...overrides } },
+        loading: false,
+      })
+    })
+
+    describe('WHEN the organization is not a sandbox', () => {
+      it('THEN should offer the XML receipt download', () => {
+        render(<PaymentDetails />)
+
+        expect(isVisible(PAYMENT_DETAILS_DOWNLOAD_RECEIPT_XML_ITEM_TEST_ID)).toBe(true)
+        expect(isVisible(PAYMENT_DETAILS_DOWNLOAD_RECEIPT_ITEM_TEST_ID)).toBe(false)
+      })
+    })
+
+    describe('WHEN the organization is a sandbox', () => {
+      it('THEN should hide the XML receipt download and keep the plain download', () => {
+        mockIsSandbox = true
+
+        render(<PaymentDetails />)
+
+        expect(isVisible(PAYMENT_DETAILS_DOWNLOAD_RECEIPT_XML_ITEM_TEST_ID)).toBe(false)
+        expect(isVisible(PAYMENT_DETAILS_DOWNLOAD_RECEIPT_PDF_ITEM_TEST_ID)).toBe(false)
+        expect(isVisible(PAYMENT_DETAILS_DOWNLOAD_RECEIPT_ITEM_TEST_ID)).toBe(true)
       })
     })
   })

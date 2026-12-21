@@ -8,6 +8,11 @@ import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeni
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
+import {
+  notifySandboxCredentialsError,
+  SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+  SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+} from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast, envGlobalVar } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { buildGocardlessAuthUrl } from '~/core/constants/externalUrls'
@@ -26,6 +31,8 @@ import {
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 
+import { EditConnectionWarning } from './EditConnectionWarning'
+
 gql`
   fragment AddGocardlessProviderDialog on GocardlessProvider {
     id
@@ -42,6 +49,9 @@ gql`
         id
       }
       ... on FlutterwaveProvider {
+        id
+      }
+      ... on WhopProvider {
         id
       }
       ... on AdyenProvider {
@@ -100,6 +110,7 @@ export const useAddGocardlessDialog = () => {
   const successRef = useRef(false)
 
   const [updateApiKey] = useUpdateGocardlessApiKeyMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted({ updateGocardlessPaymentProvider }) {
       if (updateGocardlessPaymentProvider?.id) {
         successRef.current = true
@@ -154,10 +165,14 @@ export const useAddGocardlessDialog = () => {
       }
 
       if (isEdition) {
-        await updateApiKey({
-          variables: {
-            input: { ...value, id: gocardlessProvider?.id || '' },
-          },
+        await notifySandboxCredentialsError({
+          message: SANDBOX_PROVIDER_UNAVAILABLE_MESSAGE,
+          mutate: () =>
+            updateApiKey({
+              variables: {
+                input: { ...value, id: gocardlessProvider?.id || '' },
+              },
+            }),
         })
       } else {
         const myWindow = window.open('', '_blank')
@@ -212,7 +227,8 @@ export const useAddGocardlessDialog = () => {
           isEdition ? 'text_658461066530343fe1808cdd' : 'text_658466afe6140b469140e1fb',
         ),
         children: (
-          <div className="p-8">
+          <div className="flex flex-col gap-8 p-8">
+            {isEdition && <EditConnectionWarning />}
             <NameAndCodeGroup
               form={form}
               fields={{ name: 'name', code: 'code' }}

@@ -378,4 +378,50 @@ describe('useGetStatusDetails', () => {
       expect(statusDetailsWithStringColumn.label).toBe('Test Name (test-id)')
     })
   })
+
+  describe('when a QuickBooks tax mapping has a tax code error', () => {
+    const taxItem = createMockItem({ mappingType: MappingTypeEnum.Tax })
+
+    it.each([
+      ['tax_rate_must_be_zero', 'text_1796058854764rfvxk0w5n55'],
+      ['tax_code_not_found', 'text_1796058854764sum57ccqhri'],
+    ])('should return a warning for %s', (taxCodeError, labelKey) => {
+      const { result } = renderUseGetStatusDetails()
+      const mapping = createMockMapping({
+        mappingType: MappingTypeEnum.Tax,
+        mappableType: undefined,
+        externalName: 'Lago Tax',
+        taxCodeError,
+      })
+
+      const statusDetails = result.current.getStatusDetails(
+        taxItem,
+        null,
+        mapping,
+        IntegrationTypeEnum.Quickbooks,
+      )
+
+      expect(statusDetails.type).toBe(StatusType.warning)
+      expect(mockTranslate).toHaveBeenCalledWith(labelKey, { taxCodeName: 'Lago Tax' })
+    })
+
+    it('should return success when the tax code has no error', () => {
+      const { result } = renderUseGetStatusDetails()
+      const mapping = createMockMapping({
+        mappingType: MappingTypeEnum.Tax,
+        mappableType: undefined,
+        externalName: 'Lago Tax',
+        taxCodeError: null,
+      })
+
+      const statusDetails = result.current.getStatusDetails(
+        taxItem,
+        null,
+        mapping,
+        IntegrationTypeEnum.Quickbooks,
+      )
+
+      expect(statusDetails.type).toBe(StatusType.success)
+    })
+  })
 })

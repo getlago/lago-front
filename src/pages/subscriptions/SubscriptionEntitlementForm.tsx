@@ -336,22 +336,14 @@ const SubscriptionEntitlementForm = () => {
         className="flex min-h-full flex-col"
         onSubmit={handleSubmit}
       >
-        <CenteredPage.Header>
-          <div className="flex gap-2">
-            <Typography variant="bodyHl" color="textSecondary" noWrap>
-              {translate(
-                isEdition ? 'text_17561254890571tcj63iu382' : 'text_1753864223060devvklm7vk0',
-              )}
-            </Typography>
-            <Chip size="small" label={translate('text_65d8d71a640c5400917f8a13')} />
-          </div>
-          <Button
-            variant="quaternary"
-            icon="close"
-            data-test={SUBSCRIPTION_ENTITLEMENT_FORM_CLOSE_BUTTON_TEST_ID}
-            onClick={() => (isDirty ? openDirtyAttributesWarning() : onLeave())}
-          />
-        </CenteredPage.Header>
+        <CenteredPage.Header
+          title={translate(
+            isEdition ? 'text_17561254890571tcj63iu382' : 'text_1753864223060devvklm7vk0',
+          )}
+          badge={<Chip size="small" label={translate('text_65d8d71a640c5400917f8a13')} />}
+          onClose={() => (isDirty ? openDirtyAttributesWarning() : onLeave())}
+          closeButtonProps={{ 'data-test': SUBSCRIPTION_ENTITLEMENT_FORM_CLOSE_BUTTON_TEST_ID }}
+        />
 
         <CenteredPage.Container>
           {isLoading && <FormLoadingSkeleton id="create-alert" />}

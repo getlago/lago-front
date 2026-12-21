@@ -6,7 +6,7 @@ import {
   VOID_CREATE_WALLET_TOP_UP_ROUTE,
 } from '~/core/router'
 import { isOneOff, isPrepaidCredit } from '~/core/utils/invoiceUtils'
-import { Invoice } from '~/generated/graphql'
+import { Invoice, InvoiceTypeEnum } from '~/generated/graphql'
 import { CREATE_ACTIVE_WALLET_TOP_UP_ID } from '~/pages/wallet/topUp/constants'
 
 export const regeneratePath = (invoice: Pick<Invoice, 'id' | 'invoiceType' | 'customer'>) => {
@@ -18,7 +18,8 @@ export const regeneratePath = (invoice: Pick<Invoice, 'id' | 'invoiceType' | 'cu
     })
   }
 
-  if (isOneOff(invoice)) {
+  // Advance charges hold charge fees, which the add-on based one-off form cannot submit.
+  if (isOneOff(invoice) && invoice.invoiceType !== InvoiceTypeEnum.AdvanceCharges) {
     return generatePath(VOID_CREATE_INVOICE_ROUTE, {
       customerId: invoice?.customer?.id as string,
       voidedInvoiceId: invoice?.id,

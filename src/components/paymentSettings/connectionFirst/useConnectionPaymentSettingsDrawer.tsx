@@ -1,5 +1,6 @@
 import { revalidateLogic } from '@tanstack/react-form'
 
+import { ParentConnections } from '~/components/connectionSelection/types'
 import { useFormDrawer } from '~/components/drawers/useDrawer'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import { ViewTypeEnum } from '~/core/constants/billingObjectViewTypes'
@@ -20,6 +21,7 @@ const CONNECTION_PAYMENT_SETTINGS_SAVE_TEST_ID = 'connection-payment-settings-dr
 interface UseConnectionPaymentSettingsDrawerProps {
   viewType: ViewTypeEnum
   customerId: string
+  parentConnections: ParentConnections | null
   onSave: (values: ConnectionPaymentSettingsValues) => void | Promise<void>
 }
 
@@ -30,6 +32,7 @@ interface UseConnectionPaymentSettingsDrawerReturn {
 export const useConnectionPaymentSettingsDrawer = ({
   viewType,
   customerId,
+  parentConnections,
   onSave,
 }: UseConnectionPaymentSettingsDrawerProps): UseConnectionPaymentSettingsDrawerReturn => {
   const { translate } = useInternationalization()
@@ -67,6 +70,7 @@ export const useConnectionPaymentSettingsDrawer = ({
           form={form}
           viewType={viewType}
           customerId={customerId}
+          parentConnections={parentConnections}
         />
       ),
       mainAction: (

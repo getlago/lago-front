@@ -20,6 +20,7 @@ import {
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { usePermissions } from '~/hooks/usePermissions'
+import { useSandbox } from '~/hooks/useSandbox'
 import Moneyhash from '~/public/images/moneyhash.svg'
 import { MenuPopper, PopperOpener } from '~/styles'
 
@@ -46,9 +47,12 @@ gql`
   ${AddMoneyhashProviderDialogFragmentDoc}
 `
 
+export const MONEYHASH_INTEGRATIONS_ADD_BUTTON_TEST_ID = 'moneyhash-integrations-add-button'
+
 const MoneyhashIntegrations = () => {
   const navigate = useNavigate()
   const { hasPermissions } = usePermissions()
+  const { isSandbox } = useSandbox()
   const { openAddMoneyhashDialog } = useAddMoneyhashDialog()
   const { openDeleteMoneyhashIntegrationDialog } = useDeleteMoneyhashIntegrationDialog()
   const { translate } = useInternationalization()
@@ -65,7 +69,7 @@ const MoneyhashIntegrations = () => {
             }),
           )
       : undefined
-  const canCreateIntegration = hasPermissions(['organizationIntegrationsCreate'])
+  const canCreateIntegration = hasPermissions(['organizationIntegrationsCreate']) && !isSandbox
   const canEditIntegration = hasPermissions(['organizationIntegrationsUpdate'])
   const canDeleteIntegration = hasPermissions(['organizationIntegrationsDelete'])
 
@@ -95,6 +99,7 @@ const MoneyhashIntegrations = () => {
               label: translate('text_65846763e6140b469140e235'),
               variant: 'primary',
               hidden: !canCreateIntegration,
+              dataTest: MONEYHASH_INTEGRATIONS_ADD_BUTTON_TEST_ID,
               onClick: () => {
                 openAddMoneyhashDialog()
               },

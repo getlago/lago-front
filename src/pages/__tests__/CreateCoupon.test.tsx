@@ -1,11 +1,13 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
+import { COUPON_LIMITATION_FEE_TYPE_LABEL_KEYS } from '~/components/coupons/couponLimitationFeeTypes'
 import { FORM_ERRORS_ENUM } from '~/core/constants/form'
 import { EXISTING_CODE_ERROR_MESSAGE } from '~/core/form/existingCodeError'
 import {
   CouponExpiration,
   CouponFrequency,
+  CouponLimitationFeeTypesEnum,
   CouponTypeEnum,
   CurrencyEnum,
 } from '~/generated/graphql'
@@ -17,9 +19,19 @@ import CreateCoupon, {
   COUPON_AMOUNT_INPUT_TEST_ID,
   COUPON_DESCRIPTION_INPUT_TEST_ID,
   COUPON_EXPIRATION_SECTION_TEST_ID,
+  COUPON_FEE_TYPE_ADD_BUTTON_TEST_ID,
+  COUPON_FEE_TYPE_CANCEL_BUTTON_TEST_ID,
+  COUPON_FEE_TYPE_CHIPS_TEST_ID,
+  COUPON_FEE_TYPE_COMBOBOX_TEST_ID,
+  COUPON_FEE_TYPE_LIMIT_ERROR_TEST_ID,
   COUPON_LIMIT_ERROR_TEST_ID,
   COUPONS_FORM_ID,
 } from '../CreateCoupon'
+import {
+  COUPON_EXPIRATION_PAST_ERROR,
+  COUPON_EXPIRATION_REQUIRED_ERROR,
+  COUPON_LIMIT_REQUIRED_ERROR,
+} from '../createCoupon/validationSchema'
 
 const getNameInput = () => document.querySelector('input[name="name"]') as HTMLInputElement
 const getCodeInput = () => document.querySelector('input[name="code"]') as HTMLInputElement
@@ -35,9 +47,11 @@ const mockDefaultUseCreateEditCoupon = {
   onSave: mockOnSave,
 }
 
+const mockTranslate = jest.fn((key: string) => key)
+
 jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({
-    translate: (key: string) => key,
+    translate: mockTranslate,
   }),
 }))
 
@@ -90,9 +104,37 @@ jest.mock('~/components/dialogs/CentralizedDialog', () => ({
   }),
 }))
 
+// jsdom measures a 0-height scroll element, so the real virtualizer renders no
+// combobox options — render them all instead (same mock as WalletScopeFields.test.tsx).
+jest.mock('@tanstack/react-virtual', () => ({
+  useVirtualizer: jest.fn((config) => {
+    const items = Array.from({ length: config.count }, (_, i) => ({
+      index: i,
+      key: i,
+      size: config.estimateSize(i),
+      start: Array.from({ length: i }, (__, j) => config.estimateSize(j)).reduce(
+        (acc, val) => acc + val,
+        0,
+      ),
+    }))
+
+    return {
+      getVirtualItems: () => items,
+      getTotalSize: () => items.reduce((acc, item) => acc + item.size, 0),
+      scrollToIndex: jest.fn(),
+      measureElement: jest.fn(),
+    }
+  }),
+}))
+
 const mockedUseCreateEditCoupon = useCreateEditCoupon as jest.Mock
 
 describe('CreateCoupon', () => {
+  beforeAll(() => {
+    // jsdom does not implement scrollIntoView (used when opening the combobox popup)
+    Element.prototype.scrollIntoView = jest.fn()
+  })
+
   beforeEach(() => {
     jest.clearAllMocks()
     capturedAddPlanOnSubmit = undefined
@@ -320,6 +362,12 @@ describe('CreateCoupon', () => {
         render(<CreateCoupon />)
 
         expect(screen.getByTestId('checkbox-hasLimit')).toBeInTheDocument()
+      })
+
+      it('THEN should show the fee type limit checkbox', () => {
+        render(<CreateCoupon />)
+
+        expect(screen.getByTestId('checkbox-hasFeeTypeLimit')).toBeInTheDocument()
       })
 
       it('THEN should show the plan/billable metric limit checkbox', () => {
@@ -589,6 +637,271 @@ describe('CreateCoupon', () => {
     })
   })
 
+  describe('GIVEN the fee type limitation', () => {
+    const enableFeeTypeLimit = async (user: ReturnType<typeof userEvent.setup>) => {
+      await user.click(screen.getByTestId('checkbox-hasFeeTypeLimit'))
+    }
+
+    const selectFeeType = async (
+      user: ReturnType<typeof userEvent.setup>,
+      feeType: CouponLimitationFeeTypesEnum,
+    ) => {
+      await user.click(screen.getByTestId(COUPON_FEE_TYPE_ADD_BUTTON_TEST_ID))
+
+      const combobox = screen.getByTestId(COUPON_FEE_TYPE_COMBOBOX_TEST_ID)
+      const input = combobox.querySelector('input') as HTMLInputElement
+
+      await user.click(input)
+      await user.click(await screen.findByText(COUPON_LIMITATION_FEE_TYPE_LABEL_KEYS[feeType]))
+    }
+
+    describe('WHEN enabling the checkbox', () => {
+      it('THEN should reveal the add button and no chips', async () => {
+        const user = userEvent.setup()
+
+        render(<CreateCoupon />)
+
+        expect(screen.queryByTestId(COUPON_FEE_TYPE_ADD_BUTTON_TEST_ID)).not.toBeInTheDocument()
+
+        await enableFeeTypeLimit(user)
+
+        expect(screen.getByTestId(COUPON_FEE_TYPE_ADD_BUTTON_TEST_ID)).toBeInTheDocument()
+        expect(screen.queryByTestId(COUPON_FEE_TYPE_CHIPS_TEST_ID)).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN cancelling the combobox', () => {
+      it('THEN should hide the combobox and restore the add button', async () => {
+        const user = userEvent.setup()
+
+        render(<CreateCoupon />)
+
+        await enableFeeTypeLimit(user)
+        await user.click(screen.getByTestId(COUPON_FEE_TYPE_ADD_BUTTON_TEST_ID))
+        await user.click(screen.getByTestId(COUPON_FEE_TYPE_CANCEL_BUTTON_TEST_ID))
+
+        expect(screen.queryByTestId(COUPON_FEE_TYPE_COMBOBOX_TEST_ID)).not.toBeInTheDocument()
+        expect(screen.getByTestId(COUPON_FEE_TYPE_ADD_BUTTON_TEST_ID)).toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN selecting a fee type', () => {
+      it('THEN should render its chip and delete it on chip delete', async () => {
+        const user = userEvent.setup()
+
+        render(<CreateCoupon />)
+
+        await enableFeeTypeLimit(user)
+        await selectFeeType(user, CouponLimitationFeeTypesEnum.Subscription)
+
+        const chips = await screen.findByTestId(COUPON_FEE_TYPE_CHIPS_TEST_ID)
+
+        expect(chips).toHaveTextContent(
+          COUPON_LIMITATION_FEE_TYPE_LABEL_KEYS[CouponLimitationFeeTypesEnum.Subscription],
+        )
+
+        const deleteButton = chips.querySelector('button') as HTMLButtonElement
+
+        await user.click(deleteButton)
+
+        expect(screen.queryByTestId(COUPON_FEE_TYPE_CHIPS_TEST_ID)).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN submitting with a selected fee type', () => {
+      it('THEN should call onSave with the fee type limitation', async () => {
+        const user = userEvent.setup()
+
+        render(<CreateCoupon />)
+
+        await user.type(getNameInput(), 'My Test Coupon')
+        await user.clear(getCodeInput())
+        await user.type(getCodeInput(), 'MY_TEST_COUPON')
+
+        const amountInputContainer = screen.getByTestId(COUPON_AMOUNT_INPUT_TEST_ID)
+        const amountInput = amountInputContainer.querySelector('input') as HTMLInputElement
+
+        await user.type(amountInput, '50')
+
+        await enableFeeTypeLimit(user)
+        await selectFeeType(user, CouponLimitationFeeTypesEnum.Charge)
+
+        await user.click(screen.getByTestId('submit'))
+
+        await waitFor(() => {
+          expect(mockOnSave).toHaveBeenCalledTimes(1)
+          expect(mockOnSave).toHaveBeenCalledWith(
+            expect.objectContaining({
+              hasFeeTypeLimit: true,
+              limitFeeTypesList: [CouponLimitationFeeTypesEnum.Charge],
+            }),
+          )
+        })
+      })
+    })
+
+    describe('WHEN submitting with the checkbox enabled but no fee type', () => {
+      it('THEN should NOT call onSave and show the limit error', async () => {
+        const user = userEvent.setup()
+
+        render(<CreateCoupon />)
+
+        await user.type(getNameInput(), 'My Test Coupon')
+
+        const amountInputContainer = screen.getByTestId(COUPON_AMOUNT_INPUT_TEST_ID)
+        const amountInput = amountInputContainer.querySelector('input') as HTMLInputElement
+
+        await user.type(amountInput, '50')
+
+        await enableFeeTypeLimit(user)
+        await user.click(screen.getByTestId('submit'))
+
+        await waitFor(() => {
+          expect(mockOnSave).not.toHaveBeenCalled()
+        })
+        expect(screen.getByTestId(COUPON_FEE_TYPE_LIMIT_ERROR_TEST_ID)).toHaveTextContent(
+          COUPON_LIMIT_REQUIRED_ERROR,
+        )
+      })
+    })
+
+    describe('WHEN the coupon has been applied', () => {
+      it('THEN should lock the fee type limitation edits', () => {
+        mockedUseCreateEditCoupon.mockReturnValue({
+          ...mockDefaultUseCreateEditCoupon,
+          isEdition: true,
+          coupon: {
+            id: 'coupon-1',
+            name: 'Test Coupon',
+            code: 'TEST_COUPON',
+            couponType: CouponTypeEnum.FixedAmount,
+            amountCents: 1000,
+            amountCurrency: CurrencyEnum.Usd,
+            frequency: CouponFrequency.Once,
+            reusable: true,
+            expiration: CouponExpiration.NoExpiration,
+            appliedCouponsCount: 5,
+            plans: [],
+            billableMetrics: [],
+            feeTypes: [CouponLimitationFeeTypesEnum.Subscription],
+          },
+        })
+
+        render(<CreateCoupon />)
+
+        const checkbox = screen.getByTestId('checkbox-hasFeeTypeLimit')
+
+        expect(checkbox.querySelector('input')).toBeDisabled()
+        expect(screen.queryByTestId(COUPON_FEE_TYPE_ADD_BUTTON_TEST_ID)).not.toBeInTheDocument()
+
+        const chips = screen.getByTestId(COUPON_FEE_TYPE_CHIPS_TEST_ID)
+
+        expect(chips).toHaveTextContent(
+          COUPON_LIMITATION_FEE_TYPE_LABEL_KEYS[CouponLimitationFeeTypesEnum.Subscription],
+        )
+        expect(chips.querySelector('button')).toBeNull()
+      })
+    })
+
+    describe('WHEN choosing between the fee type and the plan/billable metric limitations', () => {
+      const getCheckboxInput = (testId: string) =>
+        screen.getByTestId(testId).querySelector('input') as HTMLInputElement
+
+      it('THEN ticking the fee type limit should disable the plan/billable metric limit', async () => {
+        const user = userEvent.setup()
+
+        render(<CreateCoupon />)
+
+        await enableFeeTypeLimit(user)
+
+        expect(getCheckboxInput('checkbox-hasPlanOrBillableMetricLimit')).toBeDisabled()
+      })
+
+      it('THEN ticking the plan/billable metric limit should disable the fee type limit', async () => {
+        const user = userEvent.setup()
+
+        render(<CreateCoupon />)
+
+        await user.click(screen.getByTestId('checkbox-hasPlanOrBillableMetricLimit'))
+
+        expect(getCheckboxInput('checkbox-hasFeeTypeLimit')).toBeDisabled()
+      })
+
+      it('THEN unticking the fee type limit should enable the plan/billable metric limit again', async () => {
+        const user = userEvent.setup()
+
+        render(<CreateCoupon />)
+
+        await enableFeeTypeLimit(user)
+        await enableFeeTypeLimit(user)
+
+        expect(getCheckboxInput('checkbox-hasPlanOrBillableMetricLimit')).toBeEnabled()
+        expect(getCheckboxInput('checkbox-hasFeeTypeLimit')).toBeEnabled()
+      })
+
+      it('THEN editing a coupon limited to fee types should disable the plan/billable metric limit', () => {
+        mockedUseCreateEditCoupon.mockReturnValue({
+          ...mockDefaultUseCreateEditCoupon,
+          isEdition: true,
+          coupon: {
+            id: 'coupon-1',
+            name: 'Test Coupon',
+            code: 'TEST_COUPON',
+            couponType: CouponTypeEnum.FixedAmount,
+            amountCents: 1000,
+            amountCurrency: CurrencyEnum.Usd,
+            frequency: CouponFrequency.Once,
+            reusable: true,
+            expiration: CouponExpiration.NoExpiration,
+            appliedCouponsCount: 0,
+            plans: [],
+            billableMetrics: [],
+            feeTypes: [CouponLimitationFeeTypesEnum.Subscription],
+          },
+        })
+
+        render(<CreateCoupon />)
+
+        expect(getCheckboxInput('checkbox-hasFeeTypeLimit')).toBeEnabled()
+        expect(getCheckboxInput('checkbox-hasPlanOrBillableMetricLimit')).toBeDisabled()
+      })
+
+      it('THEN editing a coupon limited to both should let the user untick one of them', async () => {
+        const user = userEvent.setup()
+
+        mockedUseCreateEditCoupon.mockReturnValue({
+          ...mockDefaultUseCreateEditCoupon,
+          isEdition: true,
+          coupon: {
+            id: 'coupon-1',
+            name: 'Test Coupon',
+            code: 'TEST_COUPON',
+            couponType: CouponTypeEnum.FixedAmount,
+            amountCents: 1000,
+            amountCurrency: CurrencyEnum.Usd,
+            frequency: CouponFrequency.Once,
+            reusable: true,
+            expiration: CouponExpiration.NoExpiration,
+            appliedCouponsCount: 0,
+            plans: [{ id: 'plan-existing', name: 'Existing Plan', code: 'existing_plan' }],
+            billableMetrics: [],
+            feeTypes: [CouponLimitationFeeTypesEnum.Subscription],
+          },
+        })
+
+        render(<CreateCoupon />)
+
+        expect(getCheckboxInput('checkbox-hasPlanOrBillableMetricLimit')).toBeEnabled()
+        expect(getCheckboxInput('checkbox-hasFeeTypeLimit')).toBeEnabled()
+
+        await user.click(screen.getByTestId('checkbox-hasFeeTypeLimit'))
+
+        expect(getCheckboxInput('checkbox-hasPlanOrBillableMetricLimit')).toBeEnabled()
+        expect(getCheckboxInput('checkbox-hasFeeTypeLimit')).toBeDisabled()
+      })
+    })
+  })
+
   describe('GIVEN COUPONS_FORM_ID export', () => {
     describe('WHEN importing the constant', () => {
       it('THEN should have the correct value', () => {
@@ -659,6 +972,43 @@ describe('CreateCoupon', () => {
     })
   })
 
+  // The picker withholds a date that does not exist, so the last valid expiration was saved.
+  describe('GIVEN an expiration date that does not exist typed over a valid one', () => {
+    describe('WHEN the rest of the form is valid', () => {
+      it('THEN should refuse to submit', async () => {
+        const user = userEvent.setup({ pointerEventsCheck: 0 })
+
+        render(<CreateCoupon />)
+
+        await user.type(getNameInput(), 'My Test Coupon')
+        await user.type(
+          screen
+            .getByTestId(COUPON_AMOUNT_INPUT_TEST_ID)
+            .querySelector('input') as HTMLInputElement,
+          '50',
+        )
+        await user.click(screen.getByTestId('checkbox-hasLimit'))
+
+        const dateInput = screen
+          .getByTestId(COUPON_EXPIRATION_SECTION_TEST_ID)
+          .querySelector('input') as HTMLInputElement
+
+        await user.type(dateInput, '02/15/2027')
+        await user.click(dateInput)
+        await user.keyboard('{ArrowRight}30')
+
+        expect(dateInput).toHaveValue('02/30/2027')
+
+        await user.click(screen.getByTestId('submit'))
+
+        await waitFor(() => {
+          expect(screen.getByTestId('submit')).toBeDisabled()
+        })
+        expect(mockOnSave).not.toHaveBeenCalled()
+      })
+    })
+  })
+
   describe('GIVEN checkbox validation errors on submit', () => {
     describe('WHEN the expiration checkbox is checked but no date is selected', () => {
       it('THEN should show the expiration date error after submit', async () => {
@@ -685,6 +1035,50 @@ describe('CreateCoupon', () => {
         // Date input should have error state after submit
         await waitFor(() => {
           expect(dateInput).toHaveAttribute('aria-invalid', 'true')
+          expect(expirationSection).toHaveTextContent(COUPON_EXPIRATION_REQUIRED_ERROR)
+        })
+      })
+    })
+
+    describe('WHEN an existing coupon has an expiration date in the past', () => {
+      it('THEN should show the schema expiration date error after submit', async () => {
+        const user = userEvent.setup()
+
+        mockedUseCreateEditCoupon.mockReturnValue({
+          ...mockDefaultUseCreateEditCoupon,
+          isEdition: true,
+          coupon: {
+            id: 'coupon-1',
+            name: 'Expired coupon',
+            code: 'EXPIRED_COUPON',
+            couponType: CouponTypeEnum.FixedAmount,
+            amountCents: 1000,
+            amountCurrency: CurrencyEnum.Usd,
+            frequency: CouponFrequency.Once,
+            reusable: true,
+            expiration: CouponExpiration.TimeLimit,
+            expirationAt: '2020-01-01T23:59:59.999Z',
+            appliedCouponsCount: 0,
+            plans: [],
+            billableMetrics: [],
+          },
+        })
+
+        render(<CreateCoupon />)
+
+        const expirationSection = screen.getByTestId(COUPON_EXPIRATION_SECTION_TEST_ID)
+        const dateInput = expirationSection.querySelector('input') as HTMLInputElement
+
+        expect(dateInput).not.toHaveAttribute('aria-invalid', 'true')
+
+        await user.click(screen.getByTestId('submit'))
+
+        await waitFor(() => {
+          expect(dateInput).toHaveAttribute('aria-invalid', 'true')
+          expect(expirationSection).toHaveTextContent(COUPON_EXPIRATION_PAST_ERROR)
+        })
+        expect(mockTranslate).toHaveBeenCalledWith(COUPON_EXPIRATION_PAST_ERROR, {
+          date: expect.stringMatching(/^[A-Z][a-z]{2}\. \d{2}, \d{4}$/),
         })
       })
     })
@@ -743,7 +1137,10 @@ describe('CreateCoupon', () => {
 
         // Error Alert should be visible after submit
         await waitFor(() => {
-          expect(screen.getByTestId(COUPON_LIMIT_ERROR_TEST_ID)).toBeInTheDocument()
+          const errorAlert = screen.getByTestId(COUPON_LIMIT_ERROR_TEST_ID)
+
+          expect(errorAlert).toHaveTextContent(COUPON_LIMIT_REQUIRED_ERROR)
+          expect(errorAlert.textContent?.split(COUPON_LIMIT_REQUIRED_ERROR)).toHaveLength(2)
         })
       })
     })

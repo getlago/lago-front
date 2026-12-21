@@ -17,5 +17,7 @@ declare module '@apollo/client' {
     silentErrorCodes?: Array<LagoApiError | PspErrorCode>
     /** Silences only the errors carrying one of these codes in `extensions.details`. */
     silentErrorDetails?: string[]
+    silentErrorDetailsAllMatch?: string[]
+    attempts?: number
   }
 }

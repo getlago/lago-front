@@ -4,9 +4,9 @@ import userEvent, { UserEvent } from '@testing-library/user-event'
 import { FormDrawerProps } from '~/components/drawers/FormDrawer'
 import { ComboBoxProps } from '~/components/form/ComboBox/types'
 import { MappableTypeEnum } from '~/generated/graphql'
+import { stringifyOptionValue } from '~/pages/settings/integrations/common/stringifyOptionValue'
 import { render } from '~/test-utils'
 
-import { stringifyOptionValue } from '../stringifyOptionValue'
 import { XeroIntegrationMapItemDrawerProps } from '../types'
 import { useXeroIntegrationMapItemDrawer } from '../useXeroIntegrationMapItemDrawer'
 
@@ -95,11 +95,24 @@ const DRAWER_PROPS: XeroIntegrationMapItemDrawerProps = {
 
 type DrawerPayload = FormDrawerProps
 
-const DrawerHost = () => {
+const TAX_DRAWER_PROPS: XeroIntegrationMapItemDrawerProps = {
+  ...DRAWER_PROPS,
+  type: MappableTypeEnum.Tax,
+  itemMappings: {
+    default: {
+      itemId: DEFAULT_MAPPING_ID,
+      itemExternalId: 'OUTPUT2',
+      lagoMappableId: 'tax-1',
+      lagoMappableName: 'VAT 20%',
+    },
+  },
+}
+
+const DrawerHost = ({ drawerProps }: { drawerProps: XeroIntegrationMapItemDrawerProps }) => {
   const { openDrawer } = useXeroIntegrationMapItemDrawer()
 
   return (
-    <button data-test={OPEN_BUTTON_TEST_ID} onClick={() => openDrawer(DRAWER_PROPS)}>
+    <button data-test={OPEN_BUTTON_TEST_ID} onClick={() => openDrawer(drawerProps)}>
       open
     </button>
   )
@@ -108,10 +121,12 @@ const DrawerHost = () => {
 const getComboBoxInput = (): HTMLInputElement =>
   document.querySelector('input[name="default.selectedElementValue"]') as HTMLInputElement
 
-const openDrawerAndRenderBody = async (): Promise<{ payload: DrawerPayload; user: UserEvent }> => {
+const openDrawerAndRenderBody = async (
+  drawerProps = DRAWER_PROPS,
+): Promise<{ payload: DrawerPayload; user: UserEvent }> => {
   const user = userEvent.setup({ pointerEventsCheck: 0 })
 
-  render(<DrawerHost />)
+  render(<DrawerHost drawerProps={drawerProps} />)
 
   await user.click(screen.getByTestId(OPEN_BUTTON_TEST_ID))
 
@@ -192,6 +207,87 @@ describe('useXeroIntegrationMapItemDrawer', () => {
         expect(mockDeleteMapping).toHaveBeenCalledWith({
           variables: { input: { id: DEFAULT_MAPPING_ID } },
         })
+      })
+    })
+  })
+
+  describe('GIVEN a tax mapping', () => {
+    it('THEN should show the tax type without loading the Xero items', async () => {
+      await openDrawerAndRenderBody(TAX_DRAWER_PROPS)
+
+      expect(getComboBoxInput()).toHaveValue('OUTPUT2')
+      expect(mockItemsArgs).toHaveBeenCalledWith(MappableTypeEnum.Tax, undefined)
+    })
+
+    it('THEN should save the typed tax type in uppercase', async () => {
+      const { payload, user } = await openDrawerAndRenderBody(TAX_DRAWER_PROPS)
+
+      await user.clear(getComboBoxInput())
+      await user.type(getComboBoxInput(), ' zeroRatedOutput ')
+      await submit(payload)
+
+      await waitFor(() => expect(mockClose).toHaveBeenCalled())
+      expect(mockUpdateMapping).toHaveBeenCalledWith({
+        variables: {
+          input: expect.objectContaining({
+            id: DEFAULT_MAPPING_ID,
+            mappableType: MappableTypeEnum.Tax,
+            mappableId: 'tax-1',
+            externalId: 'ZERORATEDOUTPUT',
+          }),
+        },
+      })
+    })
+
+    it('THEN should not save a value that is not a tax type code', async () => {
+      const { payload, user } = await openDrawerAndRenderBody(TAX_DRAWER_PROPS)
+
+      await user.clear(getComboBoxInput())
+      await user.type(getComboBoxInput(), '20% VAT')
+      await submit(payload)
+
+      await waitFor(() => expect(getComboBoxInput()).toBeInvalid())
+      expect(mockUpdateMapping).not.toHaveBeenCalled()
+      expect(mockClose).not.toHaveBeenCalled()
+    })
+
+    it('THEN should create the mapping when the tax has none', async () => {
+      const { payload, user } = await openDrawerAndRenderBody({
+        ...TAX_DRAWER_PROPS,
+        itemMappings: {
+          default: {
+            itemId: null,
+            itemExternalId: null,
+            lagoMappableId: 'tax-1',
+            lagoMappableName: 'VAT 20%',
+          },
+        },
+      })
+
+      await user.type(getComboBoxInput(), 'OUTPUT2')
+      await submit(payload)
+
+      await waitFor(() => expect(mockClose).toHaveBeenCalled())
+      expect(mockCreateMapping).toHaveBeenCalledWith({
+        variables: {
+          input: expect.objectContaining({
+            mappableType: MappableTypeEnum.Tax,
+            mappableId: 'tax-1',
+            externalId: 'OUTPUT2',
+          }),
+        },
+      })
+    })
+
+    it('THEN should delete the mapping when the field is cleared', async () => {
+      const { payload, user } = await openDrawerAndRenderBody(TAX_DRAWER_PROPS)
+
+      await user.clear(getComboBoxInput())
+      await submit(payload)
+
+      await waitFor(() => expect(mockClose).toHaveBeenCalled())
+      expect(mockDeleteMapping).toHaveBeenCalledWith({
+        variables: { input: { id: DEFAULT_MAPPING_ID } },
       })
     })
   })

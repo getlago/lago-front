@@ -2,6 +2,7 @@
 // `aggregate-on-switch` keep their historical values: `t30-create-bm.cy.ts` selects on them.
 
 export const FILTER_VALUE_WARNING_ALERT_TEST_ID = 'billable-metric-filter-value-warning'
+export const LOCKED_FIELDS_ALERT_TEST_ID = 'billable-metric-locked-fields-alert'
 export const BILLABLE_METRIC_NAME_INPUT_TEST_ID = 'billable-metric-name-input'
 export const BILLABLE_METRIC_CODE_INPUT_TEST_ID = 'billable-metric-code-input'
 export const BILLABLE_METRIC_AGGREGATION_TYPE_TEST_ID = 'billable-metric-aggregation-type'

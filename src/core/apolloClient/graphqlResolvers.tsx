@@ -5,6 +5,10 @@ export const typeDefs = gql`
     internal_error
     unauthorized
     forbidden
+    organization_inactive
+    organization_pending_deletion
+    deletion_request_not_failed
+    deletion_request_on_hold
     feature_unavailable
     production_is_a_sandbox
     production_already_has_sandbox
@@ -14,13 +18,32 @@ export const typeDefs = gql`
     sandbox_has_sso_integration
     sandbox_has_extra_premium_integrations
     sandbox_has_extra_feature_flags
+    sandbox_has_mainnet_x402_connection
     sandbox_has_stricter_authentication
     sandbox_has_pending_invites
     sandbox_has_other_members
+    sandbox_has_other_roles
+    sandbox_has_other_member_roles
+    sandbox_managed_by_production
+    sandbox_has_live_payment_provider
+    sandbox_requires_test_credentials
+    not_served_by_production
+    payment_provider_unavailable_in_sandbox
+    unavailable_in_sandbox
     lock_acquisition_failed
     cannot_link_organization_to_itself
     not_found
     unprocessable_entity
+    realm_id_changed
+    premium_integration_missing
+    agent_storefront_has_enrolled_agents
+    payment_provider_used_by_agent_storefront
+    plan_sold_by_agent_storefront
+    export_expired
+    export_unavailable
+    sandbox_cannot_be_deactivated
+    organization_already_deactivated
+    organization_not_deactivated
 
     # Authentication & authentication errors
     token_encoding_error
@@ -31,11 +54,15 @@ export const typeDefs = gql`
     login_method_not_authorized
 
     # Validation errors
+    alert_already_exists
     coupon_is_not_reusable
     is_succeeded
     currencies_does_not_match
     does_not_match_item_amounts
+    duplicate_threshold_codes
+    duplicate_threshold_values
     email_already_used
+    events_targeting_wallets_disabled
     invalid_status
     invite_already_exists
     invite_email_mistmatch
@@ -47,15 +74,24 @@ export const typeDefs = gql`
     no_active_subscription
     not_voidable
     payment_processor_is_currently_handling_payment
+    payment_provider_not_found
+    plan_not_usage_only
     plan_overlapping
+    wallet_refresh_unavailable
     product_already_priced
     product_filter_already_priced
+    product_required_for_units
+    recurring_not_supported
+    recurring_value_is_negative
+    triggered_is_mandatory
     url_is_invalid
     user_already_exists
     user_does_not_exist
     value_already_exist
+    value_does_not_match
     value_is_duplicated
     value_is_invalid
+    value_is_mandatory
     value_is_out_of_range
     value_is_too_long
     invalid_characters
@@ -83,6 +119,7 @@ export const typeDefs = gql`
     signup_token_locked
     password_required
     incorrect_password
+    user_not_eligible
 
     # SSO errors
     invalid_google_code
@@ -126,6 +163,7 @@ export const typeDefs = gql`
     billing_entity
     contract
     contract_rate_card
+    contract_wallet
     coupon
     credit_note
     customer
@@ -143,6 +181,7 @@ export const typeDefs = gql`
     payment_method
     plan
     plan_rate_card
+    plan_wallet
     product
     product_category
     rate_card

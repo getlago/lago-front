@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28
+# syntax=docker/dockerfile:1.29
 
 # Staging-only hardened image built for SOC2 compliance. FROMs the Wolfi/apko
 # bases published by getlago/lago-packages to GHCR; they are public, so no
@@ -11,17 +11,23 @@
 # reproducible. Renovate (getlago/lago-packages renovate/lago-bases) moves tag
 # and digest together when a newer base is published; the base refresh
 # rebuilds deployed tags with a newer RUNTIME_IMAGE in between.
-ARG BUILD_IMAGE=ghcr.io/getlago/lago-front-build:20261112-r1772@sha256:f16ee96853d7f937ca5b0b49214c5be5b5baca67fbf721aeb2f0f2548cefc4fc
-ARG RUNTIME_IMAGE=ghcr.io/getlago/lago-front-base:20261111-r1727@sha256:40f1134c639ed6a101be50cee6f93191e9504f8f5a4a1f16412c5d32bb0684dc
+ARG BUILD_IMAGE=ghcr.io/getlago/lago-front-build:20261218-r3858@sha256:a4ca5151192f51c5a3429e971ae28bf0968bf1bd794b208045870c5d8bce41d6
+ARG RUNTIME_IMAGE=ghcr.io/getlago/lago-front-base:20261216-r3708@sha256:bcae063a88f1510b647631904ce46259bf525f33cbc05cc43345667f2b5d8fbe
 
 # --- deps stage --------------------------------------------------------------
-FROM ${BUILD_IMAGE} AS deps
+# deps and build run on the runner's own platform ($BUILDPLATFORM). The dist
+# is plain JS/CSS, identical for amd64 and arm64, so it is built once and
+# copied into each platform's runtime image. Built once per platform, each
+# arch got its own chunk hashes: with pods on both archs behind one Service,
+# a page served by one pod asked the other for chunks it did not have (404,
+# blank page).
+FROM --platform=$BUILDPLATFORM ${BUILD_IMAGE} AS deps
 
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches/ ./patches/
 COPY packages/configs/package.json        ./packages/configs/
-COPY packages/design-system/package.json  ./packages/design-system/
 COPY packages/ui/package.json             ./packages/ui/
 
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
@@ -29,7 +35,7 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
 
 
 # --- build stage -------------------------------------------------------------
-FROM ${BUILD_IMAGE} AS build
+FROM --platform=$BUILDPLATFORM ${BUILD_IMAGE} AS build
 
 WORKDIR /app
 ENV NODE_OPTIONS="--max-old-space-size=4096"

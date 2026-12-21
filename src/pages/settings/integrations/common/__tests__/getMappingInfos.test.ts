@@ -1,4 +1,4 @@
-import { IntegrationTypeEnum } from '~/generated/graphql'
+import { IntegrationTypeEnum, MappableTypeEnum } from '~/generated/graphql'
 
 import { getMappingInfos } from '../getMappingInfos'
 
@@ -27,6 +27,18 @@ describe('getMappingInfos', () => {
     })
   })
 
+  it('should return the tax type of a Xero tax mapping, which has no name', () => {
+    const taxMapping = {
+      id: '123',
+      externalId: 'OUTPUT2',
+      externalName: null,
+      mappableType: MappableTypeEnum.Tax,
+    }
+    const result = getMappingInfos(taxMapping, IntegrationTypeEnum.Xero)
+
+    expect(result).toEqual({ id: undefined, name: 'OUTPUT2' })
+  })
+
   it('should return correct mapping info for non-Xero providers', () => {
     const validItemMapping = {
       id: '123',
@@ -39,6 +51,15 @@ describe('getMappingInfos', () => {
       id: 'ext-123',
       name: 'External Name',
     })
+  })
+
+  it('should show the QuickBooks external id, since QuickBooks items have no account code', () => {
+    const result = getMappingInfos(
+      { id: '123', externalId: 'qb-1', externalName: 'Consulting', externalAccountCode: '' },
+      IntegrationTypeEnum.Quickbooks,
+    )
+
+    expect(result).toEqual({ id: 'qb-1', name: 'Consulting' })
   })
 
   it('should return undefined for unauthorized providers', () => {

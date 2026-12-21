@@ -1,6 +1,7 @@
-import { ApolloClient, useApolloClient } from '@apollo/client'
+import { ApolloClient, DefaultOptions, useApolloClient } from '@apollo/client'
 import { act, render as rtlRender, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ComponentProps } from 'react'
 
 import { MainHeader } from '~/components/MainHeader/MainHeader'
 import { useMainHeaderReader } from '~/components/MainHeader/MainHeaderContext'
@@ -8,12 +9,20 @@ import {
   ENTITY_SECTION_METADATA_TEST_ID,
   ENTITY_SECTION_VIEW_NAME_TEST_ID,
 } from '~/components/MainHeader/mainHeaderTestIds'
+import { COPY_TO_PRODUCTION_ACTION_TEST_ID } from '~/components/sandbox/useCopyToProduction'
 import { CatalogPlanDetailsTabsOptionsEnum } from '~/core/constants/tabsOptions'
-import { CurrencyEnum, GetCatalogPlanForDetailsDocument } from '~/generated/graphql'
+import {
+  CopyToProductionItemTypeEnum,
+  CurrencyEnum,
+  GetCatalogPlanForDetailsDocument,
+} from '~/generated/graphql'
 import { TMembershipPermissions } from '~/hooks/usePermissions'
-import { AllTheProviders, testMockNavigateFn } from '~/test-utils'
+import { AllTheProviders, testMockNavigateFn, TestMocksType } from '~/test-utils'
 
+import CatalogPlanActivityLogs from '../CatalogPlanActivityLogs'
+import type { CatalogPlanContracts } from '../CatalogPlanContracts'
 import CatalogPlanDetails from '../CatalogPlanDetails'
+import type { CatalogPlanDetailsOverview } from '../CatalogPlanDetailsOverview'
 
 const EDIT_PLAN_KEY = 'text_1789030049528hmelti5lsxj'
 const DELETE_PLAN_KEY = 'text_1789030049528pjeaakmg1nc'
@@ -27,6 +36,16 @@ const mockOpenCatalogPlanDrawer = jest.fn()
 const mockOpenDeleteCatalogPlanDialog = jest.fn()
 const mockHasPermissions = jest.fn()
 let mockIsPremium = true
+const mockCopyToProduction = jest.fn()
+let mockCanCopyToProduction = false
+
+jest.mock('~/components/sandbox/useCopyToProduction', () => ({
+  ...jest.requireActual('~/components/sandbox/useCopyToProduction'),
+  useCopyToProduction: () => ({
+    canCopyToProduction: mockCanCopyToProduction,
+    copyToProduction: mockCopyToProduction,
+  }),
+}))
 
 jest.mock('~/pages/catalog/drawers/catalogPlan/useCatalogPlanDrawer', () => ({
   useCatalogPlanDrawer: () => ({ openDrawer: mockOpenCatalogPlanDrawer }),
@@ -39,13 +58,22 @@ jest.mock('~/pages/catalog/dialogs/useDeleteCatalogPlanDialog', () => ({
 }))
 
 jest.mock('../CatalogPlanDetailsOverview', () => ({
-  CatalogPlanDetailsOverview: () => <div data-test="overview-tab" />,
+  CatalogPlanDetailsOverview: ({
+    metadata,
+    hasError,
+  }: ComponentProps<typeof CatalogPlanDetailsOverview>) => (
+    <div
+      data-test="overview-tab"
+      data-metadata-count={metadata?.length}
+      data-has-error={String(hasError)}
+    />
+  ),
 }))
 
 const mockContractsProps = jest.fn()
 
 jest.mock('../CatalogPlanContracts', () => ({
-  CatalogPlanContracts: (props: Record<string, unknown>) => {
+  CatalogPlanContracts: (props: ComponentProps<typeof CatalogPlanContracts>) => {
     mockContractsProps(props)
     return <div data-test="contracts-tab" />
   },
@@ -55,7 +83,7 @@ const mockActivityLogsProps = jest.fn()
 
 jest.mock('../CatalogPlanActivityLogs', () => ({
   __esModule: true,
-  default: (props: Record<string, unknown>) => {
+  default: (props: ComponentProps<typeof CatalogPlanActivityLogs>) => {
     mockActivityLogsProps(props)
     return <div data-test="activity-logs-tab" />
   },
@@ -83,6 +111,7 @@ const catalogPlanFixture = {
   invoiceDisplayName: 'Premium invoice name',
   appliedRateCardsCount: 2,
   attachedToContracts: false,
+  metadata: [{ __typename: 'ItemMetadata', key: 'region', value: 'eu' }],
 }
 
 const detailsQueryMock = {
@@ -124,6 +153,8 @@ const CatalogPlanDetailsWithHeader = () => (
 const renderPage = (
   tab: CatalogPlanDetailsTabsOptionsEnum = CatalogPlanDetailsTabsOptionsEnum.overview,
   section?: string,
+  mocks: TestMocksType = [detailsQueryMock],
+  defaultOptions?: DefaultOptions,
 ) => {
   const sectionSuffix = section ? `/${section}` : ''
 
@@ -133,7 +164,8 @@ const renderPage = (
     wrapper: ({ children }) => (
       <AllTheProviders
         forceTypenames
-        mocks={[detailsQueryMock]}
+        mocks={mocks}
+        defaultOptions={defaultOptions}
         useParams={
           section ? { catalogPlanId: 'plan-1', tab, section } : { catalogPlanId: 'plan-1', tab }
         }
@@ -283,6 +315,89 @@ describe('CatalogPlanDetails', () => {
     })
   })
 
+  it('pushes a new header config when the metadata changes', async () => {
+    await act(() => renderPage())
+
+    await waitFor(() => {
+      expect(mainHeaderConfigSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ snapshotKey: expect.stringContaining('region') }),
+      )
+    })
+
+    act(() => {
+      const client = getCapturedApolloClient()
+      const catalogPlanCacheId = client.cache.identify({ __typename: 'CatalogPlan', id: 'plan-1' })
+
+      client.cache.modify({
+        id: catalogPlanCacheId,
+        fields: { metadata: () => [{ __typename: 'ItemMetadata', key: 'tier', value: 'gold' }] },
+      })
+    })
+
+    await waitFor(() => {
+      expect(mainHeaderConfigSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ snapshotKey: expect.stringContaining('tier') }),
+      )
+    })
+  })
+
+  it('passes the loaded metadata and no error to the overview', async () => {
+    await act(() => renderPage())
+
+    await waitFor(() =>
+      expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-metadata-count', '1'),
+    )
+    expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-has-error', 'false')
+  })
+
+  it('keeps the cached metadata and no error on the overview when a reload over the cache fails', async () => {
+    let view: ReturnType<typeof renderPage> | undefined
+
+    await act(async () => {
+      view = renderPage(
+        CatalogPlanDetailsTabsOptionsEnum.overview,
+        undefined,
+        [
+          detailsQueryMock,
+          {
+            request: { query: GetCatalogPlanForDetailsDocument, variables: { id: 'plan-1' } },
+            error: new Error('network down'),
+          },
+        ],
+        { watchQuery: { fetchPolicy: 'cache-and-network', errorPolicy: 'all' } },
+      )
+    })
+    await waitFor(() =>
+      expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-metadata-count', '1'),
+    )
+
+    act(() => {
+      view?.rerender(<CatalogPlanDetailsWithHeader key="remount" />)
+    })
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    })
+
+    expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-has-error', 'false')
+    expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-metadata-count', '1')
+  })
+
+  it('passes hasError and no metadata to the overview when the details query fails', async () => {
+    await act(() =>
+      renderPage(CatalogPlanDetailsTabsOptionsEnum.overview, undefined, [
+        {
+          request: { query: GetCatalogPlanForDetailsDocument, variables: { id: 'plan-1' } },
+          error: new Error('network down'),
+        },
+      ]),
+    )
+
+    await waitFor(() =>
+      expect(screen.getByTestId('overview-tab')).toHaveAttribute('data-has-error', 'true'),
+    )
+    expect(screen.getByTestId('overview-tab')).not.toHaveAttribute('data-metadata-count')
+  })
+
   it('opens the edit drawer with the loaded plan from the actions dropdown', async () => {
     await act(() => renderPage())
 
@@ -322,5 +437,34 @@ describe('CatalogPlanDetails', () => {
 
     expect(screen.queryByRole('button', { name: EDIT_PLAN_KEY })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: DELETE_PLAN_KEY })).not.toBeInTheDocument()
+  })
+
+  describe('GIVEN copy to production', () => {
+    afterEach(() => {
+      mockCanCopyToProduction = false
+    })
+
+    it('WHEN the member can copy items THEN the action copies the plan to production', async () => {
+      mockCanCopyToProduction = true
+
+      await act(() => renderPage())
+
+      await userEvent.click((await screen.findAllByTestId('catalog-plan-details-actions'))[0])
+      await userEvent.click(screen.getByTestId(COPY_TO_PRODUCTION_ACTION_TEST_ID))
+
+      expect(mockCopyToProduction).toHaveBeenCalledWith({
+        itemType: CopyToProductionItemTypeEnum.CatalogPlan,
+        id: 'plan-1',
+        code: 'premium',
+      })
+    })
+
+    it('WHEN the member cannot copy items THEN the action is not offered', async () => {
+      await act(() => renderPage())
+
+      await userEvent.click((await screen.findAllByTestId('catalog-plan-details-actions'))[0])
+
+      expect(screen.queryByTestId(COPY_TO_PRODUCTION_ACTION_TEST_ID)).not.toBeInTheDocument()
+    })
   })
 })

@@ -72,6 +72,7 @@ const fields: SSOIntegrationField<CreateOktaIntegrationInput>[] = [
     labelKey: 'text_664c732c264d7eed1c74fdbb',
     placeholderKey: 'text_664c732c264d7eed1c74fdbf',
     endAdornmentKey: 'text_664c732c264d7eed1c74fdc3',
+    trim: true,
   },
 ]
 

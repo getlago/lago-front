@@ -11,6 +11,7 @@ import {
   MAIN_HEADER_TEST_ID,
 } from './mainHeaderTestIds'
 import { NavigationTabBar } from './NavigationTabBar'
+import { useMainHeaderDocumentTitle } from './useMainHeaderDocumentTitle'
 
 /**
  * MainHeader — layout-level component that reads from MainHeaderContext.
@@ -18,6 +19,8 @@ import { NavigationTabBar } from './NavigationTabBar'
  */
 const MainHeaderComponent: FC = () => {
   const { config } = useMainHeaderReader()
+
+  useMainHeaderDocumentTitle(config)
 
   if (!config) return null
 

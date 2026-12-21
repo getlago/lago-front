@@ -1,10 +1,8 @@
 import { FC } from 'react'
 
 import { Button } from '~/components/designSystem/Button'
-import { Popper } from '~/components/designSystem/Popper'
+import { DropdownActionButton } from '~/components/designSystem/DropdownActionButton'
 import { Skeleton } from '~/components/designSystem/Skeleton'
-import { Tooltip } from '~/components/designSystem/Tooltip'
-import { MenuPopper } from '~/styles'
 
 import { ACTIONS_BLOCK_TEST_ID } from './mainHeaderTestIds'
 import { MainHeaderAction, MainHeaderActionsConfig } from './types'
@@ -45,52 +43,14 @@ export const ActionsBlock: FC<{
 /** Renders a single action based on its type. */
 const ActionItem: FC<{ action: MainHeaderAction }> = ({ action }) => {
   switch (action.type) {
-    case 'dropdown': {
-      const visibleItems = action.items.filter((item) => !item.hidden)
-
+    case 'dropdown':
       return (
-        <Popper
-          PopperProps={{ placement: 'bottom-end' }}
-          opener={
-            <Button endIcon="chevron-down" data-test={action.dataTest}>
-              {action.label}
-            </Button>
-          }
-        >
-          {({ closePopper }) => (
-            <MenuPopper>
-              {visibleItems.map((item) => {
-                const button = (
-                  <Button
-                    key={item.label}
-                    variant="quaternary"
-                    align="left"
-                    disabled={item.disabled}
-                    danger={item.danger}
-                    startIcon={item.startIcon}
-                    endIcon={item.endIcon}
-                    onClick={() => item.onClick(closePopper)}
-                    data-test={item.dataTest}
-                  >
-                    {item.label}
-                  </Button>
-                )
-
-                if (item.tooltip) {
-                  return (
-                    <Tooltip key={item.label} placement="left" title={item.tooltip}>
-                      {button}
-                    </Tooltip>
-                  )
-                }
-
-                return button
-              })}
-            </MenuPopper>
-          )}
-        </Popper>
+        <DropdownActionButton
+          label={action.label}
+          items={action.items}
+          dataTest={action.dataTest}
+        />
       )
-    }
 
     case 'action':
       return (

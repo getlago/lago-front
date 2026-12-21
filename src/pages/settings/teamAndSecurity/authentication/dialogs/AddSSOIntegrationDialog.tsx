@@ -34,6 +34,7 @@ export type SSOIntegrationField<TFormValues> = {
   password?: boolean
   /** Renders a free-text list (one chip per value) bound to a string[] form value. */
   type?: 'text' | 'list'
+  trim?: boolean
 }
 
 export type AddSSOIntegrationDialogData<TIntegration> = {
@@ -284,6 +285,7 @@ export const useAddSSOIntegrationDialog = <
                       // eslint-disable-next-line jsx-a11y/no-autofocus
                       autoFocus={fieldConfig.autoFocus}
                       password={fieldConfig.password}
+                      beforeChangeFormatter={fieldConfig.trim ? 'trim' : undefined}
                       label={translate(fieldConfig.labelKey)}
                       placeholder={translate(fieldConfig.placeholderKey)}
                       helperText={helperKey ? translate(helperKey) : undefined}

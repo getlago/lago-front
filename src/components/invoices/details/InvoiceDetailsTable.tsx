@@ -1,5 +1,4 @@
 import { gql } from '@apollo/client'
-import { tw } from 'lago-design-system'
 import { FC, Fragment, memo, ReactNode } from 'react'
 
 import { Button } from '~/components/designSystem/Button'
@@ -25,10 +24,12 @@ import {
   InvoiceForDetailsTableFragment,
   InvoiceForFormatInvoiceItemMapFragmentDoc,
   InvoiceStatusTypeEnum,
+  InvoiceSubscriptionsForFormatInvoiceItemMapFragmentDoc,
   InvoiceTypeEnum,
 } from '~/generated/graphql'
 import { TranslateFunc, useInternationalization } from '~/hooks/core/useInternationalization'
 import { OnRegeneratedFeeAdd } from '~/pages/CustomerInvoiceRegenerate'
+import { tw } from '~/styles/utils'
 
 // Test ID constants for testing
 export const INVOICE_DETAILS_TABLE_SUBSCRIPTION_TEST_ID = 'invoice-details-subscription-table'
@@ -108,6 +109,11 @@ gql`
   }
 
   fragment InvoiceForDetailsTable on Invoice {
+    ...InvoiceForDetailsTableWithoutFees
+    ...InvoiceForFormatInvoiceItemMap
+  }
+
+  fragment InvoiceForDetailsTableWithoutFees on Invoice {
     id
     invoiceType
     subTotalExcludingTaxesAmountCents
@@ -135,11 +141,12 @@ gql`
     }
 
     ...InvoiceForDetailsTableFooter
-    ...InvoiceForFormatInvoiceItemMap
+    ...InvoiceSubscriptionsForFormatInvoiceItemMap
   }
 
   ${InvoiceForDetailsTableFooterFragmentDoc}
   ${InvoiceForFormatInvoiceItemMapFragmentDoc}
+  ${InvoiceSubscriptionsForFormatInvoiceItemMapFragmentDoc}
   ${FeeForInvoiceDetailsTableBodyLineFragmentDoc}
 `
 
@@ -177,7 +184,7 @@ interface InvoiceDetailsTableProps {
   isDraftOverride?: boolean
   fees: FeeDetailsForInvoiceOverviewFragment[] | null | undefined
   onAdd?: OnRegeneratedFeeAdd
-  onDelete?: (id: string) => void
+  onDelete?: (id: string) => void | Promise<void>
   localFees?: FeeForCreateFeeDrawerFragment[]
 }
 
@@ -279,6 +286,7 @@ export const InvoiceDetailsTable = memo(
       [
         InvoiceTypeEnum.AddOn,
         InvoiceTypeEnum.Credit,
+        InvoiceTypeEnum.CreditPurchase,
         InvoiceTypeEnum.OneOff,
         InvoiceTypeEnum.AdvanceCharges,
       ].includes(invoice.invoiceType)
@@ -326,6 +334,12 @@ export const InvoiceDetailsTable = memo(
                       }
                     }
                     hasTaxProviderError={hasTaxProviderError}
+                    {...getRegenerateModeProps(
+                      onAdd,
+                      onDelete,
+                      localFees,
+                      fee.subscription?.id ?? '',
+                    )}
                   />
                 )
               })}

@@ -1,10 +1,11 @@
 import { gql } from '@apollo/client'
 
 import { useCentralizedDialog } from '~/components/dialogs/CentralizedDialog'
-import { addToast } from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { authenticationMethodsMapping } from '~/core/constants/authenticationMethodsMapping'
 import {
   AuthenticationMethodsEnum,
+  LagoApiError,
   useUpdateOrganizationAuthenticationMethodsMutation,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
@@ -19,6 +20,12 @@ gql`
   }
 `
 
+// A sandbox only adds an Okta or Entra ID login its production serves: the dialog explains that
+// refusal itself, so the global error link stays silent on it.
+export const NOT_SERVED_BY_PRODUCTION_ERROR_CONTEXT = {
+  silentErrorDetails: [LagoApiError.NotServedByProduction],
+}
+
 type UpdateLoginMethodDialogData = {
   method: AuthenticationMethodsEnum
   type: 'enable' | 'disable'
@@ -30,7 +37,9 @@ export const useUpdateLoginMethodDialog = () => {
   const { organization, refetchOrganizationInfos } = useOrganizationInfos()
 
   const [updateOrganizationAuthenticationMethods] =
-    useUpdateOrganizationAuthenticationMethodsMutation()
+    useUpdateOrganizationAuthenticationMethodsMutation({
+      context: NOT_SERVED_BY_PRODUCTION_ERROR_CONTEXT,
+    })
 
   const openUpdateLoginMethodDialog = (data: UpdateLoginMethodDialogData) => {
     const isDanger = data.type === 'disable'
@@ -69,6 +78,12 @@ export const useUpdateLoginMethodDialog = () => {
             },
           },
         })
+
+        if (hasDefinedGQLError('NotServedByProduction', result.errors, 'authenticationMethods')) {
+          addToast({ severity: 'danger', translateKey: 'text_1796919313999ojbtv34mv46' })
+
+          return
+        }
 
         if (result.data?.updateOrganization) {
           const isEnabled = result.data.updateOrganization.authenticationMethods?.includes(

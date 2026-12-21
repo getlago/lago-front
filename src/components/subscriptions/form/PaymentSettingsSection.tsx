@@ -74,6 +74,7 @@ export const PaymentSettingsSection = withForm({
         <ConnectionPaymentSettingsSelector
           viewType={ViewTypeEnum.Subscription}
           customerId={customerId}
+          parentConnections={null}
           connection={paymentConnection}
           paymentMethod={paymentMethod}
           paymentMethodSummary={summary}

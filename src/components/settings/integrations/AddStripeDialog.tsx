@@ -1,4 +1,4 @@
-import { gql, useApolloClient } from '@apollo/client'
+import { gql } from '@apollo/client'
 import { revalidateLogic } from '@tanstack/react-form'
 import { useRef } from 'react'
 import { generatePath } from 'react-router'
@@ -7,25 +7,31 @@ import { z } from 'zod'
 import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeningDialog'
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
-import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
+import { useDeleteStripeIntegrationDialog } from '~/components/settings/integrations/DeleteStripeIntegrationDialog'
+import {
+  applySandboxCredentialsError,
+  SANDBOX_CREDENTIALS_ERROR_CONTEXT,
+  SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
+} from '~/components/settings/integrations/sandboxCredentialsError'
 import { addToast } from '~/core/apolloClient'
-import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
 import { applyExistingCodeError } from '~/core/form/existingCodeError'
 import { STRIPE_INTEGRATION_DETAILS_ROUTE, useNavigate } from '~/core/router'
 import {
   AddStripePaymentProviderInput,
   AddStripeProviderDialogFragment,
-  GetStripeIntegrationsListDocument,
   LagoApiError,
+  PremiumIntegrationTypeEnum,
   StripeIntegrationDetailsFragmentDoc,
   useAddStripeApiKeyMutation,
-  useDeleteStripeMutation,
   useGetProviderByCodeForStripeLazyQuery,
   useUpdateStripeApiKeyMutation,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
+import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
+
+import { IntegrationConnectionHeader } from './IntegrationConnectionHeader'
 
 gql`
   fragment AddStripeProviderDialog on StripeProvider {
@@ -35,6 +41,7 @@ gql`
     secretKey
     supports3ds
     requireTermsOfServiceConsent
+    sellerProfile
   }
 
   query getProviderByCodeForStripe($code: String) {
@@ -46,6 +53,9 @@ gql`
         id
       }
       ... on FlutterwaveProvider {
+        id
+      }
+      ... on WhopProvider {
         id
       }
       ... on CashfreeProvider {
@@ -92,6 +102,7 @@ const defaultFormValues: AddStripePaymentProviderInput = {
   secretKey: '',
   supports3ds: false,
   requireTermsOfServiceConsent: false,
+  sellerProfile: '',
 }
 
 const validationSchema = z.object({
@@ -100,18 +111,25 @@ const validationSchema = z.object({
   secretKey: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
   supports3ds: z.boolean().optional(),
   requireTermsOfServiceConsent: z.boolean().optional(),
+  sellerProfile: z.string().optional(),
 })
 
 export const useAddStripeDialog = () => {
   const formDialogOpeningDialog = useFormDialogOpeningDialog()
   const { translate } = useInternationalization()
   const navigate = useNavigate()
-  const client = useApolloClient()
+  const { hasOrganizationPremiumAddon } = useOrganizationInfos()
+  const { getDeleteStripeIntegrationDialogProps } = useDeleteStripeIntegrationDialog()
+
+  const isStorefrontEnabled = hasOrganizationPremiumAddon(
+    PremiumIntegrationTypeEnum.AgentStorefront,
+  )
 
   const dataRef = useRef<OpenAddStripeDialogData | null>(null)
   const successRef = useRef(false)
 
   const [addApiKey] = useAddStripeApiKeyMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted({ addStripePaymentProvider }) {
       if (addStripePaymentProvider?.id) {
         successRef.current = true
@@ -131,6 +149,7 @@ export const useAddStripeDialog = () => {
   })
 
   const [updateApiKey] = useUpdateStripeApiKeyMutation({
+    context: SANDBOX_CREDENTIALS_ERROR_CONTEXT,
     onCompleted({ updateStripePaymentProvider }) {
       if (updateStripePaymentProvider?.id) {
         successRef.current = true
@@ -143,8 +162,6 @@ export const useAddStripeDialog = () => {
   })
 
   const [getStripeProviderByCode] = useGetProviderByCodeForStripeLazyQuery()
-
-  const [deleteStripe] = useDeleteStripeMutation()
 
   const form = useAppForm({
     defaultValues: defaultFormValues,
@@ -173,24 +190,31 @@ export const useAddStripeDialog = () => {
         return
       }
 
-      const { secretKey, ...rest } = value
+      const { secretKey, sellerProfile, ...values } = value
+      const rest = isStorefrontEnabled ? { ...values, sellerProfile } : values
+      const credentialInput = secretKey === (stripeProvider?.secretKey || '') ? {} : { secretKey }
 
-      if (isEdition) {
-        await updateApiKey({
-          variables: {
-            input: {
-              ...rest,
-              id: stripeProvider?.id || '',
-            },
-          },
-        })
-      } else {
-        await addApiKey({
-          variables: {
-            input: { ...rest, secretKey },
-          },
-        })
-      }
+      await applySandboxCredentialsError({
+        formApi,
+        field: 'secretKey',
+        message: SANDBOX_STRIPE_TEST_KEYS_MESSAGE,
+        mutate: () =>
+          isEdition
+            ? updateApiKey({
+                variables: {
+                  input: {
+                    ...rest,
+                    ...credentialInput,
+                    id: stripeProvider?.id || '',
+                  },
+                },
+              })
+            : addApiKey({
+                variables: {
+                  input: { ...rest, secretKey },
+                },
+              }),
+      })
     },
   })
 
@@ -220,6 +244,7 @@ export const useAddStripeDialog = () => {
         'requireTermsOfServiceConsent',
         stripeProvider.requireTermsOfServiceConsent || false,
       )
+      form.setFieldValue('sellerProfile', stripeProvider.sellerProfile || '')
     }
 
     formDialogOpeningDialog
@@ -235,25 +260,15 @@ export const useAddStripeDialog = () => {
         ),
         children: (
           <div className="flex flex-col gap-6 p-8">
-            <NameAndCodeGroup
+            <IntegrationConnectionHeader
               form={form}
               fields={{ name: 'name', code: 'code' }}
-              disableAutoGenerateCode={isEdition}
-              nameProps={{
-                label: translate('text_6584550dc4cec7adf861504d'),
-                placeholder: translate('text_6584550dc4cec7adf861504f'),
-              }}
-              codeProps={{
-                label: translate('text_6584550dc4cec7adf8615051'),
-                placeholder: translate('text_6584550dc4cec7adf8615053'),
-              }}
+              isEdition={isEdition}
             />
 
             <form.AppField name="secretKey">
               {(field) => (
                 <field.TextInputField
-                  disabled={isEdition}
-                  description={isEdition ? translate('text_637f813d31381b1ed90ab30e') : undefined}
                   label={translate('text_62b1edddbf5f461ab9712748')}
                   placeholder={translate('text_62b1edddbf5f461ab9712756')}
                 />
@@ -277,6 +292,18 @@ export const useAddStripeDialog = () => {
                 />
               )}
             </form.AppField>
+
+            {isStorefrontEnabled && (
+              <form.AppField name="sellerProfile">
+                {(field) => (
+                  <field.TextInputField
+                    isOptional
+                    label={translate('text_1795096449973mbkfov6tzw0')}
+                    helperText={translate('text_1795096449973kpxr8rjzq1b')}
+                  />
+                )}
+              </form.AppField>
+            )}
           </div>
         ),
         closeOnError: false,
@@ -296,35 +323,10 @@ export const useAddStripeDialog = () => {
         },
         canOpenDialog: isEdition,
         openDialogText: translate('text_65845f35d7d69c3ab4793dad'),
-        otherDialogProps: {
-          title: translate('text_658461066530343fe1808cd7', { name: stripeProvider?.name }),
-          description: translate('text_658461066530343fe1808cdb'),
-          colorVariant: 'danger',
-          actionText: translate('text_645d071272418a14c1c76a81'),
-          onAction: async () => {
-            const result = await deleteStripe({
-              variables: { input: { id: stripeProvider?.id as string } },
-            })
-
-            const destroyedId = result.data?.destroyPaymentProvider?.id
-
-            if (destroyedId) {
-              evictFromCache(client, {
-                id: destroyedId,
-                __typename: 'StripeProvider',
-                listFieldName: 'paymentProviders',
-                listQueryDocument: GetStripeIntegrationsListDocument,
-              })
-
-              data?.deleteCallback?.()
-
-              addToast({
-                message: translate('text_62b1edddbf5f461ab9712758'),
-                severity: 'success',
-              })
-            }
-          },
-        },
+        otherDialogProps: getDeleteStripeIntegrationDialogProps({
+          provider: stripeProvider ?? null,
+          callback: data?.deleteCallback,
+        }),
       })
       .then((response) => {
         if (response.reason === 'close' || response.reason === 'open-other-dialog') {

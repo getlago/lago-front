@@ -68,7 +68,7 @@ export const FeatureDetailsActivityLogs = ({ featureId }: FeatureDetailsActivity
       <div className="flex flex-col gap-12">
         <div>
           <ActivityLogsSection
-            subtitle={translate('text_1748867310812uxo0zoljxaj')}
+            subtitle={translate('text_1796909300065ypi593ymmfo')}
             activityLogs={data?.activityLogs}
             loading={loading}
             error={error}

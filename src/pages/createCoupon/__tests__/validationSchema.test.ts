@@ -1,13 +1,18 @@
 import { DateTime, Settings } from 'luxon'
 
+import { INVALID_DATE_VALUE, UNSUPPORTED_DATE_ERROR } from '~/core/constants/form'
 import {
   CouponExpiration,
   CouponFrequency,
+  CouponLimitationFeeTypesEnum,
   CouponTypeEnum,
   CurrencyEnum,
 } from '~/generated/graphql'
 
 import {
+  COUPON_EXPIRATION_PAST_ERROR,
+  COUPON_EXPIRATION_REQUIRED_ERROR,
+  COUPON_LIMIT_REQUIRED_ERROR,
   CouponFormValues,
   couponValidationSchema,
   emptyCouponDefaultValues,
@@ -41,6 +46,8 @@ describe('couponValidationSchema', () => {
     limitPlansList: [],
     hasBillableMetricLimit: false,
     limitBillableMetricsList: [],
+    hasFeeTypeLimit: false,
+    limitFeeTypesList: [],
     ...overrides,
   })
 
@@ -367,17 +374,19 @@ describe('couponValidationSchema', () => {
 
         expect(result.success).toBe(false)
         if (!result.success) {
-          const expirationError = result.error.issues.find((issue) =>
+          const expirationErrors = result.error.issues.filter((issue) =>
             issue.path.includes('expirationAt'),
           )
 
-          expect(expirationError).toBeDefined()
+          expect(expirationErrors.map((issue) => issue.message)).toEqual([
+            COUPON_EXPIRATION_REQUIRED_ERROR,
+          ])
         }
       })
     })
 
     describe('WHEN expirationAt is in the past (more than 1 day ago)', () => {
-      it('THEN should fail validation', () => {
+      it('THEN should fail validation with the past date error', () => {
         const pastDate = DateTime.now().minus({ days: 2 }).toISO()
         const data = createValidCouponData({
           expiration: CouponExpiration.TimeLimit,
@@ -387,6 +396,15 @@ describe('couponValidationSchema', () => {
         const result = couponValidationSchema.safeParse(data)
 
         expect(result.success).toBe(false)
+        if (!result.success) {
+          const expirationErrors = result.error.issues.filter((issue) =>
+            issue.path.includes('expirationAt'),
+          )
+
+          expect(expirationErrors.map((issue) => issue.message)).toEqual([
+            COUPON_EXPIRATION_PAST_ERROR,
+          ])
+        }
       })
     })
 
@@ -415,6 +433,26 @@ describe('couponValidationSchema', () => {
         const result = couponValidationSchema.safeParse(data)
 
         expect(result.success).toBe(true)
+      })
+    })
+
+    describe('WHEN expirationAt is the placeholder for a date that does not exist', () => {
+      it('THEN should fail validation with the unsupported-date error, not the past-date error', () => {
+        const data = createValidCouponData({
+          expiration: CouponExpiration.TimeLimit,
+          expirationAt: INVALID_DATE_VALUE,
+        })
+
+        const result = couponValidationSchema.safeParse(data)
+
+        expect(result.success).toBe(false)
+        if (!result.success) {
+          const expirationErrors = result.error.issues.filter((issue) =>
+            issue.path.includes('expirationAt'),
+          )
+
+          expect(expirationErrors.map((issue) => issue.message)).toEqual([UNSUPPORTED_DATE_ERROR])
+        }
       })
     })
   })
@@ -450,7 +488,7 @@ describe('couponValidationSchema', () => {
             issue.path.includes('limitPlansList'),
           )
 
-          expect(planError).toBeDefined()
+          expect(planError?.message).toBe(COUPON_LIMIT_REQUIRED_ERROR)
         }
       })
     })
@@ -500,7 +538,7 @@ describe('couponValidationSchema', () => {
             issue.path.includes('limitBillableMetricsList'),
           )
 
-          expect(metricError).toBeDefined()
+          expect(metricError?.message).toBe(COUPON_LIMIT_REQUIRED_ERROR)
         }
       })
     })
@@ -536,6 +574,56 @@ describe('couponValidationSchema', () => {
     })
   })
 
+  describe('GIVEN hasFeeTypeLimit is true', () => {
+    describe('WHEN limitFeeTypesList is empty', () => {
+      it('THEN should fail validation with error on limitFeeTypesList field', () => {
+        const data = createValidCouponData({
+          hasFeeTypeLimit: true,
+          limitFeeTypesList: [],
+        })
+
+        const result = couponValidationSchema.safeParse(data)
+
+        expect(result.success).toBe(false)
+        if (!result.success) {
+          const feeTypeError = result.error.issues.find((issue) =>
+            issue.path.includes('limitFeeTypesList'),
+          )
+
+          expect(feeTypeError?.message).toBe(COUPON_LIMIT_REQUIRED_ERROR)
+        }
+      })
+    })
+
+    describe('WHEN limitFeeTypesList has items', () => {
+      it('THEN should pass validation', () => {
+        const data = createValidCouponData({
+          hasFeeTypeLimit: true,
+          limitFeeTypesList: [CouponLimitationFeeTypesEnum.Subscription],
+        })
+
+        const result = couponValidationSchema.safeParse(data)
+
+        expect(result.success).toBe(true)
+      })
+    })
+  })
+
+  describe('GIVEN hasFeeTypeLimit is false', () => {
+    describe('WHEN limitFeeTypesList is empty', () => {
+      it('THEN should pass validation', () => {
+        const data = createValidCouponData({
+          hasFeeTypeLimit: false,
+          limitFeeTypesList: [],
+        })
+
+        const result = couponValidationSchema.safeParse(data)
+
+        expect(result.success).toBe(true)
+      })
+    })
+  })
+
   describe('GIVEN emptyCouponDefaultValues', () => {
     describe('WHEN validating default values', () => {
       it('THEN should fail due to empty required fields', () => {
@@ -562,6 +650,8 @@ describe('couponValidationSchema', () => {
           limitPlansList: [],
           hasBillableMetricLimit: false,
           limitBillableMetricsList: [],
+          hasFeeTypeLimit: false,
+          limitFeeTypesList: [],
         })
       })
     })

@@ -1,12 +1,14 @@
-import type { addIntegration } from '@sentry/react'
+import type { addIntegration, getClient } from '@sentry/react'
 
-// `@sentry/react` does not re-export the `Integration` type
+// `@sentry/react` does not re-export the `Integration` or `Client` types
 type Integration = Parameters<typeof addIntegration>[0]
+type Client = NonNullable<ReturnType<typeof getClient>>
 
 const FILTERED = '[Filtered]'
 
-// Prefixes of `RESET_PASSWORD_ROUTE`, `INVITATION_ROUTE` and `CUSTOMER_PORTAL_ROUTE`
-const TOKEN_PATH_SEGMENT = /(\/(?:reset-password|invitation|customer-portal)\/)[^/?#\s]+/g
+// Prefixes of `RESET_PASSWORD_ROUTE`, `INVITATION_ROUTE`, `CUSTOMER_PORTAL_ROUTE` and `AGENT_CLAIM_ROUTE`
+const TOKEN_PATH_SEGMENT =
+  /(\/(?:reset-password|invitation|customer-portal|agent-claim)\/)[^/?#\s]+/g
 
 // OAuth `state` embeds the invitation token; `okta*`/`entraId*` are the SSO callback's copies of it
 const TOKEN_QUERY_PARAM =
@@ -14,7 +16,8 @@ const TOKEN_QUERY_PARAM =
 
 // GraphQL error and slow-query reports attach `operation.variables`, e.g. `resetPassword`'s
 // `{ token, newPassword }`
-const SECRET_KEY = /token$|password/i
+// `storefrontId` is the claim URL's capability, redacted above in the path and here as a variable
+const SECRET_KEY = /token$|password|^claimCode$|^verificationCode$|^storefrontId$/i
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> => {
   if (typeof value !== 'object' || value === null) return false
@@ -68,4 +71,15 @@ export const hasUrlToken = (url: string): boolean => scrubString(url) !== url
 export const scrubReplayEventUrlTokensIntegration = (): Integration => ({
   name: 'ScrubReplayEventUrlTokens',
   processEvent: (event) => (event.type === 'replay_event' ? scrubUrlTokens(event) : event),
+})
+
+// The dynamic sampling context's `transaction` feeds both the envelope's trace header and
+// outgoing `baggage`/`sentry-trace` headers, set from the raw segment name before any `beforeSend*` hook runs
+export const scrubDscUrlTokensIntegration = (): Integration => ({
+  name: 'ScrubDscUrlTokens',
+  setup: (client: Client) => {
+    client.on('createDsc', (dsc) => {
+      if (dsc.transaction) dsc.transaction = scrubString(dsc.transaction)
+    })
+  },
 })

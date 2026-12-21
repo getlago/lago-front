@@ -7,12 +7,16 @@ import { CustomerPaymentConnectionComboBox } from '~/components/connectionSelect
 import {
   ConnectionBehavior,
   deriveConnectionBehavior,
+  ParentConnections,
+  resolveInheritedConnection,
 } from '~/components/connectionSelection/types'
+import { ConnectionCategory } from '~/components/customerConnections/types'
 import { Avatar } from '~/components/designSystem/Avatar'
 import { Chip } from '~/components/designSystem/Chip'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
 import { SelectedPaymentMethod } from '~/components/paymentMethodSelection/types'
 import {
+  VIEW_TYPE_INHERIT_LABEL_KEYS,
   VIEW_TYPE_PAYMENT_CAPTION_KEYS,
   ViewTypeEnum,
 } from '~/core/constants/billingObjectViewTypes'
@@ -42,17 +46,24 @@ const toResetPaymentMethod = (behavior: ConnectionBehavior): SelectedPaymentMeth
 interface ConnectionPaymentSettingsDrawerContentExtraProps {
   viewType: ViewTypeEnum
   customerId: string
+  parentConnections: ParentConnections | null
 }
 
 const contentDefaultProps: ConnectionPaymentSettingsDrawerContentExtraProps = {
   viewType: ViewTypeEnum.WalletTopUp,
   customerId: '',
+  parentConnections: null,
 }
 
 export const ConnectionPaymentSettingsDrawerContent = withForm({
   defaultValues: CONNECTION_PAYMENT_SETTINGS_DEFAULT_VALUES,
   props: contentDefaultProps,
-  render: function ConnectionPaymentSettingsDrawerContentRender({ form, viewType, customerId }) {
+  render: function ConnectionPaymentSettingsDrawerContentRender({
+    form,
+    viewType,
+    customerId,
+    parentConnections,
+  }) {
     const { translate } = useInternationalization()
 
     const connection = useStore(form.store, (s) => s.values.connection)
@@ -74,13 +85,27 @@ export const ConnectionPaymentSettingsDrawerContent = withForm({
       loading: loadingConnections,
     } = useCustomerPaymentConnections({ customerId })
 
+    const inheritedConnection = resolveInheritedConnection(
+      parentConnections,
+      ConnectionCategory.Payment,
+    )
+
+    const getInheritedConnection = () => {
+      if (inheritedConnection.source === 'skip') return undefined
+      if (inheritedConnection.source === 'specific') {
+        return connections.find((item) => item.code === inheritedConnection.code)
+      }
+
+      return defaultConnection
+    }
+
     const getResolvedConnection = () => {
       if (behavior === ConnectionBehavior.SKIP) return undefined
       if (behavior === ConnectionBehavior.SPECIFIC) {
         return connections.find((item) => item.code === connection?.code)
       }
 
-      return defaultConnection
+      return getInheritedConnection()
     }
 
     const resolvedConnection = getResolvedConnection()
@@ -130,7 +155,11 @@ export const ConnectionPaymentSettingsDrawerContent = withForm({
     const renderBadge = (optionBehavior: ConnectionBehavior) => {
       if (optionBehavior !== ConnectionBehavior.INHERIT) return null
 
-      if (isDefaultManual) {
+      const inheritsManual =
+        inheritedConnection.source === 'skip' ||
+        (inheritedConnection.source === 'customer' && isDefaultManual)
+
+      if (inheritsManual) {
         return (
           <Chip
             label={translate('text_173799550683709p2rqkoqd5')}
@@ -139,7 +168,9 @@ export const ConnectionPaymentSettingsDrawerContent = withForm({
         )
       }
 
-      if (!defaultConnection) {
+      const badgeConnection = getInheritedConnection()
+
+      if (!badgeConnection) {
         return (
           <Chip
             color="grey600"
@@ -153,12 +184,12 @@ export const ConnectionPaymentSettingsDrawerContent = withForm({
         <Chip
           label={
             <span className="flex items-center gap-2">
-              {!!defaultConnection.provider && (
+              {!!badgeConnection.provider && (
                 <Avatar size="small" variant="connector-full">
-                  {paymentAvatarMapping[defaultConnection.provider]}
+                  {paymentAvatarMapping[badgeConnection.provider]}
                 </Avatar>
               )}
-              {defaultConnection.code}
+              {badgeConnection.code}
             </span>
           }
           data-test={CONNECTION_DEFAULT_CHIP_TEST_ID}
@@ -226,7 +257,7 @@ export const ConnectionPaymentSettingsDrawerContent = withForm({
             onChange={handleConnectionChange}
             labels={{
               [ConnectionBehavior.INHERIT]: {
-                label: translate('text_17893745905099pokuoi3cgy'),
+                label: translate(VIEW_TYPE_INHERIT_LABEL_KEYS[viewType].paymentOption),
               },
               [ConnectionBehavior.SPECIFIC]: {
                 label: translate('text_1789374590509lq5ubwjbszf'),

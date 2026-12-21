@@ -6,7 +6,7 @@ import { AnalyticsStateProvider } from '~/components/analytics/AnalyticsStateCon
 import { Button } from '~/components/designSystem/Button'
 import { Skeleton } from '~/components/designSystem/Skeleton'
 import { Typography } from '~/components/designSystem/Typography'
-import { keyWithPrefix, RealtimeUsageBillableMetricAvailableFilters } from '~/components/Filters'
+import { getRealtimeUsageAvailableFilters, keyWithPrefix } from '~/components/Filters'
 import { AvailableFiltersEnum } from '~/components/Filters/presentation/types'
 import { PageBannerHeaderWithBurgerMenu } from '~/components/layouts/CenteredPage'
 import { FullscreenPage } from '~/components/layouts/FullscreenPage'
@@ -22,6 +22,7 @@ import {
   useGetRealtimeUsageBillableMetricQuery,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { RealtimeUsageDimensionsTable } from '~/pages/realtimeUsage/billableMetric/RealtimeUsageDimensionsTable'
 import { RealtimeUsageBarChart } from '~/pages/realtimeUsage/common/RealtimeUsageBarChart'
 import { RealtimeUsageError } from '~/pages/realtimeUsage/common/RealtimeUsageError'
@@ -37,6 +38,7 @@ gql`
   query getRealtimeUsageBillableMetric(
     $billableMetricCode: String!
     $dimensionKeys: [String!]
+    $externalContractId: String
     $externalCustomerId: String
     $externalSubscriptionId: String
     $fromDatetime: ISO8601DateTime
@@ -45,6 +47,7 @@ gql`
     realtimeUsageBillableMetric(
       billableMetricCode: $billableMetricCode
       dimensionKeys: $dimensionKeys
+      externalContractId: $externalContractId
       externalCustomerId: $externalCustomerId
       externalSubscriptionId: $externalSubscriptionId
       fromDatetime: $fromDatetime
@@ -77,6 +80,7 @@ const RealtimeUsageBillableMetric = (): JSX.Element => {
     setAutoRefreshSeconds,
     reportFetching,
     isEnabled,
+    isProductCatalog,
   } = useRealtimeUsageFilters()
 
   const queryVariables = { ...filters, billableMetricCode, dimensionKeys }
@@ -98,6 +102,8 @@ const RealtimeUsageBillableMetric = (): JSX.Element => {
   const report = data?.realtimeUsageBillableMetric
   const title = report?.billableMetricName || billableMetricCode
   const isLoading = loading && !report
+
+  useAppDocumentTitle([title])
 
   const { series } = useMemo(
     () => buildDimensionSeries(report, translate, now),
@@ -176,7 +182,10 @@ const RealtimeUsageBillableMetric = (): JSX.Element => {
             </Typography>
 
             <RealtimeUsageFilters
-              availableFilters={RealtimeUsageBillableMetricAvailableFilters}
+              availableFilters={getRealtimeUsageAvailableFilters({
+                isProductCatalog,
+                withDimensions: true,
+              })}
               onRefresh={refresh}
               autoRefreshSeconds={autoRefreshSeconds}
               onAutoRefreshChange={setAutoRefreshSeconds}

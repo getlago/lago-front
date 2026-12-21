@@ -1,27 +1,36 @@
+import { ApolloClient, useApolloClient } from '@apollo/client'
 import { act, render as rtlRender, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { MainHeader } from '~/components/MainHeader/MainHeader'
+import { useMainHeaderReader } from '~/components/MainHeader/MainHeaderContext'
 import {
   ENTITY_SECTION_METADATA_TEST_ID,
   ENTITY_SECTION_VIEW_NAME_TEST_ID,
 } from '~/components/MainHeader/mainHeaderTestIds'
 import { GetProductFilterForDetailsDocument } from '~/generated/graphql'
-import { AllTheProviders, testMockNavigateFn } from '~/test-utils'
+import { AllTheProviders, testMockNavigateFn, TestMocksType } from '~/test-utils'
 
 import ProductFilterDetails, {
   PRODUCT_ITEM_FILTER_DETAILS_ACTIONS_TEST_ID,
+  PRODUCT_ITEM_FILTER_DETAILS_CREATE_RATE_CARD_TEST_ID,
   PRODUCT_ITEM_FILTER_DETAILS_DELETE_TEST_ID,
   PRODUCT_ITEM_FILTER_DETAILS_EDIT_TEST_ID,
 } from '../ProductFilterDetails'
 
 const mockOpenEditProductFilterDrawer = jest.fn()
+const mockOpenRateCardDrawer = jest.fn()
 const mockOpenDeleteProductFilterDialog = jest.fn()
 const mockHasPermissions = jest.fn()
 let mockIsPremium = true
 
 jest.mock('~/pages/catalog/drawers/productFilter/useProductFilterDrawer', () => ({
   useProductFilterDrawer: () => ({ openDrawer: mockOpenEditProductFilterDrawer }),
+}))
+
+jest.mock('~/pages/catalog/drawers/rateCard/useRateCardDrawer', () => ({
+  RATE_CARD_DRAWER_TITLE_CREATE_KEY: 'text_1784925227817k72h5sd0wyu',
+  useRateCardDrawer: () => ({ openDrawer: mockOpenRateCardDrawer }),
 }))
 
 jest.mock('~/pages/catalog/dialogs/useDeleteProductFilterDialog', () => ({
@@ -101,21 +110,45 @@ const detailsQueryMock = {
   result: { data: { productFilter: productFilterFixture } },
 }
 
+const mainHeaderConfigSpy = jest.fn()
+
+const MainHeaderConfigSpy = (): null => {
+  const { config } = useMainHeaderReader()
+
+  mainHeaderConfigSpy(config)
+  return null
+}
+
+let capturedApolloClient: ApolloClient<object> | undefined
+
+const ApolloClientSpy = (): null => {
+  capturedApolloClient = useApolloClient()
+  return null
+}
+
+const getCapturedApolloClient = (): ApolloClient<object> => {
+  if (!capturedApolloClient) throw new Error('Apollo client was not captured')
+
+  return capturedApolloClient
+}
+
 const ProductFilterDetailsWithHeader = () => (
   <>
     <MainHeader />
+    <MainHeaderConfigSpy />
+    <ApolloClientSpy />
     <ProductFilterDetails />
   </>
 )
 
 // forceTypenames + __typename in the fixture: the query spreads fragments, and
 // the cache only writes fragment fields when it can match the typename.
-const renderPage = () =>
+const renderPage = (mocks: TestMocksType = [detailsQueryMock]) =>
   rtlRender(<ProductFilterDetailsWithHeader />, {
     wrapper: ({ children }) => (
       <AllTheProviders
         forceTypenames
-        mocks={[detailsQueryMock]}
+        mocks={mocks}
         useParams={{ productFilterId: 'pif-1', tab: 'overview' }}
       >
         {children}
@@ -126,6 +159,7 @@ const renderPage = () =>
 describe('ProductFilterDetails', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    capturedApolloClient = undefined
     mockHasPermissions.mockReturnValue(true)
     mockIsPremium = true
     window.history.pushState({}, '', '/')
@@ -245,6 +279,77 @@ describe('ProductFilterDetails', () => {
         productFilter: expect.objectContaining({ id: 'pif-1', code: 'region_filter' }),
       }),
     )
+  })
+
+  it('opens the create rate card drawer scoped to the filter between edit and delete', async () => {
+    await act(() => renderPage())
+
+    await userEvent.click(
+      (await screen.findAllByTestId(PRODUCT_ITEM_FILTER_DETAILS_ACTIONS_TEST_ID))[0],
+    )
+
+    const editAction = screen.getByTestId(PRODUCT_ITEM_FILTER_DETAILS_EDIT_TEST_ID)
+    const createAction = screen.getByTestId(PRODUCT_ITEM_FILTER_DETAILS_CREATE_RATE_CARD_TEST_ID)
+    const deleteAction = screen.getByTestId(PRODUCT_ITEM_FILTER_DETAILS_DELETE_TEST_ID)
+
+    expect(createAction).toHaveTextContent('text_1784925227817k72h5sd0wyu')
+    expect(editAction.compareDocumentPosition(createAction)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(createAction.compareDocumentPosition(deleteAction)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+
+    await userEvent.click(createAction)
+
+    expect(mockOpenRateCardDrawer).toHaveBeenCalledWith({
+      attachToProductFilter: expect.objectContaining({
+        id: 'pif-1',
+        name: 'Region filter',
+        product: expect.objectContaining({ id: 'pitem-1', name: 'Seats' }),
+      }),
+    })
+  })
+
+  it('opens the create rate card drawer with a filter renamed without remounting the header', async () => {
+    const renamedProductFilterMock = {
+      ...detailsQueryMock,
+      result: {
+        data: {
+          productFilter: {
+            ...productFilterFixture,
+            name: 'Renamed region filter',
+          },
+        },
+      },
+    }
+
+    await act(() => renderPage([detailsQueryMock, renamedProductFilterMock]))
+
+    await waitFor(() => {
+      expect(mainHeaderConfigSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ snapshotKey: expect.stringContaining('Region filter') }),
+      )
+    })
+
+    await act(async () => {
+      await getCapturedApolloClient().refetchQueries({
+        include: [GetProductFilterForDetailsDocument],
+      })
+    })
+
+    await waitFor(() => {
+      expect(mainHeaderConfigSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ snapshotKey: expect.stringContaining('Renamed region filter') }),
+      )
+    })
+
+    await userEvent.click(
+      (await screen.findAllByTestId(PRODUCT_ITEM_FILTER_DETAILS_ACTIONS_TEST_ID))[0],
+    )
+    await userEvent.click(screen.getByTestId(PRODUCT_ITEM_FILTER_DETAILS_CREATE_RATE_CARD_TEST_ID))
+
+    expect(mockOpenRateCardDrawer).toHaveBeenCalledWith({
+      attachToProductFilter: expect.objectContaining({ name: 'Renamed region filter' }),
+    })
   })
 
   it('opens the delete dialog whose callback navigates back to the product filters list', async () => {

@@ -45,6 +45,7 @@ const createMockCreditNote = (
     xeroCustomer: null,
     anrokCustomer: null,
     avalaraCustomer: null,
+    integrationCustomers: [],
   },
 })
 

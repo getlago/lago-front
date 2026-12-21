@@ -3,6 +3,8 @@ import { GraphQLFormattedError } from 'graphql'
 
 import { LagoApiError } from '~/generated/graphql'
 
+import { addToast } from './reactiveVars/toastVar'
+
 export enum PspErrorCode {
   ThirdPartyError = 'third_party_error',
 }
@@ -13,6 +15,18 @@ export interface LagoGQLError extends GraphQLFormattedError {
     details: Record<string, string[]>
   }
 }
+
+export const AUTH_ERRORS: LagoApiError[] = [
+  LagoApiError.ExpiredJwtToken,
+  LagoApiError.TokenEncodingError,
+  LagoApiError.Unauthorized,
+]
+
+export const ERROR_LINK_SILENCED_CODES: LagoApiError[] = [
+  LagoApiError.Forbidden,
+  LagoApiError.OrganizationInactive,
+  LagoApiError.OrganizationPendingDeletion,
+]
 
 export const extractThirdPartyErrorMessage = (
   errorObject?: ApolloError | readonly GraphQLFormattedError[],
@@ -62,19 +76,57 @@ export const isSilencedGQLError = ({
   extensions,
   silentErrorCodes,
   silentErrorDetails,
+  silentErrorDetailsAllMatch = [],
 }: {
   extensions?: GraphQLFormattedError['extensions']
   silentErrorCodes: unknown[]
   silentErrorDetails: unknown[]
+  silentErrorDetailsAllMatch?: unknown[]
 }): boolean => {
   if (silentErrorCodes.includes(extensions?.code)) return true
-
-  if (!silentErrorDetails.length) return false
 
   const details = (extensions?.details || {}) as LagoGQLError['extensions']['details']
   const detailCodes = Object.values(details).flat()
 
-  return silentErrorDetails.some((code) => detailCodes.includes(code as string))
+  if (silentErrorDetails.some((code) => detailCodes.includes(code as string))) return true
+
+  if (!silentErrorDetailsAllMatch.length || !detailCodes.length) return false
+
+  return detailCodes.every((code) => silentErrorDetailsAllMatch.includes(code))
+}
+
+// The codes the global error link silences for an operation: its own, plus
+// the auth and access errors it always silences.
+export const getErrorLinkSilencedCodes = (silentErrorCodes: unknown[]): unknown[] => [
+  ...silentErrorCodes,
+  ...AUTH_ERRORS,
+  ...ERROR_LINK_SILENCED_CODES,
+]
+
+// Whether the global error link stayed silent on an operation's first error,
+// so the caller shows it itself; otherwise the link already toasted it.
+export const isSilencedByErrorLink = (
+  errors: readonly GraphQLFormattedError[],
+  silentErrorCodes: unknown[],
+): boolean =>
+  isSilencedGQLError({
+    extensions: errors[0]?.extensions,
+    silentErrorCodes: getErrorLinkSilencedCodes(silentErrorCodes),
+    silentErrorDetails: [],
+  })
+
+export const getDetailError = (
+  details: unknown,
+  field: string,
+  messages: Record<string, string>,
+): string | undefined => {
+  if (typeof details !== 'object' || details === null) return undefined
+
+  const codes = Object.entries(details).find(([key]) => key === field)?.[1]
+
+  if (!Array.isArray(codes)) return undefined
+
+  return codes.map((code) => (typeof code === 'string' ? messages[code] : undefined)).find(Boolean)
 }
 
 // --------------------- Graphql errors checker ---------------------
@@ -106,4 +158,30 @@ export const hasDefinedGQLError = (
   if (!!code) {
     return code === LagoApiError[errorCode]
   }
+}
+
+export const onNetworkError = (error: Error): void => {
+  if (!(error instanceof ApolloError) || !error.networkError) return
+
+  addToast({ severity: 'danger', translateKey: 'text_622f7a3dc32ce100c46a5154' })
+}
+
+const SENSITIVE_VARIABLE_KEY = /secret|api_?key|password|token|private_?key/i
+const REDACTED_VALUE = '[Filtered]'
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  Object.prototype.toString.call(value) === '[object Object]'
+
+export const redactSensitiveVariables = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(redactSensitiveVariables)
+  if (!isPlainObject(value)) return value
+
+  return Object.fromEntries(
+    Object.entries(value).map(([key, entry]) => [
+      key,
+      SENSITIVE_VARIABLE_KEY.test(key) && entry !== null && entry !== undefined
+        ? REDACTED_VALUE
+        : redactSensitiveVariables(entry),
+    ]),
+  )
 }

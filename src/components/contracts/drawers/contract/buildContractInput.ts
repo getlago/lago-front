@@ -2,7 +2,7 @@ import { DateTime } from 'luxon'
 
 import { toInvoiceCustomSectionReference } from '~/components/invoceCustomFooter/utils'
 import { normalizePurchaseOrderNumber } from '~/components/purchaseOrder/PO'
-import { CreateContractInput } from '~/generated/graphql'
+import { CreateContractInput, CreateContractStatusEnum } from '~/generated/graphql'
 
 import { ContractFormValues } from './constants'
 
@@ -15,9 +15,13 @@ export const toUtcDateTime = (value: string): string | undefined =>
 export const toUtcCalendarDay = (value: string): string | undefined =>
   DateTime.fromISO(value).toUTC().toISODate() ?? undefined
 
-export const buildCreateContractInput = (value: ContractFormValues): CreateContractInput => ({
+export const buildCreateContractInput = (
+  value: ContractFormValues,
+  saveAsDraft: boolean,
+): CreateContractInput => ({
   externalCustomerId: value.externalCustomerId,
   externalId: value.externalId || undefined,
+  code: value.code,
   planCode: value.planCode,
   name: value.name || undefined,
   billingEntityId: value.billingEntityId || undefined,
@@ -30,4 +34,5 @@ export const buildCreateContractInput = (value: ContractFormValues): CreateContr
   billingAnchorDate: value.billingAnchorDate
     ? toUtcCalendarDay(value.billingAnchorDate)
     : undefined,
+  status: saveAsDraft ? CreateContractStatusEnum.Draft : undefined,
 })

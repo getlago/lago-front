@@ -1,11 +1,11 @@
 import { gql } from '@apollo/client'
 import { revalidateLogic, useStore } from '@tanstack/react-form'
-import { Icon } from 'lago-design-system'
 import { useEffect } from 'react'
 import { NavigateOptions, useParams } from 'react-router'
 
 import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
+import { Icon } from '~/components/designSystem/Icon'
 import { Table } from '~/components/designSystem/Table/Table'
 import { Typography } from '~/components/designSystem/Typography'
 import { usePremiumWarningDialog } from '~/components/dialogs/PremiumWarningDialog'
@@ -58,7 +58,11 @@ const canOnlyRead = (permission: ApiKeysPermissionsEnum): boolean =>
   permission === ApiKeysPermissionsEnum.SecurityLog
 
 type PermissionAvailability =
-  'all' | 'withoutProductCatalog' | 'withProductCatalog' | 'withUsageGovernance'
+  | 'all'
+  | 'withoutProductCatalog'
+  | 'withProductCatalog'
+  | 'withUsageGovernance'
+  | 'withCatalogWallets'
 
 // With the product catalog: the `resource_name` of the v2 controllers, plus the v1 one of each
 // endpoint v2 keeps but does not serve yet; payment receipts authorize with `invoice`.
@@ -76,7 +80,7 @@ const PERMISSION_RESOURCES: Record<
   },
   [ApiKeysPermissionsEnum.Alert]: {
     translationKey: 'text_17465238490269pahbvl3s2m',
-    availability: 'withoutProductCatalog',
+    availability: 'all',
   },
   [ApiKeysPermissionsEnum.Analytic]: {
     translationKey: 'text_6553885df387fd0097fd7384',
@@ -105,6 +109,10 @@ const PERMISSION_RESOURCES: Record<
   [ApiKeysPermissionsEnum.ContractRateCard]: {
     translationKey: 'text_17925800162109zo2h16ap37',
     availability: 'withProductCatalog',
+  },
+  [ApiKeysPermissionsEnum.ContractWallet]: {
+    translationKey: 'text_1797506503043lf2c5bsxpym',
+    availability: 'withCatalogWallets',
   },
   [ApiKeysPermissionsEnum.Coupon]: {
     translationKey: 'text_637ccf8133d2c9a7d11ce705',
@@ -174,6 +182,10 @@ const PERMISSION_RESOURCES: Record<
     translationKey: 'text_1792580016209ml8r6ycj2vu',
     availability: 'withProductCatalog',
   },
+  [ApiKeysPermissionsEnum.PlanWallet]: {
+    translationKey: 'text_1797506503043per2atq294e',
+    availability: 'withCatalogWallets',
+  },
   [ApiKeysPermissionsEnum.Product]: {
     translationKey: 'text_17831042398250iwa2xp8pba',
     availability: 'withProductCatalog',
@@ -223,15 +235,18 @@ const PERMISSION_RESOURCES: Record<
 const getAvailablePermissions = ({
   hasProductCatalog,
   hasUsageGovernance,
+  hasCatalogWallets,
 }: {
   hasProductCatalog: boolean
   hasUsageGovernance: boolean
+  hasCatalogWallets: boolean
 }): ApiKeysPermissionsEnum[] => {
   const hiddenAvailabilities: PermissionAvailability[] = []
 
   if (hasProductCatalog) hiddenAvailabilities.push('withoutProductCatalog')
   if (!hasProductCatalog) hiddenAvailabilities.push('withProductCatalog')
   if (!hasUsageGovernance) hiddenAvailabilities.push('withUsageGovernance')
+  if (!hasProductCatalog || !hasCatalogWallets) hiddenAvailabilities.push('withCatalogWallets')
 
   return (Object.keys(PERMISSION_RESOURCES) as ApiKeysPermissionsEnum[]).filter(
     (permission) => !hiddenAvailabilities.includes(PERMISSION_RESOURCES[permission].availability),
@@ -386,6 +401,7 @@ const ApiKeysForm = () => {
         getAvailablePermissions({
           hasProductCatalog: hasFeatureFlag(FeatureFlagEnum.ProductCatalog),
           hasUsageGovernance: isUsageGovernanceEnabled({ organization, hasFeatureFlag }),
+          hasCatalogWallets: hasFeatureFlag(FeatureFlagEnum.CatalogWallets),
         }),
         apiKey?.permissions || DEFAULT_PERMISSIONS,
       ),
@@ -439,24 +455,14 @@ const ApiKeysForm = () => {
   return (
     <form id={API_KEYS_FORM_ID} onSubmit={handleSubmit} className="h-full">
       <CenteredPage.Wrapper>
-        <CenteredPage.Header>
-          <Typography
-            variant="bodyHl"
-            color="grey700"
-            noWrap
-            data-test={API_KEYS_FORM_HEADER_TITLE_TEST_ID}
-          >
-            {translate(
-              isEdition ? 'text_1732286530467umtldbwri1j' : 'text_17322865304672acg4wvc0s0',
-            )}
-          </Typography>
-          <Button
-            variant="quaternary"
-            icon="close"
-            onClick={() => onClose()}
-            data-test={API_KEYS_FORM_CLOSE_BUTTON_TEST_ID}
-          />
-        </CenteredPage.Header>
+        <CenteredPage.Header
+          title={translate(
+            isEdition ? 'text_1732286530467umtldbwri1j' : 'text_17322865304672acg4wvc0s0',
+          )}
+          titleProps={{ 'data-test': API_KEYS_FORM_HEADER_TITLE_TEST_ID }}
+          onClose={() => onClose()}
+          closeButtonProps={{ 'data-test': API_KEYS_FORM_CLOSE_BUTTON_TEST_ID }}
+        />
 
         {isLoading && (
           <CenteredPage.Container>

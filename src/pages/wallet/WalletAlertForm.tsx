@@ -9,7 +9,7 @@ import AlertThresholds, { isThresholdValueValid } from '~/components/alerts/Thre
 import { useAlertFormLeaveGuards } from '~/components/alerts/useAlertFormLeaveGuards'
 import {
   createThresholdSetters,
-  getThresholdCodeErrorsFromForm,
+  getThresholdFieldErrorsFromForm,
   setCodeAlreadyExistsError,
 } from '~/components/alerts/utils'
 import { Button } from '~/components/designSystem/Button'
@@ -218,7 +218,7 @@ const WalletAlertForm = () => {
   })
 
   const dynamicErrors = useStore(form.store, (state) => state.errorMap.onDynamic)
-  const codeErrors = getThresholdCodeErrorsFromForm(dynamicErrors)
+  const codeErrors = getThresholdFieldErrorsFromForm(dynamicErrors)
   const isDirty = useStore(form.store, (state) => state.isDirty)
   const alertType = useStore(form.store, (state) => state.values.alertType)
   const thresholds = useStore(form.store, (state) => state.values.thresholds)
@@ -279,22 +279,13 @@ const WalletAlertForm = () => {
         onSubmit={handleSubmit}
         data-test={WALLET_ALERT_FORM_TEST_ID}
       >
-        <CenteredPage.Header>
-          <div className="flex gap-3">
-            <Typography variant="bodyHl" color="textSecondary" noWrap>
-              {translate(
-                isEdition ? 'text_1773051593208zapkd7kjz1d' : 'text_1773051593208nq2x0gbp83t',
-              )}
-            </Typography>
-          </div>
-
-          <Button
-            variant="quaternary"
-            icon="close"
-            onClick={onAbort}
-            data-test={CLOSE_WALLET_ALERT_BUTTON_DATA_TEST}
-          />
-        </CenteredPage.Header>
+        <CenteredPage.Header
+          title={translate(
+            isEdition ? 'text_1773051593208zapkd7kjz1d' : 'text_1773051593208nq2x0gbp83t',
+          )}
+          onClose={onAbort}
+          closeButtonProps={{ 'data-test': CLOSE_WALLET_ALERT_BUTTON_DATA_TEST }}
+        />
 
         <CenteredPage.Container>
           {isLoading && <FormLoadingSkeleton id={WALLET_ALERT_FORM_ID} />}

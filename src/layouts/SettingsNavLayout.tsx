@@ -10,11 +10,17 @@ import { VerticalMenu, VerticalMenuSectionTitle } from '~/components/designSyste
 import { usePremiumWarningDialog } from '~/components/dialogs/PremiumWarningDialog'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
 import { MainHeaderProvider } from '~/components/MainHeader/MainHeaderContext'
-import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
+import {
+  BillingSettingsTabsOptionsEnum,
+  IntegrationsTabsOptionsEnum,
+} from '~/core/constants/tabsOptions'
 import {
   BILLING_ENTITY_CREATE_ROUTE,
   BILLING_ENTITY_ROUTE,
   BILLING_ENTITY_UPDATE_ROUTE,
+  BILLING_PLAN_DETAILS_ROUTE,
+  BILLING_SETTINGS_ROUTE,
+  BILLING_SETTINGS_TAB_ROUTE,
   CREATE_DUNNING_ROUTE,
   CREATE_INVOICE_CUSTOM_SECTION,
   CREATE_PRICING_UNIT,
@@ -49,6 +55,7 @@ import { isUsageGovernanceEnabled } from '~/core/utils/usageGovernance'
 import { FeatureFlagEnum, useGetBillingEntitiesQuery } from '~/generated/graphql'
 import { TranslateFunc, useInternationalization } from '~/hooks/core/useInternationalization'
 import { useLocationHistory } from '~/hooks/core/useLocationHistory'
+import { useBillingPageGate } from '~/hooks/useBillingPageGate'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { TMembershipPermissions, usePermissions } from '~/hooks/usePermissions'
 
@@ -66,11 +73,13 @@ const generateTabs = ({
   hasPermissions,
   hasFeatureFlag,
   isUsageGovernanceAvailable,
+  isBillingAvailable,
 }: {
   translate: TranslateFunc
   hasPermissions: (permissionsToCheck: Array<keyof TMembershipPermissions>) => boolean
   hasFeatureFlag: (flag: FeatureFlagEnum) => boolean
   isUsageGovernanceAvailable: boolean
+  isBillingAvailable: boolean
 }) => [
   {
     title: translate('text_1776867582729i8hvt0ot0wl'),
@@ -127,6 +136,12 @@ const generateTabs = ({
     match: [GOVERNANCE_SETTINGS_ROUTE, GOVERNANCE_SETTINGS_TAB_ROUTE],
     hidden: !isUsageGovernanceAvailable || !hasPermissions(['usageAttributionTypesView']),
   },
+  {
+    title: translate('text_1796402696638wkonk7z06r7'),
+    link: generatePath(BILLING_SETTINGS_TAB_ROUTE, { tab: BillingSettingsTabsOptionsEnum.plan }),
+    match: [BILLING_SETTINGS_ROUTE, BILLING_SETTINGS_TAB_ROUTE, BILLING_PLAN_DETAILS_ROUTE],
+    hidden: !isBillingAvailable,
+  },
 ]
 
 const isEntityActive = (code: string, current: string) => code === current
@@ -146,12 +161,14 @@ const SettingsNavLayout = () => {
   const { data: billingEntities, loading: billingEntitiesLoading } = useGetBillingEntitiesQuery({})
 
   const premiumWarningDialog = usePremiumWarningDialog()
+  const billingGate = useBillingPageGate()
 
   const TABS_ORGANIZATION = generateTabs({
     translate,
     hasPermissions,
     hasFeatureFlag,
     isUsageGovernanceAvailable: isUsageGovernanceEnabled({ organization, hasFeatureFlag }),
+    isBillingAvailable: billingGate.status === 'allowed' || billingGate.status === 'unavailable',
   })
 
   const { pathname, state } = location as Location & { state: { disableScrollTop?: boolean } }

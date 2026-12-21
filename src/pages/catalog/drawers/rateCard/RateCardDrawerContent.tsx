@@ -12,6 +12,7 @@ import { CreateMoreResetBoundary } from '~/components/drawers/createMore/CreateM
 import { CreateMoreResetSignal } from '~/components/drawers/createMore/useCreateMore'
 import { BasicComboBoxData } from '~/components/form/ComboBox/types'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
+import OptionalDescriptionField from '~/components/form/OptionalDescriptionField/OptionalDescriptionField'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
 import { ChargeInvoicingStrategyOption } from '~/components/plans/chargeAccordion/options/ChargeInvoicingStrategyOption'
 import { TaxesSelectorSection } from '~/components/taxes/TaxesSelectorSection'
@@ -103,8 +104,8 @@ export const RATE_CARD_DRAWER_AVAILABLE_MODEL_CHIP_TEST_ID = 'rate-card-drawer-a
 export const RATE_CARD_DRAWER_SHOW_PRICING_UNIT_TEST_ID = 'rate-card-drawer-show-pricing-unit'
 export const RATE_CARD_DRAWER_REMOVE_PRICING_UNIT_TEST_ID = 'rate-card-drawer-remove-pricing-unit'
 
-export const RATE_CARD_TAXES_TITLE_KEY = 'text_1788366458013ubk4410jvj7'
-export const RATE_CARD_TAXES_DESCRIPTION_KEY = 'text_17883664580131qxuvyxjzvs'
+const RATE_CARD_TAXES_TITLE_KEY = 'text_1788366458013ubk4410jvj7'
+const RATE_CARD_TAXES_DESCRIPTION_KEY = 'text_17883664580131qxuvyxjzvs'
 
 export type RateCardComboboxSeed = { value: string; label: string } | null
 
@@ -170,9 +171,6 @@ const RateCardDrawerFormSections = withForm({
     const { getFixedChargeModelComboboxData, getUsageChargeModelComboboxData } = useChargeForm()
     const { open: openPremiumWarningDialog } = usePremiumWarningDialog()
 
-    const [shouldDisplayDescription, setShouldDisplayDescription] = useState(
-      () => !!form.state.values.description,
-    )
     const [shouldDisplayPricingUnit, setShouldDisplayPricingUnit] = useState(
       () => !!form.state.values.pricingUnit,
     )
@@ -313,16 +311,6 @@ const RateCardDrawerFormSections = withForm({
       }
     }
 
-    const handleHideDescription = () => {
-      // Skip the write when already empty: setFieldValue always marks the field
-      // dirty, which would arm the discard-changes prompt after a no-op
-      // add-description -> trash round trip.
-      if (form.state.values.description) {
-        form.setFieldValue('description', '')
-      }
-      setShouldDisplayDescription(false)
-    }
-
     const handleShowPricingUnit = () => {
       setShouldDisplayPricingUnit(true)
 
@@ -342,14 +330,12 @@ const RateCardDrawerFormSections = withForm({
 
     return (
       <>
-        <div className="flex flex-col gap-2">
-          <Typography variant="headline" color="grey700">
-            {translate(isEdit ? 'text_17849252278173fdc5gny30g' : 'text_1784925227817k72h5sd0wyu')}
-          </Typography>
-          <Typography variant="body" color="grey600">
-            {translate('text_178492522781766xwbos8bso')}
-          </Typography>
-        </div>
+        <CenteredPage.PageTitle
+          title={translate(
+            isEdit ? 'text_17849252278173fdc5gny30g' : 'text_1784925227817k72h5sd0wyu',
+          )}
+          description={translate('text_178492522781766xwbos8bso')}
+        />
         <CenteredPage.SubsectionWrapper>
           <CenteredPage.PageSection>
             <CenteredPage.PageSectionTitle
@@ -366,45 +352,13 @@ const RateCardDrawerFormSections = withForm({
               nameProps={{ autoFocus: true }}
             />
 
-            {shouldDisplayDescription && (
-              <div className="flex items-center">
-                <form.AppField name="description">
-                  {(field) => (
-                    <field.TextInputField
-                      multiline
-                      className="mr-3 flex-1"
-                      label={translate('text_629728388c4d2300e2d380f1')}
-                      placeholder={translate('text_1750257831368ae3rtaclhjy')}
-                      rows="3"
-                      data-test={RATE_CARD_DRAWER_DESCRIPTION_TEST_ID}
-                    />
-                  )}
-                </form.AppField>
-                <Tooltip
-                  className="mt-6"
-                  placement="top-end"
-                  title={translate('text_63aa085d28b8510cd46443ff')}
-                >
-                  <Button
-                    icon="trash"
-                    variant="quaternary"
-                    onClick={handleHideDescription}
-                    data-test={RATE_CARD_DRAWER_REMOVE_DESCRIPTION_TEST_ID}
-                  />
-                </Tooltip>
-              </div>
-            )}
-            {!shouldDisplayDescription && (
-              <Button
-                fitContent
-                startIcon="plus"
-                variant="inline"
-                onClick={() => setShouldDisplayDescription(true)}
-                data-test={RATE_CARD_DRAWER_SHOW_DESCRIPTION_TEST_ID}
-              >
-                {translate('text_642d5eb2783a2ad10d670324')}
-              </Button>
-            )}
+            <OptionalDescriptionField
+              form={form}
+              fields={{ description: 'description' }}
+              inputDataTest={RATE_CARD_DRAWER_DESCRIPTION_TEST_ID}
+              removeDataTest={RATE_CARD_DRAWER_REMOVE_DESCRIPTION_TEST_ID}
+              showDataTest={RATE_CARD_DRAWER_SHOW_DESCRIPTION_TEST_ID}
+            />
 
             <form.AppField
               name="productId"

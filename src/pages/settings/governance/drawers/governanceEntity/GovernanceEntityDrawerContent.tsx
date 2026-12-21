@@ -4,7 +4,6 @@ import { useState } from 'react'
 
 import { Button } from '~/components/designSystem/Button'
 import { Tooltip } from '~/components/designSystem/Tooltip'
-import { Typography } from '~/components/designSystem/Typography'
 import { CreateMoreResetBoundary } from '~/components/drawers/createMore/CreateMoreResetBoundary'
 import { CreateMoreResetSignal } from '~/components/drawers/createMore/useCreateMore'
 import { BasicComboBoxData } from '~/components/form/ComboBox/types'
@@ -190,16 +189,12 @@ const GovernanceEntityDrawerFormSections = withForm({
 
     return (
       <>
-        <div className="flex flex-col gap-2">
-          <Typography variant="headline" color="grey700">
-            {translate(
-              isEdition ? 'text_1790258263571csa7fz44d2x' : 'text_1790236824869cg5v2b6hasb',
-            )}
-          </Typography>
-          <Typography variant="body" color="grey600">
-            {translate('text_1790236828844ag7c1onjptx')}
-          </Typography>
-        </div>
+        <CenteredPage.PageTitle
+          title={translate(
+            isEdition ? 'text_1790258263571csa7fz44d2x' : 'text_1790236824869cg5v2b6hasb',
+          )}
+          description={translate('text_1790236828844ag7c1onjptx')}
+        />
 
         <CenteredPage.PageSection>
           <CenteredPage.PageSectionTitle

@@ -7,12 +7,11 @@ import { AuthOrDivider } from '~/components/auth/AuthOrDivider'
 import GoogleAuthButton from '~/components/auth/GoogleAuthButton'
 import { Alert } from '~/components/designSystem/Alert'
 import { Typography } from '~/components/designSystem/Typography'
-import { ComboBox } from '~/components/form'
 import {
   PASSWORD_VALIDATION_KEYS,
   PasswordValidationHints,
 } from '~/components/form/PasswordValidationHints/PasswordValidationHints'
-import { envGlobalVar } from '~/core/apolloClient'
+import { getDetailError } from '~/core/apolloClient'
 import { scrollToFirstInputError } from '~/core/form/scrollToFirstInputError'
 import { LOGIN_ROUTE, SIGN_UP_ROUTE, useLocation } from '~/core/router'
 import { removeItemFromLS, setItemFromLS } from '~/core/utils/localStorage'
@@ -26,8 +25,10 @@ import {
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { Card, Page, StyledLogo, Title } from '~/styles/auth'
 
+import { DataRegionSelect } from './common/DataRegionSelect'
 import { RecaptchaNotice } from './common/RecaptchaNotice'
 import { useRecaptcha } from './common/useRecaptcha'
 import { SelfServeCheckEmail } from './components/selfServeCheckEmail/SelfServeCheckEmail'
@@ -104,33 +105,11 @@ const getGoogleSignUpError = (code: string | null): string | undefined => {
   return BANNER_ERRORS[code] || SIGN_UP_GENERIC_ERROR
 }
 
-const getDetailError = (
-  details: unknown,
-  field: string,
-  messages: Record<string, string>,
-): string | undefined => {
-  if (typeof details !== 'object' || details === null) return undefined
-
-  const codes = Object.entries(details).find(([key]) => key === field)?.[1]
-
-  if (!Array.isArray(codes)) return undefined
-
-  return codes.map((code) => (typeof code === 'string' ? messages[code] : undefined)).find(Boolean)
-}
-
-const toOrigin = (url: string): string | undefined => {
-  try {
-    const { protocol, origin } = new URL(url)
-
-    return protocol === 'http:' || protocol === 'https:' ? origin : undefined
-  } catch {
-    return undefined
-  }
-}
-
 const SelfServeSignUp = (): JSX.Element => {
   const { translate } = useInternationalization()
-  const { usFrontUrl, euFrontUrl } = envGlobalVar()
+
+  useAppDocumentTitle([translate('text_17938957879289meoplynt8w')])
+
   const [sentToEmail, setSentToEmail] = useState<string>()
   const location = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -236,16 +215,6 @@ const SelfServeSignUp = (): JSX.Element => {
     setEmailCheckError(EMAIL_ERRORS[data?.signupEmailCheck.code ?? ''])
   }
 
-  const usOrigin = toOrigin(usFrontUrl)
-  const euOrigin = toOrigin(euFrontUrl)
-  const currentRegion = euOrigin === window.location.origin ? 'eu' : 'us'
-
-  const onRegionChange = (region: string): void => {
-    if (region === currentRegion) return
-
-    window.location.assign(`${region === 'eu' ? euOrigin : usOrigin}${SIGN_UP_ROUTE}`)
-  }
-
   const onGoBack = (): void => setSentToEmail(undefined)
 
   const onStartAgain = useCallback((): void => {
@@ -296,21 +265,11 @@ const SelfServeSignUp = (): JSX.Element => {
             </Alert>
           )}
 
-          {!!usOrigin && !!euOrigin && (
-            <ComboBox
-              name="dataRegion"
-              label={translate('text_1793895787929v97fwznv57v')}
-              helperText={translate('text_1793895787929wmv3w9xecm9')}
-              data={[
-                { value: 'us', label: translate('text_1793895787929iv5tx54sh92') },
-                { value: 'eu', label: translate('text_1793895787929a6fnl607ebf') },
-              ]}
-              value={currentRegion}
-              onChange={onRegionChange}
-              disableClearable
-              data-test={SELF_SERVE_SIGNUP_DATA_REGION_TEST_ID}
-            />
-          )}
+          <DataRegionSelect
+            route={SIGN_UP_ROUTE}
+            helperText={translate('text_1793895787929wmv3w9xecm9')}
+            dataTest={SELF_SERVE_SIGNUP_DATA_REGION_TEST_ID}
+          />
 
           <GoogleAuthButton
             mode="signup"

@@ -62,11 +62,43 @@ export const buildAvalaraCustomerUrl = (externalCustomerId?: string | null) => {
 export const buildXeroCustomerUrl = (xeroCustomerId?: string | null) => {
   return `https://go.xero.com/app/contacts/contact/${xeroCustomerId}`
 }
+export const buildQuickbooksCustomerUrl = (
+  quickbooksCustomerId?: string | null,
+  sandbox?: boolean | null,
+) => {
+  const host = sandbox ? 'app.sandbox.qbo.intuit.com' : 'app.qbo.intuit.com'
+
+  return `https://${host}/app/customerdetail?nameId=${quickbooksCustomerId}`
+}
+export const buildQuickbooksInvoiceUrl = (
+  quickbooksInvoiceId?: string | null,
+  sandbox?: boolean | null,
+) => {
+  const host = sandbox ? 'app.sandbox.qbo.intuit.com' : 'app.qbo.intuit.com'
+
+  return `https://${host}/app/invoice?txnId=${quickbooksInvoiceId}`
+}
 export const buildXeroInvoiceUrl = (xeroInvoiceId?: string | null) => {
   return `https://go.xero.com/app/invoicing/view/${xeroInvoiceId}`
 }
 export const buildXeroCreditNoteUrl = (xeroCreditNoteId?: string | null) => {
   return `https://go.xero.com/AccountsReceivable/ViewCreditNote.aspx?creditNoteID=${xeroCreditNoteId}`
+}
+export const buildQuickbooksCreditMemoUrl = (
+  quickbooksCreditMemoId?: string | null,
+  sandbox?: boolean | null,
+) => {
+  const host = sandbox ? 'app.sandbox.qbo.intuit.com' : 'app.qbo.intuit.com'
+
+  return `https://${host}/app/creditmemo?txnId=${quickbooksCreditMemoId}`
+}
+export const buildQuickbooksRefundReceiptUrl = (
+  quickbooksRefundReceiptId?: string | null,
+  sandbox?: boolean | null,
+) => {
+  const host = sandbox ? 'app.sandbox.qbo.intuit.com' : 'app.qbo.intuit.com'
+
+  return `https://${host}/app/refundreceipt?txnId=${quickbooksRefundReceiptId}`
 }
 export const buildHubspotObjectUrl = ({
   portalId,
@@ -120,6 +152,20 @@ export const buildStripePaymentUrl = (stripePaymentId: string) => {
 
 export const buildGoCardlessPaymentUrl = (goCardlessPaymentId: string) => {
   return `https://manage.gocardless.com/payments/${goCardlessPaymentId}`
+}
+
+export const buildWhopPaymentUrl = ({
+  accountId,
+  providerPaymentId,
+  sandbox,
+}: {
+  accountId: string
+  providerPaymentId: string
+  sandbox: boolean
+}): string => {
+  const host = sandbox ? 'sandbox.whop.com' : 'whop.com'
+
+  return `https://${host}/dashboard/${accountId}/payments/${providerPaymentId}`
 }
 export const buildAvalaraObjectId = ({
   accountId,

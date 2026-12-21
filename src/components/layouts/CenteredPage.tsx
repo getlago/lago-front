@@ -1,9 +1,15 @@
-import { tw } from 'lago-design-system'
-import { PropsWithChildren } from 'react'
+import { PropsWithChildren, ReactNode } from 'react'
 
-import { Typography } from '~/components/designSystem/Typography'
+import { Button, ButtonProps } from '~/components/designSystem/Button'
+import { IconName } from '~/components/designSystem/Icon'
+import { Skeleton } from '~/components/designSystem/Skeleton'
+import { Typography, TypographyProps } from '~/components/designSystem/Typography'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
+import { tw } from '~/styles/utils'
 
 // Test ID constants
+export const PAGE_TITLE_TEST_ID = 'page-title'
+export const PAGE_TITLE_DESCRIPTION_TEST_ID = 'page-title-description'
 export const PAGE_SECTION_TITLE_TEST_ID = 'page-section-title'
 export const PAGE_SECTION_TITLE_DESCRIPTION_TEST_ID = 'page-section-title-description'
 export const SUBSECTION_TITLE_TEST_ID = 'subsection-title'
@@ -28,10 +34,53 @@ const CenteredPageWrapper = ({ children }: PropsWithChildren) => {
   )
 }
 
-const PageBannerHeader = ({ children }: PropsWithChildren) => {
+type CloseButtonProps = Omit<
+  Extract<ButtonProps, { icon: IconName }>,
+  'onClick' | 'icon' | 'variant'
+> & {
+  'data-test'?: string
+}
+
+export type PageBannerHeaderProps = {
+  title: string
+  badge?: ReactNode
+  titleProps?: Omit<TypographyProps, 'variant' | 'color' | 'children'> & { 'data-test'?: string }
+  loading?: boolean
+  onClose?: () => void
+  closeButtonProps?: CloseButtonProps
+}
+
+const PageBannerHeader = ({
+  title,
+  badge,
+  titleProps,
+  loading,
+  onClose,
+  closeButtonProps,
+}: PageBannerHeaderProps) => {
+  useAppDocumentTitle([title])
+
+  const renderContent = (): JSX.Element => {
+    if (loading) return <Skeleton className="w-50" variant="text" />
+
+    return (
+      <>
+        <div className="flex items-center gap-2">
+          <Typography variant="bodyHl" color="grey700" noWrap {...titleProps}>
+            {title}
+          </Typography>
+          {badge}
+        </div>
+        {onClose && (
+          <Button variant="quaternary" icon="close" onClick={onClose} {...closeButtonProps} />
+        )}
+      </>
+    )
+  }
+
   return (
     <header className="sticky top-0 z-navBar flex h-nav items-center justify-between gap-2 bg-white p-4 shadow-b md:px-12">
-      {children}
+      {renderContent()}
     </header>
   )
 }
@@ -61,11 +110,13 @@ const CenteredStickyFooter = ({ children }: PropsWithChildren) => {
 
 const PageTitle = ({ title, description }: { title: string; description?: string }) => {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1" data-test={PAGE_TITLE_TEST_ID}>
       <Typography variant="headline" color="textSecondary">
         {title}
       </Typography>
-      <Typography variant="body">{description}</Typography>
+      <Typography variant="body" data-test={PAGE_TITLE_DESCRIPTION_TEST_ID}>
+        {description}
+      </Typography>
     </div>
   )
 }

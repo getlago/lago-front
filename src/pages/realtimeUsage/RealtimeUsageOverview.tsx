@@ -1,9 +1,10 @@
 import { Typography } from '~/components/designSystem/Typography'
-import { RealtimeUsageAvailableFilters } from '~/components/Filters'
+import { getRealtimeUsageAvailableFilters } from '~/components/Filters'
 import { PageBannerHeaderWithBurgerMenu } from '~/components/layouts/CenteredPage'
 import { FullscreenPage } from '~/components/layouts/FullscreenPage'
 import { RealtimeUsageFetchingContext } from '~/components/realtimeUsage/RealtimeUsageFetchingContext'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useAppDocumentTitle } from '~/hooks/useAppDocumentTitle'
 import { RealtimeUsageFilters } from '~/pages/realtimeUsage/common/RealtimeUsageFilters'
 import { useRealtimeUsageFilters } from '~/pages/realtimeUsage/common/useRealtimeUsageFilters'
 import { RealtimeUsageBillableMetricsSection } from '~/pages/realtimeUsage/overview/RealtimeUsageBillableMetricsSection'
@@ -19,7 +20,10 @@ const RealtimeUsageOverview = (): JSX.Element => {
     setAutoRefreshSeconds,
     reportFetching,
     isEnabled,
+    isProductCatalog,
   } = useRealtimeUsageFilters()
+
+  useAppDocumentTitle([translate('text_17465414264635ktqocy7leo')])
 
   return (
     <>
@@ -37,7 +41,10 @@ const RealtimeUsageOverview = (): JSX.Element => {
             </Typography>
 
             <RealtimeUsageFilters
-              availableFilters={RealtimeUsageAvailableFilters}
+              availableFilters={getRealtimeUsageAvailableFilters({
+                isProductCatalog,
+                withDimensions: false,
+              })}
               onRefresh={refresh}
               autoRefreshSeconds={autoRefreshSeconds}
               onAutoRefreshChange={setAutoRefreshSeconds}

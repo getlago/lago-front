@@ -1,5 +1,4 @@
 import { gql } from '@apollo/client'
-import { Icon, tw } from 'lago-design-system'
 import { useState } from 'react'
 import { generatePath } from 'react-router'
 
@@ -8,6 +7,7 @@ import { useDeleteCoupon } from '~/components/coupons/useDeleteCoupon'
 import { useTerminateCoupon } from '~/components/coupons/useTerminateCoupon'
 import { Avatar } from '~/components/designSystem/Avatar'
 import { GenericPlaceholderProps } from '~/components/designSystem/GenericPlaceholder'
+import { Icon } from '~/components/designSystem/Icon'
 import { PaginatedContent, usePageSearchParam } from '~/components/designSystem/Pagination'
 import { Status } from '~/components/designSystem/Status'
 import { Table } from '~/components/designSystem/Table/Table'
@@ -16,6 +16,10 @@ import { Typography } from '~/components/designSystem/Typography'
 import { TypographyWithCopy } from '~/components/designSystem/TypographyWithCopy'
 import { formatCountToMetadata } from '~/components/MainHeader/formatCountToMetadata'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
+import {
+  COPY_TO_PRODUCTION_ACTION_TEST_ID,
+  useCopyToProduction,
+} from '~/components/sandbox/useCopyToProduction'
 import { SearchInput } from '~/components/SearchInput'
 import { DEFAULT_PAGE_SIZE } from '~/core/constants/pagination'
 import { couponStatusMapping } from '~/core/constants/statusCouponMapping'
@@ -27,8 +31,10 @@ import {
   useNavigate,
 } from '~/core/router'
 import {
+  CopyToProductionItemTypeEnum,
   CouponCaptionFragmentDoc,
   CouponsQuery,
+  CouponStatusEnum,
   DeleteCouponFragmentDoc,
   TerminateCouponFragmentDoc,
   useCouponsLazyQuery,
@@ -37,6 +43,7 @@ import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useDebouncedSearch } from '~/hooks/useDebouncedSearch'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { usePermissionsCouponActions } from '~/hooks/usePermissionsCouponActions'
+import { tw } from '~/styles/utils'
 
 gql`
   fragment CouponItem on Coupon {
@@ -83,6 +90,7 @@ const CouponsList = () => {
   const navigate = useNavigate()
   const { intlFormatDateTimeOrgaTZ } = useOrganizationInfos()
   const actions = usePermissionsCouponActions()
+  const { canCopyToProduction, copyToProduction } = useCopyToProduction()
   const { openDialog: openDeleteDialog } = useDeleteCoupon()
   const { openDialog: openTerminateDialog } = useTerminateCoupon()
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
@@ -156,6 +164,20 @@ const CouponsList = () => {
             appliedCouponsCount: coupon.appliedCouponsCount,
           })
         },
+      })
+    }
+
+    if (canCopyToProduction && coupon.status !== CouponStatusEnum.Terminated) {
+      result.push({
+        startIcon: 'outside',
+        title: translate('text_1795431906432py065218gdv'),
+        dataTest: COPY_TO_PRODUCTION_ACTION_TEST_ID,
+        onAction: () =>
+          copyToProduction({
+            itemType: CopyToProductionItemTypeEnum.Coupon,
+            id: coupon.id,
+            code: coupon.code,
+          }),
       })
     }
 

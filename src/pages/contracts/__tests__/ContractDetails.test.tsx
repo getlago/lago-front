@@ -29,14 +29,22 @@ import ContractDetails, {
   CONTRACT_DETAILS_ACTIONS_TEST_ID,
   CONTRACT_DETAILS_CANCEL_TEST_ID,
   CONTRACT_DETAILS_COPY_ID_TEST_ID,
+  CONTRACT_DETAILS_PUBLISH_TEST_ID,
   CONTRACT_DETAILS_TERMINATE_TEST_ID,
 } from '../ContractDetails'
 
 const mockCopyContractExternalId = jest.fn()
 const mockOpenTerminateContractDialog = jest.fn()
+const mockPublishContract = jest.fn()
 const mockHasPermissions = jest.fn()
 const mockCanTerminateContract = jest.fn()
+const mockCanEditContract = jest.fn()
 let mockIsPremium = true
+
+jest.mock('~/components/drawers/useDrawer', () => ({
+  useDrawer: () => ({ open: jest.fn(), close: jest.fn(), update: jest.fn() }),
+  useFormDrawer: () => ({ open: jest.fn(), close: jest.fn(), update: jest.fn() }),
+}))
 
 jest.mock('~/components/contracts/useCopyContractExternalId', () => ({
   useCopyContractExternalId: () => ({
@@ -54,6 +62,11 @@ jest.mock('~/components/contracts/useTerminateContractDialog', () => ({
   }),
 }))
 
+jest.mock('~/components/contracts/usePublishContract', () => ({
+  ...jest.requireActual('~/components/contracts/usePublishContract'),
+  usePublishContract: () => ({ publishContract: mockPublishContract }),
+}))
+
 jest.mock('~/hooks/usePermissions', () => ({
   usePermissions: () => ({ hasPermissions: mockHasPermissions }),
 }))
@@ -61,6 +74,7 @@ jest.mock('~/hooks/usePermissions', () => ({
 jest.mock('~/hooks/useContractPermissionsActions', () => ({
   useContractPermissionsActions: () => ({
     canTerminateContract: mockCanTerminateContract,
+    canEditContract: mockCanEditContract,
   }),
 }))
 
@@ -72,8 +86,13 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({ translate: (key: string) => key }),
 }))
 
+const mockContractDetailsOverview: jest.Mock<void, [{ isRateCardsLocked: boolean }]> = jest.fn()
+
 jest.mock('../details/ContractDetailsOverview', () => ({
-  ContractDetailsOverview: () => <div data-test="contract-overview" />,
+  ContractDetailsOverview: (props: { isRateCardsLocked: boolean }) => {
+    mockContractDetailsOverview(props)
+    return <div data-test="contract-overview" />
+  },
 }))
 
 jest.mock('../details/ContractUsageSection', () => ({
@@ -144,6 +163,7 @@ describe('ContractDetails', () => {
     jest.clearAllMocks()
     mockHasPermissions.mockReturnValue(true)
     mockCanTerminateContract.mockReturnValue(true)
+    mockCanEditContract.mockReturnValue(true)
     mockIsPremium = true
   })
 
@@ -232,6 +252,106 @@ describe('ContractDetails', () => {
       expect(screen.queryByTestId(CONTRACT_DETAILS_CANCEL_TEST_ID)).not.toBeInTheDocument()
     },
   )
+
+  it('shows the publish action between copy and cancel for a draft contract', async () => {
+    const draftContract = { ...contractFixture, status: ContractStatusEnum.Draft }
+    const draftMock = {
+      request: detailsQueryMock.request,
+      result: { data: { contract: draftContract } },
+    }
+
+    await act(() => renderPage(ContractDetailsTabsOptionsEnum.overview, undefined, [draftMock]))
+
+    await userEvent.click(await screen.findByTestId(CONTRACT_DETAILS_ACTIONS_TEST_ID))
+
+    const dropdownItems = screen.getAllByTestId(
+      new RegExp(
+        `^(${CONTRACT_DETAILS_COPY_ID_TEST_ID}|${CONTRACT_DETAILS_PUBLISH_TEST_ID}|${CONTRACT_DETAILS_CANCEL_TEST_ID})$`,
+      ),
+    )
+
+    expect(dropdownItems.map((item) => item.dataset.test)).toEqual([
+      CONTRACT_DETAILS_COPY_ID_TEST_ID,
+      CONTRACT_DETAILS_PUBLISH_TEST_ID,
+      CONTRACT_DETAILS_CANCEL_TEST_ID,
+    ])
+
+    expect(
+      screen.getByTestId(CONTRACT_DETAILS_COPY_ID_TEST_ID).querySelector('svg'),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByTestId(CONTRACT_DETAILS_CANCEL_TEST_ID).querySelector('svg'),
+    ).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByTestId(CONTRACT_DETAILS_PUBLISH_TEST_ID))
+
+    expect(mockPublishContract).toHaveBeenCalledWith('contract-1')
+  })
+
+  it('keeps the dropdown open while publish is pending, closes it once it settles', async () => {
+    const draftContract = { ...contractFixture, status: ContractStatusEnum.Draft }
+    const draftMock = {
+      request: detailsQueryMock.request,
+      result: { data: { contract: draftContract } },
+    }
+    let resolvePublish: () => void = () => {}
+
+    mockPublishContract.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          resolvePublish = resolve
+        }),
+    )
+
+    await act(() => renderPage(ContractDetailsTabsOptionsEnum.overview, undefined, [draftMock]))
+
+    await userEvent.click(await screen.findByTestId(CONTRACT_DETAILS_ACTIONS_TEST_ID))
+    await userEvent.click(screen.getByTestId(CONTRACT_DETAILS_PUBLISH_TEST_ID))
+
+    expect(screen.getByTestId(CONTRACT_DETAILS_PUBLISH_TEST_ID)).toBeInTheDocument()
+
+    await act(async () => {
+      resolvePublish()
+    })
+
+    await waitFor(() => {
+      expect(screen.queryByTestId(CONTRACT_DETAILS_PUBLISH_TEST_ID)).not.toBeInTheDocument()
+    })
+  })
+
+  it('hides the publish action for a non-draft contract', async () => {
+    await act(() => renderPage())
+
+    await userEvent.click(await screen.findByTestId(CONTRACT_DETAILS_ACTIONS_TEST_ID))
+
+    expect(screen.queryByTestId(CONTRACT_DETAILS_PUBLISH_TEST_ID)).not.toBeInTheDocument()
+  })
+
+  it('shows the cancel action and unlocks rate cards for a draft contract', async () => {
+    const draftContract = { ...contractFixture, status: ContractStatusEnum.Draft }
+    const draftMock = {
+      request: detailsQueryMock.request,
+      result: { data: { contract: draftContract } },
+    }
+
+    await act(() => renderPage(ContractDetailsTabsOptionsEnum.overview, undefined, [draftMock]))
+
+    await userEvent.click(await screen.findByTestId(CONTRACT_DETAILS_ACTIONS_TEST_ID))
+
+    expect(screen.getByTestId(CONTRACT_DETAILS_CANCEL_TEST_ID)).toBeInTheDocument()
+    expect(screen.queryByTestId(CONTRACT_DETAILS_TERMINATE_TEST_ID)).not.toBeInTheDocument()
+    expect(mockContractDetailsOverview).toHaveBeenCalledWith(
+      expect.objectContaining({ isRateCardsLocked: false }),
+    )
+  })
+
+  it('keeps rate cards locked for an active contract', async () => {
+    await act(() => renderPage())
+
+    expect(mockContractDetailsOverview).toHaveBeenCalledWith(
+      expect.objectContaining({ isRateCardsLocked: true }),
+    )
+  })
 
   it('shows usage and premium activity-log tabs', async () => {
     await act(() => renderPage())

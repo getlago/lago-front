@@ -1,18 +1,23 @@
 import InputAdornment from '@mui/material/InputAdornment'
 import { revalidateLogic, useStore } from '@tanstack/react-form'
-import { Icon } from 'lago-design-system'
 import { useEffect, useState } from 'react'
 import { generatePath } from 'react-router'
 
 import { CouponCodeSnippet } from '~/components/coupons/CouponCodeSnippet'
+import {
+  COUPON_LIMITATION_FEE_TYPE_LABEL_KEYS,
+  COUPON_LIMITATION_FEE_TYPES,
+} from '~/components/coupons/couponLimitationFeeTypes'
 import { Alert } from '~/components/designSystem/Alert'
 import { Avatar } from '~/components/designSystem/Avatar'
 import { Button } from '~/components/designSystem/Button'
 import { Card } from '~/components/designSystem/Card'
+import { Chip } from '~/components/designSystem/Chip'
+import { Icon } from '~/components/designSystem/Icon'
 import { Tooltip } from '~/components/designSystem/Tooltip'
 import { Typography } from '~/components/designSystem/Typography'
 import { useCentralizedDialog } from '~/components/dialogs/CentralizedDialog'
-import { Checkbox, DatePicker } from '~/components/form'
+import { Checkbox, ComboBox } from '~/components/form'
 import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
 import { FORM_ERRORS_ENUM } from '~/core/constants/form'
 import { CouponDetailsTabsOptionsEnum } from '~/core/constants/tabsOptions'
@@ -36,7 +41,11 @@ import { useAddPlanToCouponDialog } from '~/pages/createCoupon/dialogs/AddPlanTo
 import { PageHeader } from '~/styles'
 import { FormLoadingSkeleton, Main, Side, Subtitle, Title } from '~/styles/mainObjectsForm'
 
-import { CouponFormValues, couponValidationSchema } from './createCoupon/validationSchema'
+import {
+  CouponFormValues,
+  couponValidationSchema,
+  getCouponMinExpirationDate,
+} from './createCoupon/validationSchema'
 
 export const COUPONS_FORM_ID = 'coupon-form'
 
@@ -47,6 +56,11 @@ const COUPON_PERCENTAGE_INPUT_TEST_ID = 'coupon-percentage-input'
 
 export const COUPON_EXPIRATION_SECTION_TEST_ID = 'coupon-expiration-section'
 export const COUPON_LIMIT_ERROR_TEST_ID = 'coupon-limit-error'
+export const COUPON_FEE_TYPE_LIMIT_ERROR_TEST_ID = 'coupon-fee-type-limit-error'
+export const COUPON_FEE_TYPE_CHIPS_TEST_ID = 'coupon-fee-type-chips'
+export const COUPON_FEE_TYPE_ADD_BUTTON_TEST_ID = 'coupon-fee-type-add-button'
+export const COUPON_FEE_TYPE_COMBOBOX_TEST_ID = 'coupon-fee-type-combobox'
+export const COUPON_FEE_TYPE_CANCEL_BUTTON_TEST_ID = 'coupon-fee-type-cancel-button'
 
 const CreateCoupon = () => {
   const { translate } = useInternationalization()
@@ -76,6 +90,8 @@ const CreateCoupon = () => {
     limitPlansList: coupon?.plans || [],
     hasBillableMetricLimit: (coupon?.billableMetrics?.length ?? 0) > 0,
     limitBillableMetricsList: coupon?.billableMetrics || [],
+    hasFeeTypeLimit: (coupon?.feeTypes?.length ?? 0) > 0,
+    limitFeeTypesList: coupon?.feeTypes || [],
   }
 
   const form = useAppForm({
@@ -99,7 +115,6 @@ const CreateCoupon = () => {
   const expiration = useStore(form.store, (state) => state.values.expiration)
   const reusable = useStore(form.store, (state) => state.values.reusable)
   const amountCurrency = useStore(form.store, (state) => state.values.amountCurrency)
-  const expirationAt = useStore(form.store, (state) => state.values.expirationAt)
   const formHasPlanLimit = useStore(form.store, (state) => state.values.hasPlanLimit)
   const formHasBillableMetricLimit = useStore(
     form.store,
@@ -110,10 +125,24 @@ const CreateCoupon = () => {
     form.store,
     (state) => state.values.limitBillableMetricsList,
   )
+  const formHasFeeTypeLimit = useStore(form.store, (state) => state.values.hasFeeTypeLimit)
+  const limitFeeTypesList = useStore(form.store, (state) => state.values.limitFeeTypesList)
+  const [showFeeTypeInput, setShowFeeTypeInput] = useState(false)
 
   // Subscribe to form state
   const isDirty = useStore(form.store, (state) => state.isDirty)
-  const submissionAttempts = useStore(form.store, (state) => state.submissionAttempts)
+  const dynamicErrors = useStore(form.store, (state) => state.errorMap.onDynamic)
+
+  const expirationAtError = dynamicErrors?.expirationAt?.[0]?.message
+  const expirationAtErrorText = expirationAtError
+    ? translate(expirationAtError, {
+        date: getCouponMinExpirationDate().toFormat('LLL. dd, yyyy'),
+      })
+    : undefined
+  const limitError =
+    dynamicErrors?.limitPlansList?.[0]?.message ??
+    dynamicErrors?.limitBillableMetricsList?.[0]?.message
+  const feeTypeLimitError = dynamicErrors?.limitFeeTypesList?.[0]?.message
 
   // Get all form values for the code snippet
   const formValues = useStore(form.store, (state) => state.values)
@@ -434,33 +463,30 @@ const CreateCoupon = () => {
                         >
                           {translate('text_632d68358f1fedc68eed3eb1')}
                         </Typography>
-                        <DatePicker
-                          disablePast
-                          className="flex-1"
-                          name="expirationAt"
-                          placement="top-end"
-                          placeholder={translate('text_632d68358f1fedc68eed3ea5')}
-                          error={
-                            submissionAttempts > 0 &&
-                            expiration === CouponExpiration.TimeLimit &&
-                            !expirationAt
-                              ? translate('text_1771402708247nxe22ntllvd')
-                              : undefined
-                          }
-                          onChange={(value) => {
-                            form.setFieldValue('expirationAt', endOfDayIso(value as string))
-                          }}
-                          value={expirationAt || ''}
-                        />
+                        <form.AppField name="expirationAt">
+                          {(field) => (
+                            <field.DatePickerField
+                              disablePast
+                              className="flex-1"
+                              placement="top-end"
+                              placeholder={translate('text_632d68358f1fedc68eed3ea5')}
+                              transformValue={endOfDayIso}
+                              errorOverride={expirationAtErrorText || false}
+                            />
+                          )}
+                        </form.AppField>
                       </div>
                     )}
                   </div>
 
                   <Checkbox
-                    className="mb-3"
                     name="hasPlanOrBillableMetricLimit"
                     value={formHasPlanLimit || formHasBillableMetricLimit}
-                    disabled={isEdition && !!coupon?.appliedCouponsCount}
+                    // A ticked limitation stays editable, so a coupon saved with both kinds can drop one
+                    disabled={
+                      (isEdition && !!coupon?.appliedCouponsCount) ||
+                      (!!formHasFeeTypeLimit && !formHasPlanLimit && !formHasBillableMetricLimit)
+                    }
                     label={translate('text_64352657267c3d916f9627a4')}
                     onChange={(_, checked) => {
                       if (
@@ -600,13 +626,110 @@ const CreateCoupon = () => {
                         </div>
                       )}
 
-                      {submissionAttempts > 0 &&
-                        limitPlansList.length === 0 &&
-                        limitBillableMetricsList.length === 0 && (
-                          <Alert type="danger" data-test={COUPON_LIMIT_ERROR_TEST_ID}>
-                            {translate('text_1771402708247jyowmhc424h')}
-                          </Alert>
-                        )}
+                      {!!limitError && (
+                        <Alert type="danger" data-test={COUPON_LIMIT_ERROR_TEST_ID}>
+                          {translate(limitError)}
+                        </Alert>
+                      )}
+                    </>
+                  )}
+
+                  <Checkbox
+                    name="hasFeeTypeLimit"
+                    value={!!formHasFeeTypeLimit}
+                    disabled={
+                      (isEdition && !!coupon?.appliedCouponsCount) ||
+                      (!formHasFeeTypeLimit && (formHasPlanLimit || formHasBillableMetricLimit))
+                    }
+                    label={translate('text_1797258953772wb9gwsztrf8')}
+                    onChange={(_, checked) => {
+                      form.setFieldValue('hasFeeTypeLimit', checked)
+                    }}
+                  />
+
+                  {formHasFeeTypeLimit && (
+                    <>
+                      {!!limitFeeTypesList.length && (
+                        <div
+                          className="flex flex-wrap items-center gap-3"
+                          data-test={COUPON_FEE_TYPE_CHIPS_TEST_ID}
+                        >
+                          {limitFeeTypesList.map((feeType) => (
+                            <Chip
+                              key={feeType}
+                              label={translate(COUPON_LIMITATION_FEE_TYPE_LABEL_KEYS[feeType])}
+                              onDelete={
+                                !isEdition || !coupon?.appliedCouponsCount
+                                  ? () =>
+                                      form.setFieldValue(
+                                        'limitFeeTypesList',
+                                        limitFeeTypesList.filter((ft) => ft !== feeType),
+                                      )
+                                  : undefined
+                              }
+                            />
+                          ))}
+                        </div>
+                      )}
+
+                      {(!isEdition || !coupon?.appliedCouponsCount) &&
+                        (showFeeTypeInput ? (
+                          <div className="flex items-center gap-4">
+                            <ComboBox
+                              data-test={COUPON_FEE_TYPE_COMBOBOX_TEST_ID}
+                              containerClassName="flex-1"
+                              placeholder={translate('text_1797258953773aguzzdk5xe6')}
+                              data={COUPON_LIMITATION_FEE_TYPES.map((feeType) => ({
+                                label: translate(COUPON_LIMITATION_FEE_TYPE_LABEL_KEYS[feeType]),
+                                value: feeType,
+                                disabled: limitFeeTypesList.includes(feeType),
+                              }))}
+                              onChange={(value) => {
+                                const selectedFeeType = COUPON_LIMITATION_FEE_TYPES.find(
+                                  (feeType) => feeType === value,
+                                )
+
+                                if (selectedFeeType) {
+                                  form.setFieldValue('limitFeeTypesList', [
+                                    ...limitFeeTypesList,
+                                    selectedFeeType,
+                                  ])
+                                }
+                                setShowFeeTypeInput(false)
+                              }}
+                            />
+                            <Tooltip
+                              placement="top-end"
+                              title={translate('text_63aa085d28b8510cd46443ff')}
+                            >
+                              <Button
+                                data-test={COUPON_FEE_TYPE_CANCEL_BUTTON_TEST_ID}
+                                icon="trash"
+                                variant="quaternary"
+                                onClick={() => setShowFeeTypeInput(false)}
+                              />
+                            </Tooltip>
+                          </div>
+                        ) : (
+                          <Button
+                            data-test={COUPON_FEE_TYPE_ADD_BUTTON_TEST_ID}
+                            className="self-start"
+                            startIcon="plus"
+                            variant="inline"
+                            disabled={
+                              limitFeeTypesList.length === COUPON_LIMITATION_FEE_TYPES.length
+                            }
+                            onClick={() => setShowFeeTypeInput(true)}
+                          >
+                            {translate('text_179725895377279xm8o9vbyo')}
+                          </Button>
+                        ))}
+
+                      {!!feeTypeLimitError && (
+                        <Alert type="danger" data-test={COUPON_FEE_TYPE_LIMIT_ERROR_TEST_ID}>
+                          {translate(feeTypeLimitError)}
+                        </Alert>
+                      )}
                     </>
                   )}
                 </Card>

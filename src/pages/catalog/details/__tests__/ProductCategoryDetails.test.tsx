@@ -6,19 +6,30 @@ import {
   ENTITY_SECTION_METADATA_TEST_ID,
   ENTITY_SECTION_VIEW_NAME_TEST_ID,
 } from '~/components/MainHeader/mainHeaderTestIds'
+import { COPY_TO_PRODUCTION_ACTION_TEST_ID } from '~/components/sandbox/useCopyToProduction'
 import { ProductCategoryDetailsTabsOptionsEnum } from '~/core/constants/tabsOptions'
-import { GetProductCategoryForDetailsDocument } from '~/generated/graphql'
+import {
+  CopyToProductionItemTypeEnum,
+  GetProductCategoryForDetailsDocument,
+} from '~/generated/graphql'
 import { AllTheProviders, testMockNavigateFn } from '~/test-utils'
 
-import ProductCategoryDetails from '../ProductCategoryDetails'
+import ProductCategoryDetails, {
+  PRODUCT_CATEGORY_DETAILS_CREATE_PRODUCT_TEST_ID,
+} from '../ProductCategoryDetails'
 
 const mockOpenEditProductCategoryDrawer = jest.fn()
+const mockOpenProductDrawer = jest.fn()
 const mockOpenDeleteProductCategoryDialog = jest.fn()
 const mockHasPermissions = jest.fn()
 let mockIsPremium = true
 
 jest.mock('~/pages/catalog/drawers/productCategory/useProductCategoryDrawer', () => ({
   useProductCategoryDrawer: () => ({ openDrawer: mockOpenEditProductCategoryDrawer }),
+}))
+
+jest.mock('~/pages/catalog/drawers/product/useProductDrawer', () => ({
+  useProductDrawer: () => ({ openDrawer: mockOpenProductDrawer }),
 }))
 
 jest.mock('~/pages/catalog/dialogs/useDeleteProductCategoryDialog', () => ({
@@ -108,6 +119,17 @@ const renderPage = (
     ),
   })
 }
+
+const mockCopyToProduction = jest.fn()
+let mockCanCopyToProduction = false
+
+jest.mock('~/components/sandbox/useCopyToProduction', () => ({
+  ...jest.requireActual('~/components/sandbox/useCopyToProduction'),
+  useCopyToProduction: () => ({
+    canCopyToProduction: mockCanCopyToProduction,
+    copyToProduction: mockCopyToProduction,
+  }),
+}))
 
 describe('ProductCategoryDetails', () => {
   beforeEach(() => {
@@ -203,6 +225,32 @@ describe('ProductCategoryDetails', () => {
     )
   })
 
+  it('opens the create product drawer scoped to the loaded category between edit and delete', async () => {
+    await act(() => renderPage())
+
+    await userEvent.click((await screen.findAllByTestId('product-details-actions'))[0])
+
+    const editAction = screen.getByTestId('product-details-edit')
+    const createAction = screen.getByTestId(PRODUCT_CATEGORY_DETAILS_CREATE_PRODUCT_TEST_ID)
+    const deleteAction = screen.getByTestId('product-details-delete')
+
+    expect(createAction).toHaveTextContent('text_1783622030703m9jlurg4jsn')
+    expect(editAction.compareDocumentPosition(createAction)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(createAction.compareDocumentPosition(deleteAction)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+
+    await userEvent.click(createAction)
+
+    expect(mockOpenProductDrawer).toHaveBeenCalledWith({
+      attachToProductCategory: expect.objectContaining({
+        id: 'prod-1',
+        name: 'Object storage',
+        code: 'object_storage',
+      }),
+    })
+  })
+
   it('opens the delete dialog whose callback navigates back to the productCategories list', async () => {
     await act(() => renderPage())
 
@@ -233,5 +281,34 @@ describe('ProductCategoryDetails', () => {
     expect(screen.queryByTestId('product-details-actions')).not.toBeInTheDocument()
     expect(screen.queryByTestId('product-details-edit')).not.toBeInTheDocument()
     expect(screen.queryByTestId('product-details-delete')).not.toBeInTheDocument()
+  })
+
+  describe('GIVEN copy to production', () => {
+    afterEach(() => {
+      mockCanCopyToProduction = false
+    })
+
+    it('WHEN the member can copy items THEN the action copies the item to production', async () => {
+      mockCanCopyToProduction = true
+
+      await act(() => renderPage())
+
+      await userEvent.click((await screen.findAllByTestId('product-details-actions'))[0])
+      await userEvent.click(screen.getByTestId(COPY_TO_PRODUCTION_ACTION_TEST_ID))
+
+      expect(mockCopyToProduction).toHaveBeenCalledWith({
+        itemType: CopyToProductionItemTypeEnum.ProductCategory,
+        id: 'prod-1',
+        code: 'object_storage',
+      })
+    })
+
+    it('WHEN the member cannot copy items THEN the action is not offered', async () => {
+      await act(() => renderPage())
+
+      await userEvent.click((await screen.findAllByTestId('product-details-actions'))[0])
+
+      expect(screen.queryByTestId(COPY_TO_PRODUCTION_ACTION_TEST_ID)).not.toBeInTheDocument()
+    })
   })
 })

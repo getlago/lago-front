@@ -10,6 +10,7 @@ import {
   LagoApiError,
 } from '~/generated/graphql'
 import { useCustomerHasActiveWallet } from '~/hooks/customer/useCustomerHasActiveWallet'
+import { useCanDownloadEinvoiceXml } from '~/hooks/useCanDownloadEinvoiceXml'
 import { usePermissionsInvoiceActions } from '~/hooks/usePermissionsInvoiceActions'
 
 const getErrorMessageFromErrorDetails = (
@@ -96,6 +97,7 @@ export const useInvoiceAuthorizations = ({
   customer,
 }: UseInvoiceAuthorizationsParams): UseInvoiceAuthorizationsReturn => {
   const actions = usePermissionsInvoiceActions()
+  const canDownloadEinvoiceXml = useCanDownloadEinvoiceXml()
   const hasActiveWallet = useCustomerHasActiveWallet({
     customerId: customer?.id,
   })
@@ -127,9 +129,10 @@ export const useInvoiceAuthorizations = ({
     [actions, status, taxStatus],
   )
 
-  const canDownloadXmlFile = useMemo(() => {
-    return invoice?.billingEntity.einvoicing || !!invoice?.xmlUrl
-  }, [invoice])
+  const canDownloadXmlFile = canDownloadEinvoiceXml({
+    einvoicing: invoice?.billingEntity.einvoicing,
+    xmlUrl: invoice?.xmlUrl,
+  })
 
   const authorizations = useMemo((): InvoiceAuthorizations => {
     return {

@@ -196,6 +196,16 @@ describe('billableMetricValidationSchema', () => {
       })
     })
 
+    describe('WHEN a filter row key is only whitespace', () => {
+      // `mapFromFormToApi` trims the key before saving, so a whitespace-only key
+      // would otherwise save as an empty string with no client-side error shown.
+      it('THEN should flag that row key', () => {
+        expect(invalidFields({ filters: [{ key: '   ', values: [{ value: 'eu' }] }] })).toEqual([
+          'filters.0.key',
+        ])
+      })
+    })
+
     describe('WHEN a filter row has no value', () => {
       it('THEN should flag that row values', () => {
         expect(invalidFields({ filters: [{ key: 'region', values: [] }] })).toEqual([
@@ -209,6 +219,20 @@ describe('billableMetricValidationSchema', () => {
         const filters = [
           { key: 'region', values: [{ value: 'eu' }] },
           { key: 'region', values: [{ value: 'us' }] },
+        ]
+
+        expect(invalidFields({ filters })).toEqual(['filters.0.key', 'filters.1.key'])
+        expect(messagesFor('filters.0.key', { filters })).toEqual(['text_65eadc457f316200770db19c'])
+      })
+    })
+
+    describe('WHEN two filter row keys differ only by surrounding whitespace', () => {
+      // `mapFromFormToApi` trims both before saving, so they would otherwise collide
+      // on save as the same key while passing this check as distinct.
+      it('THEN should flag both row keys with the duplicate-key message', () => {
+        const filters = [
+          { key: 'region', values: [{ value: 'eu' }] },
+          { key: ' region ', values: [{ value: 'us' }] },
         ]
 
         expect(invalidFields({ filters })).toEqual(['filters.0.key', 'filters.1.key'])

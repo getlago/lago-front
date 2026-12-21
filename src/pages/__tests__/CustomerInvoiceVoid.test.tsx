@@ -1,8 +1,9 @@
+import { ApolloError } from '@apollo/client'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { GENERIC_PLACEHOLDER_TEST_ID } from '~/components/designSystem/GenericPlaceholder'
-import { addToast } from '~/core/apolloClient'
+import { addToast, onNetworkError } from '~/core/apolloClient'
 import {
   CurrencyEnum,
   InvoicePaymentStatusTypeEnum,
@@ -71,6 +72,7 @@ jest.mock('~/generated/graphql', () => {
 jest.mock('~/core/apolloClient', () => ({
   ...jest.requireActual('~/core/apolloClient'),
   addToast: jest.fn(),
+  onNetworkError: jest.fn(),
 }))
 
 const customerId = 'customer-1'
@@ -298,6 +300,30 @@ describe('CustomerInvoiceVoid', () => {
         })
 
         expect(addToast).not.toHaveBeenCalled()
+        expect(testMockNavigateFn).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN the mutation fails with a network error', () => {
+      it('THEN should report it through the network error handler and stay on the page', async () => {
+        const networkError = new ApolloError({
+          networkError: new Error('Response not successful: Received status code 500'),
+        })
+
+        mockVoidInvoice.mockRejectedValueOnce(networkError)
+
+        const user = userEvent.setup()
+
+        renderPage()
+
+        await user.click(screen.getByTestId(CUSTOMER_INVOICE_VOID_SUBMIT_BUTTON_TEST_ID))
+
+        await waitFor(() => {
+          expect(onNetworkError).toHaveBeenCalledWith(networkError)
+        })
+
+        expect(addToast).not.toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
+        expect(mockRefetch).not.toHaveBeenCalled()
         expect(testMockNavigateFn).not.toHaveBeenCalled()
       })
     })

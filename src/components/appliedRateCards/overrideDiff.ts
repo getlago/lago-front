@@ -62,7 +62,7 @@ const toComparableValue = (value: unknown): unknown => {
 const toNumberOrNull = (value: number | string | null | undefined): number | null =>
   value === null || value === undefined || value === '' ? null : Number(value)
 
-export const toComparableRate = (rate: RateOverrideInput): ComparableRate => ({
+const toComparableRate = (rate: RateOverrideInput): ComparableRate => ({
   rateModel: rate.rateModel,
   rateProperties: toComparableValue(rate.rateProperties),
   billingIntervalCount: toNumberOrNull(rate.billingIntervalCount),

@@ -122,6 +122,50 @@ const SIMPLE_MAPPING_FRAGMENT = gql`
   }
 `
 
+const TAX_ID = 'tax-123'
+const OTHER_MAPPING_ID = 'mapping-other'
+
+const TAX_MAPPINGS_FRAGMENT = gql`
+  fragment TestTaxMappings on Tax {
+    id
+    integrationMappings {
+      id
+      externalId
+      mappableId
+    }
+  }
+`
+
+const buildTaxCache = (mappingIds: string[]): InMemoryCache => {
+  const cache = new InMemoryCache()
+  const id = cache.identify({ __typename: 'Tax', id: TAX_ID }) as string
+
+  cache.writeFragment({
+    id,
+    fragment: TAX_MAPPINGS_FRAGMENT,
+    data: {
+      __typename: 'Tax',
+      id: TAX_ID,
+      integrationMappings: mappingIds.map((mappingId) => ({
+        __typename: 'Mapping',
+        id: mappingId,
+        externalId: 'OUTPUT2',
+        mappableId: TAX_ID,
+      })),
+    },
+  })
+  // No query holds the tax here, so the garbage collection of the deletion would drop it
+  cache.retain(id)
+
+  return cache
+}
+
+const readTaxMappings = (cache: InMemoryCache) =>
+  cache.readFragment<{ integrationMappings: Array<{ id: string; externalId: string }> }>({
+    id: cache.identify({ __typename: 'Tax', id: TAX_ID }),
+    fragment: TAX_MAPPINGS_FRAGMENT,
+  })?.integrationMappings
+
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
@@ -301,6 +345,60 @@ describe('useXeroIntegrationMappingCRUD', () => {
 
         expect(evicted).toBeNull()
       })
+    })
+  })
+
+  describe('tax mapping cache update', () => {
+    it('adds the created mapping to its tax', async () => {
+      const cache = buildTaxCache([])
+      const input = {
+        integrationId: INTEGRATION_ID,
+        mappableId: TAX_ID,
+        mappableType: MappableTypeEnum.Tax,
+        externalId: 'OUTPUT2',
+      }
+      const createTaxMappingMock = {
+        request: { query: CreateXeroIntegrationMappingDocument, variables: { input } },
+        result: {
+          data: {
+            createIntegrationMapping: {
+              __typename: 'Mapping',
+              id: MAPPING_ID,
+              externalId: 'OUTPUT2',
+              externalName: null,
+              externalAccountCode: null,
+            },
+          },
+        },
+      }
+
+      const { result } = renderHook(() => useXeroIntegrationMappingCRUD(MappableTypeEnum.Tax), {
+        wrapper: createCacheWrapper([createTaxMappingMock], cache),
+      })
+
+      await act(async () => {
+        await result.current.createMapping({ variables: { input } })
+      })
+
+      expect(readTaxMappings(cache)).toEqual([
+        expect.objectContaining({ id: MAPPING_ID, externalId: 'OUTPUT2' }),
+      ])
+    })
+
+    it('removes only the deleted mapping from its tax', async () => {
+      const cache = buildTaxCache([MAPPING_ID, OTHER_MAPPING_ID])
+
+      const { result } = renderHook(() => useXeroIntegrationMappingCRUD(MappableTypeEnum.Tax), {
+        wrapper: createCacheWrapper([buildDeleteMappingMock()], cache),
+      })
+
+      await act(async () => {
+        await result.current.deleteMapping({ variables: { input: { id: MAPPING_ID } } })
+      })
+
+      const tax = cache.extract()[`Tax:${TAX_ID}`]
+
+      expect(tax?.integrationMappings).toEqual([{ __ref: `Mapping:${OTHER_MAPPING_ID}` }])
     })
   })
 

@@ -33,6 +33,12 @@ gql`
     canCreateBillingEntity
     authenticationMethods
     authenticatedMethod
+    environment
+    selfServe
+    productionOrganization {
+      id
+      slug
+    }
   }
 
   query getOrganizationInfos {

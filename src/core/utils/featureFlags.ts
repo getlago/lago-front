@@ -1,6 +1,7 @@
 export enum FeatureFlags {
   SUPERSET_PERSISTENT_FILTERS = 'superset_persistent_filters',
   REVENUE_RECOGNITION = 'revenue_recognition',
+  ENTITLEMENTS_V2 = 'entitlements_v2',
 }
 
 const FF_KEY = 'featureFlags'

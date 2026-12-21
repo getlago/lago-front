@@ -1,12 +1,10 @@
-import { useRef } from 'react'
-
-import {
-  ItemMetadataDrawer,
-  ItemMetadataDrawerRef,
-  ItemMetadataFormValues,
-} from '~/components/metadata/ItemMetadataDrawer'
+import { MAX_ITEM_METADATA_COUNT } from '~/components/metadata/constants'
 import { MetadataInfo } from '~/components/metadata/MetadataInfo'
 import { useDeleteAllMetadataDialog } from '~/components/metadata/useDeleteAllMetadataDialog'
+import {
+  ItemMetadataFormValues,
+  useItemMetadataDrawer,
+} from '~/components/metadata/useItemMetadataDrawer'
 import { PlanDetailsV2Fragment } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAccordionPermissions } from '~/hooks/plans/useAccordionPermissions'
@@ -15,6 +13,8 @@ import { useUpdatePlanWithCascade } from '~/hooks/plans/useUpdatePlanWithCascade
 import { SectionAccordion } from '../shared/SectionAccordion'
 import { SectionHeader } from '../shared/SectionHeader'
 import { PlanDetailsV2SectionId } from '../sidebarSections'
+
+export const ADD_PLAN_METADATA_V2_TEST_ID = 'add-plan-metadata-v2'
 
 type MetadataAccordionProps = {
   plan: PlanDetailsV2Fragment
@@ -28,22 +28,10 @@ export const MetadataAccordion = ({
   const { translate } = useInternationalization()
   const { canCreate, canUpdate, canDelete } = useAccordionPermissions(isInSubscriptionForm)
   const { openDeleteAllMetadataDialog } = useDeleteAllMetadataDialog()
-  const drawerRef = useRef<ItemMetadataDrawerRef>(null)
 
   const metadata = plan.metadata ?? []
   const hasMetadata = metadata.length > 0
-
-  // Always open with the existing pairs: the drawer edits the whole metadata
-  // map, so an empty start would overwrite the pre-existing entries on save.
-  const currentDrawerValues = () => ({
-    metadata: metadata.map(({ key, value }) => ({ key, value: value || '' })),
-  })
-
-  // "Add" opens with a ready-to-type empty row appended; "Edit" opens as-is.
-  const openAddDrawer = () =>
-    drawerRef.current?.openDrawer(currentDrawerValues(), { appendEmptyRow: true })
-
-  const openEditDrawer = () => drawerRef.current?.openDrawer(currentDrawerValues())
+  const isAtMaxCount = metadata.length >= MAX_ITEM_METADATA_COUNT
 
   const { form, applyAndSubmit } = useUpdatePlanWithCascade({
     plan,
@@ -56,6 +44,22 @@ export const MetadataAccordion = ({
   const handleDelete = (): Promise<boolean> =>
     applyAndSubmit(() => form.setFieldValue('metadata', []))
 
+  const { openDrawer } = useItemMetadataDrawer({
+    description: translate('text_1784536360268d9fpetpsrej'),
+    onSave: handleSave,
+    onDelete: handleDelete,
+  })
+
+  // Always open with the existing pairs: the drawer edits the whole metadata
+  // map, so an empty start would overwrite the pre-existing entries on save.
+  const currentDrawerValues = (): ItemMetadataFormValues => ({
+    metadata: metadata.map(({ key, value }) => ({ key, value: value || '' })),
+  })
+
+  const openAddDrawer = (): void => openDrawer(currentDrawerValues(), { appendEmptyRow: true })
+
+  const openEditDrawer = (): void => openDrawer(currentDrawerValues())
+
   return (
     <section id={PlanDetailsV2SectionId.Metadata} className="flex scroll-mt-12 flex-col gap-6">
       <SectionHeader
@@ -65,6 +69,8 @@ export const MetadataAccordion = ({
           label: translate('text_6405cac5c833dcf18cad0196'),
           onClick: () => openAddDrawer(),
           hidden: !canCreate,
+          disabled: isAtMaxCount,
+          dataTest: ADD_PLAN_METADATA_V2_TEST_ID,
           startIcon: 'plus',
         }}
       />
@@ -92,13 +98,6 @@ export const MetadataAccordion = ({
           <MetadataInfo metadata={metadata} />
         </SectionAccordion>
       )}
-
-      <ItemMetadataDrawer
-        ref={drawerRef}
-        description={translate('text_1784536360268d9fpetpsrej')}
-        onSave={handleSave}
-        onDelete={handleDelete}
-      />
     </section>
   )
 }

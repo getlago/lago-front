@@ -1,6 +1,5 @@
 import { gql } from '@apollo/client'
 import { revalidateLogic, useStore } from '@tanstack/react-form'
-import { Icon } from 'lago-design-system'
 import { useCallback, useMemo } from 'react'
 import { generatePath, useParams } from 'react-router'
 
@@ -10,11 +9,12 @@ import AlertThresholds, { isThresholdValueValid } from '~/components/alerts/Thre
 import { useAlertFormLeaveGuards } from '~/components/alerts/useAlertFormLeaveGuards'
 import {
   createThresholdSetters,
-  getThresholdCodeErrorsFromForm,
+  getThresholdFieldErrorsFromForm,
   setCodeAlreadyExistsError,
 } from '~/components/alerts/utils'
 import { Button } from '~/components/designSystem/Button'
 import { Chip } from '~/components/designSystem/Chip'
+import { Icon } from '~/components/designSystem/Icon'
 import { Typography } from '~/components/designSystem/Typography'
 import { usePremiumWarningDialog } from '~/components/dialogs/PremiumWarningDialog'
 import { ComboBox, ComboboxItem } from '~/components/form'
@@ -293,7 +293,7 @@ const AlertForm = () => {
   })
 
   const dynamicErrors = useStore(form.store, (state) => state.errorMap.onDynamic)
-  const codeErrors = getThresholdCodeErrorsFromForm(dynamicErrors)
+  const codeErrors = getThresholdFieldErrorsFromForm(dynamicErrors)
   const isDirty = useStore(form.store, (state) => state.isDirty)
   const alertType = useStore(form.store, (state) => state.values.alertType)
   const billableMetricId = useStore(form.store, (state) => state.values.billableMetricId)
@@ -458,22 +458,14 @@ const AlertForm = () => {
         onSubmit={handleSubmit}
         data-test={SUBSCRIPTION_ALERT_FORM_TEST_ID}
       >
-        <CenteredPage.Header>
-          <div className="flex gap-3">
-            <Typography variant="bodyHl" color="textSecondary" noWrap>
-              {translate(
-                isEdition ? 'text_1746623860224seuc6r7gdlc' : 'text_1746623860224049f02r3xcf',
-              )}
-            </Typography>
-            <Chip size="small" label={translate('text_65d8d71a640c5400917f8a13')} />
-          </div>
-          <Button
-            variant="quaternary"
-            icon="close"
-            onClick={onAbort}
-            data-test={CLOSE_SUBSCRIPTION_ALERT_BUTTON_TEST_ID}
-          />
-        </CenteredPage.Header>
+        <CenteredPage.Header
+          title={translate(
+            isEdition ? 'text_1746623860224seuc6r7gdlc' : 'text_1746623860224049f02r3xcf',
+          )}
+          badge={<Chip size="small" label={translate('text_65d8d71a640c5400917f8a13')} />}
+          onClose={onAbort}
+          closeButtonProps={{ 'data-test': CLOSE_SUBSCRIPTION_ALERT_BUTTON_TEST_ID }}
+        />
 
         <CenteredPage.Container>
           {isLoading && <FormLoadingSkeleton id={SUBSCRIPTION_ALERT_FORM_ID} />}

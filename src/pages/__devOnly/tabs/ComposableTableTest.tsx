@@ -432,7 +432,7 @@ const EXAMPLES = [
   },
 ]
 
-export const ComposableTableTest = (): JSX.Element => (
+const ComposableTableTest = (): JSX.Element => (
   <div className="flex flex-col gap-12">
     {EXAMPLES.map(({ title, description, component }) => (
       <section key={title} className="flex flex-col gap-4">

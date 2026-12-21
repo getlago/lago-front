@@ -26,6 +26,7 @@ export enum CreditNoteDetailsTabsOptionsEnum {
 }
 
 export enum CustomerInvoiceDetailsTabsOptionsEnum {
+  metadata = 'metadata',
   activityLogs = 'activity-logs',
   creditNotes = 'credit-notes',
   overview = 'overview',
@@ -46,6 +47,12 @@ export enum CustomerSubscriptionDetailsTabsOptionsEnum {
 export enum GovernanceSettingsTabsOptionsEnum {
   hierarchical = 'hierarchical',
   flat = 'flat',
+}
+
+export enum BillingSettingsTabsOptionsEnum {
+  plan = 'plan',
+  usage = 'usage',
+  settings = 'settings',
 }
 
 export enum IntegrationsTabsOptionsEnum {
@@ -147,6 +154,7 @@ export enum CatalogPlanDetailsTabsOptionsEnum {
 
 export enum CatalogPlanOverviewSectionsEnum {
   planOverview = 'plan-overview',
+  metadata = 'metadata',
   rateCards = 'rate-cards',
 }
 
@@ -159,4 +167,5 @@ export enum ContractDetailsTabsOptionsEnum {
 export enum ContractOverviewSectionsEnum {
   contractOverview = 'contract-overview',
   rateCards = 'rate-cards',
+  alerts = 'alerts',
 }

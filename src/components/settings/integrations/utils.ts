@@ -1,5 +1,6 @@
 import { FetchResult } from '@apollo/client'
 
+import { addToast } from '~/core/apolloClient'
 import { LagoGQLError } from '~/core/apolloClient/errorUtils'
 
 export const hasNonEuEligibilityError = (results: FetchResult[]): boolean => {
@@ -10,4 +11,24 @@ export const hasNonEuEligibilityError = (results: FetchResult[]): boolean => {
       return details?.['euTaxManagement']?.includes('billing_entity_must_be_in_eu')
     }),
   )
+}
+
+export const QUICKBOOKS_LOGIN_ERROR_KEY = 'text_62b31e1f6a5b8b1b745ece48'
+export const QUICKBOOKS_POPUP_BLOCKED_KEY = 'text_179551691521620hug8ug71y'
+
+const getAuthErrorType = (error: unknown): string | undefined =>
+  error instanceof Error && 'type' in error && typeof error.type === 'string'
+    ? error.type
+    : undefined
+
+// Shows the toast of a failed QuickBooks login. Closing the window is not an error, a blocked window
+// asks for pop-ups, any other failure gets the error toast.
+export const notifyQuickbooksAuthError = (error: unknown): void => {
+  const type = getAuthErrorType(error)
+
+  if (type === 'blocked_by_browser') {
+    addToast({ severity: 'danger', translateKey: QUICKBOOKS_POPUP_BLOCKED_KEY })
+  } else if (type !== 'window_closed') {
+    addToast({ severity: 'danger', translateKey: QUICKBOOKS_LOGIN_ERROR_KEY })
+  }
 }

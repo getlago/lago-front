@@ -1,19 +1,18 @@
 import { gql, useApolloClient } from '@apollo/client'
 import { revalidateLogic } from '@tanstack/react-form'
 import { GraphQLFormattedError } from 'graphql'
-import { useId, useRef, useState } from 'react'
+import _omit from 'lodash/omit'
+import { useRef } from 'react'
 import { generatePath } from 'react-router'
 import { z } from 'zod'
 
-import { Alert } from '~/components/designSystem/Alert'
 import { Chip } from '~/components/designSystem/Chip'
 import { Typography } from '~/components/designSystem/Typography'
 import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeningDialog'
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import { Checkbox } from '~/components/form'
-import NameAndCodeGroup from '~/components/form/NameAndCodeGroup/NameAndCodeGroup'
-import { addToast, envGlobalVar, hasDefinedGQLError } from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { getHubspotTargetedObjectTranslationKey } from '~/core/constants/form'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
@@ -23,12 +22,16 @@ import {
   GetHubspotIntegrationsListDocument,
   HubspotForCreateDialogFragment,
   HubspotTargetedObjectsEnum,
+  IntegrationTypeEnum,
   useCreateHubspotIntegrationMutation,
   useDestroyNangoIntegrationMutation,
   useUpdateHubspotIntegrationMutation,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
+
+import { IntegrationConnectionHeader } from './IntegrationConnectionHeader'
+import { useNangoConnect } from './useNangoConnect'
 
 gql`
   fragment HubspotForCreateDialog on HubspotIntegration {
@@ -61,6 +64,7 @@ type AddHubspotFormValues = {
   defaultTargetedObject: HubspotTargetedObjectsEnum
   syncInvoices: boolean
   syncSubscriptions: boolean
+  showGlobalError: boolean
 }
 
 const defaultFormValues: AddHubspotFormValues = {
@@ -69,6 +73,7 @@ const defaultFormValues: AddHubspotFormValues = {
   defaultTargetedObject: HubspotTargetedObjectsEnum.Companies,
   syncInvoices: false,
   syncSubscriptions: false,
+  showGlobalError: false,
 }
 
 const validationSchema = z.object({
@@ -77,6 +82,7 @@ const validationSchema = z.object({
   defaultTargetedObject: z.nativeEnum(HubspotTargetedObjectsEnum),
   syncInvoices: z.boolean(),
   syncSubscriptions: z.boolean(),
+  showGlobalError: z.boolean(),
 })
 
 type OpenAddHubspotDialogData = {
@@ -85,8 +91,7 @@ type OpenAddHubspotDialogData = {
 }
 
 export const useAddHubspotDialog = () => {
-  const componentId = useId()
-  const { nangoPublicKey } = envGlobalVar()
+  const { connect } = useNangoConnect()
 
   const { translate } = useInternationalization()
   const navigate = useNavigate()
@@ -95,8 +100,6 @@ export const useAddHubspotDialog = () => {
 
   const dataRef = useRef<OpenAddHubspotDialogData | null>(null)
   const successRef = useRef(false)
-
-  const [showGlobalError, setShowGlobalError] = useState(false)
 
   const [createIntegration] = useCreateHubspotIntegrationMutation({
     onCompleted({ createHubspotIntegration }) {
@@ -138,7 +141,9 @@ export const useAddHubspotDialog = () => {
       onDynamic: validationSchema,
     },
     onSubmit: async ({ value, formApi }) => {
-      setShowGlobalError(false)
+      formApi.setFieldValue('showGlobalError', false)
+
+      const values = _omit(value, 'showGlobalError')
 
       const hubspotProvider = dataRef.current?.provider
       const isEdition = !!hubspotProvider
@@ -159,7 +164,7 @@ export const useAddHubspotDialog = () => {
         const res = await updateIntegration({
           variables: {
             input: {
-              ...value,
+              ...values,
               id: hubspotProvider?.id || '',
             },
           },
@@ -169,26 +174,19 @@ export const useAddHubspotDialog = () => {
           handleError(res.errors)
         }
       } else {
-        const connectionId = `hubspot-${componentId.replaceAll(':', '')}-${Date.now()}`
-        const Nango = (await import('@nangohq/frontend')).default
-        const nango = new Nango({ publicKey: nangoPublicKey })
-
         try {
-          const nangoAuthResult = await nango.auth('hubspot', connectionId)
+          const connectionId = await connect({ integrationType: IntegrationTypeEnum.Hubspot })
+          const res = await createIntegration({
+            variables: {
+              input: { ...values, connectionId },
+            },
+          })
 
-          if (!!nangoAuthResult) {
-            const res = await createIntegration({
-              variables: {
-                input: { ...value, connectionId },
-              },
-            })
-
-            if (res.errors) {
-              handleError(res.errors)
-            }
+          if (res.errors) {
+            handleError(res.errors)
           }
         } catch {
-          setShowGlobalError(true)
+          formApi.setFieldValue('showGlobalError', true)
         }
       }
     },
@@ -206,7 +204,6 @@ export const useAddHubspotDialog = () => {
   }
 
   const openAddHubspotDialog = (data?: OpenAddHubspotDialogData) => {
-    setShowGlobalError(false)
     dataRef.current = data ?? null
     const hubspotProvider = data?.provider
     const isEdition = !!hubspotProvider
@@ -236,23 +233,16 @@ export const useAddHubspotDialog = () => {
         ),
         children: (
           <div className="flex w-full flex-col gap-8 p-8">
-            {showGlobalError && (
-              <Alert type="danger">{translate('text_1749562792335fy21gc3sxn0')}</Alert>
-            )}
-
-            <NameAndCodeGroup
-              form={form}
-              fields={{ name: 'name', code: 'code' }}
-              disableAutoGenerateCode={isEdition}
-              nameProps={{
-                label: translate('text_6419c64eace749372fc72b0f'),
-                placeholder: translate('text_6584550dc4cec7adf861504f'),
-              }}
-              codeProps={{
-                label: translate('text_62876e85e32e0300e1803127'),
-                placeholder: translate('text_6584550dc4cec7adf8615053'),
-              }}
-            />
+            <form.Subscribe selector={(state) => state.values.showGlobalError}>
+              {(showGlobalError) => (
+                <IntegrationConnectionHeader
+                  form={form}
+                  fields={{ name: 'name', code: 'code' }}
+                  isEdition={isEdition}
+                  showGlobalError={showGlobalError}
+                />
+              )}
+            </form.Subscribe>
 
             <div className="flex flex-col gap-12">
               <form.AppField name="defaultTargetedObject">
@@ -397,7 +387,6 @@ export const useAddHubspotDialog = () => {
         if (response.reason === 'close' || response.reason === 'open-other-dialog') {
           form.reset()
           dataRef.current = null
-          setShowGlobalError(false)
         }
       })
   }

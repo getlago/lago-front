@@ -18,6 +18,7 @@ describe('featureFlags', () => {
       expect(listFeatureFlags()).toEqual([
         FeatureFlags.SUPERSET_PERSISTENT_FILTERS,
         FeatureFlags.REVENUE_RECOGNITION,
+        FeatureFlags.ENTITLEMENTS_V2,
       ])
     })
   })
