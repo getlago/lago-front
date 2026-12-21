@@ -263,7 +263,7 @@ describe('useCustomerIntegrationConnections', () => {
     })
   })
 
-  describe('GIVEN a tax connection to Fonoa, which carries no code', () => {
+  describe('GIVEN a tax connection to Fonoa, which has no code field', () => {
     describe('WHEN the queries resolve', () => {
       it('THEN should keep it in the tax category with its integration code as code', async () => {
         const { result } = await prepare(ConnectionCategory.Tax, [
