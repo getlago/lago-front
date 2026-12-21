@@ -79,7 +79,7 @@ description: 'Phase 2 of the loop pipeline for lago-front. Takes an ISSUE-ID, re
    <path — why no existing file could host it, naming the sibling checked; or "none">
 
    ## New exports
-   <symbol (path) — who consumes it, why inlining at the call sites is worse; or "none">
+   <symbol (path) — who consumes it, why inlining at the call sites is worse; or "none". An export the ticket requires for a later phase ends with `forward: <consumer>`>
 
    ## Estimated size
    <N lines>
@@ -105,12 +105,14 @@ description: 'Phase 2 of the loop pipeline for lago-front. Takes an ISSUE-ID, re
    7. **A redirect in a `useEffect` does not stop its own render**: pair every guard effect with an early `return null` on the same condition (after all hooks), and assert `container.firstChild` is null.
    <!-- checks:end -->
 
-   GraphQL documents changed → `pnpm codegen`, then `<front>/scripts/codegen-own-hunks.sh <worktree> <base> [<schema-type-regex>]`: it reverts every hunk of `src/generated/graphql.tsx` naming none of the diff's operations (CI regenerates from lago-api `main`, so drift either way is never this PR's). Pass the regex only for schema types the change itself needs.
+   spec.md names Figma nodes → before writing UI, run `get_design_context` + `get_variable_defs` per node and state; record what matches and every gap in plan.md `## Deviations`. Screenshots alone are not the design pass.
+
+   GraphQL documents changed → `pnpm codegen`, then `<front>/scripts/codegen-own-hunks.sh <worktree> <base> [<schema-type-regex>]`: it reverts every hunk of `src/generated/graphql.tsx` naming none of the diff's operations (CI regenerates from lago-api `main`, so drift either way is never this PR's). Pass the regex only for schema types the change itself needs. Exit 4 names types a kept hunk references but whose hunk was reverted: rerun codegen and add them to the regex.
 
 6. **Tests — ALWAYS**: after the implementation is complete, invoke the `make-tests` skill on the changes. NEVER hand-write tests.
 
 7. **Gates** (run in the worktree, all must pass):
-   - `pnpm lint`, `pnpm types`, `pnpm translations:inspect`, `pnpm translations:ensure-consistency`. Formatting issues → fix the diff's own files only (`pnpm exec eslint --fix <files>` then `pnpm exec prettier --write <files>`, files from `git diff --name-only <base>`), never the repo-wide `pnpm lint:fix`, which rewrites files outside the diff.
+   - `pnpm lint`, `pnpm types`, `pnpm translations:inspect`, `pnpm translations:ensure-consistency`. Formatting issues → `<front>/scripts/format-diff.sh <worktree> <base>` (the diff's own files only), never a hand-built file list nor the repo-wide `pnpm lint:fix`.
    - `<front>/scripts/diff-hygiene.sh <base> <worktree> <state dir>/plan.md` — every added comment is declared with a category, none in a refused position. Flagged → delete it (the default) or, for a real constraint/why-not/trap, add its line to `## Comments kept`.
    - `<front>/scripts/pattern-preflight.sh <base> <worktree>`: lists every documented pattern the diff touches (MainHeader callbacks, dialog `closeOnError`, `dialogFormProps`, `onSubmitInvalid`, `loading` gates, reused queries, type assertions) with the reference that states it. Exit 3 → open each reference and fix the code, or add a line to plan.md `## Deviations` saying why it does not apply.
    - `<front>/scripts/loop-plan-check.sh <worktree> <state dir>/plan.md <base>` — every new file / export / re-export is declared, and every new named export has a consumer. Exit 1 → delete the abstraction (or the `export` nothing imports) or declare it in plan.md with its reason; never leave it undeclared. Exit 3 (all declared) passes the gate: it is loop-run's signal to run the adversarial pass on what was declared.

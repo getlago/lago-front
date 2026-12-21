@@ -23,6 +23,11 @@ query variables, form default values, which permissions or columns to show, rout
 guards. Otherwise a flagged organization first renders, fetches or saves with the
 non-flagged behaviour.
 
+**A flag gates a feature in up to three places**: the nav item, the route config
+(`featureFlag` / `hiddenWithFeatureFlag` in `src/core/router/*Routes.tsx`) and the page
+content. Changing the gating means `rg <ROUTE_CONST> src/core/router` and updating every
+match; a route guard left behind silently redirects every click home.
+
 **Redirect only once the query has resolved, and from an effect.** The first render
 of a details page is always `loading: true` with no data, so
 `if (!entity) navigate(...)` bounces every deep link and hard refresh back to the list.

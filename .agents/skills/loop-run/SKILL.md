@@ -67,7 +67,7 @@ SCRIPTS="$FRONT/scripts"
       ```
 
       `<type>` = feat/fix/refactor/chore implied by the ticket; `<Title>` sentence-case, imperative.
-   2. **Push**: `git push -u origin <branch>`. In `in-place` push the branch as is — **never** rename it.
+   2. **Push**: `git push -u origin <branch>`. In `in-place` push the branch as is — **never** rename it. Then confirm `git ls-remote origin <branch>` equals `git rev-parse HEAD`: a dropped connection can still report exit 0.
    3. **PR** (ready, not draft): `gh pr create --repo getlago/lago-front --base <base without origin/> --head <branch> --assignee @me` (`front/` is a submodule: `gh` infers neither from a worktree of it; `--base` takes the branch name, `main`, not the ref), title = commit subject, body = commit body.
    4. **Linear**: move the issue to "In Review" (`save_issue`).
 
