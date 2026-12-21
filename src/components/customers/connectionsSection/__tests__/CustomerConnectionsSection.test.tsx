@@ -370,6 +370,7 @@ describe('CustomerConnectionsSection', () => {
             __typename: 'FonoaCustomer',
             id: 'fc-1',
             integrationId: 'int-fonoa',
+            code: 'fonoa_link_1',
             integrationCode: 'fonoa-1',
             integrationType: IntegrationTypeEnum.Fonoa,
             externalCustomerId: 'fonoa_cus_1',

@@ -87,6 +87,7 @@ const FONOA_INTEGRATION_CONNECTION = {
   __typename: 'FonoaCustomer',
   id: 'fc-1',
   integrationId: 'int-fonoa',
+  code: 'fonoa_link_1',
   integrationCode: 'fonoa-1',
   integrationType: IntegrationTypeEnum.Fonoa,
   externalCustomerId: 'fonoa_cus_1',
@@ -281,7 +282,7 @@ describe('ConnectionDetailsPanel', () => {
 
   describe('GIVEN a Fonoa tax connection', () => {
     describe('WHEN it is selected', () => {
-      it('THEN should show its integration code as the connection code', () => {
+      it('THEN should show its connection code', () => {
         render(
           <ConnectionDetailsPanel
             row={TAX_FONOA_ROW}
@@ -291,7 +292,9 @@ describe('ConnectionDetailsPanel', () => {
           />,
         )
 
-        expect(screen.getByTestId(CONNECTION_DETAILS_PANEL_TEST_ID)).toHaveTextContent('fonoa-1')
+        expect(screen.getByTestId(CONNECTION_DETAILS_PANEL_TEST_ID)).toHaveTextContent(
+          'fonoa_link_1',
+        )
       })
     })
 

@@ -90,6 +90,7 @@ const ANROK_ROW: IntegrationCustomerRow = {
 const FONOA_ROW: IntegrationCustomerRow = {
   __typename: 'FonoaCustomer',
   id: 'ic-5',
+  code: 'customer_fonoa',
   integrationCode: 'fonoa_eu',
   integrationType: IntegrationTypeEnum.Fonoa,
   isDefault: false,
@@ -263,9 +264,9 @@ describe('useCustomerIntegrationConnections', () => {
     })
   })
 
-  describe('GIVEN a tax connection to Fonoa, which has no code field', () => {
+  describe('GIVEN a tax connection to Fonoa', () => {
     describe('WHEN the queries resolve', () => {
-      it('THEN should keep it in the tax category with its integration code as code', async () => {
+      it('THEN should keep it in the tax category with its own code', async () => {
         const { result } = await prepare(ConnectionCategory.Tax, [
           ANROK_ROW,
           { ...FONOA_ROW, isDefault: true },
@@ -275,7 +276,7 @@ describe('useCustomerIntegrationConnections', () => {
           expect.objectContaining({ id: 'ic-4', code: 'customer_anrok' }),
           expect.objectContaining({
             id: 'ic-5',
-            code: 'fonoa_eu',
+            code: 'customer_fonoa',
             name: 'fonoa_eu',
             group: '',
             integrationType: IntegrationTypeEnum.Fonoa,
@@ -283,10 +284,10 @@ describe('useCustomerIntegrationConnections', () => {
         ])
         expect(result.current.options.map((option) => option.value)).toEqual([
           'customer_anrok',
-          'fonoa_eu',
+          'customer_fonoa',
         ])
         expect(result.current.defaultConnection).toEqual(
-          expect.objectContaining({ id: 'ic-5', code: 'fonoa_eu' }),
+          expect.objectContaining({ id: 'ic-5', code: 'customer_fonoa' }),
         )
       })
     })

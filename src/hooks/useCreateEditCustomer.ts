@@ -81,6 +81,7 @@ gql`
         integrationId
         externalCustomerId
         integrationCode
+        code
         integrationType
         isDefault
       }

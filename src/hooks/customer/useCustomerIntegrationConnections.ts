@@ -54,6 +54,7 @@ gql`
         ... on FonoaCustomer {
           __typename
           id
+          code
           integrationCode
           integrationType
           isDefault
@@ -118,9 +119,7 @@ export const useCustomerIntegrationConnections = ({
   const connections = (data?.customer?.integrationCustomers || []).reduce<
     CustomerIntegrationConnection[]
   >((acc, row) => {
-    const code = row.__typename === 'FonoaCustomer' ? row.integrationCode : row.code
-
-    if (!code || !row.integrationType) return acc
+    if (!row.code || !row.integrationType) return acc
     if (INTEGRATION_TYPE_TO_CATEGORY[row.integrationType] !== category) return acc
 
     // `integrationCode` points at the org integration; a customer connection whose integration was
@@ -133,8 +132,8 @@ export const useCustomerIntegrationConnections = ({
       ...acc,
       {
         id: row.id,
-        code,
-        name: organizationIntegration?.label || row.integrationCode || code,
+        code: row.code,
+        name: organizationIntegration?.label || row.integrationCode || row.code,
         group: organizationIntegration?.group || '',
         integrationType: row.integrationType,
         isDefault: row.isDefault,
