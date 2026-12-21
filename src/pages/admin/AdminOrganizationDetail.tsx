@@ -92,6 +92,8 @@ export const ADMIN_ORGANIZATION_DETAIL_SAVE_BUTTON_TEST_ID = 'admin-organization
 export const ADMIN_ORGANIZATION_DETAIL_STATUS_TEST_ID = 'admin-organization-detail-status'
 export const ADMIN_ORGANIZATION_DETAIL_DEACTIVATION_TEST_ID =
   'admin-organization-detail-deactivation'
+const ORGANIZATION_ACTIVATION_ACTIONS_ENABLED = false
+
 export const ADMIN_ORGANIZATION_DETAIL_DEACTIVATE_BUTTON_TEST_ID =
   'admin-organization-detail-deactivate-button'
 export const ADMIN_ORGANIZATION_DETAIL_REACTIVATE_BUTTON_TEST_ID =
@@ -432,6 +434,7 @@ const AdminOrganizationDetail = () => {
               variant: 'secondary',
               dataTest: ADMIN_ORGANIZATION_DETAIL_DEACTIVATE_BUTTON_TEST_ID,
               hidden: !selfServeEnabled || isSandbox || isDeactivated,
+              disabled: !ORGANIZATION_ACTIVATION_ACTIONS_ENABLED,
               onClick: () => openDeactivateOrganizationDialog({ id: org.id, name: org.name }),
             },
             {
@@ -440,6 +443,7 @@ const AdminOrganizationDetail = () => {
               variant: 'secondary',
               dataTest: ADMIN_ORGANIZATION_DETAIL_REACTIVATE_BUTTON_TEST_ID,
               hidden: !selfServeEnabled || isSandbox || !isDeactivated,
+              disabled: !ORGANIZATION_ACTIVATION_ACTIONS_ENABLED,
               onClick: () => openReactivateOrganizationDialog({ id: org.id, name: org.name }),
             },
             {

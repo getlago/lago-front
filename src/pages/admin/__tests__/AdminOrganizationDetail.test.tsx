@@ -757,13 +757,14 @@ describe('AdminOrganizationDetail', () => {
     })
 
     describe('WHEN clicking Deactivate', () => {
-      it('THEN should open the deactivation dialog for this organization', () => {
-        fireEvent.click(screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_DEACTIVATE_BUTTON_TEST_ID))
+      it('THEN should not open the dialog while the action is turned off', () => {
+        const button = screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_DEACTIVATE_BUTTON_TEST_ID)
 
-        expect(mockOpenDeactivateOrganizationDialog).toHaveBeenCalledWith({
-          id: 'org',
-          name: 'Acme',
-        })
+        expect(button).toBeDisabled()
+
+        fireEvent.click(button)
+
+        expect(mockOpenDeactivateOrganizationDialog).not.toHaveBeenCalled()
       })
     })
   })
@@ -795,13 +796,14 @@ describe('AdminOrganizationDetail', () => {
     })
 
     describe('WHEN clicking Reactivate', () => {
-      it('THEN should open the reactivation dialog for this organization', () => {
-        fireEvent.click(screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_REACTIVATE_BUTTON_TEST_ID))
+      it('THEN should not open the dialog while the action is turned off', () => {
+        const button = screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_REACTIVATE_BUTTON_TEST_ID)
 
-        expect(mockOpenReactivateOrganizationDialog).toHaveBeenCalledWith({
-          id: 'org',
-          name: 'Acme',
-        })
+        expect(button).toBeDisabled()
+
+        fireEvent.click(button)
+
+        expect(mockOpenReactivateOrganizationDialog).not.toHaveBeenCalled()
       })
     })
   })
