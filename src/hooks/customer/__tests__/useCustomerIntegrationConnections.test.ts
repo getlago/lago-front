@@ -265,15 +265,19 @@ describe('useCustomerIntegrationConnections', () => {
 
   describe('GIVEN a tax connection to Fonoa, which carries no code', () => {
     describe('WHEN the queries resolve', () => {
-      it('THEN should leave it out, since a connection is selected by its code', async () => {
-        const { result } = await prepare(ConnectionCategory.Tax, [
-          ANROK_ROW,
-          { ...FONOA_ROW, isDefault: true },
-        ])
+      it('THEN should keep it in the tax category with its integration code as code', async () => {
+        const { result } = await prepare(ConnectionCategory.Tax, [ANROK_ROW, FONOA_ROW])
 
-        expect(result.current.connections.map((connection) => connection.id)).toEqual(['ic-4'])
-        expect(result.current.options.map((option) => option.value)).toEqual(['customer_anrok'])
-        expect(result.current.defaultConnection).toBeUndefined()
+        expect(result.current.connections).toEqual([
+          expect.objectContaining({ id: 'ic-4', code: 'customer_anrok' }),
+          expect.objectContaining({
+            id: 'ic-5',
+            code: 'fonoa_eu',
+            name: 'fonoa_eu',
+            group: '',
+            integrationType: IntegrationTypeEnum.Fonoa,
+          }),
+        ])
       })
     })
   })

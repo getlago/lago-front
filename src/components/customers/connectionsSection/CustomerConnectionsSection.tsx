@@ -198,7 +198,7 @@ export const CustomerConnectionsSection = ({ customer }: CustomerConnectionsSect
     const isFonoa = existing?.__typename === 'FonoaCustomer'
 
     return {
-      code: (isFonoa ? undefined : existing?.code) ?? '',
+      code: (isFonoa ? existing.integrationCode : existing?.code) ?? '',
       providerCode: existing?.integrationCode ?? undefined,
       providerType: existing?.integrationType ?? undefined,
       externalCustomerId: existing?.externalCustomerId ?? '',
