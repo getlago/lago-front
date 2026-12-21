@@ -61,6 +61,26 @@ describe('alertScope', () => {
       })
     })
 
+    describe('WHEN deriving the scope options for every product type', () => {
+      it('THEN should keep the non-metered products too', () => {
+        const { products } = deriveContractScopeOptions(
+          appliedRateCards,
+          undefined,
+          Object.values(ProductTypeEnum),
+        )
+
+        expect(products.map(({ code }) => code)).toEqual(['X', 'P', 'Q'])
+      })
+
+      it('THEN should keep only the requested product types', () => {
+        const { products } = deriveContractScopeOptions(appliedRateCards, undefined, [
+          ProductTypeEnum.Fixed,
+        ])
+
+        expect(products.map(({ code }) => code)).toEqual(['X'])
+      })
+    })
+
     describe('WHEN the edited alert scope is no longer priced', () => {
       it('THEN should append its own product and filter', () => {
         const { products, filtersByProduct } = deriveContractScopeOptions(appliedRateCards, {

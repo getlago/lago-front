@@ -5956,5 +5956,10 @@
   "text_1797739464178ctf5vjb1jzy": "Your URL should begin with https://",
   "text_17969819231806gzizngi9h6": "Create this customer in Whop automatically",
   "text_1796981923180o9f85ccnhnm": "To automate the customer’s invoice payments, they must save a payment method in Whop. Lago sends the setup checkout URL in the customer.checkout_url_generated webhook, and you can also generate one on demand.",
-  "text_1797233804760h0t17y6vk44": "The Whop member ID appears once the customer saves a payment method in Whop."
+  "text_1797233804760h0t17y6vk44": "The Whop member ID appears once the customer saves a payment method in Whop.",
+  "text_1797867430165v4dhqj40k1b": "Fee type",
+  "text_1797867430165axtpt4xe9z7": "Select a fee type",
+  "text_1797867430166lqus2l3st5b": "All metered fees",
+  "text_17978674301661lfnd56017x": "All fixed fees",
+  "text_17978674301664rfn1yo9rkd": "and"
 }

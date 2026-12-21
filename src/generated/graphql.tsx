@@ -6524,9 +6524,11 @@ export enum LagoApiError {
   CaptchaFailed = 'captcha_failed',
   CaptchaUnavailable = 'captcha_unavailable',
   CompanyGoogleAccountRequired = 'company_google_account_required',
+  ContractNotLive = 'contract_not_live',
   CouponIsNotReusable = 'coupon_is_not_reusable',
   CurrenciesDoesNotMatch = 'currencies_does_not_match',
   CurrencyCodeNotSupported = 'currencyCodeNotSupported',
+  CurrencyDoesNotMatch = 'currency_does_not_match',
   CustomerAddressCouldNotResolve = 'customerAddressCouldNotResolve',
   CustomerAddressCountryNotSupported = 'customerAddressCountryNotSupported',
   DeletionRequestNotFailed = 'deletion_request_not_failed',
@@ -6583,6 +6585,7 @@ export enum LagoApiError {
   PaymentProviderNotFound = 'payment_provider_not_found',
   PaymentProviderUnavailableInSandbox = 'payment_provider_unavailable_in_sandbox',
   PaymentProviderUsedByAgentStorefront = 'payment_provider_used_by_agent_storefront',
+  PlanLocked = 'plan_locked',
   PlanNotFound = 'plan_not_found',
   PlanNotUsageOnly = 'plan_not_usage_only',
   PlanOverlapping = 'plan_overlapping',
@@ -6591,6 +6594,8 @@ export enum LagoApiError {
   ProductExternalIdUnknown = 'productExternalIdUnknown',
   ProductAlreadyPriced = 'product_already_priced',
   ProductFilterAlreadyPriced = 'product_filter_already_priced',
+  ProductFilterNotFound = 'product_filter_not_found',
+  ProductNotFound = 'product_not_found',
   ProductRequiredForUnits = 'product_required_for_units',
   ProductionAlreadyHasSandbox = 'production_already_has_sandbox',
   ProductionIsASandbox = 'production_is_a_sandbox',
@@ -14589,6 +14594,34 @@ export type WalletCollectionMetadata = {
   /** The total number of pages in the pagination */
   totalPages: Scalars['Int']['output'];
 };
+
+/** An entry of a wallet scope: fee types, a product, or filters of a product */
+export type WalletScope = {
+  __typename?: 'WalletScope';
+  feeTypes?: Maybe<Array<WalletScopeFeeTypeEnum>>;
+  productCode?: Maybe<Scalars['String']['output']>;
+  productFilterCodes?: Maybe<Array<Scalars['String']['output']>>;
+  type: WalletScopeTypeEnum;
+  withProductFilters?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export enum WalletScopeFeeTypeEnum {
+  Fixed = 'fixed',
+  Metered = 'metered'
+}
+
+/** A scope entry of a wallet: `feeTypes`, `productCode` with `withProductFilters`, or `productCode` with `productFilterCodes` */
+export type WalletScopeInput = {
+  feeTypes?: InputMaybe<Array<WalletScopeFeeTypeEnum>>;
+  productCode?: InputMaybe<Scalars['String']['input']>;
+  productFilterCodes?: InputMaybe<Array<Scalars['String']['input']>>;
+  type: WalletScopeTypeEnum;
+  withProductFilters?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export enum WalletScopeTypeEnum {
+  Contract = 'contract'
+}
 
 export enum WalletStatusEnum {
   Active = 'active',

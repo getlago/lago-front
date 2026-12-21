@@ -41,7 +41,8 @@ const thresholdSchema = z.object({
 const scopeSchema = z.object({
   type: z.string().optional(),
   productCode: z.string().optional(),
-  productFilterCode: z.string().optional(),
+  productFilterCodes: z.array(z.string()),
+  feeTypes: z.array(z.string()),
   withProductFilters: z.boolean(),
   isFilterAdded: z.boolean().optional(),
 })
@@ -104,10 +105,12 @@ export const buildContractAlertSchema = (
         return
       }
 
-      if (scope.isFilterAdded && !scope.productFilterCode) {
+      const [productFilterCode] = scope.productFilterCodes
+
+      if (scope.isFilterAdded && !productFilterCode) {
         ctx.addIssue({
           code: 'custom',
-          path: ['scope', 'productFilterCode'],
+          path: ['scope', 'productFilterCodes'],
           message: MANDATORY_ERROR,
         })
 
@@ -117,8 +120,8 @@ export const buildContractAlertSchema = (
       const scopeKey = toScopeKey({
         alertType,
         productCode: scope.productCode,
-        productFilterCode: scope.productFilterCode,
-        withProductFilters: !scope.productFilterCode && scope.withProductFilters,
+        productFilterCode,
+        withProductFilters: !productFilterCode && scope.withProductFilters,
       })
 
       if (takenScopeKeys.has(scopeKey)) {

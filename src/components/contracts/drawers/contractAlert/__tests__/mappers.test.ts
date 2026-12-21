@@ -112,22 +112,46 @@ describe('contract alert mappers', () => {
         ['an empty row', EMPTY_SCOPE_ENTRY, []],
         [
           'a product with all its filters',
-          { type: 'product', productCode: 'P', productFilterCode: '', withProductFilters: true },
+          {
+            type: 'product',
+            productCode: 'P',
+            productFilterCodes: [],
+            feeTypes: [],
+            withProductFilters: true,
+          },
           [{ type: CONTRACT_SCOPE, productCode: 'P', withProductFilters: true }],
         ],
         [
           'a product alone',
-          { type: 'product', productCode: 'P', productFilterCode: '', withProductFilters: false },
+          {
+            type: 'product',
+            productCode: 'P',
+            productFilterCodes: [],
+            feeTypes: [],
+            withProductFilters: false,
+          },
           [{ type: CONTRACT_SCOPE, productCode: 'P', withProductFilters: false }],
         ],
         [
           'a product and one filter',
-          { type: 'product', productCode: 'P', productFilterCode: 'F', withProductFilters: false },
+          {
+            type: 'product',
+            productCode: 'P',
+            productFilterCodes: ['F'],
+            feeTypes: [],
+            withProductFilters: false,
+          },
           [{ type: CONTRACT_SCOPE, productCode: 'P', productFilterCodes: ['F'] }],
         ],
         [
           'a product and one filter with the checkbox stale on',
-          { type: 'product', productCode: 'P', productFilterCode: 'F', withProductFilters: true },
+          {
+            type: 'product',
+            productCode: 'P',
+            productFilterCodes: ['F'],
+            feeTypes: [],
+            withProductFilters: true,
+          },
           [{ type: CONTRACT_SCOPE, productCode: 'P', productFilterCodes: ['F'] }],
         ],
         [
@@ -135,7 +159,8 @@ describe('contract alert mappers', () => {
           {
             type: 'product',
             productCode: 'P',
-            productFilterCode: 'F',
+            productFilterCodes: ['F'],
+            feeTypes: [],
             withProductFilters: false,
             isFilterAdded: true,
           },
@@ -253,7 +278,13 @@ describe('contract alert mappers', () => {
               withProductFilters: null,
             },
           ],
-          { type: 'product', productCode: 'P', productFilterCode: 'F', withProductFilters: false },
+          {
+            type: 'product',
+            productCode: 'P',
+            productFilterCodes: ['F'],
+            feeTypes: [],
+            withProductFilters: false,
+          },
         ],
         [
           'a product with all its filters',
@@ -265,7 +296,13 @@ describe('contract alert mappers', () => {
               withProductFilters: true,
             },
           ],
-          { type: 'product', productCode: 'P', productFilterCode: '', withProductFilters: true },
+          {
+            type: 'product',
+            productCode: 'P',
+            productFilterCodes: [],
+            feeTypes: [],
+            withProductFilters: true,
+          },
         ],
         [
           'a product without the filters flag',
@@ -277,7 +314,13 @@ describe('contract alert mappers', () => {
               withProductFilters: null,
             },
           ],
-          { type: 'product', productCode: 'P', productFilterCode: '', withProductFilters: false },
+          {
+            type: 'product',
+            productCode: 'P',
+            productFilterCodes: [],
+            feeTypes: [],
+            withProductFilters: false,
+          },
         ],
         ['the whole contract', [], null],
       ])('THEN should map %s', (_, scope, expected) => {

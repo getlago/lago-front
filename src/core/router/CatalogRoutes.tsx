@@ -36,6 +36,11 @@ export const CATALOG_PLAN_RATE_CARD_DETAILS_ROUTE =
   '/plan-pricing/:catalogPlanId/rate-cards/:appliedRateCardId'
 export const CATALOG_PLAN_RATE_CARD_DETAILS_TAB_ROUTE =
   '/plan-pricing/:catalogPlanId/rate-cards/:appliedRateCardId/:tab'
+export const CATALOG_PLAN_WALLET_DETAILS_ROUTE = '/plan-pricing/:catalogPlanId/wallets/:walletId'
+export const CATALOG_PLAN_WALLET_DETAILS_TAB_ROUTE =
+  '/plan-pricing/:catalogPlanId/wallets/:walletId/:tab'
+export const CATALOG_PLAN_WALLET_DETAILS_SECTION_ROUTE =
+  '/plan-pricing/:catalogPlanId/wallets/:walletId/overview/:section'
 export const CATALOG_PLAN_RATE_CARD_PHASE_DETAILS_ROUTE =
   '/plan-pricing/:catalogPlanId/rate-cards/:appliedRateCardId/phases/:phaseId'
 export const CATALOG_PLAN_RATE_CARD_PHASE_DETAILS_TAB_ROUTE =
