@@ -180,6 +180,7 @@ export const ContractAlertDrawerContent = withForm({
                   typeOptions={scopeTypeOptions}
                   products={products}
                   getFilters={getFilters}
+                  maxFilterCount={1}
                   disabled={isEdition}
                   errorMessage={errorMessage}
                   lockedWithProductFilters={lockedWithProductFilters}

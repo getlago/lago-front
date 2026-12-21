@@ -16,6 +16,7 @@ import { CatalogPlanOverviewSection } from './CatalogPlanOverviewSection'
 import { CatalogPlanRateCardsSection } from './CatalogPlanRateCardsSection'
 
 const isOverviewSection = (value?: string): value is CatalogPlanOverviewSectionsEnum =>
+  value !== CatalogPlanOverviewSectionsEnum.wallets &&
   Object.values(CatalogPlanOverviewSectionsEnum).includes(value as CatalogPlanOverviewSectionsEnum)
 
 type CatalogPlanDetailsOverviewComponentProps = {

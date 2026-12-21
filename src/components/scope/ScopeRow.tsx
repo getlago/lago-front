@@ -14,6 +14,8 @@ import { EMPTY_SCOPE_ENTRY } from './scopeEntry'
 
 export const SCOPE_ROW_TYPE_TEST_ID = 'scope-row-type'
 export const SCOPE_ROW_PRODUCT_TEST_ID = 'scope-row-product'
+export const SCOPE_ROW_FEE_TYPES_TEST_ID = 'scope-row-fee-types'
+export const SCOPE_ROW_EMPTY_VALUE_TEST_ID = 'scope-row-empty-value'
 export const SCOPE_ROW_FILTER_TEST_ID = 'scope-row-filter'
 export const SCOPE_ROW_ALL_FILTERS_TEST_ID = 'scope-row-all-filters'
 export const SCOPE_ROW_ADD_FILTERS_TEST_ID = 'scope-row-add-filters'
@@ -28,6 +30,8 @@ type ScopeRowProps = {
   typeOptions: ScopeTypeOption[]
   products: { data: ComboboxDataGrouped[]; renderGroupHeader: Record<string, ReactNode> }
   getFilters: (productCode: string) => BasicComboBoxData[]
+  maxFilterCount?: number
+  feeType?: { scopeType: string; options: ScopeTypeOption[] }
   disabled: boolean
   errorMessage?: string
   lockedWithProductFilters?: boolean
@@ -59,6 +63,8 @@ export const ScopeRow = withFieldGroup({
     typeOptions,
     products,
     getFilters,
+    maxFilterCount,
+    feeType,
     disabled,
     errorMessage,
     lockedWithProductFilters,
@@ -67,12 +73,18 @@ export const ScopeRow = withFieldGroup({
     const { translate } = useInternationalization()
     const type = useStore(group.store, (state) => state.values.type)
     const productCode = useStore(group.store, (state) => state.values.productCode)
-    const productFilterCode = useStore(group.store, (state) => state.values.productFilterCode)
+    const hasFilterCodes = useStore(
+      group.store,
+      (state) => !!state.values.productFilterCodes.length,
+    )
     const withProductFilters = useStore(group.store, (state) => state.values.withProductFilters)
     const isFilterAdded = useStore(group.store, (state) => !!state.values.isFilterAdded)
 
     const singleType = getSingleAvailableValue(typeOptions)
-    const isFilterShown = isFilterAdded || !!productFilterCode
+    const isFilterShown = isFilterAdded || hasFilterCodes
+    const isFeeTypeRow = !!feeType && type === feeType.scopeType
+    const isTypeMissing = !type && !singleType
+    const isProductRow = !isFeeTypeRow && !isTypeMissing
     const isRemovable = !!onRemove && !disabled
 
     useEffect(() => {
@@ -90,12 +102,15 @@ export const ScopeRow = withFieldGroup({
 
     const resetFilter = (): void => {
       if (group.getFieldValue('isFilterAdded')) group.setFieldValue('isFilterAdded', false)
-      if (group.getFieldValue('productFilterCode')) group.setFieldValue('productFilterCode', '')
+      if (group.getFieldValue('productFilterCodes').length) {
+        group.setFieldValue('productFilterCodes', [])
+      }
     }
 
     const handleTypeChange = (): void => {
       group.setFieldValue('productCode', '')
       group.setFieldValue('withProductFilters', false)
+      group.setFieldValue('feeTypes', [])
       resetFilter()
     }
 
@@ -106,11 +121,12 @@ export const ScopeRow = withFieldGroup({
 
     const renderFilterLine = (): JSX.Element => (
       <div className="flex items-center gap-2 pl-17">
-        <group.AppField name="productFilterCode">
+        <group.AppField name="productFilterCodes">
           {(field) => (
-            <field.ComboBoxField
-              dataTest={SCOPE_ROW_FILTER_TEST_ID}
+            <field.MultipleComboBoxCodesField
+              isSingle={maxFilterCount === 1}
               containerClassName="min-w-0 flex-1"
+              dataTest={SCOPE_ROW_FILTER_TEST_ID}
               disabled={disabled}
               placeholder={translate('text_179577859961594t3myw1i8v')}
               emptyText={productCode ? undefined : translate('text_179577859961560fs3k5zbv8')}
@@ -158,8 +174,55 @@ export const ScopeRow = withFieldGroup({
       </div>
     )
 
+    const renderValue = (): JSX.Element => {
+      if (isTypeMissing) {
+        return (
+          <div
+            className="h-12 min-w-0 flex-1 rounded-xl border border-dashed border-grey-300"
+            data-test={SCOPE_ROW_EMPTY_VALUE_TEST_ID}
+          />
+        )
+      }
+
+      if (feeType && isFeeTypeRow) {
+        return (
+          <group.AppField name="feeTypes">
+            {(field) => (
+              <field.MultipleComboBoxCodesField
+                containerClassName="min-w-0 flex-1"
+                dataTest={SCOPE_ROW_FEE_TYPES_TEST_ID}
+                disabled={disabled}
+                placeholder={translate('text_1797867430165axtpt4xe9z7')}
+                data={feeType.options}
+              />
+            )}
+          </group.AppField>
+        )
+      }
+
+      return (
+        <group.AppField name="productCode" listeners={{ onChange: resetFilter }}>
+          {(field) => (
+            <field.ComboBoxField
+              dataTest={SCOPE_ROW_PRODUCT_TEST_ID}
+              containerClassName="min-w-0 flex-1"
+              disabled={disabled}
+              placeholder={translate('text_179577859961567clw9dm4g9')}
+              data={products.data}
+              renderGroupHeader={products.renderGroupHeader}
+            />
+          )}
+        </group.AppField>
+      )
+    }
+
     return (
-      <div className="flex flex-col gap-3 rounded-xl border border-grey-300 p-3">
+      <div
+        className={tw(
+          'flex flex-col gap-3',
+          isProductRow && 'rounded-xl border border-grey-300 p-3',
+        )}
+      >
         <div className="flex items-center gap-3">
           <Typography variant="body" color="grey700" className="w-14 shrink-0">
             {label}
@@ -175,21 +238,12 @@ export const ScopeRow = withFieldGroup({
               />
             )}
           </group.AppField>
-          <Typography variant="body" color="grey700">
-            {translate('text_66ab42d4ece7e6b7078993d0')}
-          </Typography>
-          <group.AppField name="productCode" listeners={{ onChange: resetFilter }}>
-            {(field) => (
-              <field.ComboBoxField
-                dataTest={SCOPE_ROW_PRODUCT_TEST_ID}
-                containerClassName="min-w-0 flex-1"
-                disabled={disabled}
-                placeholder={translate('text_179577859961567clw9dm4g9')}
-                data={products.data}
-                renderGroupHeader={products.renderGroupHeader}
-              />
-            )}
-          </group.AppField>
+          {!isTypeMissing && (
+            <Typography variant="body" color="grey700">
+              {translate('text_66ab42d4ece7e6b7078993d0')}
+            </Typography>
+          )}
+          {renderValue()}
           {isRemovable && (
             <Tooltip placement="top-end" title={translate('text_63aa085d28b8510cd46443ff')}>
               <Button
@@ -202,7 +256,7 @@ export const ScopeRow = withFieldGroup({
           )}
         </div>
 
-        {isFilterShown ? renderFilterLine() : renderAllFiltersLine()}
+        {isProductRow && (isFilterShown ? renderFilterLine() : renderAllFiltersLine())}
 
         {!!errorMessage && (
           <div data-test={SCOPE_ROW_ERROR_TEST_ID}>

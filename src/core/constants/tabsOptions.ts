@@ -156,6 +156,7 @@ export enum CatalogPlanOverviewSectionsEnum {
   planOverview = 'plan-overview',
   metadata = 'metadata',
   rateCards = 'rate-cards',
+  wallets = 'wallets',
 }
 
 export enum ContractDetailsTabsOptionsEnum {
@@ -168,4 +169,17 @@ export enum ContractOverviewSectionsEnum {
   contractOverview = 'contract-overview',
   rateCards = 'rate-cards',
   alerts = 'alerts',
+  wallets = 'wallets',
+}
+
+export enum WalletDetailsTabsOptionsEnum {
+  overview = 'overview',
+  activityLogs = 'activity-logs',
+}
+
+export enum WalletOverviewSectionsEnum {
+  walletOverview = 'wallet-overview',
+  metadata = 'metadata',
+  creditAllocation = 'credit-allocation',
+  walletAlerts = 'wallet-alerts',
 }
