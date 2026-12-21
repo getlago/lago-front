@@ -291,29 +291,34 @@ describe('ConnectionDetailsPanel', () => {
           />,
         )
 
-        const panel = screen.getByTestId(CONNECTION_DETAILS_PANEL_TEST_ID)
-
-        expect(panel).toHaveTextContent('fonoa-1')
-        expect(panel).toHaveTextContent('fonoa_cus_1')
+        expect(screen.getByTestId(CONNECTION_DETAILS_PANEL_TEST_ID)).toHaveTextContent('fonoa-1')
       })
     })
 
-    describe('WHEN its provider customer id is missing', () => {
-      it('THEN should point the user back to the integration settings', () => {
+    describe.each([
+      ['an external customer id', 'fonoa_cus_1'],
+      ['no external customer id', null],
+    ])('WHEN the API sends %s', (_, externalCustomerId) => {
+      it('THEN should show no Provider customer ID row, since Fonoa has no customer', () => {
         render(
           <ConnectionDetailsPanel
             row={TAX_FONOA_ROW}
             customer={buildCustomer({
-              integrationCustomers: [{ ...FONOA_INTEGRATION_CONNECTION, externalCustomerId: null }],
+              integrationCustomers: [{ ...FONOA_INTEGRATION_CONNECTION, externalCustomerId }],
             })}
             integrationsData={INTEGRATIONS_DATA}
             integrationsLoading={false}
           />,
         )
 
-        expect(screen.getByTestId(CONNECTION_PROVIDER_ID_PLACEHOLDER_TEST_ID)).toHaveTextContent(
-          /unable to link this customer/i,
-        )
+        const panel = screen.getByTestId(CONNECTION_DETAILS_PANEL_TEST_ID)
+
+        expect(panel).toHaveTextContent('Fonoa EU')
+        expect(panel).not.toHaveTextContent(/provider customer id/i)
+        expect(panel).not.toHaveTextContent('fonoa_cus_1')
+        expect(
+          screen.queryByTestId(CONNECTION_PROVIDER_ID_PLACEHOLDER_TEST_ID),
+        ).not.toBeInTheDocument()
       })
     })
   })

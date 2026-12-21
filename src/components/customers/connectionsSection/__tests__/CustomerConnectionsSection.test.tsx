@@ -22,7 +22,11 @@ import {
 } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
-import { CONNECTION_DETAILS_EDIT_TEST_ID, PAYMENT_METHODS_LIST_TEST_ID } from '../constants'
+import {
+  CONNECTION_DETAILS_EDIT_TEST_ID,
+  CONNECTION_DETAILS_PANEL_TEST_ID,
+  PAYMENT_METHODS_LIST_TEST_ID,
+} from '../constants'
 import { CustomerConnectionsSection } from '../CustomerConnectionsSection'
 
 const mockOpenCreate = jest.fn()
@@ -385,7 +389,7 @@ describe('CustomerConnectionsSection', () => {
           )[0],
         )
 
-        expect(screen.getByText('fonoa_cus_1')).toBeInTheDocument()
+        expect(screen.getByTestId(CONNECTION_DETAILS_PANEL_TEST_ID)).toHaveTextContent('fonoa-1')
         expect(screen.queryByTestId(CONNECTION_DETAILS_EDIT_TEST_ID)).not.toBeInTheDocument()
       })
 

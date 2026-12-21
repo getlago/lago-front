@@ -224,6 +224,7 @@ export const ConnectionDetailsPanel = ({
     }
 
     const integrationCustomer = getIntegrationCustomerForCategory(customer, row.category)
+    const isFonoa = integrationCustomer?.__typename === 'FonoaCustomer'
     const externalCustomerId = integrationCustomer?.externalCustomerId
 
     const buildExternalUrl = (): string | undefined => {
@@ -311,7 +312,7 @@ export const ConnectionDetailsPanel = ({
       <DetailsPage.InfoGrid
         grid={[
           ...identityGrid,
-          {
+          !isFonoa && {
             label: translate('text_1785242578759umo02bzreln'),
             value: (
               <ProviderCustomerIdValue
@@ -320,9 +321,7 @@ export const ConnectionDetailsPanel = ({
                 missingIdReason={getMissingProviderIdReason({
                   syncsOnFirstInvoice:
                     integrationCustomer?.integrationType === IntegrationTypeEnum.Anrok,
-                  syncWithProvider:
-                    integrationCustomer?.__typename !== 'FonoaCustomer' &&
-                    integrationCustomer?.syncWithProvider,
+                  syncWithProvider: integrationCustomer?.syncWithProvider,
                 })}
               />
             ),
