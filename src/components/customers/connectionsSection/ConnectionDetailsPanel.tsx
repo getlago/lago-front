@@ -141,10 +141,12 @@ export const ConnectionDetailsPanel = ({
 
     const integrationCustomer = getIntegrationCustomerForCategory(customer, row.category)
 
-    return integrationCustomer?.__typename === 'FonoaCustomer'
-      ? integrationCustomer.integrationCode
-      : integrationCustomer?.code
+    return integrationCustomer?.__typename === 'FonoaCustomer' ? null : integrationCustomer?.code
   }
+
+  const hasConnectionCode =
+    row.category === ConnectionCategory.Payment ||
+    getIntegrationCustomerForCategory(customer, row.category)?.__typename !== 'FonoaCustomer'
 
   // Connection identity, shown by both variants
   const identityGrid = [
@@ -152,7 +154,7 @@ export const ConnectionDetailsPanel = ({
       label: translate('text_6584550dc4cec7adf861504d'),
       value: row.name,
     },
-    {
+    hasConnectionCode && {
       label: translate('text_6584550dc4cec7adf8615051'),
       value: getConnectionCode(),
     },

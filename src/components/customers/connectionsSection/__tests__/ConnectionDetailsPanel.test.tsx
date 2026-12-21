@@ -281,7 +281,7 @@ describe('ConnectionDetailsPanel', () => {
 
   describe('GIVEN a Fonoa tax connection', () => {
     describe('WHEN it is selected', () => {
-      it('THEN should show its integration code as the connection code', () => {
+      it('THEN should show its name and no connection code, since a Fonoa link has none', () => {
         render(
           <ConnectionDetailsPanel
             row={TAX_FONOA_ROW}
@@ -291,7 +291,11 @@ describe('ConnectionDetailsPanel', () => {
           />,
         )
 
-        expect(screen.getByTestId(CONNECTION_DETAILS_PANEL_TEST_ID)).toHaveTextContent('fonoa-1')
+        const panel = screen.getByTestId(CONNECTION_DETAILS_PANEL_TEST_ID)
+
+        expect(panel).toHaveTextContent('Fonoa EU')
+        expect(panel).not.toHaveTextContent(/connection code/i)
+        expect(panel).not.toHaveTextContent('fonoa-1')
       })
     })
 
