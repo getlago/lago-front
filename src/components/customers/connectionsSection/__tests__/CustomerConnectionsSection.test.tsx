@@ -358,6 +358,51 @@ describe('CustomerConnectionsSection', () => {
       })
     })
 
+    describe('WHEN a Fonoa tax row is selected', () => {
+      const fonoaCustomer = {
+        ...customer,
+        integrationCustomers: [
+          {
+            __typename: 'FonoaCustomer',
+            id: 'fc-1',
+            integrationId: 'int-fonoa',
+            integrationCode: 'fonoa-1',
+            integrationType: IntegrationTypeEnum.Fonoa,
+            externalCustomerId: 'fonoa_cus_1',
+            isDefault: true,
+          },
+        ],
+      } as unknown as CustomerDetailsFragment
+
+      it('THEN should offer no Edit action in the details panel', async () => {
+        const user = userEvent.setup()
+
+        render(<CustomerConnectionsSection customer={fonoaCustomer} />)
+
+        await user.click(
+          within(screen.getByTestId(getCustomerConnectionRowTestId('tax-fonoa-1'))).getAllByRole(
+            'button',
+          )[0],
+        )
+
+        expect(screen.getByText('fonoa_cus_1')).toBeInTheDocument()
+        expect(screen.queryByTestId(CONNECTION_DETAILS_EDIT_TEST_ID)).not.toBeInTheDocument()
+      })
+
+      it('THEN should offer Delete but no Edit in its row menu', async () => {
+        const user = userEvent.setup()
+
+        render(<CustomerConnectionsSection customer={fonoaCustomer} />)
+
+        await user.click(screen.getByTestId(getCustomerConnectionMenuTestId('tax-fonoa-1')))
+
+        expect(
+          await screen.findByRole('button', { name: /delete connection/i }),
+        ).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /edit connection/i })).not.toBeInTheDocument()
+      })
+    })
+
     describe('WHEN opening the "Add a connection" menu', () => {
       it('THEN should disable only the connected categories (manual never counts)', async () => {
         const user = userEvent.setup()
@@ -531,46 +576,6 @@ describe('CustomerConnectionsSection', () => {
           ConnectionCategory.Tax,
           expect.objectContaining({ code: 'tax-eu' }),
           expect.anything(),
-        )
-      })
-    })
-
-    describe('WHEN editing a Fonoa connection, which carries no code', () => {
-      it('THEN should prefill the drawer with its integration code and no sync', async () => {
-        const fonoaCustomer = {
-          ...customer,
-          integrationCustomers: [
-            {
-              __typename: 'FonoaCustomer',
-              id: 'fc-1',
-              integrationId: 'int-fonoa',
-              integrationCode: 'fonoa-1',
-              integrationType: IntegrationTypeEnum.Fonoa,
-              externalCustomerId: 'fonoa_cus_1',
-              isDefault: true,
-            },
-          ],
-        } as unknown as CustomerDetailsFragment
-
-        render(<CustomerConnectionsSection customer={fonoaCustomer} />)
-
-        await userEvent.click(
-          within(screen.getByTestId(getCustomerConnectionRowTestId('tax-fonoa-1'))).getAllByRole(
-            'button',
-          )[0],
-        )
-        await userEvent.click(screen.getByTestId(CONNECTION_DETAILS_EDIT_TEST_ID))
-
-        expect(mockOpenEdit).toHaveBeenCalledWith(
-          ConnectionCategory.Tax,
-          expect.objectContaining({
-            code: 'fonoa-1',
-            providerCode: 'fonoa-1',
-            providerType: IntegrationTypeEnum.Fonoa,
-            externalCustomerId: 'fonoa_cus_1',
-            syncWithProvider: false,
-          }),
-          undefined,
         )
       })
     })
