@@ -10,8 +10,10 @@ import {
 import { CUSTOMER_DETAILS_TAB_ROUTE, CUSTOMER_INVOICE_DETAILS_ROUTE } from '~/core/router'
 import {
   CurrencyEnum,
+  IntegrationTypeEnum,
   InvoiceStatusTypeEnum,
   RegenerateInvoiceMutationOptions,
+  useGetCustomerQuery,
 } from '~/generated/graphql'
 import { useInvoiceBuildRegenerationPreview } from '~/pages/invoiceDetails/common/useInvoiceBuildRegenerationPreview'
 import { render, testMockNavigateFn } from '~/test-utils'
@@ -1085,6 +1087,65 @@ describe('CustomerInvoiceRegenerate - hook integration', () => {
           expect.objectContaining({ invoice: voidedInvoice }),
           expect.anything(),
         )
+      })
+    })
+  })
+
+  describe('GIVEN the customer has a tax integration', () => {
+    const FETCH_TAXES_FROM_PROVIDER = 'text_172383173554743nq9isxpje'
+
+    beforeEach(() => {
+      mockUseInvoiceBuildRegenerationPreview.mockReturnValue({
+        invoiceBuildRegenerationPreview: mockInvoice,
+        loading: false,
+        error: undefined,
+        data: { invoiceBuildRegenerationPreview: mockInvoice },
+      })
+    })
+
+    afterEach(() => {
+      ;(useGetCustomerQuery as jest.Mock).mockImplementation(() => ({
+        data: undefined,
+        loading: false,
+      }))
+    })
+
+    const mockCustomerWithTaxIntegration = (integrationCustomer: Record<string, unknown>) => {
+      ;(useGetCustomerQuery as jest.Mock).mockImplementation(() => ({
+        data: { customer: { id: 'customer-123', integrationCustomers: [integrationCustomer] } },
+        loading: false,
+      }))
+    }
+
+    describe('WHEN the integration is Anrok', () => {
+      it('THEN should offer to fetch the taxes from the provider', () => {
+        mockCustomerWithTaxIntegration({
+          __typename: 'AnrokCustomer',
+          id: 'ac-1',
+          integrationType: IntegrationTypeEnum.Anrok,
+        })
+
+        render(<CustomerInvoiceRegenerate />, {
+          useParams: { invoiceId: 'invoice-123', customerId: 'customer-123' },
+        })
+
+        expect(screen.getByText(FETCH_TAXES_FROM_PROVIDER)).toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the integration is Fonoa', () => {
+      it('THEN should not offer to fetch the taxes from the provider', () => {
+        mockCustomerWithTaxIntegration({
+          __typename: 'FonoaCustomer',
+          id: 'fc-1',
+          integrationType: IntegrationTypeEnum.Fonoa,
+        })
+
+        render(<CustomerInvoiceRegenerate />, {
+          useParams: { invoiceId: 'invoice-123', customerId: 'customer-123' },
+        })
+
+        expect(screen.queryByText(FETCH_TAXES_FROM_PROVIDER)).not.toBeInTheDocument()
       })
     })
   })
