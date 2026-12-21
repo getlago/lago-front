@@ -5,18 +5,22 @@ import {
   AnrokIntegrationItemsListDefaultFragment,
   AvalaraIntegrationItemsListDefaultFragment,
   CurrencyMappingItem,
+  FonoaIntegrationItemsListDefaultFragment,
   GetAddOnsForAnrokItemsListQuery,
   GetAddOnsForAvalaraItemsListQuery,
+  GetAddOnsForFonoaItemsListQuery,
   GetAddOnsForNetsuiteItemsListQuery,
   GetAddOnsForQuickbooksItemsListQuery,
   GetAddOnsForXeroItemsListQuery,
   GetBillableMetricsForAnrokItemsListQuery,
   GetBillableMetricsForAvalaraItemsListQuery,
+  GetBillableMetricsForFonoaItemsListQuery,
   GetBillableMetricsForNetsuiteItemsListQuery,
   GetBillableMetricsForQuickbooksItemsListQuery,
   GetBillableMetricsForXeroItemsListQuery,
   GetProductsForAnrokItemsListQuery,
   GetProductsForAvalaraItemsListQuery,
+  GetProductsForFonoaItemsListQuery,
   GetTaxesForXeroItemsListQuery,
   IntegrationTypeEnum,
   MappableTypeEnum,
@@ -28,6 +32,8 @@ import {
   useCreateAnrokIntegrationMappingMutation,
   useCreateAvalaraIntegrationCollectionMappingMutation,
   useCreateAvalaraIntegrationMappingMutation,
+  useCreateFonoaIntegrationCollectionMappingMutation,
+  useCreateFonoaIntegrationMappingMutation,
   useCreateNetsuiteIntegrationCollectionMappingMutation,
   useCreateNetsuiteIntegrationMappingMutation,
   useCreateQuickbooksIntegrationCollectionMappingMutation,
@@ -38,6 +44,8 @@ import {
   useDeleteAnrokIntegrationMappingMutation,
   useDeleteAvalaraIntegrationCollectionMappingMutation,
   useDeleteAvalaraIntegrationMappingMutation,
+  useDeleteFonoaIntegrationCollectionMappingMutation,
+  useDeleteFonoaIntegrationMappingMutation,
   useDeleteNetsuiteIntegrationCollectionMappingMutation,
   useDeleteNetsuiteIntegrationMappingMutation,
   useDeleteQuickbooksIntegrationCollectionMappingMutation,
@@ -48,6 +56,8 @@ import {
   useUpdateAnrokIntegrationMappingMutation,
   useUpdateAvalaraIntegrationCollectionMappingMutation,
   useUpdateAvalaraIntegrationMappingMutation,
+  useUpdateFonoaIntegrationCollectionMappingMutation,
+  useUpdateFonoaIntegrationMappingMutation,
   useUpdateNetsuiteIntegrationCollectionMappingMutation,
   useUpdateNetsuiteIntegrationMappingMutation,
   useUpdateQuickbooksIntegrationCollectionMappingMutation,
@@ -64,12 +74,15 @@ export type FetchableIntegrationItemsListData =
   | GetBillableMetricsForAnrokItemsListQuery['billableMetrics']
   | GetAddOnsForAvalaraItemsListQuery['addOns']
   | GetBillableMetricsForAvalaraItemsListQuery['billableMetrics']
+  | GetAddOnsForFonoaItemsListQuery['addOns']
+  | GetBillableMetricsForFonoaItemsListQuery['billableMetrics']
   | GetAddOnsForXeroItemsListQuery['addOns']
   | GetBillableMetricsForXeroItemsListQuery['billableMetrics']
   | GetAddOnsForQuickbooksItemsListQuery['addOns']
   | GetBillableMetricsForQuickbooksItemsListQuery['billableMetrics']
   | GetProductsForAnrokItemsListQuery['products']
   | GetProductsForAvalaraItemsListQuery['products']
+  | GetProductsForFonoaItemsListQuery['products']
   | GetTaxesForXeroItemsListQuery['taxes']
   | undefined
 
@@ -77,6 +90,7 @@ export type MappableIntegrationProvider = PickEnum<
   IntegrationTypeEnum,
   | IntegrationTypeEnum.Anrok
   | IntegrationTypeEnum.Avalara
+  | IntegrationTypeEnum.Fonoa
   | IntegrationTypeEnum.Netsuite
   | IntegrationTypeEnum.Quickbooks
   | IntegrationTypeEnum.Xero
@@ -89,6 +103,7 @@ export type ItemMapping =
   | AnrokIntegrationItemsListDefaultFragment
   | NetsuiteIntegrationItemsListDefaultFragment
   | AvalaraIntegrationItemsListDefaultFragment
+  | FonoaIntegrationItemsListDefaultFragment
   | XeroIntegrationItemsListDefaultFragment
   | QuickbooksIntegrationItemsListDefaultFragment
   | NetsuiteIntegrationAdditionalItemsListFragment
@@ -162,36 +177,42 @@ export type CreateUpdateDeleteFunctions = {
   createCollectionMapping:
     | ReturnType<typeof useCreateAnrokIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useCreateAvalaraIntegrationCollectionMappingMutation>[0]
+    | ReturnType<typeof useCreateFonoaIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useCreateNetsuiteIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useCreateXeroIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useCreateQuickbooksIntegrationCollectionMappingMutation>[0]
   createMapping:
     | ReturnType<typeof useCreateAnrokIntegrationMappingMutation>[0]
     | ReturnType<typeof useCreateAvalaraIntegrationMappingMutation>[0]
+    | ReturnType<typeof useCreateFonoaIntegrationMappingMutation>[0]
     | ReturnType<typeof useCreateNetsuiteIntegrationMappingMutation>[0]
     | ReturnType<typeof useCreateXeroIntegrationMappingMutation>[0]
     | ReturnType<typeof useCreateQuickbooksIntegrationMappingMutation>[0]
   deleteCollectionMapping:
     | ReturnType<typeof useDeleteAnrokIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useDeleteAvalaraIntegrationCollectionMappingMutation>[0]
+    | ReturnType<typeof useDeleteFonoaIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useDeleteNetsuiteIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useDeleteXeroIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useDeleteQuickbooksIntegrationCollectionMappingMutation>[0]
   deleteMapping:
     | ReturnType<typeof useDeleteAnrokIntegrationMappingMutation>[0]
     | ReturnType<typeof useDeleteAvalaraIntegrationMappingMutation>[0]
+    | ReturnType<typeof useDeleteFonoaIntegrationMappingMutation>[0]
     | ReturnType<typeof useDeleteNetsuiteIntegrationMappingMutation>[0]
     | ReturnType<typeof useDeleteXeroIntegrationMappingMutation>[0]
     | ReturnType<typeof useDeleteQuickbooksIntegrationMappingMutation>[0]
   updateCollectionMapping:
     | ReturnType<typeof useUpdateAnrokIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useUpdateAvalaraIntegrationCollectionMappingMutation>[0]
+    | ReturnType<typeof useUpdateFonoaIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useUpdateNetsuiteIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useUpdateXeroIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useUpdateQuickbooksIntegrationCollectionMappingMutation>[0]
   updateMapping:
     | ReturnType<typeof useUpdateAnrokIntegrationMappingMutation>[0]
     | ReturnType<typeof useUpdateAvalaraIntegrationMappingMutation>[0]
+    | ReturnType<typeof useUpdateFonoaIntegrationMappingMutation>[0]
     | ReturnType<typeof useUpdateNetsuiteIntegrationMappingMutation>[0]
     | ReturnType<typeof useUpdateXeroIntegrationMappingMutation>[0]
     | ReturnType<typeof useUpdateQuickbooksIntegrationMappingMutation>[0]
