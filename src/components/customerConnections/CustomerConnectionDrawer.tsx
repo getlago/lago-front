@@ -61,7 +61,7 @@ const connectionValidationSchema = z
   .refine(
     (data) => {
       if (!data.providerType) return true
-      if (PROVIDERS_WITHOUT_CUSTOMER_MAPPING.has(data.providerType as ProviderTypeEnum)) return true
+      if (PROVIDERS_WITHOUT_CUSTOMER_MAPPING.has(data.providerType)) return true
       if (data.syncWithProvider) return true
 
       return !!data.externalCustomerId
@@ -250,16 +250,22 @@ export const CustomerConnectionDrawer = forwardRef<
               />
 
               {isMultiConnectionEnabled && (
-                <form.AppField name="code">
-                  {(field) => (
-                    <field.TextInputField
-                      data-test={CONNECTION_CODE_FIELD_TEST_ID}
-                      label={translate('text_629728388c4d2300e2d380b7')}
-                      placeholder={translate('text_1788433814031zeagk490c7a')}
-                      beforeChangeFormatter="code"
-                    />
-                  )}
-                </form.AppField>
+                <form.Subscribe selector={(state) => state.values.providerType}>
+                  {(providerType) =>
+                    providerType !== IntegrationTypeEnum.Fonoa && (
+                      <form.AppField name="code">
+                        {(field) => (
+                          <field.TextInputField
+                            data-test={CONNECTION_CODE_FIELD_TEST_ID}
+                            label={translate('text_629728388c4d2300e2d380b7')}
+                            placeholder={translate('text_1788433814031zeagk490c7a')}
+                            beforeChangeFormatter="code"
+                          />
+                        )}
+                      </form.AppField>
+                    )
+                  }
+                </form.Subscribe>
               )}
             </ConnectionDrawerSection>
 

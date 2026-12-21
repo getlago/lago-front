@@ -27,13 +27,13 @@ export const INTEGRATION_TYPE_TO_CATEGORY: Partial<
 }
 
 /**
- * Payment providers with no provider-customer mapping: they neither accept an
- * existing provider customer id nor sync one back, so the id is always empty
- * for them and every surface dealing with it has to skip them.
+ * Providers and integrations with no provider-customer mapping (no customer id, no sync):
+ * every surface dealing with that id has to skip them.
  */
-export const PROVIDERS_WITHOUT_CUSTOMER_MAPPING: ReadonlySet<ProviderTypeEnum> = new Set([
+export const PROVIDERS_WITHOUT_CUSTOMER_MAPPING: ReadonlySet<string> = new Set<string>([
   ProviderTypeEnum.Cashfree,
   ProviderTypeEnum.Flutterwave,
+  IntegrationTypeEnum.Fonoa,
 ])
 
 export const integrationTypeToTypename: Partial<Record<IntegrationTypeEnum, string>> = {
@@ -44,6 +44,7 @@ export const integrationTypeToTypename: Partial<Record<IntegrationTypeEnum, stri
   // Tax integrations
   [IntegrationTypeEnum.Anrok]: 'AnrokIntegration',
   [IntegrationTypeEnum.Avalara]: 'AvalaraIntegration',
+  [IntegrationTypeEnum.Fonoa]: 'FonoaIntegration',
   // CRM integrations
   [IntegrationTypeEnum.Hubspot]: 'HubspotIntegration',
   [IntegrationTypeEnum.Salesforce]: 'SalesforceIntegration',

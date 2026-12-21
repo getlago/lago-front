@@ -605,6 +605,32 @@ describe('mapFromFormToApi', () => {
         ])
       })
 
+      it('THEN should send a kept Fonoa link with its integration type and no mapping fields', () => {
+        const result = mapFromFormToApi({
+          ...emptyCreateCustomerDefaultValues,
+          externalId: 'customer-123',
+          integrationCustomers: [
+            {
+              id: 'fonoa-1',
+              category: ConnectionCategory.Tax,
+              code: 'fonoa_1',
+              providerCode: 'fonoa_1',
+              providerType: IntegrationTypeEnum.Fonoa,
+              externalCustomerId: '',
+              syncWithProvider: false,
+            },
+          ],
+        })
+
+        expect(result.integrationCustomers).toEqual([
+          {
+            id: 'fonoa-1',
+            integrationCode: 'fonoa_1',
+            integrationType: IntegrationTypeEnum.Fonoa,
+          },
+        ])
+      })
+
       it('THEN should emit an empty array when the customer has no integration connection', () => {
         const result = mapFromFormToApi({
           ...emptyCreateCustomerDefaultValues,

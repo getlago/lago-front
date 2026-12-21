@@ -60,7 +60,7 @@ jest.mock('~/components/customerConnections/useTaxProviders', () => ({
   useTaxProviders: () => ({
     taxProviders: undefined,
     isLoadingTaxProviders: false,
-    getTaxProviderFromCode: () => null,
+    getTaxProviderFromCode: (code?: string) => (code === 'fonoa-conn' ? 'fonoa' : null),
   }),
 }))
 
@@ -333,6 +333,24 @@ describe('ConnectionDrawerProviderContent — accounting', () => {
         fireEvent.click(checkbox)
 
         expect(externalIdInput(container)).toHaveValue('ACC-42')
+      })
+    })
+  })
+})
+
+describe('ConnectionDrawerProviderContent — tax', () => {
+  describe('GIVEN a Fonoa connection, which has no customer mapping', () => {
+    describe('WHEN the content is rendered', () => {
+      it('THEN should not render the external id field nor the sync checkbox', () => {
+        const { container } = render(
+          <Harness
+            category={ConnectionCategory.Tax}
+            openedValues={{ ...EMPTY_DEFAULTS, providerCode: 'fonoa-conn', providerType: 'fonoa' }}
+          />,
+        )
+
+        expect(externalIdInput(container)).not.toBeInTheDocument()
+        expect(syncCheckbox(container)).not.toBeInTheDocument()
       })
     })
   })

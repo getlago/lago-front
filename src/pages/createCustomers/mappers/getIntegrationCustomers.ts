@@ -1,4 +1,4 @@
-import { IntegrationCustomerInput } from '~/generated/graphql'
+import { IntegrationCustomerInput, IntegrationTypeEnum } from '~/generated/graphql'
 
 import { CreateCustomerDefaultValues } from '../formInitialization/validationSchema'
 
@@ -10,11 +10,21 @@ import { CreateCustomerDefaultValues } from '../formInitialization/validationSch
 export const getIntegrationCustomers = (
   integrationCustomers: CreateCustomerDefaultValues['integrationCustomers'],
 ): Array<IntegrationCustomerInput> => {
-  return (integrationCustomers ?? []).flatMap((integrationCustomer) => {
+  return (integrationCustomers ?? []).flatMap((integrationCustomer): IntegrationCustomerInput[] => {
     // An item without a resolved provider cannot be persisted (the drawer
     // always resolves both before saving into the form)
     if (!integrationCustomer.providerCode || !integrationCustomer.providerType) {
       return []
+    }
+
+    if (integrationCustomer.providerType === IntegrationTypeEnum.Fonoa) {
+      return [
+        {
+          id: integrationCustomer.id,
+          integrationCode: integrationCustomer.providerCode,
+          integrationType: integrationCustomer.providerType,
+        },
+      ]
     }
 
     return [

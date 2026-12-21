@@ -227,9 +227,6 @@ export const CustomerConnectionsSection = ({ customer }: CustomerConnectionsSect
     openEdit(row.category, getInitialValues(row.category), lockedSelection)
   }
 
-  const isConnectionEditable = (row: CustomerConnectionRow) =>
-    getIntegrationCustomerForCategory(customer, row.category)?.__typename !== 'FonoaCustomer'
-
   const openDeleteDialog = (row: CustomerConnectionRow) => {
     centralizedDialog.open({
       title: translate('text_658461066530343fe1808cd7', { name: row.name }),
@@ -302,7 +299,6 @@ export const CustomerConnectionsSection = ({ customer }: CustomerConnectionsSect
             selectedRowId={selectedRow.id}
             onRowClick={(row) => setUserSelectedId(row.id)}
             onEdit={openConnectionEdit}
-            isEditable={isConnectionEditable}
             onSetDefault={isMultiConnectionEnabled ? setConnectionAsDefault : undefined}
             onDelete={openDeleteDialog}
           />
@@ -313,15 +309,11 @@ export const CustomerConnectionsSection = ({ customer }: CustomerConnectionsSect
             <PageSectionTitle
               title={translate('text_645d071272418a14c1c76a9a')}
               subtitle={translate('text_1784537967970afggowvwkgz')}
-              action={
-                isConnectionEditable(selectedRow)
-                  ? {
-                      title: translate('text_626162c62f790600f850b75a'),
-                      onClick: () => openConnectionEdit(selectedRow),
-                      dataTest: CONNECTION_DETAILS_EDIT_TEST_ID,
-                    }
-                  : undefined
-              }
+              action={{
+                title: translate('text_626162c62f790600f850b75a'),
+                onClick: () => openConnectionEdit(selectedRow),
+                dataTest: CONNECTION_DETAILS_EDIT_TEST_ID,
+              }}
             />
 
             <ConnectionDetailsPanel

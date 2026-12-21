@@ -24,6 +24,7 @@ import {
   FeatureFlagEnum,
   GetCustomerDocument,
   GetCustomerQuery,
+  IntegrationTypeEnum,
   LagoApiError,
   ProviderPaymentMethodsEnum,
   ProviderTypeEnum,
@@ -314,10 +315,15 @@ export const useCustomerConnectionsPersistence = ({
     const existing = getIntegrationCustomerForCategory(customer, category)
     const isSameConnection = existing?.integrationCode === values.providerCode
 
+    const isFonoa = values.providerType === IntegrationTypeEnum.Fonoa
     const linkInput = {
-      code: values.code || null,
-      externalCustomerId: values.externalCustomerId || null,
-      syncWithProvider: values.syncWithProvider ?? false,
+      ...(isFonoa
+        ? {}
+        : {
+            code: values.code || null,
+            externalCustomerId: values.externalCustomerId || null,
+            syncWithProvider: values.syncWithProvider ?? false,
+          }),
       ...(category === ConnectionCategory.Accounting && values.subsidiaryId
         ? { subsidiaryId: values.subsidiaryId }
         : {}),

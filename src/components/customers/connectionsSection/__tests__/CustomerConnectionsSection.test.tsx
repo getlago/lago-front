@@ -150,6 +150,7 @@ jest.mock('~/components/customerConnections/useTaxProviders', () => ({
       integrations: {
         collection: [
           { __typename: 'AnrokIntegration', id: 'int-anrok', code: 'anrok-1', name: 'Anrok Main' },
+          { __typename: 'FonoaIntegration', id: 'int-fonoa', code: 'fonoa-1', name: 'Fonoa Main' },
         ],
       },
     },
@@ -379,7 +380,7 @@ describe('CustomerConnectionsSection', () => {
         ],
       } as unknown as CustomerDetailsFragment
 
-      it('THEN should offer no Edit action in the details panel', async () => {
+      it('THEN should open the edit drawer locked on the connection, without sync', async () => {
         const user = userEvent.setup()
 
         render(<CustomerConnectionsSection customer={fonoaCustomer} />)
@@ -390,11 +391,22 @@ describe('CustomerConnectionsSection', () => {
           )[0],
         )
 
-        expect(screen.getByTestId(CONNECTION_DETAILS_PANEL_TEST_ID)).toHaveTextContent('fonoa-1')
-        expect(screen.queryByTestId(CONNECTION_DETAILS_EDIT_TEST_ID)).not.toBeInTheDocument()
+        expect(screen.getByTestId(CONNECTION_DETAILS_PANEL_TEST_ID)).toHaveTextContent('Fonoa Main')
+
+        await user.click(screen.getByTestId(CONNECTION_DETAILS_EDIT_TEST_ID))
+
+        expect(mockOpenEdit).toHaveBeenCalledWith(
+          ConnectionCategory.Tax,
+          expect.objectContaining({
+            providerCode: 'fonoa-1',
+            providerType: IntegrationTypeEnum.Fonoa,
+            syncWithProvider: false,
+          }),
+          expect.objectContaining({ title: 'Fonoa Main', subtitle: 'fonoa-1' }),
+        )
       })
 
-      it('THEN should offer Delete but no Edit in its row menu', async () => {
+      it('THEN should offer Edit and Delete in its row menu', async () => {
         const user = userEvent.setup()
 
         render(<CustomerConnectionsSection customer={fonoaCustomer} />)
@@ -404,7 +416,7 @@ describe('CustomerConnectionsSection', () => {
         expect(
           await screen.findByRole('button', { name: /delete connection/i }),
         ).toBeInTheDocument()
-        expect(screen.queryByRole('button', { name: /edit connection/i })).not.toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /edit connection/i })).toBeInTheDocument()
       })
     })
 

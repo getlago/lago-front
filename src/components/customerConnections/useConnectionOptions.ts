@@ -12,6 +12,7 @@ import { useTaxProviders } from '~/components/customerConnections/useTaxProvider
 import {
   AnrokIntegration,
   AvalaraIntegration,
+  FonoaIntegration,
   HubspotIntegration,
   IntegrationTypeEnum,
   NetsuiteIntegration,
@@ -27,7 +28,7 @@ type UseConnectionOptionsReturn = {
   paymentProviders: PaymentProvidersListForCustomerCreateEditExternalAppsAccordionQuery | undefined
   getPaymentProvider: (code: string | undefined) => ProviderTypeEnum | null
   allAccountingIntegrations: (NetsuiteIntegration | XeroIntegration | QuickbooksIntegration)[]
-  allTaxIntegrations: (AnrokIntegration | AvalaraIntegration)[]
+  allTaxIntegrations: (AnrokIntegration | AvalaraIntegration | FonoaIntegration)[]
   allCrmIntegrations: (HubspotIntegration | SalesforceIntegration)[]
   isLoading: boolean
 }
@@ -70,6 +71,10 @@ export const useConnectionOptions = (): UseConnectionOptionsReturn => {
       }) || []),
       ...(getAllIntegrationForAnIntegrationType<AvalaraIntegration>({
         integrationType: IntegrationTypeEnum.Avalara,
+        allIntegrationsData: taxProviders,
+      }) || []),
+      ...(getAllIntegrationForAnIntegrationType<FonoaIntegration>({
+        integrationType: IntegrationTypeEnum.Fonoa,
         allIntegrationsData: taxProviders,
       }) || []),
     ],
