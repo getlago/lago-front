@@ -1,10 +1,18 @@
-import { userEmail, userPassword } from '../../support/reusableConstants'
+import { createOrg, type E2eOrg } from '../../support/seed'
 
 describe('Log in', () => {
+  let org: E2eOrg
+
+  before(() => {
+    createOrg().then((createdOrg) => {
+      org = createdOrg
+    })
+  })
+
   it('should redirect to home page if right credentials', () => {
     cy.visit('login')
-    cy.get('input[name="email"]').type(userEmail)
-    cy.get('input[name="password"]').type(userPassword)
+    cy.get('input[name="email"]').type(org.email)
+    cy.get('input[name="password"]').type(org.password)
     cy.get('[data-test="submit"]').click()
 
     cy.url().should('match', /\/[^/]+\/(customers|analytics)/)
@@ -14,7 +22,7 @@ describe('Log in', () => {
   it('should display an error if wrong credentials', () => {
     cy.visit('/login')
 
-    cy.get('input[name="email"]').type(userEmail)
+    cy.get('input[name="email"]').type(org.email)
     cy.get('input[name="password"]').type('IHateLago')
     cy.get('[data-test="submit"]').click()
     cy.url().should('be.equal', Cypress.config().baseUrl + '/login')

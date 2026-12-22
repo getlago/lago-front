@@ -6,15 +6,23 @@ import {
   SIGNUP_SUCCESS_ALERT_TEST_ID,
 } from '~/pages/auth/signUpTestIds'
 
-import { userEmail, userPassword } from '../../support/reusableConstants'
+import { createOrg, type E2eOrg } from '../../support/seed'
 
 describe('Sign up', () => {
+  let existingOrg: E2eOrg
+
+  before(() => {
+    createOrg().then((createdOrg) => {
+      existingOrg = createdOrg
+    })
+  })
+
   it('should create a new user and redirect to the home after signup', () => {
     cy.visit('sign-up')
 
     cy.get('input[name="organizationName"]').type('Company name')
-    cy.get('input[name="email"]').type(userEmail)
-    cy.get('input[name="password"]').type(userPassword)
+    cy.get('input[name="email"]').type(`signup-${Date.now()}@lago.com`)
+    cy.get('input[name="password"]').type('P@ssw0rdd')
     cy.get(`[data-test="${SIGNUP_SUBMIT_BUTTON_TEST_ID}"]`).click()
 
     cy.url().should('match', /\/[^/]+\/(customers|analytics)/)
@@ -40,7 +48,7 @@ describe('Sign up', () => {
 
     cy.get(`[data-test="${SIGNUP_SUCCESS_ALERT_TEST_ID}"]`).should('not.exist')
     cy.get('input[name="organizationName"]').type('Lago')
-    cy.get('input[name="email"]').type(userEmail)
+    cy.get('input[name="email"]').type(existingOrg.email)
     cy.get('input[name="password"]').type('P@ssw0rdd')
     cy.get(`[data-test="${SIGNUP_SUBMIT_BUTTON_TEST_ID}"]`).click()
     cy.get(`[data-test="${SIGNUP_ERROR_ALERT_TEST_ID}"]`).should('exist')

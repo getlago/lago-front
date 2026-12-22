@@ -298,7 +298,7 @@ describe('MyComponent', () => {
 ### One org per Cypress spec
 
 Specs run in parallel shards, in any order. A spec that reads a customer, plan or coupon
-another spec created, or logs in as the shared `userEmail`, breaks the moment the two land
+another spec created, or logs in as a user another spec signed up, breaks the moment the two land
 in different shards or run in a different order. So every spec creates its own org and its
 own prerequisites through the API, and uses the UI only for the flow it tests:
 

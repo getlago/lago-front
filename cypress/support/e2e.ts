@@ -7,7 +7,6 @@ import { NEVER_SLUG_PREFIXES } from '~/core/router/slugPrefixes'
 import { SIGNUP_SUBMIT_BUTTON_TEST_ID } from '~/pages/auth/signUpTestIds'
 
 import { collectAppCoverage } from './coverage'
-import { userEmail, userPassword } from './reusableConstants'
 import { type E2eOrg, getApiUrl } from './seed'
 
 /**
@@ -105,7 +104,7 @@ const captureOrgSlugFromUrl = (): void => {
     })
 }
 
-Cypress.Commands.add('login', (email = userEmail, password = userPassword) => {
+Cypress.Commands.add('login', (email: string, password: string) => {
   cy.visit('/login')
   cy.get('input[name="email"]').type(email)
   cy.get('input[name="password"]').type(password)
