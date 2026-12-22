@@ -1,11 +1,11 @@
-import { createOrg, type E2eOrg } from '../../support/seed'
+import { type E2eOrg, getSharedOrg } from '../../support/seed'
 
 describe('Log in', () => {
   let org: E2eOrg
 
   before(() => {
-    createOrg().then((createdOrg) => {
-      org = createdOrg
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
     })
   })
 

@@ -1,13 +1,13 @@
 import { ACTIONS_BLOCK_TEST_ID } from '~/components/MainHeader/mainHeaderTestIds'
 
-import { createOrg, type E2eOrg } from '../../support/seed'
+import { type E2eOrg, getSharedOrg } from '../../support/seed'
 
 describe('Create billable metrics', () => {
   let org: E2eOrg
 
   before(() => {
-    createOrg().then((createdOrg) => {
-      org = createdOrg
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
     })
   })
 

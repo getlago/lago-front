@@ -1,11 +1,11 @@
-import { createOrg, type E2eOrg } from '../support/seed'
+import { type E2eOrg, getSharedOrg } from '../support/seed'
 
 describe('Invitations', () => {
   let org: E2eOrg
 
   before(() => {
-    createOrg().then((createdOrg) => {
-      org = createdOrg
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
     })
   })
 
@@ -32,11 +32,9 @@ describe('Invitations', () => {
   it('invite link should have correct format', () => {
     cy.visitApp('/settings/team-and-security/members/invitations')
 
-    cy.get('#table-members-setting-invitations-list-row-0')
-      .first()
-      .within(() => {
-        cy.get(`button`).click()
-      })
+    cy.contains('[id^="table-members-setting-invitations-list-row-"]', inviteEmail).within(() => {
+      cy.get(`button`).click()
+    })
 
     cy.get('[data-test="copy-invite-link"]').click()
 

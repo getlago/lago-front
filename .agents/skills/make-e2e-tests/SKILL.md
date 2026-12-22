@@ -252,10 +252,10 @@ cy.get(`[data-test="${FEATURE_SUBMIT_DATA_TEST}"]`).click({ force: true })
 
 ### Step 3.2: Seed the Spec's Own Data
 
-A spec never reads records another spec made. Create the org and its prerequisites
-with `createOrg()` and the `seed*` helpers of `cypress/support/seed.ts`; add a helper
-there when one is missing. See "One org per Cypress spec" in
-`.agents/docs/testing-practices.md`.
+A spec never reads records another spec made. Seed its prerequisites in the shared org
+(`getSharedOrg()`) with the `seed*` helpers of `cypress/support/seed.ts`, uniquely named,
+and pick them by name or id; add a helper there when one is missing. See "Cypress specs own
+their data" in `.agents/docs/testing-practices.md`.
 
 ### Step 3.3: Write the E2E Test File
 
@@ -265,7 +265,7 @@ there when one is missing. See "One org per Cypress spec" in
 // Imports
 import { SOME_TEST_ID } from '~/components/path/to/testIds'
 
-import { createOrg, type E2eOrg, seedCustomer } from '../../support/seed'
+import { type E2eOrg, getSharedOrg, seedCustomer } from '../../support/seed'
 
 // Test-scoped unique data (outside describe, shared across tests in file)
 const randomId = Math.round(Math.random() * 10000)
@@ -277,8 +277,8 @@ describe('Feature Name', () => {
   let org: E2eOrg
 
   before(() => {
-    createOrg().then((createdOrg) => {
-      org = createdOrg
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
       seedCustomer(org, { name: customerName })
     })
   })
@@ -381,7 +381,7 @@ cy.get('input[name="field"]').scrollIntoView({ offset: { top: -100, left: 0 }, d
 
 ### Step 3.7: Custom Commands Available
 
-- `cy.useOrg(org)`: authenticates as the org from `createOrg()`, no login form
+- `cy.useOrg(org)`: authenticates as the org from `getSharedOrg()` or `createOrg()`, no login form
 - `cy.visitApp(path)`: visits an authenticated path under the org slug
 - `cy.login(email, password)`: logs in through the form (auth flows only, e.g. `org.email`)
 - `cy.logout()` — logs out current user

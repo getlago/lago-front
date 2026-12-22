@@ -4,19 +4,22 @@ import {
   PLAN_SETTINGS_EDIT_TEST_ID,
   USAGE_CHARGE_ACCORDION_TEST_ID_PREFIX,
 } from '~/components/plans/details-v2/detailsV2TestIds'
+import { SEARCH_BILLABLE_METRIC_IN_USAGE_CHARGE_DRAWER_INPUT_CLASSNAME } from '~/core/constants/form'
 import { ChargeModelEnum } from '~/generated/graphql'
 
 import {
-  createOrg,
   type E2eOrg,
+  getSharedOrg,
   seedBillableMetric,
   seedCustomer,
   seedPlan,
 } from '../../support/seed'
 
-const planWithChargesName = 'a plan with charges'
-const planWithChargeCodeNew = 'new_code_plan_with_charges'
-const customerName = 'George de la jungle'
+const runId = Math.round(Math.random() * 100000)
+const planWithChargesName = `a plan to edit ${runId}`
+const planWithChargeCodeNew = `new_code_plan_to_edit_${runId}`
+const customerName = `Edit plan customer ${runId}`
+const billableMetricName = `edit plan count ${runId}`
 
 // Mirrors BASE_DRAWER_CLOSE_BUTTON_TEST_ID from BaseDrawer.tsx — not imported
 // because Cypress specs cannot import React component files.
@@ -42,12 +45,15 @@ const openPlanSettingsDrawer = () => {
 
 describe('Edit plan', () => {
   let org: E2eOrg
+  let customerId: string
 
   before(() => {
-    createOrg().then((createdOrg) => {
-      org = createdOrg
-      seedCustomer(org, { name: customerName })
-      seedBillableMetric(org, { name: 'bm count', code: 'bm_count' }).then(({ id }) => {
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
+      seedCustomer(org, { name: customerName }).then(({ id }) => {
+        customerId = id
+      })
+      seedBillableMetric(org, { name: billableMetricName }).then(({ id }) => {
         seedPlan(org, {
           name: planWithChargesName,
           charges: [
@@ -90,8 +96,7 @@ describe('Edit plan', () => {
   })
 
   it('should add plan to customer', () => {
-    cy.visitApp('/customers')
-    cy.get('[data-test="table-customers-list"] tr').contains(customerName).click()
+    cy.visitApp(`/customer/${customerId}`)
     cy.get('[data-test="add-subscription"]').click()
 
     cy.get('input[name="planId"]').click()
@@ -127,7 +132,10 @@ describe('Edit plan', () => {
     cy.get(`[data-test="${DETAILS_ADD_USAGE_CHARGE_TEST_ID}"]`).scrollIntoView()
     cy.get(`[data-test="${DETAILS_ADD_USAGE_CHARGE_TEST_ID}"]`).click()
     cy.get('[data-option-index]', { timeout: 30000 }).should('exist')
-    cy.contains('[role="option"]', 'bm count').click({ force: true })
+    cy.get(`.${SEARCH_BILLABLE_METRIC_IN_USAGE_CHARGE_DRAWER_INPUT_CLASSNAME} input`)
+      .first()
+      .type(billableMetricName)
+    cy.contains('[role="option"]', billableMetricName, { timeout: 15000 }).click({ force: true })
     cy.get('[data-test="base-drawer-paper"]').within(() => {
       cy.get('input[name="code"]').clear().type(chargeCode)
     })

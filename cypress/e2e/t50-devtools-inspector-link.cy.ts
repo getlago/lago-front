@@ -3,7 +3,7 @@ import {
   DEVTOOLS_TAB_WEBHOOKS_TEST_ID,
 } from '~/components/developers/utils/dataTestConstants'
 
-import { createOrg, type E2eOrg } from '../support/seed'
+import { type E2eOrg, getSharedOrg } from '../support/seed'
 
 // The devtools address a copied inspector link carries, as `?devtool-tab=` holds it.
 const devtoolsAddress = '/devtool/webhooks'
@@ -25,8 +25,8 @@ describe('Devtools inspector link', () => {
   let org: E2eOrg
 
   before(() => {
-    createOrg().then((createdOrg) => {
-      org = createdOrg
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
     })
   })
 

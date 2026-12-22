@@ -3,14 +3,14 @@ import {
   ENTITY_SECTION_VIEW_NAME_TEST_ID,
 } from '~/components/MainHeader/mainHeaderTestIds'
 
-import { createOrg, type E2eOrg } from '../../support/seed'
+import { type E2eOrg, getSharedOrg } from '../../support/seed'
 
 describe('Add On', () => {
   let org: E2eOrg
 
   before(() => {
-    createOrg().then((createdOrg) => {
-      org = createdOrg
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
     })
   })
 

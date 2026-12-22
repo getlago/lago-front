@@ -10,7 +10,7 @@ import {
 } from '~/components/wallets/utils/dataTestConstants'
 import { CurrencyEnum } from '~/generated/graphql'
 
-import { createOrg, type E2eOrg, seedCustomer } from '../support/seed'
+import { type E2eOrg, getSharedOrg, seedCustomer } from '../support/seed'
 
 const randomId = Math.round(Math.random() * 10000)
 const walletCustomerName = `Wallet Customer ${randomId}`
@@ -19,8 +19,8 @@ describe('Wallet Top-Up', () => {
   let org: E2eOrg
 
   before(() => {
-    createOrg().then((createdOrg) => {
-      org = createdOrg
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
       seedCustomer(org, { name: walletCustomerName, currency: CurrencyEnum.Usd }).then(({ id }) => {
         cy.useOrg(org).visitApp(`/customer/${id}`)
       })

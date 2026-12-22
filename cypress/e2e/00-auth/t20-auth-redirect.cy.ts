@@ -1,7 +1,7 @@
 // Note: some login are done manually without using cy.login command
 // to preserve the router state needed for redirect testing
 // otherwise, cy.login breaks the redirection logic as it manually navigate to /login route
-import { createOrg, type E2eOrg } from '../../support/seed'
+import { type E2eOrg, getSharedOrg } from '../../support/seed'
 
 const signupPassword = 'AuthR3dir3ct!'
 const uniqueEmail = (): string => `auth-redirect-${Date.now()}@lago.com`
@@ -10,8 +10,8 @@ describe('Authentication redirect flows', () => {
   let org: E2eOrg
 
   before(() => {
-    createOrg().then((createdOrg) => {
-      org = createdOrg
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
     })
   })
 

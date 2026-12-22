@@ -5,7 +5,7 @@ import {
   VIEW_FEE_DETAILS_DRAWER_TEST_ID,
 } from '~/components/invoices/details/invoiceDetailsTestIds'
 
-import { createOrg, type E2eOrg, seedCustomer } from '../../support/seed'
+import { type E2eOrg, getSharedOrg, seedCustomer } from '../../support/seed'
 
 const customerName = `Fee details customer ${Math.round(Math.random() * 10000)}`
 
@@ -19,8 +19,8 @@ describe.skip('Invoice fee details', () => {
   let org: E2eOrg
 
   before(() => {
-    createOrg().then((createdOrg) => {
-      org = createdOrg
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
       seedCustomer(org, { name: customerName })
     })
   })

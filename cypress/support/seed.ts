@@ -2,9 +2,6 @@ import { type DocumentNode, print } from 'graphql'
 
 import {
   AggregationTypeEnum,
-  ApplyBillingEntityTaxesDocument,
-  type ApplyBillingEntityTaxesMutation,
-  type ApplyBillingEntityTaxesMutationVariables,
   CreateAddOnDocument,
   type CreateAddOnInput,
   type CreateAddOnMutation,
@@ -25,9 +22,6 @@ import {
   type CreateTaxMutation,
   type CreateTaxMutationVariables,
   CurrencyEnum,
-  GetBillingEntitiesDocument,
-  type GetBillingEntitiesQuery,
-  type GetBillingEntitiesQueryVariables,
   GetCurrentUserInfosDocument,
   type GetCurrentUserInfosQuery,
   type GetCurrentUserInfosQueryVariables,
@@ -81,7 +75,7 @@ const orgHeaders = (org: E2eOrg): Record<string, string> => ({
   'x-lago-organization': org.organizationId,
 })
 
-// One org per spec: a spec owns all of its data, so specs can run in parallel.
+// For a spec that changes org-wide settings or needs a user of its own.
 export const createOrg = (
   organizationName = `E2E org ${uniqueSuffix()}`,
 ): Cypress.Chainable<E2eOrg> => {
@@ -114,6 +108,14 @@ export const createOrg = (
     })
   })
 }
+
+// One org for every spec of a run: each spec seeds uniquely named records and reads only those.
+export const getSharedOrg = (): Cypress.Chainable<E2eOrg> =>
+  cy.task<E2eOrg | null>('getSharedOrg', undefined, { log: false }).then((cachedOrg) => {
+    if (cachedOrg) return cy.wrap(cachedOrg, { log: false })
+
+    return createOrg().then((org) => cy.task('setSharedOrg', org, { log: false }).then(() => org))
+  })
 
 export const seedCustomer = (
   org: E2eOrg,
@@ -176,29 +178,6 @@ export const seedTax = (
     return createTax
   })
 }
-
-export const applyDefaultBillingEntityTaxes = (
-  org: E2eOrg,
-  taxCodes: string[],
-): Cypress.Chainable<ApplyBillingEntityTaxesMutation> =>
-  graphqlRequest<GetBillingEntitiesQuery, GetBillingEntitiesQueryVariables>(
-    GetBillingEntitiesDocument,
-    {},
-    orgHeaders(org),
-  ).then(({ billingEntities }) => {
-    const billingEntity = billingEntities.collection.find(({ isDefault }) => isDefault)
-
-    if (!billingEntity) throw new Error(`No default billing entity in ${org.slug}`)
-
-    return graphqlRequest<
-      ApplyBillingEntityTaxesMutation,
-      ApplyBillingEntityTaxesMutationVariables
-    >(
-      ApplyBillingEntityTaxesDocument,
-      { input: { billingEntityId: billingEntity.id, taxCodes } },
-      orgHeaders(org),
-    )
-  })
 
 export const seedBillableMetric = (
   org: E2eOrg,

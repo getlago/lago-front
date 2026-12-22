@@ -6,14 +6,14 @@ import {
   SIGNUP_SUCCESS_ALERT_TEST_ID,
 } from '~/pages/auth/signUpTestIds'
 
-import { createOrg, type E2eOrg } from '../../support/seed'
+import { type E2eOrg, getSharedOrg } from '../../support/seed'
 
 describe('Sign up', () => {
   let existingOrg: E2eOrg
 
   before(() => {
-    createOrg().then((createdOrg) => {
-      existingOrg = createdOrg
+    getSharedOrg().then((sharedOrg) => {
+      existingOrg = sharedOrg
     })
   })
 

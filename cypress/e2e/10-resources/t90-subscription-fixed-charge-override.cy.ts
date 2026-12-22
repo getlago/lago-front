@@ -1,7 +1,7 @@
 import { ACTIONS_BLOCK_TEST_ID } from '~/components/MainHeader/mainHeaderTestIds'
 import { FIXED_CHARGES_ADD_BUTTON_TEST_ID } from '~/components/plans/chargeTestIds'
 
-import { createOrg, type E2eOrg, seedCustomer } from '../../support/seed'
+import { type E2eOrg, getSharedOrg, seedCustomer } from '../../support/seed'
 
 /**
  * E2E coverage for the per-subscription fixed-charge units override.
@@ -31,8 +31,8 @@ describe.skip('Subscription fixed charge units override', () => {
   let org: E2eOrg
 
   before(() => {
-    createOrg().then((createdOrg) => {
-      org = createdOrg
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
       seedCustomer(org, { name: customerName })
       cy.useOrg(org)
     })
