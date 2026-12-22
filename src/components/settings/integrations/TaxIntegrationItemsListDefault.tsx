@@ -53,7 +53,8 @@ export type TaxIntegrationItemsListDefaultProps = {
   canViewLegacyMappings: boolean
 }
 
-type TaxIntegrationProvider = IntegrationTypeEnum.Anrok | IntegrationTypeEnum.Avalara
+type TaxIntegrationProvider =
+  IntegrationTypeEnum.Anrok | IntegrationTypeEnum.Avalara | IntegrationTypeEnum.Fonoa
 
 const TaxIntegrationItemsListDefault = ({
   defaultItems,

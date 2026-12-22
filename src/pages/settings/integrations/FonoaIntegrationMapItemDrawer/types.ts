@@ -1,0 +1,3 @@
+import type { MappableIntegrationMapItemDrawerData } from '~/pages/settings/integrations/common'
+
+export type FonoaIntegrationMapItemDrawerProps = MappableIntegrationMapItemDrawerData

@@ -20,6 +20,7 @@ import { useAddAnrokDialog } from '~/components/settings/integrations/AddAnrokDi
 import { useAddAvalaraDialog } from '~/components/settings/integrations/AddAvalaraDialog'
 import { useAddCashfreeDialog } from '~/components/settings/integrations/AddCashfreeDialog'
 import { useAddFlutterwaveDialog } from '~/components/settings/integrations/AddFlutterwaveDialog'
+import { useAddFonoaDialog } from '~/components/settings/integrations/AddFonoaDialog'
 import { useAddGocardlessDialog } from '~/components/settings/integrations/AddGocardlessDialog'
 import { useAddHubspotDialog } from '~/components/settings/integrations/AddHubspotDialog'
 import { useAddLagoTaxManagementDialog } from '~/components/settings/integrations/AddLagoTaxManagementDialog'
@@ -46,6 +47,7 @@ import {
   AVALARA_INTEGRATION_ROUTE,
   CASHFREE_INTEGRATION_ROUTE,
   FLUTTERWAVE_INTEGRATION_ROUTE,
+  FONOA_INTEGRATION_ROUTE,
   GOCARDLESS_INTEGRATION_ROUTE,
   HUBSPOT_INTEGRATION_ROUTE,
   INTEGRATIONS_ROUTE,
@@ -79,6 +81,7 @@ import Avalara from '~/public/images/avalara.svg'
 import Cashfree from '~/public/images/cashfree.svg'
 import Coinbase from '~/public/images/coinbase.svg'
 import Flutterwave from '~/public/images/flutterwave.svg'
+import Fonoa from '~/public/images/fonoa.svg'
 import GoCardless from '~/public/images/gocardless.svg'
 import HightTouch from '~/public/images/hightouch.svg'
 import Hubspot from '~/public/images/hubspot.svg'
@@ -94,6 +97,7 @@ import Whop from '~/public/images/whop.svg'
 import Xero from '~/public/images/xero.svg'
 
 export const INTEGRATIONS_STRIPE_TEST_ID = 'integrations-stripe'
+export const INTEGRATIONS_FONOA_TEST_ID = 'integrations-fonoa'
 export const INTEGRATIONS_X402_TEST_ID = 'integrations-x402'
 export const INTEGRATIONS_HUBSPOT_TEST_ID = 'integrations-hubspot'
 export const INTEGRATIONS_NETSUITE_TEST_ID = 'integrations-netsuite'
@@ -153,6 +157,9 @@ gql`
         ... on AvalaraIntegration {
           id
         }
+        ... on FonoaIntegration {
+          id
+        }
         ... on NetsuiteIntegration {
           id
         }
@@ -190,6 +197,7 @@ const Integrations = () => {
   const { open: openPremiumWarningDialog } = usePremiumWarningDialog()
   const { openAddAnrokDialog } = useAddAnrokDialog()
   const { openAddAvalaraDialog } = useAddAvalaraDialog()
+  const { openAddFonoaDialog } = useAddFonoaDialog()
   const { openAddStripeDialog } = useAddStripeDialog()
   const { openAddAdyenDialog } = useAddAdyenDialog()
   const { openAddGocardlessDialog } = useAddGocardlessDialog()
@@ -252,6 +260,9 @@ const Integrations = () => {
   const hasAccessToAvalaraPremiumIntegration = !!premiumIntegrations?.includes(
     PremiumIntegrationTypeEnum.Avalara,
   )
+  const hasAccessToFonoaPremiumIntegration = !!premiumIntegrations?.includes(
+    PremiumIntegrationTypeEnum.Fonoa,
+  )
   const hasAccessToNetsuitePremiumIntegration = !!premiumIntegrations?.includes(
     PremiumIntegrationTypeEnum.Netsuite,
   )
@@ -278,6 +289,9 @@ const Integrations = () => {
   )
   const hasAvalaraIntegration = data?.integrations?.collection?.some(
     (integration) => integration?.__typename === 'AvalaraIntegration',
+  )
+  const hasFonoaIntegration = data?.integrations?.collection?.some(
+    (integration) => integration?.__typename === 'FonoaIntegration',
   )
   const hasXeroIntegration = data?.integrations?.collection?.some(
     (integration) => integration?.__typename === 'XeroIntegration',
@@ -478,6 +492,45 @@ const Integrations = () => {
                             )
                           } else {
                             openAddAvalaraDialog()
+                          }
+                        }}
+                      />
+                      <Selector
+                        fullWidth
+                        data-test={INTEGRATIONS_FONOA_TEST_ID}
+                        title={translate('text_1797889460615oax2kituk62')}
+                        subtitle={translate('text_6668821d94e4da4dfd8b3840')}
+                        endContent={getEndContent({
+                          showSparkles: !hasAccessToFonoaPremiumIntegration,
+                          showConnectedBadge: hasFonoaIntegration,
+                        })}
+                        hoverActions={getHoverActions(
+                          hasAccessToFonoaPremiumIntegration && hasFonoaIntegration,
+                          generatePath(FONOA_INTEGRATION_ROUTE, {
+                            integrationGroup: IntegrationsTabsOptionsEnum.Lago,
+                          }),
+                        )}
+                        icon={
+                          <Avatar size="big" variant="connector-full">
+                            <Fonoa />
+                          </Avatar>
+                        }
+                        onClick={() => {
+                          if (!hasAccessToFonoaPremiumIntegration) {
+                            openPremiumWarningDialog({
+                              title: translate('text_661ff6e56ef7e1b7c542b1ea'),
+                              description: translate('text_661ff6e56ef7e1b7c542b1f6'),
+                              mailtoSubject: translate('text_179788946061580sik4k3491'),
+                              mailtoBody: translate('text_1797889460615sszpmn5gpbk'),
+                            })
+                          } else if (hasFonoaIntegration) {
+                            navigate(
+                              generatePath(FONOA_INTEGRATION_ROUTE, {
+                                integrationGroup: IntegrationsTabsOptionsEnum.Lago,
+                              }),
+                            )
+                          } else if (canCreateIntegration) {
+                            openAddFonoaDialog()
                           }
                         }}
                       />

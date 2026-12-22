@@ -43,6 +43,11 @@ const getHasItemValues = (
     return !!parameters.externalId
   }
 
+  // A Fonoa tax code can be imported without a label
+  if (provider === IntegrationTypeEnum.Fonoa) {
+    return !!parameters.externalId
+  }
+
   return Object.values(parameters).every((value) => !!value)
 }
 
