@@ -23,6 +23,9 @@ const PUBLIC_PATHS = [...NEVER_SLUG_PREFIXES, '/sign-up', '/password-reset', '/f
  */
 const POST_AUTH_URL_RE = /\/[^/]+\/(customers|analytics)/
 
+// localforage's default database, where `cachePersistor.ts` stores the Apollo cache.
+const PERSISTED_APOLLO_CACHE_DB_NAME = 'localforage'
+
 /**
  * Module-scoped premium flag for the logged-in org, read by `cy.getIsPremium()`
  * and the `cy.whenPremium()` / `cy.whenNotPremium()` branch helpers.
@@ -212,6 +215,9 @@ Cypress.Commands.add('visitApp', (path: string) => {
   return cy.visit(`/${capturedOrgSlug}${normalized}`, {
     onBeforeLoad: (win) => {
       if (orgSessionToken && !win.localStorage.getItem(AUTH_TOKEN_LS_KEY)) {
+        // Test isolation keeps IndexedDB, so the previous test's persisted Apollo cache would
+        // restore with stale records. A real login starts without it.
+        win.indexedDB.deleteDatabase(PERSISTED_APOLLO_CACHE_DB_NAME)
         win.localStorage.setItem(AUTH_TOKEN_LS_KEY, orgSessionToken)
       }
     },
