@@ -19,6 +19,7 @@ import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { ConnectionComboBoxDataItem } from './ConnectionComboBox'
 import { ConnectionDrawerSection } from './ConnectionDrawerSection'
 import {
+  getIntegrationCustomerCapabilities,
   MANUAL_CONNECTION_CODE,
   PROVIDERS_WITHOUT_CUSTOMER_MAPPING,
 } from './customerIntegrationConst'
@@ -252,7 +253,7 @@ export const CustomerConnectionDrawer = forwardRef<
               {isMultiConnectionEnabled && (
                 <form.Subscribe selector={(state) => state.values.providerType}>
                   {(providerType) =>
-                    providerType !== IntegrationTypeEnum.Fonoa && (
+                    getIntegrationCustomerCapabilities(providerType).connectionCode && (
                       <form.AppField name="code">
                         {(field) => (
                           <field.TextInputField

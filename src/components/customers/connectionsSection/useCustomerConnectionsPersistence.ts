@@ -6,6 +6,7 @@ import {
   CustomerConnectionDrawerFormApi,
 } from '~/components/customerConnections/CustomerConnectionDrawer'
 import { CustomerConnectionRow } from '~/components/customerConnections/CustomerConnectionsList'
+import { getIntegrationCustomerCapabilities } from '~/components/customerConnections/customerIntegrationConst'
 import { ConnectionCategory } from '~/components/customerConnections/types'
 import { useConnectionOptions } from '~/components/customerConnections/useConnectionOptions'
 import { useSetConnectionAsDefault } from '~/components/customerConnections/useSetConnectionAsDefault'
@@ -24,7 +25,6 @@ import {
   FeatureFlagEnum,
   GetCustomerDocument,
   GetCustomerQuery,
-  IntegrationTypeEnum,
   LagoApiError,
   ProviderPaymentMethodsEnum,
   ProviderTypeEnum,
@@ -315,15 +315,15 @@ export const useCustomerConnectionsPersistence = ({
     const existing = getIntegrationCustomerForCategory(customer, category)
     const isSameConnection = existing?.integrationCode === values.providerCode
 
-    const isFonoa = values.providerType === IntegrationTypeEnum.Fonoa
+    const capabilities = getIntegrationCustomerCapabilities(values.providerType)
     const linkInput = {
-      ...(isFonoa
-        ? {}
-        : {
-            code: values.code || null,
+      ...(capabilities.connectionCode ? { code: values.code || null } : {}),
+      ...(capabilities.providerCustomer
+        ? {
             externalCustomerId: values.externalCustomerId || null,
             syncWithProvider: values.syncWithProvider ?? false,
-          }),
+          }
+        : {}),
       ...(category === ConnectionCategory.Accounting && values.subsidiaryId
         ? { subsidiaryId: values.subsidiaryId }
         : {}),

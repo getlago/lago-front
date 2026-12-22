@@ -1,4 +1,5 @@
-import { IntegrationCustomerInput, IntegrationTypeEnum } from '~/generated/graphql'
+import { getIntegrationCustomerCapabilities } from '~/components/customerConnections/customerIntegrationConst'
+import { IntegrationCustomerInput } from '~/generated/graphql'
 
 import { CreateCustomerDefaultValues } from '../formInitialization/validationSchema'
 
@@ -10,31 +11,27 @@ import { CreateCustomerDefaultValues } from '../formInitialization/validationSch
 export const getIntegrationCustomers = (
   integrationCustomers: CreateCustomerDefaultValues['integrationCustomers'],
 ): Array<IntegrationCustomerInput> => {
-  return (integrationCustomers ?? []).flatMap((integrationCustomer): IntegrationCustomerInput[] => {
+  return (integrationCustomers ?? []).flatMap((integrationCustomer) => {
     // An item without a resolved provider cannot be persisted (the drawer
     // always resolves both before saving into the form)
     if (!integrationCustomer.providerCode || !integrationCustomer.providerType) {
       return []
     }
 
-    if (integrationCustomer.providerType === IntegrationTypeEnum.Fonoa) {
-      return [
-        {
-          id: integrationCustomer.id,
-          integrationCode: integrationCustomer.providerCode,
-          integrationType: integrationCustomer.providerType,
-        },
-      ]
-    }
+    const capabilities = getIntegrationCustomerCapabilities(integrationCustomer.providerType)
 
     return [
       {
         id: integrationCustomer.id,
-        code: integrationCustomer.code || null,
+        ...(capabilities.connectionCode ? { code: integrationCustomer.code || null } : {}),
         integrationCode: integrationCustomer.providerCode,
         integrationType: integrationCustomer.providerType,
-        syncWithProvider: integrationCustomer.syncWithProvider,
-        externalCustomerId: integrationCustomer.externalCustomerId,
+        ...(capabilities.providerCustomer
+          ? {
+              syncWithProvider: integrationCustomer.syncWithProvider,
+              externalCustomerId: integrationCustomer.externalCustomerId,
+            }
+          : {}),
         ...(integrationCustomer.subsidiaryId
           ? { subsidiaryId: integrationCustomer.subsidiaryId }
           : {}),

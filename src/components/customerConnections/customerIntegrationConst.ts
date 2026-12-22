@@ -29,13 +29,13 @@ export const INTEGRATION_TYPE_TO_CATEGORY: Partial<
 type IntegrationCustomerCapabilities = {
   providerCustomer: boolean
   syncsOnFirstInvoice: boolean
-  editable: boolean
+  connectionCode: boolean
 }
 
 const DEFAULT_INTEGRATION_CUSTOMER_CAPABILITIES: IntegrationCustomerCapabilities = {
   providerCustomer: true,
   syncsOnFirstInvoice: false,
-  editable: true,
+  connectionCode: true,
 }
 
 // Keyed by string so that a payment provider type can be looked up too (it gets the defaults)
@@ -43,8 +43,9 @@ const INTEGRATION_CUSTOMER_CAPABILITIES: Partial<
   Record<string, Partial<IntegrationCustomerCapabilities>>
 > = {
   [IntegrationTypeEnum.Anrok]: { syncsOnFirstInvoice: true },
-  // Fonoa has no customer record: a link only records that the customer uses Fonoa for taxes
-  [IntegrationTypeEnum.Fonoa]: { providerCustomer: false, editable: false },
+  // Fonoa has no customer record: a link only records that the customer uses Fonoa for taxes.
+  // The API sets its code to the integration code and ignores a code input.
+  [IntegrationTypeEnum.Fonoa]: { providerCustomer: false, connectionCode: false },
 }
 
 export const getIntegrationCustomerCapabilities = (
@@ -61,7 +62,9 @@ export const getIntegrationCustomerCapabilities = (
 export const PROVIDERS_WITHOUT_CUSTOMER_MAPPING: ReadonlySet<string> = new Set<string>([
   ProviderTypeEnum.Cashfree,
   ProviderTypeEnum.Flutterwave,
-  IntegrationTypeEnum.Fonoa,
+  ...Object.values(IntegrationTypeEnum).filter(
+    (integrationType) => !getIntegrationCustomerCapabilities(integrationType).providerCustomer,
+  ),
 ])
 
 export const integrationTypeToTypename: Partial<Record<IntegrationTypeEnum, string>> = {
