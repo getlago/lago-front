@@ -84,6 +84,7 @@ gql`
         code
         integrationType
         isDefault
+        syncWithProvider
       }
       ... on XeroCustomer {
         __typename

@@ -202,8 +202,7 @@ export const CustomerConnectionsSection = ({ customer }: CustomerConnectionsSect
       providerCode: existing?.integrationCode ?? undefined,
       providerType: existing?.integrationType ?? undefined,
       externalCustomerId: existing?.externalCustomerId ?? '',
-      syncWithProvider:
-        (!!existing && 'syncWithProvider' in existing && existing.syncWithProvider) || false,
+      syncWithProvider: existing?.syncWithProvider ?? false,
       ...(category === ConnectionCategory.Accounting && existing && 'subsidiaryId' in existing
         ? { subsidiaryId: existing.subsidiaryId ?? '' }
         : {}),
