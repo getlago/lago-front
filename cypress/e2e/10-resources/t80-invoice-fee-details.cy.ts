@@ -5,18 +5,28 @@ import {
   VIEW_FEE_DETAILS_DRAWER_TEST_ID,
 } from '~/components/invoices/details/invoiceDetailsTestIds'
 
-import { customerName } from '../../support/reusableConstants'
+import { createOrg, type E2eOrg, seedCustomer } from '../../support/seed'
+
+const customerName = `Fee details customer ${Math.round(Math.random() * 10000)}`
 
 /**
  * E2E coverage for the View Fee Details drawer flow on a finalized invoice.
  *
- * Prerequisite: the seeded test customer (`customerName`) must have at least
- * one invoice with one or more fees. The existing one-off-invoice flow in
- * `t30-create-one-off-invoice.cy.ts` produces such an invoice when enabled.
+ * Prerequisite: the seeded customer needs an invoice with one or more fees,
+ * which no seed helper creates yet.
  */
 describe.skip('Invoice fee details', () => {
+  let org: E2eOrg
+
+  before(() => {
+    createOrg().then((createdOrg) => {
+      org = createdOrg
+      seedCustomer(org, { name: customerName })
+    })
+  })
+
   beforeEach(() => {
-    cy.login().visitApp('/customers')
+    cy.useOrg(org).visitApp('/customers')
 
     // Navigate to the seeded customer's Invoices tab
     cy.get('[data-test="table-customers-list"] tr').contains(customerName).click({ force: true })

@@ -9,7 +9,9 @@ import {
 } from '~/components/paymentTerms/dataTestConstants'
 import { PaymentTermTypeEnum } from '~/generated/graphql'
 
-import { customerName } from '../../support/reusableConstants'
+import { createOrg, type E2eOrg, seedCustomer } from '../../support/seed'
+
+const customerName = `Payment terms customer ${Math.round(Math.random() * 10000)}`
 
 type TermFields = { days?: string; dayOfMonth?: string; monthOffset?: string }
 
@@ -59,8 +61,17 @@ const fillTermForm = ({
 const paymentTermRow = () => cy.get(`[data-test="${PAYMENT_TERM_SETTINGS_ROW_TEST_ID}"]`)
 
 describe('Payment terms', () => {
+  let org: E2eOrg
+
+  before(() => {
+    createOrg().then((createdOrg) => {
+      org = createdOrg
+      seedCustomer(org, { name: customerName })
+    })
+  })
+
   beforeEach(() => {
-    cy.login()
+    cy.useOrg(org)
   })
 
   describe('billing entity', () => {

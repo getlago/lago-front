@@ -2,12 +2,37 @@ import {
   MUI_INPUT_BASE_ROOT_CLASSNAME,
   SEARCH_TAX_INPUT_FOR_INVOICE_ADD_ON_CLASSNAME,
 } from '~/core/constants/form'
+import { CurrencyEnum } from '~/generated/graphql'
 
-import { customerName } from '../support/reusableConstants'
+import {
+  applyDefaultBillingEntityTaxes,
+  createOrg,
+  type E2eOrg,
+  seedAddOn,
+  seedCustomer,
+  seedTax,
+} from '../support/seed'
+
+const customerName = `One-off customer ${Math.round(Math.random() * 10000)}`
+const ADD_ON_NAME = 'One-off add-on'
+const TEN_TAX_NAME = 'Ten tax'
 
 describe('Create one-off', () => {
+  let org: E2eOrg
+
+  before(() => {
+    createOrg().then((createdOrg) => {
+      org = createdOrg
+      seedTax(org, { name: TEN_TAX_NAME, code: 'ten_tax', rate: 10 })
+      seedTax(org, { name: 'Twenty tax', code: 'twenty_tax', rate: 20 })
+      applyDefaultBillingEntityTaxes(org, ['twenty_tax'])
+      seedAddOn(org, { name: ADD_ON_NAME, amountCents: '302000', amountCurrency: CurrencyEnum.Usd })
+      seedCustomer(org, { name: customerName, currency: CurrencyEnum.Usd })
+    })
+  })
+
   beforeEach(() => {
-    cy.login()
+    cy.useOrg(org)
   })
 
   it('should create a one-off invoice with correct amounts', () => {
@@ -19,7 +44,7 @@ describe('Create one-off', () => {
 
     // Add one item
     cy.get('[data-test="add-item-button"]').click({ force: true })
-    cy.get('[data-option-index="0"]').click({ force: true })
+    cy.contains('[data-option-index]', ADD_ON_NAME).click({ force: true })
     cy.get('[data-test="invoice-item"]').should('have.length', 1)
 
     // Edit its tax rate
@@ -29,14 +54,14 @@ describe('Create one-off', () => {
     cy.get(`.${SEARCH_TAX_INPUT_FOR_INVOICE_ADD_ON_CLASSNAME} .${MUI_INPUT_BASE_ROOT_CLASSNAME}`)
       .last()
       .click({ force: true })
-    cy.get('[data-option-index="0"]').click({ force: true })
+    cy.contains('[data-option-index]', TEN_TAX_NAME).click({ force: true })
     cy.get('[data-test="edit-invoice-item-tax-dialog-submit-button"]').click({ force: true })
 
     cy.get('[role="dialog"]').should('not.exist')
 
     // Add another item (same add-on, default taxes only)
     cy.get('[data-test="add-item-button"]').click({ force: true })
-    cy.get('[data-option-index="0"]').click({ force: true })
+    cy.contains('[data-option-index]', ADD_ON_NAME).click({ force: true })
     cy.get('[data-test="invoice-item"]').should('have.length', 2)
 
     cy.get('[data-test="one-off-invoice-tax-item-0"]').should('exist')
@@ -44,12 +69,12 @@ describe('Create one-off', () => {
     cy.get('[data-test="one-off-invoice-tax-item-2"]').should('not.exist')
 
     // Amount math:
-    // - Add-on unit price: $3,020.00 (from seed data)
+    // - Add-on unit price: $3,020.00 (seeded)
     // - 2 items x $3,020.00 = $6,040.00 subtotal
-    // - Item 1 has 20% tax (twenty_tax) added manually + 10% org-level tax (ten_tax)
-    // - Item 2 has only the 10% org-level tax (ten_tax) applied via billing entity
+    // - Both items carry the billing entity's 20% tax (twenty_tax)
+    // - Item 1 also has the 10% tax (ten_tax) added manually
     // - 20% on $6,040.00 = $1,208.00
-    // - 10% on $3,020.00 = $302.00 (applied to item with ten_tax only)
+    // - 10% on $3,020.00 = $302.00
     // - Total = $6,040.00 + $1,208.00 + $302.00 = $7,550.00
     cy.get('[data-test="one-off-invoice-subtotal-value"]').should('have.text', '$6,040.00')
     cy.get('[data-test="one-off-invoice-tax-item-0-label"]').should('have.text', 'Twenty tax (20%)')
@@ -105,7 +130,7 @@ describe('Create one-off', () => {
 
       // Add one item
       cy.get('[data-test="add-item-button"]').click({ force: true })
-      cy.get('[data-option-index="0"]').click({ force: true })
+      cy.contains('[data-option-index]', ADD_ON_NAME).click({ force: true })
       cy.get('[data-test="invoice-item"]').should('have.length', 1)
 
       // Edit its tax rate
@@ -115,7 +140,7 @@ describe('Create one-off', () => {
       cy.get(`.${SEARCH_TAX_INPUT_FOR_INVOICE_ADD_ON_CLASSNAME} .${MUI_INPUT_BASE_ROOT_CLASSNAME}`)
         .last()
         .click({ force: true })
-      cy.get('[data-option-index="0"]').click({ force: true })
+      cy.contains('[data-option-index]', TEN_TAX_NAME).click({ force: true })
       cy.get('[data-test="edit-invoice-item-tax-dialog-submit-button"]').click({ force: true })
 
       // Update units to 3.333

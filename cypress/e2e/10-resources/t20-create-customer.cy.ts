@@ -4,11 +4,21 @@ import {
 } from '~/components/customers/utils/dataTestConstants'
 import { ACTIONS_BLOCK_TEST_ID } from '~/components/MainHeader/mainHeaderTestIds'
 
-import { customerName } from '../../support/reusableConstants'
+import { createOrg, type E2eOrg } from '../../support/seed'
+
+const customerName = 'George de la jungle'
 
 describe('Create customer', () => {
+  let org: E2eOrg
+
+  before(() => {
+    createOrg().then((createdOrg) => {
+      org = createdOrg
+    })
+  })
+
   beforeEach(() => {
-    cy.login().visitApp('/customers')
+    cy.useOrg(org).visitApp('/customers')
   })
 
   it('should create customer', () => {

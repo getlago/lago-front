@@ -8,8 +8,11 @@ import {
   VOLUME_CHARGE_TABLE_ADD_TIER_TEST_ID,
 } from '~/components/plans/chargeTestIds'
 import { SEARCH_BILLABLE_METRIC_IN_USAGE_CHARGE_DRAWER_INPUT_CLASSNAME } from '~/core/constants/form'
+import { AggregationTypeEnum } from '~/generated/graphql'
 
-import { planWithChargesName } from '../../support/reusableConstants'
+import { createOrg, type E2eOrg, seedBillableMetric } from '../../support/seed'
+
+const planWithChargesName = 'a plan with charges'
 
 // Helper: select a metered billable metric in the usage charge drawer.
 // Waits for the dropdown to be open (onEntered auto-opens it), then clicks the matching option.
@@ -21,8 +24,40 @@ const selectMeteredBillableMetric = (bmNameFragment: string) => {
 }
 
 describe('Create plan', () => {
+  let org: E2eOrg
+
+  before(() => {
+    createOrg().then((createdOrg) => {
+      org = createdOrg
+      seedBillableMetric(org, { name: 'bm count', code: 'bm_count' })
+      seedBillableMetric(org, {
+        name: 'bm uniq count',
+        code: 'bm_uniq_count',
+        aggregationType: AggregationTypeEnum.UniqueCountAgg,
+        fieldName: 'whatever',
+      })
+      seedBillableMetric(org, {
+        name: 'bm max',
+        code: 'bm_max',
+        aggregationType: AggregationTypeEnum.MaxAgg,
+        fieldName: 'whatever',
+      })
+      seedBillableMetric(org, {
+        name: 'bm sum',
+        code: 'bm_sum',
+        aggregationType: AggregationTypeEnum.SumAgg,
+        fieldName: 'whatever',
+      })
+      seedBillableMetric(org, {
+        name: 'bm filtered',
+        code: 'bm_filtered',
+        filters: [{ key: 'region', values: ['us', 'eu'] }],
+      })
+    })
+  })
+
   beforeEach(() => {
-    cy.login().visitApp('/plans')
+    cy.useOrg(org).visitApp('/plans')
   })
 
   it('should be able to create a minimal plan', () => {

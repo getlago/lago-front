@@ -4,12 +4,19 @@ import {
   PLAN_SETTINGS_EDIT_TEST_ID,
   USAGE_CHARGE_ACCORDION_TEST_ID_PREFIX,
 } from '~/components/plans/details-v2/detailsV2TestIds'
+import { ChargeModelEnum } from '~/generated/graphql'
 
 import {
-  customerName,
-  planWithChargeCodeNew,
-  planWithChargesName,
-} from '../../support/reusableConstants'
+  createOrg,
+  type E2eOrg,
+  seedBillableMetric,
+  seedCustomer,
+  seedPlan,
+} from '../../support/seed'
+
+const planWithChargesName = 'a plan with charges'
+const planWithChargeCodeNew = 'new_code_plan_with_charges'
+const customerName = 'George de la jungle'
 
 // Mirrors BASE_DRAWER_CLOSE_BUTTON_TEST_ID from BaseDrawer.tsx — not imported
 // because Cypress specs cannot import React component files.
@@ -34,8 +41,29 @@ const openPlanSettingsDrawer = () => {
 }
 
 describe('Edit plan', () => {
+  let org: E2eOrg
+
+  before(() => {
+    createOrg().then((createdOrg) => {
+      org = createdOrg
+      seedCustomer(org, { name: customerName })
+      seedBillableMetric(org, { name: 'bm count', code: 'bm_count' }).then(({ id }) => {
+        seedPlan(org, {
+          name: planWithChargesName,
+          charges: [
+            {
+              billableMetricId: id,
+              chargeModel: ChargeModelEnum.Standard,
+              properties: { amount: '50' },
+            },
+          ],
+        })
+      })
+    })
+  })
+
   beforeEach(() => {
-    cy.login()
+    cy.useOrg(org)
   })
 
   it('should be able to open and close the plan settings drawer without saving', () => {
