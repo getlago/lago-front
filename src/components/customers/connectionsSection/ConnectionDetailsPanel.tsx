@@ -317,10 +317,7 @@ export const ConnectionDetailsPanel = ({
                 url={buildExternalUrl()}
                 missingIdReason={getMissingProviderIdReason({
                   syncsOnFirstInvoice: capabilities.syncsOnFirstInvoice,
-                  syncWithProvider:
-                    integrationCustomer && 'syncWithProvider' in integrationCustomer
-                      ? integrationCustomer.syncWithProvider
-                      : undefined,
+                  syncWithProvider: integrationCustomer?.syncWithProvider,
                 })}
               />
             ),

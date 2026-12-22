@@ -115,9 +115,7 @@ const mapIntegrationCustomers = (
         providerCode: integrationCustomer.integrationCode ?? '',
         providerType: integrationCustomer.integrationType ?? undefined,
         externalCustomerId: integrationCustomer.externalCustomerId ?? '',
-        syncWithProvider:
-          ('syncWithProvider' in integrationCustomer && integrationCustomer.syncWithProvider) ||
-          false,
+        syncWithProvider: integrationCustomer.syncWithProvider ?? false,
         ...('subsidiaryId' in integrationCustomer &&
         typeof integrationCustomer.subsidiaryId === 'string'
           ? { subsidiaryId: integrationCustomer.subsidiaryId }
