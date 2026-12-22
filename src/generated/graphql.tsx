@@ -85,7 +85,7 @@ export type ActivityLogCollection = {
 };
 
 /** Activity log resource */
-export type ActivityLogResourceObject = BillableMetric | BillingEntity | CatalogPlan | Contract | ContractAppliedRateCard | Coupon | CreditNote | Customer | FeatureObject | Invoice | Order | OrderForm | PaymentReceipt | PaymentRequest | Plan | PlanAppliedRateCard | Product | ProductCategory | ProductFilter | Quote | RateCard | RateCardRate | Subscription | Wallet;
+export type ActivityLogResourceObject = BillableMetric | BillingEntity | CatalogPlan | Contract | ContractAppliedRateCard | ContractWallet | Coupon | CreditNote | Customer | FeatureObject | Invoice | Order | OrderForm | PaymentReceipt | PaymentRequest | Plan | PlanAppliedRateCard | PlanWallet | Product | ProductCategory | ProductFilter | Quote | RateCard | RateCardRate | Subscription | Wallet | WalletCreditAllocation;
 
 /** Activity Logs source enums */
 export enum ActivitySourceEnum {
@@ -1878,6 +1878,123 @@ export enum ContractStatusEnum {
   Terminated = 'terminated'
 }
 
+/** A wallet of a contract, holding prepaid credits */
+export type ContractWallet = {
+  __typename?: 'ContractWallet';
+  balanceCents: Scalars['BigInt']['output'];
+  code: Scalars['String']['output'];
+  contract: Contract;
+  createdAt: Scalars['ISO8601DateTime']['output'];
+  currency: CurrencyEnum;
+  id: Scalars['ID']['output'];
+  invoiceDisplayName?: Maybe<Scalars['String']['output']>;
+  metadata?: Maybe<Array<ItemMetadata>>;
+  name?: Maybe<Scalars['String']['output']>;
+  ongoingBalanceCents: Scalars['BigInt']['output'];
+  priority: Scalars['Int']['output'];
+  scope: Array<WalletScope>;
+  taxApplication: WalletTaxApplicationEnum;
+  taxes: Array<Tax>;
+  topUpMaxAmountCents?: Maybe<Scalars['BigInt']['output']>;
+  topUpMinAmountCents?: Maybe<Scalars['BigInt']['output']>;
+  updatedAt: Scalars['ISO8601DateTime']['output'];
+};
+
+/** ContractWalletCollection type */
+export type ContractWalletCollection = {
+  __typename?: 'ContractWalletCollection';
+  /** A collection of paginated ContractWalletCollection */
+  collection: Array<ContractWallet>;
+  /** Pagination Metadata for navigating the Pagination */
+  metadata: CollectionMetadata;
+};
+
+/** Credits of an inbound contract wallet entry spent by an outbound entry */
+export type ContractWalletConsumption = {
+  __typename?: 'ContractWalletConsumption';
+  createdAt: Scalars['ISO8601DateTime']['output'];
+  /** Credits spent, as a decimal in the wallet currency */
+  creditAmount: Scalars['String']['output'];
+  creditAmountCents: Scalars['BigInt']['output'];
+  currency: CurrencyEnum;
+  feeId?: Maybe<Scalars['ID']['output']>;
+  id: Scalars['ID']['output'];
+  inboundTransaction: ContractWalletTransaction;
+  invoiceId?: Maybe<Scalars['ID']['output']>;
+  outboundTransaction: ContractWalletTransaction;
+  walletId: Scalars['ID']['output'];
+};
+
+/** ContractWalletConsumptionCollection type */
+export type ContractWalletConsumptionCollection = {
+  __typename?: 'ContractWalletConsumptionCollection';
+  /** A collection of paginated ContractWalletConsumptionCollection */
+  collection: Array<ContractWalletConsumption>;
+  /** Pagination Metadata for navigating the Pagination */
+  metadata: CollectionMetadata;
+};
+
+/** An entry of a contract wallet: credits in (top-up, grant, invoice void) or out (invoice application, void) */
+export type ContractWalletTransaction = {
+  __typename?: 'ContractWalletTransaction';
+  allocationType?: Maybe<WalletCreditAllocationTriggerEnum>;
+  createdAt: Scalars['ISO8601DateTime']['output'];
+  creditAllocationCode?: Maybe<Scalars['String']['output']>;
+  creditAllocationId?: Maybe<Scalars['ID']['output']>;
+  /** Credits of the entry, as a decimal in the wallet currency */
+  creditAmount: Scalars['String']['output'];
+  creditAmountCents: Scalars['BigInt']['output'];
+  currency: CurrencyEnum;
+  direction: ContractWalletTransactionDirectionEnum;
+  externalId?: Maybe<Scalars['String']['output']>;
+  failedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  id: Scalars['ID']['output'];
+  invoice?: Maybe<Invoice>;
+  /** For a paid top-up, whether its invoice waits for a successful payment. Null for other entries. */
+  invoiceRequiresSuccessfulPayment?: Maybe<Scalars['Boolean']['output']>;
+  metadata?: Maybe<Array<ItemMetadata>>;
+  /** Spending priority of an inbound entry. Null for an outbound entry. */
+  priority?: Maybe<Scalars['Int']['output']>;
+  purchaseAmountCents?: Maybe<Scalars['BigInt']['output']>;
+  reason: ContractWalletTransactionReasonEnum;
+  /** Credits left to spend, as a decimal in the wallet currency */
+  remainingCreditAmount?: Maybe<Scalars['String']['output']>;
+  remainingCreditAmountCents?: Maybe<Scalars['BigInt']['output']>;
+  settledAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  status: ContractWalletTransactionStatusEnum;
+  updatedAt: Scalars['ISO8601DateTime']['output'];
+  wallet: ContractWallet;
+  walletId: Scalars['ID']['output'];
+};
+
+/** ContractWalletTransactionCollection type */
+export type ContractWalletTransactionCollection = {
+  __typename?: 'ContractWalletTransactionCollection';
+  /** A collection of paginated ContractWalletTransactionCollection */
+  collection: Array<ContractWalletTransaction>;
+  /** Pagination Metadata for navigating the Pagination */
+  metadata: CollectionMetadata;
+};
+
+export enum ContractWalletTransactionDirectionEnum {
+  Inbound = 'inbound',
+  Outbound = 'outbound'
+}
+
+export enum ContractWalletTransactionReasonEnum {
+  CreditAllocation = 'credit_allocation',
+  InvoiceApplication = 'invoice_application',
+  InvoiceVoid = 'invoice_void',
+  TopUp = 'top_up',
+  Void = 'void'
+}
+
+export enum ContractWalletTransactionStatusEnum {
+  Failed = 'failed',
+  Pending = 'pending',
+  Settled = 'settled'
+}
+
 /** Copy to production input arguments */
 export type CopyToProductionInput = {
   /** A unique identifier for the client performing the mutation. */
@@ -2692,6 +2809,60 @@ export enum CreateContractStatusEnum {
   Draft = 'draft'
 }
 
+/** Create wallet alert input arguments */
+export type CreateContractWalletAlertInput = {
+  alertType: WalletAlertTypeEnum;
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code: Scalars['String']['input'];
+  contractWalletId: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+  thresholds: Array<ThresholdInput>;
+};
+
+/** Create wallet credit allocation input arguments */
+export type CreateContractWalletCreditAllocationInput = {
+  /** billing_cycle trigger only. Number of cycles granted, unlimited when null. */
+  billingCycles?: InputMaybe<Scalars['Int']['input']>;
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code: Scalars['String']['input'];
+  contractWalletId: Scalars['ID']['input'];
+  /** Credits granted, as a decimal in the wallet currency */
+  creditAmount: Scalars['String']['input'];
+  /** ongoing_balance trigger only, required. */
+  invoiceRequiresSuccessfulPayment?: InputMaybe<Scalars['Boolean']['input']>;
+  priority: Scalars['Int']['input'];
+  /** billing_cycle trigger only, required. Product priced on the plan or the contract of the wallet. */
+  productCode?: InputMaybe<Scalars['String']['input']>;
+  /** billing_cycle trigger only. Filter of that product. */
+  productFilterCode?: InputMaybe<Scalars['String']['input']>;
+  /** ongoing_balance trigger only, required. */
+  purchaseAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+  /** ongoing_balance trigger only, required. Balance under which credits are granted, as a decimal in the wallet currency. */
+  thresholdCredits?: InputMaybe<Scalars['String']['input']>;
+  trigger: WalletCreditAllocationTriggerEnum;
+};
+
+/** Create contract wallet input arguments */
+export type CreateContractWalletInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code: Scalars['String']['input'];
+  contractId: Scalars['ID']['input'];
+  currency: CurrencyEnum;
+  invoiceDisplayName?: InputMaybe<Scalars['String']['input']>;
+  /** Omit or null for none, [] to store an empty set. */
+  metadata?: InputMaybe<Array<MetadataInput>>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  priority?: InputMaybe<Scalars['Int']['input']>;
+  scope?: InputMaybe<Array<WalletScopeInput>>;
+  taxApplication?: InputMaybe<WalletTaxApplicationEnum>;
+  taxCodes?: InputMaybe<Array<Scalars['String']['input']>>;
+  topUpMaxAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+  topUpMinAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+};
+
 /** Autogenerated input type of CreateCoupon */
 export type CreateCouponInput = {
   amountCents?: InputMaybe<Scalars['BigInt']['input']>;
@@ -3118,6 +3289,60 @@ export type CreatePlanInput = {
   taxCodes?: InputMaybe<Array<Scalars['String']['input']>>;
   trialPeriod?: InputMaybe<Scalars['Float']['input']>;
   usageThresholds?: InputMaybe<Array<UsageThresholdInput>>;
+};
+
+/** Create wallet alert input arguments */
+export type CreatePlanWalletAlertInput = {
+  alertType: WalletAlertTypeEnum;
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code: Scalars['String']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+  planWalletId: Scalars['ID']['input'];
+  thresholds: Array<ThresholdInput>;
+};
+
+/** Create wallet credit allocation input arguments */
+export type CreatePlanWalletCreditAllocationInput = {
+  /** billing_cycle trigger only. Number of cycles granted, unlimited when null. */
+  billingCycles?: InputMaybe<Scalars['Int']['input']>;
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code: Scalars['String']['input'];
+  /** Credits granted, as a decimal in the wallet currency */
+  creditAmount: Scalars['String']['input'];
+  /** ongoing_balance trigger only, required. */
+  invoiceRequiresSuccessfulPayment?: InputMaybe<Scalars['Boolean']['input']>;
+  planWalletId: Scalars['ID']['input'];
+  priority: Scalars['Int']['input'];
+  /** billing_cycle trigger only, required. Product priced on the plan or the contract of the wallet. */
+  productCode?: InputMaybe<Scalars['String']['input']>;
+  /** billing_cycle trigger only. Filter of that product. */
+  productFilterCode?: InputMaybe<Scalars['String']['input']>;
+  /** ongoing_balance trigger only, required. */
+  purchaseAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+  /** ongoing_balance trigger only, required. Balance under which credits are granted, as a decimal in the wallet currency. */
+  thresholdCredits?: InputMaybe<Scalars['String']['input']>;
+  trigger: WalletCreditAllocationTriggerEnum;
+};
+
+/** Create plan wallet input arguments */
+export type CreatePlanWalletInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code: Scalars['String']['input'];
+  currency: CurrencyEnum;
+  invoiceDisplayName?: InputMaybe<Scalars['String']['input']>;
+  /** Omit or null for none, [] to store an empty set. */
+  metadata?: InputMaybe<Array<MetadataInput>>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  planId: Scalars['ID']['input'];
+  priority?: InputMaybe<Scalars['Int']['input']>;
+  scope?: InputMaybe<Array<WalletScopeInput>>;
+  taxApplication?: InputMaybe<WalletTaxApplicationEnum>;
+  taxCodes?: InputMaybe<Array<Scalars['String']['input']>>;
+  topUpMaxAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+  topUpMinAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
 };
 
 /** Autogenerated input type of CreatePricingUnit */
@@ -4677,6 +4902,20 @@ export type DestroyContractRatePhaseInput = {
   contractAppliedRateCardId: Scalars['ID']['input'];
 };
 
+/** Autogenerated input type of DestroyContractWalletAlert */
+export type DestroyContractWalletAlertInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+};
+
+/** Autogenerated input type of DestroyContractWalletCreditAllocation */
+export type DestroyContractWalletCreditAllocationInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+};
+
 /** Autogenerated input type of DestroyCoupon */
 export type DestroyCouponInput = {
   /** A unique identifier for the client performing the mutation. */
@@ -4893,6 +5132,27 @@ export type DestroyPlanPayload = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: Maybe<Scalars['String']['output']>;
   id?: Maybe<Scalars['ID']['output']>;
+};
+
+/** Autogenerated input type of DestroyPlanWalletAlert */
+export type DestroyPlanWalletAlertInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+};
+
+/** Autogenerated input type of DestroyPlanWalletCreditAllocation */
+export type DestroyPlanWalletCreditAllocationInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+};
+
+/** Autogenerated input type of DestroyPlanWallet */
+export type DestroyPlanWalletInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
 };
 
 /** Autogenerated input type of DestroyProductCategory */
@@ -6959,6 +7219,12 @@ export type Mutation = {
   createContractAppliedRateCard?: Maybe<ContractAppliedRateCard>;
   /** Inserts a phase into a contract rate card's sequence */
   createContractRatePhase?: Maybe<RatePhase>;
+  /** Adds a wallet to a contract */
+  createContractWallet?: Maybe<ContractWallet>;
+  /** Adds an alert to a wallet of a contract */
+  createContractWalletAlert?: Maybe<WalletAlert>;
+  /** Adds a credit allocation to a wallet of a contract */
+  createContractWalletCreditAllocation?: Maybe<WalletCreditAllocation>;
   /** Creates a new Coupon */
   createCoupon?: Maybe<Coupon>;
   /** Creates a new Credit Note */
@@ -7023,6 +7289,12 @@ export type Mutation = {
   createPlan?: Maybe<Plan>;
   /** Applies a rate card to a plan */
   createPlanAppliedRateCard?: Maybe<PlanAppliedRateCard>;
+  /** Adds a wallet template to a catalog plan */
+  createPlanWallet?: Maybe<PlanWallet>;
+  /** Adds an alert to a wallet template of a catalog plan */
+  createPlanWalletAlert?: Maybe<WalletAlert>;
+  /** Adds a credit allocation to a wallet template of a catalog plan */
+  createPlanWalletCreditAllocation?: Maybe<WalletCreditAllocation>;
   /** Creates a new pricing unit */
   createPricingUnit?: Maybe<PricingUnit>;
   /** Creates a new product */
@@ -7089,6 +7361,10 @@ export type Mutation = {
   destroyContractAppliedRateCard?: Maybe<ContractAppliedRateCard>;
   /** Removes a single phase of a contract rate card; the indefinite terminal phase cannot be removed */
   destroyContractRatePhase?: Maybe<RatePhase>;
+  /** Deletes an alert of a contract wallet, with its thresholds */
+  destroyContractWalletAlert?: Maybe<WalletAlert>;
+  /** Deletes a credit allocation of a wallet of a contract */
+  destroyContractWalletCreditAllocation?: Maybe<WalletCreditAllocation>;
   /** Deletes a coupon */
   destroyCoupon?: Maybe<DestroyCouponPayload>;
   /** Delete a Customer */
@@ -7121,6 +7397,12 @@ export type Mutation = {
   destroyPlan?: Maybe<DestroyPlanPayload>;
   /** Removes a rate card from a plan without contracts */
   destroyPlanAppliedRateCard?: Maybe<PlanAppliedRateCard>;
+  /** Deletes a wallet template of a catalog plan, with its credit allocations and alerts */
+  destroyPlanWallet?: Maybe<PlanWallet>;
+  /** Deletes an alert of a wallet template, with its thresholds */
+  destroyPlanWalletAlert?: Maybe<WalletAlert>;
+  /** Deletes a credit allocation of a wallet template of a catalog plan */
+  destroyPlanWalletCreditAllocation?: Maybe<WalletCreditAllocation>;
   /** Deletes a product */
   destroyProduct?: Maybe<DestroyProductPayload>;
   /** Deletes a product_category */
@@ -7318,6 +7600,12 @@ export type Mutation = {
   updateContractEntitlement?: Maybe<ContractEntitlement>;
   /** Updates a single phase of a contract rate card, addressed by its code */
   updateContractRatePhase?: Maybe<RatePhase>;
+  /** Updates a wallet of a contract */
+  updateContractWallet?: Maybe<ContractWallet>;
+  /** Updates the name and the thresholds of an alert of a contract wallet */
+  updateContractWalletAlert?: Maybe<WalletAlert>;
+  /** Updates a credit allocation of a wallet of a contract */
+  updateContractWalletCreditAllocation?: Maybe<WalletCreditAllocation>;
   /** Update an existing coupon */
   updateCoupon?: Maybe<Coupon>;
   /** Updates an existing Credit Note */
@@ -7376,6 +7664,12 @@ export type Mutation = {
   updatePlan?: Maybe<Plan>;
   /** Updates a rate card applied to a plan without contracts */
   updatePlanAppliedRateCard?: Maybe<PlanAppliedRateCard>;
+  /** Updates a wallet template of a catalog plan */
+  updatePlanWallet?: Maybe<PlanWallet>;
+  /** Updates the name and the thresholds of a wallet template's alert */
+  updatePlanWalletAlert?: Maybe<WalletAlert>;
+  /** Updates a credit allocation of a wallet template of a catalog plan */
+  updatePlanWalletCreditAllocation?: Maybe<WalletCreditAllocation>;
   updatePricingUnit?: Maybe<PricingUnit>;
   /** Updates an existing product */
   updateProduct?: Maybe<Product>;
@@ -7648,6 +7942,21 @@ export type MutationCreateContractRatePhaseArgs = {
 };
 
 
+export type MutationCreateContractWalletArgs = {
+  input: CreateContractWalletInput;
+};
+
+
+export type MutationCreateContractWalletAlertArgs = {
+  input: CreateContractWalletAlertInput;
+};
+
+
+export type MutationCreateContractWalletCreditAllocationArgs = {
+  input: CreateContractWalletCreditAllocationInput;
+};
+
+
 export type MutationCreateCouponArgs = {
   input: CreateCouponInput;
 };
@@ -7805,6 +8114,21 @@ export type MutationCreatePlanArgs = {
 
 export type MutationCreatePlanAppliedRateCardArgs = {
   input: CreatePlanAppliedRateCardInput;
+};
+
+
+export type MutationCreatePlanWalletArgs = {
+  input: CreatePlanWalletInput;
+};
+
+
+export type MutationCreatePlanWalletAlertArgs = {
+  input: CreatePlanWalletAlertInput;
+};
+
+
+export type MutationCreatePlanWalletCreditAllocationArgs = {
+  input: CreatePlanWalletCreditAllocationInput;
 };
 
 
@@ -7973,6 +8297,16 @@ export type MutationDestroyContractRatePhaseArgs = {
 };
 
 
+export type MutationDestroyContractWalletAlertArgs = {
+  input: DestroyContractWalletAlertInput;
+};
+
+
+export type MutationDestroyContractWalletCreditAllocationArgs = {
+  input: DestroyContractWalletCreditAllocationInput;
+};
+
+
 export type MutationDestroyCouponArgs = {
   input: DestroyCouponInput;
 };
@@ -8050,6 +8384,21 @@ export type MutationDestroyPlanArgs = {
 
 export type MutationDestroyPlanAppliedRateCardArgs = {
   input: DestroyPlanAppliedRateCardInput;
+};
+
+
+export type MutationDestroyPlanWalletArgs = {
+  input: DestroyPlanWalletInput;
+};
+
+
+export type MutationDestroyPlanWalletAlertArgs = {
+  input: DestroyPlanWalletAlertInput;
+};
+
+
+export type MutationDestroyPlanWalletCreditAllocationArgs = {
+  input: DestroyPlanWalletCreditAllocationInput;
 };
 
 
@@ -8558,6 +8907,21 @@ export type MutationUpdateContractRatePhaseArgs = {
 };
 
 
+export type MutationUpdateContractWalletArgs = {
+  input: UpdateContractWalletInput;
+};
+
+
+export type MutationUpdateContractWalletAlertArgs = {
+  input: UpdateContractWalletAlertInput;
+};
+
+
+export type MutationUpdateContractWalletCreditAllocationArgs = {
+  input: UpdateContractWalletCreditAllocationInput;
+};
+
+
 export type MutationUpdateCouponArgs = {
   input: UpdateCouponInput;
 };
@@ -8700,6 +9064,21 @@ export type MutationUpdatePlanArgs = {
 
 export type MutationUpdatePlanAppliedRateCardArgs = {
   input: UpdatePlanAppliedRateCardInput;
+};
+
+
+export type MutationUpdatePlanWalletArgs = {
+  input: UpdatePlanWalletInput;
+};
+
+
+export type MutationUpdatePlanWalletAlertArgs = {
+  input: UpdatePlanWalletAlertInput;
+};
+
+
+export type MutationUpdatePlanWalletCreditAllocationArgs = {
+  input: UpdatePlanWalletCreditAllocationInput;
 };
 
 
@@ -9741,6 +10120,34 @@ export type PlanOverridesInput = {
   trialPeriod?: InputMaybe<Scalars['Float']['input']>;
 };
 
+/** A wallet template of a catalog plan, copied to the contracts of the plan */
+export type PlanWallet = {
+  __typename?: 'PlanWallet';
+  code: Scalars['String']['output'];
+  createdAt: Scalars['ISO8601DateTime']['output'];
+  currency: CurrencyEnum;
+  id: Scalars['ID']['output'];
+  invoiceDisplayName?: Maybe<Scalars['String']['output']>;
+  metadata?: Maybe<Array<ItemMetadata>>;
+  name?: Maybe<Scalars['String']['output']>;
+  priority: Scalars['Int']['output'];
+  scope: Array<WalletScope>;
+  taxApplication: WalletTaxApplicationEnum;
+  taxes: Array<Tax>;
+  topUpMaxAmountCents?: Maybe<Scalars['BigInt']['output']>;
+  topUpMinAmountCents?: Maybe<Scalars['BigInt']['output']>;
+  updatedAt: Scalars['ISO8601DateTime']['output'];
+};
+
+/** PlanWalletCollection type */
+export type PlanWalletCollection = {
+  __typename?: 'PlanWalletCollection';
+  /** A collection of paginated PlanWalletCollection */
+  collection: Array<PlanWallet>;
+  /** Pagination Metadata for navigating the Pagination */
+  metadata: CollectionMetadata;
+};
+
 export enum PremiumIntegrationTypeEnum {
   AgentStorefront = 'agent_storefront',
   AnalyticsDashboards = 'analytics_dashboards',
@@ -10088,8 +10495,6 @@ export type ProviderCustomer = {
 
 
 export type ProviderCustomerPaymentMethodsArgs = {
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  page?: InputMaybe<Scalars['Int']['input']>;
   withDeleted?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
@@ -10202,6 +10607,24 @@ export type Query = {
   contractEntitlements: ContractEntitlementCollection;
   /** Query a contract's computed usage for the current billing period, paginated */
   contractUsages: RateCardUsageCollection;
+  /** Query a single wallet of a contract */
+  contractWallet?: Maybe<ContractWallet>;
+  /** Query a single alert of a wallet of a contract */
+  contractWalletAlert?: Maybe<WalletAlert>;
+  /** Query the alerts of a wallet of a contract */
+  contractWalletAlerts: WalletAlertCollection;
+  /** Query the consumptions of a wallet of a contract: the credits its inbound entries paid to its outbound ones */
+  contractWalletConsumptions: ContractWalletConsumptionCollection;
+  /** Query a single credit allocation of a wallet of a contract */
+  contractWalletCreditAllocation?: Maybe<WalletCreditAllocation>;
+  /** Query the credit allocations of a wallet of a contract */
+  contractWalletCreditAllocations: WalletCreditAllocationCollection;
+  /** Query a single entry of a wallet of a contract */
+  contractWalletTransaction?: Maybe<ContractWalletTransaction>;
+  /** Query the entries of a wallet of a contract */
+  contractWalletTransactions: ContractWalletTransactionCollection;
+  /** Query the wallets of a contract */
+  contractWallets: ContractWalletCollection;
   /** Query contracts of an organization */
   contracts: ContractCollection;
   /** Query a single coupon of an organization */
@@ -10356,6 +10779,18 @@ export type Query = {
   planAppliedRateCard?: Maybe<PlanAppliedRateCard>;
   /** Query rate cards applied to a plan */
   planAppliedRateCards: PlanAppliedRateCardCollection;
+  /** Query a single wallet template of a catalog plan */
+  planWallet?: Maybe<PlanWallet>;
+  /** Query a single alert of a wallet template of a catalog plan */
+  planWalletAlert?: Maybe<WalletAlert>;
+  /** Query the alerts of a wallet template of a catalog plan */
+  planWalletAlerts: WalletAlertCollection;
+  /** Query a single credit allocation of a wallet template of a catalog plan */
+  planWalletCreditAllocation?: Maybe<WalletCreditAllocation>;
+  /** Query the credit allocations of a wallet template of a catalog plan */
+  planWalletCreditAllocations: WalletCreditAllocationCollection;
+  /** Query the wallet templates of a catalog plan */
+  planWallets: PlanWalletCollection;
   /** Query plans of an organization */
   plans: PlanCollection;
   /** Query the pricing unit */
@@ -10483,8 +10918,6 @@ export type QueryActivityLogsArgs = {
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDate?: InputMaybe<Scalars['ISO8601Date']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  page?: InputMaybe<Scalars['Int']['input']>;
   resourceIds?: InputMaybe<Array<Scalars['String']['input']>>;
   resourceTypes?: InputMaybe<Array<ResourceTypeEnum>>;
   toDate?: InputMaybe<Scalars['ISO8601Date']['input']>;
@@ -10723,6 +11156,68 @@ export type QueryContractUsagesArgs = {
   searchTerm?: InputMaybe<Scalars['String']['input']>;
   withoutProductCategory?: InputMaybe<Scalars['Boolean']['input']>;
   withoutProductFilter?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type QueryContractWalletArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryContractWalletAlertArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryContractWalletAlertsArgs = {
+  contractWalletId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QueryContractWalletConsumptionsArgs = {
+  contractWalletId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  walletTransactionId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryContractWalletCreditAllocationArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryContractWalletCreditAllocationsArgs = {
+  contractWalletId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QueryContractWalletTransactionArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryContractWalletTransactionsArgs = {
+  contractWalletId: Scalars['ID']['input'];
+  createdAtFrom?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
+  createdAtTo?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
+  creditAllocationCode?: InputMaybe<Scalars['String']['input']>;
+  direction?: InputMaybe<ContractWalletTransactionDirectionEnum>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  reason?: InputMaybe<ContractWalletTransactionReasonEnum>;
+  status?: InputMaybe<ContractWalletTransactionStatusEnum>;
+};
+
+
+export type QueryContractWalletsArgs = {
+  contractId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -11330,6 +11825,42 @@ export type QueryPlanAppliedRateCardsArgs = {
   searchTerm?: InputMaybe<Scalars['String']['input']>;
   withoutProductCategory?: InputMaybe<Scalars['Boolean']['input']>;
   withoutProductFilter?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type QueryPlanWalletArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryPlanWalletAlertArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryPlanWalletAlertsArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  planWalletId: Scalars['ID']['input'];
+};
+
+
+export type QueryPlanWalletCreditAllocationArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryPlanWalletCreditAllocationsArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  planWalletId: Scalars['ID']['input'];
+};
+
+
+export type QueryPlanWalletsArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  planId: Scalars['ID']['input'];
 };
 
 
@@ -13626,6 +14157,56 @@ export type UpdateContractRatePhaseInput = {
   rateOverride?: InputMaybe<RateOverrideInput>;
 };
 
+/** Update wallet alert input arguments. The code and the alert type cannot be changed. */
+export type UpdateContractWalletAlertInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+  /** Replaces every threshold of the alert when sent */
+  thresholds?: InputMaybe<Array<ThresholdInput>>;
+};
+
+/** Update wallet credit allocation input arguments. The trigger and the product cannot be changed. */
+export type UpdateContractWalletCreditAllocationInput = {
+  /** billing_cycle trigger only. Number of cycles granted, unlimited when null. */
+  billingCycles?: InputMaybe<Scalars['Int']['input']>;
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code?: InputMaybe<Scalars['String']['input']>;
+  /** Credits granted, as a decimal in the wallet currency */
+  creditAmount?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+  /** ongoing_balance trigger only. */
+  invoiceRequiresSuccessfulPayment?: InputMaybe<Scalars['Boolean']['input']>;
+  priority?: InputMaybe<Scalars['Int']['input']>;
+  /** ongoing_balance trigger only. */
+  purchaseAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+  /** ongoing_balance trigger only. Balance under which credits are granted, as a decimal in the wallet currency. */
+  thresholdCredits?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Update contract wallet input arguments */
+export type UpdateContractWalletInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code?: InputMaybe<Scalars['String']['input']>;
+  currency?: InputMaybe<CurrencyEnum>;
+  id: Scalars['ID']['input'];
+  invoiceDisplayName?: InputMaybe<Scalars['String']['input']>;
+  /** Replaces all pairs. Omit to keep them, [] to empty, null to remove. */
+  metadata?: InputMaybe<Array<MetadataInput>>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  priority?: InputMaybe<Scalars['Int']['input']>;
+  /** Replaces the list. Omit or null to keep it, [] to empty. */
+  scope?: InputMaybe<Array<WalletScopeInput>>;
+  taxApplication?: InputMaybe<WalletTaxApplicationEnum>;
+  /** Replaces the list. Omit or null to keep it, [] to empty. */
+  taxCodes?: InputMaybe<Array<Scalars['String']['input']>>;
+  topUpMaxAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+  topUpMinAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+};
+
 /** Autogenerated input type of UpdateCoupon */
 export type UpdateCouponInput = {
   amountCents?: InputMaybe<Scalars['BigInt']['input']>;
@@ -14055,6 +14636,56 @@ export type UpdatePlanInput = {
   taxCodes?: InputMaybe<Array<Scalars['String']['input']>>;
   trialPeriod?: InputMaybe<Scalars['Float']['input']>;
   usageThresholds?: InputMaybe<Array<UsageThresholdInput>>;
+};
+
+/** Update wallet alert input arguments. The code and the alert type cannot be changed. */
+export type UpdatePlanWalletAlertInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+  /** Replaces every threshold of the alert when sent */
+  thresholds?: InputMaybe<Array<ThresholdInput>>;
+};
+
+/** Update wallet credit allocation input arguments. The trigger and the product cannot be changed. */
+export type UpdatePlanWalletCreditAllocationInput = {
+  /** billing_cycle trigger only. Number of cycles granted, unlimited when null. */
+  billingCycles?: InputMaybe<Scalars['Int']['input']>;
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code?: InputMaybe<Scalars['String']['input']>;
+  /** Credits granted, as a decimal in the wallet currency */
+  creditAmount?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+  /** ongoing_balance trigger only. */
+  invoiceRequiresSuccessfulPayment?: InputMaybe<Scalars['Boolean']['input']>;
+  priority?: InputMaybe<Scalars['Int']['input']>;
+  /** ongoing_balance trigger only. */
+  purchaseAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+  /** ongoing_balance trigger only. Balance under which credits are granted, as a decimal in the wallet currency. */
+  thresholdCredits?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Update plan wallet input arguments */
+export type UpdatePlanWalletInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code?: InputMaybe<Scalars['String']['input']>;
+  currency?: InputMaybe<CurrencyEnum>;
+  id: Scalars['ID']['input'];
+  invoiceDisplayName?: InputMaybe<Scalars['String']['input']>;
+  /** Replaces all pairs. Omit to keep them, [] to empty, null to remove. */
+  metadata?: InputMaybe<Array<MetadataInput>>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  priority?: InputMaybe<Scalars['Int']['input']>;
+  /** Replaces the list. Omit or null to keep it, [] to empty. */
+  scope?: InputMaybe<Array<WalletScopeInput>>;
+  taxApplication?: InputMaybe<WalletTaxApplicationEnum>;
+  /** Replaces the list. Omit or null to keep it, [] to empty. */
+  taxCodes?: InputMaybe<Array<Scalars['String']['input']>>;
+  topUpMaxAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+  topUpMinAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
 };
 
 /** Autogenerated input type of UpdatePricingUnit */
@@ -14566,6 +15197,34 @@ export type Wallet = {
   updatedAt: Scalars['ISO8601DateTime']['output'];
 };
 
+/** An alert on the balance of a wallet, triggered when it falls under one of its thresholds */
+export type WalletAlert = {
+  __typename?: 'WalletAlert';
+  alertType: WalletAlertTypeEnum;
+  code: Scalars['String']['output'];
+  createdAt: Scalars['ISO8601DateTime']['output'];
+  direction: DirectionEnum;
+  id: Scalars['ID']['output'];
+  name?: Maybe<Scalars['String']['output']>;
+  thresholds: Array<AlertThreshold>;
+  updatedAt: Scalars['ISO8601DateTime']['output'];
+  walletId: Scalars['ID']['output'];
+};
+
+/** WalletAlertCollection type */
+export type WalletAlertCollection = {
+  __typename?: 'WalletAlertCollection';
+  /** A collection of paginated WalletAlertCollection */
+  collection: Array<WalletAlert>;
+  /** Pagination Metadata for navigating the Pagination */
+  metadata: CollectionMetadata;
+};
+
+export enum WalletAlertTypeEnum {
+  Balance = 'balance',
+  OngoingBalance = 'ongoing_balance'
+}
+
 export type WalletAppliesTo = {
   __typename?: 'WalletAppliesTo';
   billableMetrics?: Maybe<Array<BillableMetric>>;
@@ -14594,6 +15253,52 @@ export type WalletCollectionMetadata = {
   /** The total number of pages in the pagination */
   totalPages: Scalars['Int']['output'];
 };
+
+/** A rule that grants credits to a wallet, each billing cycle or when its balance runs low */
+export type WalletCreditAllocation = {
+  __typename?: 'WalletCreditAllocation';
+  billingCycles?: Maybe<Scalars['Int']['output']>;
+  code: Scalars['String']['output'];
+  createdAt: Scalars['ISO8601DateTime']['output'];
+  /** Credits granted, as a decimal in the wallet currency */
+  creditAmount: Scalars['String']['output'];
+  currency: CurrencyEnum;
+  /**
+   * Contract wallets only: billing cycles granted so far, settled or pending. Null
+   * for an ongoing_balance allocation and for a plan wallet template.
+   */
+  grantedBillingCycles?: Maybe<Scalars['Int']['output']>;
+  id: Scalars['ID']['output'];
+  invoiceRequiresSuccessfulPayment?: Maybe<Scalars['Boolean']['output']>;
+  priority: Scalars['Int']['output'];
+  productCode?: Maybe<Scalars['String']['output']>;
+  productFilterCode?: Maybe<Scalars['String']['output']>;
+  purchaseAmountCents?: Maybe<Scalars['BigInt']['output']>;
+  /**
+   * Contract wallets only: billing cycles left to grant. Null when unlimited, for
+   * an ongoing_balance allocation and for a plan wallet template.
+   */
+  remainingBillingCycles?: Maybe<Scalars['Int']['output']>;
+  /** Balance under which credits are granted, as a decimal in the wallet currency */
+  thresholdCredits?: Maybe<Scalars['String']['output']>;
+  trigger: WalletCreditAllocationTriggerEnum;
+  updatedAt: Scalars['ISO8601DateTime']['output'];
+  walletId: Scalars['ID']['output'];
+};
+
+/** WalletCreditAllocationCollection type */
+export type WalletCreditAllocationCollection = {
+  __typename?: 'WalletCreditAllocationCollection';
+  /** A collection of paginated WalletCreditAllocationCollection */
+  collection: Array<WalletCreditAllocation>;
+  /** Pagination Metadata for navigating the Pagination */
+  metadata: CollectionMetadata;
+};
+
+export enum WalletCreditAllocationTriggerEnum {
+  BillingCycle = 'billing_cycle',
+  OngoingBalance = 'ongoing_balance'
+}
 
 /** An entry of a wallet scope: fee types, a product, or filters of a product */
 export type WalletScope = {
@@ -14626,6 +15331,11 @@ export enum WalletScopeTypeEnum {
 export enum WalletStatusEnum {
   Active = 'active',
   Terminated = 'terminated'
+}
+
+export enum WalletTaxApplicationEnum {
+  TaxOnConsumption = 'tax_on_consumption',
+  TaxOnPurchase = 'tax_on_purchase'
 }
 
 export type WalletTransaction = {
@@ -15464,6 +16174,37 @@ export type DeleteBillableMetricMutationVariables = Exact<{
 
 
 export type DeleteBillableMetricMutation = { __typename?: 'Mutation', destroyBillableMetric?: { __typename?: 'DestroyBillableMetricPayload', id?: string | null } | null };
+
+export type PlanWalletForWalletDrawerFragment = { __typename?: 'PlanWallet', id: string, name?: string | null, code: string, priority: number, taxApplication: WalletTaxApplicationEnum, topUpMinAmountCents?: any | null, topUpMaxAmountCents?: any | null, scope: Array<{ __typename?: 'WalletScope', type: WalletScopeTypeEnum, feeTypes?: Array<WalletScopeFeeTypeEnum> | null, productCode?: string | null, productFilterCodes?: Array<string> | null, withProductFilters?: boolean | null }>, taxes: Array<{ __typename?: 'Tax', id: string, code: string, name: string, rate: number }> };
+
+export type GetPlanWalletDrawerScopeOptionsQueryVariables = Exact<{
+  planId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+export type GetPlanWalletDrawerScopeOptionsQuery = { __typename?: 'Query', planAppliedRateCards: { __typename?: 'PlanAppliedRateCardCollection', collection: Array<{ __typename?: 'PlanAppliedRateCard', id: string, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, rateCard: { __typename?: 'RateCard', id: string, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null } }> } };
+
+export type CreatePlanWalletMutationVariables = Exact<{
+  input: CreatePlanWalletInput;
+}>;
+
+
+export type CreatePlanWalletMutation = { __typename?: 'Mutation', createPlanWallet?: { __typename?: 'PlanWallet', id: string } | null };
+
+export type UpdatePlanWalletMutationVariables = Exact<{
+  input: UpdatePlanWalletInput;
+}>;
+
+
+export type UpdatePlanWalletMutation = { __typename?: 'Mutation', updatePlanWallet?: { __typename?: 'PlanWallet', id: string, name?: string | null, code: string, priority: number, taxApplication: WalletTaxApplicationEnum, topUpMinAmountCents?: any | null, topUpMaxAmountCents?: any | null, scope: Array<{ __typename?: 'WalletScope', type: WalletScopeTypeEnum, feeTypes?: Array<WalletScopeFeeTypeEnum> | null, productCode?: string | null, productFilterCodes?: Array<string> | null, withProductFilters?: boolean | null }>, taxes: Array<{ __typename?: 'Tax', id: string, code: string, name: string, rate: number }> } | null };
+
+export type DestroyPlanWalletMutationVariables = Exact<{
+  input: DestroyPlanWalletInput;
+}>;
+
+
+export type DestroyPlanWalletMutation = { __typename?: 'Mutation', destroyPlanWallet?: { __typename?: 'PlanWallet', id: string } | null };
 
 export type ContractForContractsListItemFragment = { __typename?: 'Contract', id: string, externalId: string, code?: string | null, name?: string | null, status: ContractStatusEnum, startedAt?: any | null, endedAt?: any | null, billingAnchorDate?: any | null, billingEntityId?: string | null, consolidateInvoice: boolean, skipInvoiceCustomSections: boolean, purchaseOrderNumber?: string | null, paymentMethodType: PaymentMethodTypeEnum, selectedInvoiceCustomSections?: Array<{ __typename?: 'InvoiceCustomSection', id: string, name: string }> | null, paymentMethod?: { __typename?: 'PaymentMethod', id: string } | null, customer: { __typename?: 'Customer', id: string, externalId: string, displayName: string, applicableTimezone: TimezoneEnum, billingEntity: { __typename?: 'BillingEntity', id: string } }, plan?: { __typename?: 'CatalogPlan', id: string, name: string, code: string } | null };
 
@@ -20047,6 +20788,13 @@ export type GetCatalogPlanForDetailsQueryVariables = Exact<{
 
 export type GetCatalogPlanForDetailsQuery = { __typename?: 'Query', catalogPlan?: { __typename?: 'CatalogPlan', id: string, name: string, code: string, currency: CurrencyEnum, description?: string | null, invoiceDisplayName?: string | null, appliedRateCardsCount: number, attachedToContracts: boolean, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
 
+export type GetPlanWalletsCountForOverviewNavQueryVariables = Exact<{
+  planId: Scalars['ID']['input'];
+}>;
+
+
+export type GetPlanWalletsCountForOverviewNavQuery = { __typename?: 'Query', planWallets: { __typename?: 'PlanWalletCollection', metadata: { __typename?: 'CollectionMetadata', totalCount: number } } };
+
 export type CatalogPlanMetadataForSectionFragment = { __typename?: 'CatalogPlan', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
 
 export type GetCatalogPlanMetadataForEditionQueryVariables = Exact<{
@@ -20088,6 +20836,17 @@ export type GetPlanAppliedRateCardsForRateCardsSectionQueryVariables = Exact<{
 
 
 export type GetPlanAppliedRateCardsForRateCardsSectionQuery = { __typename?: 'Query', planAppliedRateCards: { __typename?: 'PlanAppliedRateCardCollection', collection: Array<{ __typename?: 'PlanAppliedRateCard', id: string, ratePhasesCount: number, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null } }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } };
+
+export type PlanWalletForWalletsSectionFragment = { __typename?: 'PlanWallet', id: string, name?: string | null, code: string, priority: number, taxApplication: WalletTaxApplicationEnum, topUpMinAmountCents?: any | null, topUpMaxAmountCents?: any | null, scope: Array<{ __typename?: 'WalletScope', type: WalletScopeTypeEnum, feeTypes?: Array<WalletScopeFeeTypeEnum> | null, productCode?: string | null, productFilterCodes?: Array<string> | null, withProductFilters?: boolean | null }>, taxes: Array<{ __typename?: 'Tax', id: string, code: string, name: string, rate: number }> };
+
+export type GetPlanWalletsForWalletsSectionQueryVariables = Exact<{
+  planId: Scalars['ID']['input'];
+  page?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+export type GetPlanWalletsForWalletsSectionQuery = { __typename?: 'Query', planWallets: { __typename?: 'PlanWalletCollection', collection: Array<{ __typename?: 'PlanWallet', id: string, name?: string | null, code: string, priority: number, taxApplication: WalletTaxApplicationEnum, topUpMinAmountCents?: any | null, topUpMaxAmountCents?: any | null, scope: Array<{ __typename?: 'WalletScope', type: WalletScopeTypeEnum, feeTypes?: Array<WalletScopeFeeTypeEnum> | null, productCode?: string | null, productFilterCodes?: Array<string> | null, withProductFilters?: boolean | null }>, taxes: Array<{ __typename?: 'Tax', id: string, code: string, name: string, rate: number }> }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } };
 
 export type CatalogPlanForCatalogPlansTabListFragment = { __typename?: 'CatalogPlan', id: string, name: string, code: string, invoiceDisplayName?: string | null, createdAt: any, appliedRateCardsCount: number, contractsCount: number, currency: CurrencyEnum, description?: string | null, attachedToContracts: boolean };
 
@@ -28528,6 +29287,37 @@ export const CatalogPlanForCatalogPlanDetailsOverviewFragmentDoc = gql`
   ...CatalogPlanForCatalogPlanDrawer
 }
     ${CatalogPlanForCatalogPlanDrawerFragmentDoc}`;
+export const PlanWalletForWalletDrawerFragmentDoc = gql`
+    fragment PlanWalletForWalletDrawer on PlanWallet {
+  id
+  name
+  code
+  priority
+  taxApplication
+  topUpMinAmountCents
+  topUpMaxAmountCents
+  scope {
+    type
+    feeTypes
+    productCode
+    productFilterCodes
+    withProductFilters
+  }
+  taxes {
+    id
+    ...TaxForTaxesSelectorSection
+  }
+}
+    ${TaxForTaxesSelectorSectionFragmentDoc}`;
+export const PlanWalletForWalletsSectionFragmentDoc = gql`
+    fragment PlanWalletForWalletsSection on PlanWallet {
+  id
+  name
+  code
+  priority
+  ...PlanWalletForWalletDrawer
+}
+    ${PlanWalletForWalletDrawerFragmentDoc}`;
 export const CatalogPlanForCatalogPlansTabListFragmentDoc = gql`
     fragment CatalogPlanForCatalogPlansTabList on CatalogPlan {
   id
@@ -33267,6 +34057,174 @@ export function useDeleteBillableMetricMutation(baseOptions?: Apollo.MutationHoo
 export type DeleteBillableMetricMutationHookResult = ReturnType<typeof useDeleteBillableMetricMutation>;
 export type DeleteBillableMetricMutationResult = Apollo.MutationResult<DeleteBillableMetricMutation>;
 export type DeleteBillableMetricMutationOptions = Apollo.BaseMutationOptions<DeleteBillableMetricMutation, DeleteBillableMetricMutationVariables>;
+export const GetPlanWalletDrawerScopeOptionsDocument = gql`
+    query getPlanWalletDrawerScopeOptions($planId: ID!, $limit: Int) {
+  planAppliedRateCards(planId: $planId, limit: $limit) {
+    collection {
+      id
+      product {
+        id
+        name
+        code
+        invoiceDisplayName
+        productType
+        productCategory {
+          id
+          name
+          code
+          invoiceDisplayName
+        }
+      }
+      rateCard {
+        id
+        productFilter {
+          id
+          name
+          code
+          invoiceDisplayName
+        }
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetPlanWalletDrawerScopeOptionsQuery__
+ *
+ * To run a query within a React component, call `useGetPlanWalletDrawerScopeOptionsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPlanWalletDrawerScopeOptionsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetPlanWalletDrawerScopeOptionsQuery({
+ *   variables: {
+ *      planId: // value for 'planId'
+ *      limit: // value for 'limit'
+ *   },
+ * });
+ */
+export function useGetPlanWalletDrawerScopeOptionsQuery(baseOptions: Apollo.QueryHookOptions<GetPlanWalletDrawerScopeOptionsQuery, GetPlanWalletDrawerScopeOptionsQueryVariables> & ({ variables: GetPlanWalletDrawerScopeOptionsQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetPlanWalletDrawerScopeOptionsQuery, GetPlanWalletDrawerScopeOptionsQueryVariables>(GetPlanWalletDrawerScopeOptionsDocument, options);
+      }
+export function useGetPlanWalletDrawerScopeOptionsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetPlanWalletDrawerScopeOptionsQuery, GetPlanWalletDrawerScopeOptionsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetPlanWalletDrawerScopeOptionsQuery, GetPlanWalletDrawerScopeOptionsQueryVariables>(GetPlanWalletDrawerScopeOptionsDocument, options);
+        }
+// @ts-ignore
+export function useGetPlanWalletDrawerScopeOptionsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetPlanWalletDrawerScopeOptionsQuery, GetPlanWalletDrawerScopeOptionsQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletDrawerScopeOptionsQuery, GetPlanWalletDrawerScopeOptionsQueryVariables>;
+export function useGetPlanWalletDrawerScopeOptionsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletDrawerScopeOptionsQuery, GetPlanWalletDrawerScopeOptionsQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletDrawerScopeOptionsQuery | undefined, GetPlanWalletDrawerScopeOptionsQueryVariables>;
+export function useGetPlanWalletDrawerScopeOptionsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletDrawerScopeOptionsQuery, GetPlanWalletDrawerScopeOptionsQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetPlanWalletDrawerScopeOptionsQuery, GetPlanWalletDrawerScopeOptionsQueryVariables>(GetPlanWalletDrawerScopeOptionsDocument, options);
+        }
+export type GetPlanWalletDrawerScopeOptionsQueryHookResult = ReturnType<typeof useGetPlanWalletDrawerScopeOptionsQuery>;
+export type GetPlanWalletDrawerScopeOptionsLazyQueryHookResult = ReturnType<typeof useGetPlanWalletDrawerScopeOptionsLazyQuery>;
+export type GetPlanWalletDrawerScopeOptionsSuspenseQueryHookResult = ReturnType<typeof useGetPlanWalletDrawerScopeOptionsSuspenseQuery>;
+export type GetPlanWalletDrawerScopeOptionsQueryResult = Apollo.QueryResult<GetPlanWalletDrawerScopeOptionsQuery, GetPlanWalletDrawerScopeOptionsQueryVariables>;
+export const CreatePlanWalletDocument = gql`
+    mutation createPlanWallet($input: CreatePlanWalletInput!) {
+  createPlanWallet(input: $input) {
+    id
+  }
+}
+    `;
+export type CreatePlanWalletMutationFn = Apollo.MutationFunction<CreatePlanWalletMutation, CreatePlanWalletMutationVariables>;
+
+/**
+ * __useCreatePlanWalletMutation__
+ *
+ * To run a mutation, you first call `useCreatePlanWalletMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreatePlanWalletMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createPlanWalletMutation, { data, loading, error }] = useCreatePlanWalletMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreatePlanWalletMutation(baseOptions?: Apollo.MutationHookOptions<CreatePlanWalletMutation, CreatePlanWalletMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreatePlanWalletMutation, CreatePlanWalletMutationVariables>(CreatePlanWalletDocument, options);
+      }
+export type CreatePlanWalletMutationHookResult = ReturnType<typeof useCreatePlanWalletMutation>;
+export type CreatePlanWalletMutationResult = Apollo.MutationResult<CreatePlanWalletMutation>;
+export type CreatePlanWalletMutationOptions = Apollo.BaseMutationOptions<CreatePlanWalletMutation, CreatePlanWalletMutationVariables>;
+export const UpdatePlanWalletDocument = gql`
+    mutation updatePlanWallet($input: UpdatePlanWalletInput!) {
+  updatePlanWallet(input: $input) {
+    id
+    ...PlanWalletForWalletDrawer
+  }
+}
+    ${PlanWalletForWalletDrawerFragmentDoc}`;
+export type UpdatePlanWalletMutationFn = Apollo.MutationFunction<UpdatePlanWalletMutation, UpdatePlanWalletMutationVariables>;
+
+/**
+ * __useUpdatePlanWalletMutation__
+ *
+ * To run a mutation, you first call `useUpdatePlanWalletMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdatePlanWalletMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updatePlanWalletMutation, { data, loading, error }] = useUpdatePlanWalletMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdatePlanWalletMutation(baseOptions?: Apollo.MutationHookOptions<UpdatePlanWalletMutation, UpdatePlanWalletMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdatePlanWalletMutation, UpdatePlanWalletMutationVariables>(UpdatePlanWalletDocument, options);
+      }
+export type UpdatePlanWalletMutationHookResult = ReturnType<typeof useUpdatePlanWalletMutation>;
+export type UpdatePlanWalletMutationResult = Apollo.MutationResult<UpdatePlanWalletMutation>;
+export type UpdatePlanWalletMutationOptions = Apollo.BaseMutationOptions<UpdatePlanWalletMutation, UpdatePlanWalletMutationVariables>;
+export const DestroyPlanWalletDocument = gql`
+    mutation destroyPlanWallet($input: DestroyPlanWalletInput!) {
+  destroyPlanWallet(input: $input) {
+    id
+  }
+}
+    `;
+export type DestroyPlanWalletMutationFn = Apollo.MutationFunction<DestroyPlanWalletMutation, DestroyPlanWalletMutationVariables>;
+
+/**
+ * __useDestroyPlanWalletMutation__
+ *
+ * To run a mutation, you first call `useDestroyPlanWalletMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDestroyPlanWalletMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [destroyPlanWalletMutation, { data, loading, error }] = useDestroyPlanWalletMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useDestroyPlanWalletMutation(baseOptions?: Apollo.MutationHookOptions<DestroyPlanWalletMutation, DestroyPlanWalletMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DestroyPlanWalletMutation, DestroyPlanWalletMutationVariables>(DestroyPlanWalletDocument, options);
+      }
+export type DestroyPlanWalletMutationHookResult = ReturnType<typeof useDestroyPlanWalletMutation>;
+export type DestroyPlanWalletMutationResult = Apollo.MutationResult<DestroyPlanWalletMutation>;
+export type DestroyPlanWalletMutationOptions = Apollo.BaseMutationOptions<DestroyPlanWalletMutation, DestroyPlanWalletMutationVariables>;
 export const GetCustomersForContractDrawerDocument = gql`
     query getCustomersForContractDrawer($page: Int, $limit: Int, $searchTerm: String) {
   customers(page: $page, limit: $limit, searchTerm: $searchTerm) {
@@ -53184,6 +54142,51 @@ export type GetCatalogPlanForDetailsQueryHookResult = ReturnType<typeof useGetCa
 export type GetCatalogPlanForDetailsLazyQueryHookResult = ReturnType<typeof useGetCatalogPlanForDetailsLazyQuery>;
 export type GetCatalogPlanForDetailsSuspenseQueryHookResult = ReturnType<typeof useGetCatalogPlanForDetailsSuspenseQuery>;
 export type GetCatalogPlanForDetailsQueryResult = Apollo.QueryResult<GetCatalogPlanForDetailsQuery, GetCatalogPlanForDetailsQueryVariables>;
+export const GetPlanWalletsCountForOverviewNavDocument = gql`
+    query getPlanWalletsCountForOverviewNav($planId: ID!) {
+  planWallets(planId: $planId, limit: 1) {
+    metadata {
+      totalCount
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetPlanWalletsCountForOverviewNavQuery__
+ *
+ * To run a query within a React component, call `useGetPlanWalletsCountForOverviewNavQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPlanWalletsCountForOverviewNavQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetPlanWalletsCountForOverviewNavQuery({
+ *   variables: {
+ *      planId: // value for 'planId'
+ *   },
+ * });
+ */
+export function useGetPlanWalletsCountForOverviewNavQuery(baseOptions: Apollo.QueryHookOptions<GetPlanWalletsCountForOverviewNavQuery, GetPlanWalletsCountForOverviewNavQueryVariables> & ({ variables: GetPlanWalletsCountForOverviewNavQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetPlanWalletsCountForOverviewNavQuery, GetPlanWalletsCountForOverviewNavQueryVariables>(GetPlanWalletsCountForOverviewNavDocument, options);
+      }
+export function useGetPlanWalletsCountForOverviewNavLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetPlanWalletsCountForOverviewNavQuery, GetPlanWalletsCountForOverviewNavQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetPlanWalletsCountForOverviewNavQuery, GetPlanWalletsCountForOverviewNavQueryVariables>(GetPlanWalletsCountForOverviewNavDocument, options);
+        }
+// @ts-ignore
+export function useGetPlanWalletsCountForOverviewNavSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetPlanWalletsCountForOverviewNavQuery, GetPlanWalletsCountForOverviewNavQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletsCountForOverviewNavQuery, GetPlanWalletsCountForOverviewNavQueryVariables>;
+export function useGetPlanWalletsCountForOverviewNavSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletsCountForOverviewNavQuery, GetPlanWalletsCountForOverviewNavQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletsCountForOverviewNavQuery | undefined, GetPlanWalletsCountForOverviewNavQueryVariables>;
+export function useGetPlanWalletsCountForOverviewNavSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletsCountForOverviewNavQuery, GetPlanWalletsCountForOverviewNavQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetPlanWalletsCountForOverviewNavQuery, GetPlanWalletsCountForOverviewNavQueryVariables>(GetPlanWalletsCountForOverviewNavDocument, options);
+        }
+export type GetPlanWalletsCountForOverviewNavQueryHookResult = ReturnType<typeof useGetPlanWalletsCountForOverviewNavQuery>;
+export type GetPlanWalletsCountForOverviewNavLazyQueryHookResult = ReturnType<typeof useGetPlanWalletsCountForOverviewNavLazyQuery>;
+export type GetPlanWalletsCountForOverviewNavSuspenseQueryHookResult = ReturnType<typeof useGetPlanWalletsCountForOverviewNavSuspenseQuery>;
+export type GetPlanWalletsCountForOverviewNavQueryResult = Apollo.QueryResult<GetPlanWalletsCountForOverviewNavQuery, GetPlanWalletsCountForOverviewNavQueryVariables>;
 export const GetCatalogPlanMetadataForEditionDocument = gql`
     query getCatalogPlanMetadataForEdition($id: ID!) {
   catalogPlan(id: $id) {
@@ -53379,6 +54382,58 @@ export type GetPlanAppliedRateCardsForRateCardsSectionQueryHookResult = ReturnTy
 export type GetPlanAppliedRateCardsForRateCardsSectionLazyQueryHookResult = ReturnType<typeof useGetPlanAppliedRateCardsForRateCardsSectionLazyQuery>;
 export type GetPlanAppliedRateCardsForRateCardsSectionSuspenseQueryHookResult = ReturnType<typeof useGetPlanAppliedRateCardsForRateCardsSectionSuspenseQuery>;
 export type GetPlanAppliedRateCardsForRateCardsSectionQueryResult = Apollo.QueryResult<GetPlanAppliedRateCardsForRateCardsSectionQuery, GetPlanAppliedRateCardsForRateCardsSectionQueryVariables>;
+export const GetPlanWalletsForWalletsSectionDocument = gql`
+    query getPlanWalletsForWalletsSection($planId: ID!, $page: Int, $limit: Int) {
+  planWallets(planId: $planId, page: $page, limit: $limit) {
+    collection {
+      ...PlanWalletForWalletsSection
+    }
+    metadata {
+      currentPage
+      totalPages
+      totalCount
+    }
+  }
+}
+    ${PlanWalletForWalletsSectionFragmentDoc}`;
+
+/**
+ * __useGetPlanWalletsForWalletsSectionQuery__
+ *
+ * To run a query within a React component, call `useGetPlanWalletsForWalletsSectionQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPlanWalletsForWalletsSectionQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetPlanWalletsForWalletsSectionQuery({
+ *   variables: {
+ *      planId: // value for 'planId'
+ *      page: // value for 'page'
+ *      limit: // value for 'limit'
+ *   },
+ * });
+ */
+export function useGetPlanWalletsForWalletsSectionQuery(baseOptions: Apollo.QueryHookOptions<GetPlanWalletsForWalletsSectionQuery, GetPlanWalletsForWalletsSectionQueryVariables> & ({ variables: GetPlanWalletsForWalletsSectionQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetPlanWalletsForWalletsSectionQuery, GetPlanWalletsForWalletsSectionQueryVariables>(GetPlanWalletsForWalletsSectionDocument, options);
+      }
+export function useGetPlanWalletsForWalletsSectionLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetPlanWalletsForWalletsSectionQuery, GetPlanWalletsForWalletsSectionQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetPlanWalletsForWalletsSectionQuery, GetPlanWalletsForWalletsSectionQueryVariables>(GetPlanWalletsForWalletsSectionDocument, options);
+        }
+// @ts-ignore
+export function useGetPlanWalletsForWalletsSectionSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetPlanWalletsForWalletsSectionQuery, GetPlanWalletsForWalletsSectionQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletsForWalletsSectionQuery, GetPlanWalletsForWalletsSectionQueryVariables>;
+export function useGetPlanWalletsForWalletsSectionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletsForWalletsSectionQuery, GetPlanWalletsForWalletsSectionQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletsForWalletsSectionQuery | undefined, GetPlanWalletsForWalletsSectionQueryVariables>;
+export function useGetPlanWalletsForWalletsSectionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletsForWalletsSectionQuery, GetPlanWalletsForWalletsSectionQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetPlanWalletsForWalletsSectionQuery, GetPlanWalletsForWalletsSectionQueryVariables>(GetPlanWalletsForWalletsSectionDocument, options);
+        }
+export type GetPlanWalletsForWalletsSectionQueryHookResult = ReturnType<typeof useGetPlanWalletsForWalletsSectionQuery>;
+export type GetPlanWalletsForWalletsSectionLazyQueryHookResult = ReturnType<typeof useGetPlanWalletsForWalletsSectionLazyQuery>;
+export type GetPlanWalletsForWalletsSectionSuspenseQueryHookResult = ReturnType<typeof useGetPlanWalletsForWalletsSectionSuspenseQuery>;
+export type GetPlanWalletsForWalletsSectionQueryResult = Apollo.QueryResult<GetPlanWalletsForWalletsSectionQuery, GetPlanWalletsForWalletsSectionQueryVariables>;
 export const GetCatalogPlansForCatalogObjectDetailsDocument = gql`
     query getCatalogPlansForCatalogObjectDetails($productIds: [ID!], $productFilterIds: [ID!], $productCategoryIds: [ID!], $rateCardIds: [ID!], $page: Int, $limit: Int, $searchTerm: String) {
   catalogPlans(

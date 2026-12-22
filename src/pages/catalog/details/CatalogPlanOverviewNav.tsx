@@ -19,6 +19,7 @@ type CatalogPlanOverviewNavItem = {
   labelKey: string
   hasCount: boolean
   count?: number
+  isCountLoading?: boolean
 }
 
 type CatalogPlanOverviewNavProps = {
@@ -27,6 +28,7 @@ type CatalogPlanOverviewNavProps = {
   metadataCount?: number
   rateCardsCount?: number
   loading?: boolean
+  wallets: { isVisible: false } | { isVisible: true; count?: number; loading: boolean }
 }
 
 export const CatalogPlanOverviewNav = ({
@@ -35,6 +37,7 @@ export const CatalogPlanOverviewNav = ({
   metadataCount,
   rateCardsCount,
   loading = false,
+  wallets,
 }: CatalogPlanOverviewNavProps): JSX.Element => {
   const { translate } = useInternationalization()
 
@@ -66,6 +69,18 @@ export const CatalogPlanOverviewNav = ({
       hasCount: true,
       count: rateCardsCount,
     },
+    ...(wallets.isVisible
+      ? [
+          {
+            section: CatalogPlanOverviewSectionsEnum.wallets,
+            icon: 'wallet' as const,
+            labelKey: 'text_62d175066d2dbf1d50bc937c',
+            hasCount: true,
+            count: wallets.count,
+            isCountLoading: wallets.loading,
+          },
+        ]
+      : []),
   ]
 
   const getItemPath = (section: CatalogPlanOverviewSectionsEnum): string => {
@@ -76,7 +91,7 @@ export const CatalogPlanOverviewNav = ({
 
   const renderCount = (item: CatalogPlanOverviewNavItem): JSX.Element | null => {
     if (!item.hasCount) return null
-    if (loading) return <Skeleton variant="text" className="w-4" />
+    if (loading || item.isCountLoading) return <Skeleton variant="text" className="w-4" />
     if (item.count === undefined) return null
 
     return (

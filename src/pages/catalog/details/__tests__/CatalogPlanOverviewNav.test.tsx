@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import type { ComponentProps } from 'react'
 
 import { CatalogPlanOverviewSectionsEnum } from '~/core/constants/tabsOptions'
 import { AllTheProviders } from '~/test-utils'
@@ -8,18 +9,19 @@ import {
   CatalogPlanOverviewNav,
 } from '../CatalogPlanOverviewNav'
 
-type Props = {
-  activeSection?: CatalogPlanOverviewSectionsEnum
-  metadataCount?: number
-  rateCardsCount?: number
-  loading?: boolean
-}
+type Props = Partial<
+  Pick<
+    ComponentProps<typeof CatalogPlanOverviewNav>,
+    'activeSection' | 'metadataCount' | 'rateCardsCount' | 'loading' | 'wallets'
+  >
+>
 
 const renderNav = ({
   activeSection = CatalogPlanOverviewSectionsEnum.planOverview,
   metadataCount = 0,
   rateCardsCount = 0,
   loading = false,
+  wallets = { isVisible: false },
 }: Props = {}): void => {
   render(
     <CatalogPlanOverviewNav
@@ -28,6 +30,7 @@ const renderNav = ({
       metadataCount={metadataCount}
       rateCardsCount={rateCardsCount}
       loading={loading}
+      wallets={wallets}
     />,
     { wrapper: AllTheProviders },
   )
@@ -40,6 +43,7 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
 const PLAN_OVERVIEW_HREF = '/plan-pricing/plan-1/overview'
 const METADATA_HREF = '/plan-pricing/plan-1/overview/metadata'
 const RATE_CARDS_HREF = '/plan-pricing/plan-1/overview/rate-cards'
+const WALLETS_HREF = '/plan-pricing/plan-1/overview/wallets'
 
 const getLinkByHref = (
   href: string,
@@ -134,5 +138,56 @@ describe('CatalogPlanOverviewNav', () => {
 
     expect(planOverviewLink.querySelector('.animate-pulse')).not.toBeInTheDocument()
     expect(rateCardsLink.querySelector('.animate-pulse')).toBeInTheDocument()
+  })
+
+  describe('GIVEN wallets are not visible', () => {
+    describe('WHEN the nav renders', () => {
+      it('THEN should not list the wallets item', () => {
+        renderNav({ wallets: { isVisible: false } })
+
+        const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
+
+        expect(hrefs).not.toContain(WALLETS_HREF)
+      })
+    })
+  })
+
+  describe('GIVEN wallets are visible', () => {
+    describe('WHEN the nav renders with a wallets count', () => {
+      it('THEN should list wallets after rate cards with its count', () => {
+        renderNav({ rateCardsCount: 4, wallets: { isVisible: true, count: 3, loading: false } })
+
+        const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
+
+        expect(hrefs).toEqual([PLAN_OVERVIEW_HREF, METADATA_HREF, RATE_CARDS_HREF, WALLETS_HREF])
+        expect(within(getLinkByHref(WALLETS_HREF)).getByText('3')).toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the wallets section is active', () => {
+      it('THEN should mark the wallets link current', () => {
+        renderNav({
+          activeSection: CatalogPlanOverviewSectionsEnum.wallets,
+          wallets: { isVisible: true, count: 0, loading: false },
+        })
+
+        expect(getLinkByHref(WALLETS_HREF)).toHaveAttribute('aria-current', 'page')
+        expect(getLinkByHref(PLAN_OVERVIEW_HREF)).not.toHaveAttribute('aria-current')
+      })
+    })
+
+    describe('WHEN only the wallets count is loading', () => {
+      it('THEN should skeleton the wallets item and keep the rate cards count', () => {
+        renderNav({ rateCardsCount: 4, wallets: { isVisible: true, count: 3, loading: true } })
+
+        const walletsLink = getLinkByHref(WALLETS_HREF)
+        const rateCardsLink = getLinkByHref(RATE_CARDS_HREF)
+
+        expect(walletsLink.querySelector('.animate-pulse')).toBeInTheDocument()
+        expect(within(walletsLink).queryByText('3')).not.toBeInTheDocument()
+        expect(rateCardsLink.querySelector('.animate-pulse')).not.toBeInTheDocument()
+        expect(within(rateCardsLink).getByText('4')).toBeInTheDocument()
+      })
+    })
   })
 })
