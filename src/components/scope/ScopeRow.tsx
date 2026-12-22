@@ -23,7 +23,12 @@ export const SCOPE_ROW_REMOVE_FILTER_TEST_ID = 'scope-row-remove-filter'
 export const SCOPE_ROW_REMOVE_TEST_ID = 'scope-row-remove'
 export const SCOPE_ROW_ERROR_TEST_ID = 'scope-row-error'
 
-export type ScopeTypeOption = { value: string; label: string; disabled?: boolean }
+export type ScopeTypeOption = {
+  value: string
+  label: string
+  labelNode?: string
+  disabled?: boolean
+}
 
 type ScopeRowProps = {
   label: string
@@ -120,7 +125,7 @@ export const ScopeRow = withFieldGroup({
     }
 
     const renderFilterLine = (): JSX.Element => (
-      <div className="flex items-center gap-2 pl-17">
+      <div className="flex items-start gap-2 pl-17">
         <group.AppField name="productFilterCodes">
           {(field) => (
             <field.MultipleComboBoxCodesField
@@ -135,14 +140,16 @@ export const ScopeRow = withFieldGroup({
           )}
         </group.AppField>
         {!disabled && (
-          <Tooltip placement="top-end" title={translate('text_63aa085d28b8510cd46443ff')}>
-            <Button
-              icon="trash"
-              variant="quaternary"
-              data-test={SCOPE_ROW_REMOVE_FILTER_TEST_ID}
-              onClick={resetFilter}
-            />
-          </Tooltip>
+          <div className="flex h-12 items-center">
+            <Tooltip placement="top-end" title={translate('text_63aa085d28b8510cd46443ff')}>
+              <Button
+                icon="trash"
+                variant="quaternary"
+                data-test={SCOPE_ROW_REMOVE_FILTER_TEST_ID}
+                onClick={resetFilter}
+              />
+            </Tooltip>
+          </div>
         )}
       </div>
     )
@@ -223,8 +230,12 @@ export const ScopeRow = withFieldGroup({
           isProductRow && 'rounded-xl border border-grey-300 p-3',
         )}
       >
-        <div className="flex items-center gap-3">
-          <Typography variant="body" color="grey700" className="w-14 shrink-0">
+        <div className="flex items-start gap-3">
+          <Typography
+            variant="body"
+            color="grey700"
+            className="flex h-12 w-14 shrink-0 items-center"
+          >
             {label}
           </Typography>
           <group.AppField name="type" listeners={{ onChange: handleTypeChange }}>
@@ -239,20 +250,22 @@ export const ScopeRow = withFieldGroup({
             )}
           </group.AppField>
           {!isTypeMissing && (
-            <Typography variant="body" color="grey700">
+            <Typography variant="body" color="grey700" className="flex h-12 items-center">
               {translate('text_66ab42d4ece7e6b7078993d0')}
             </Typography>
           )}
           {renderValue()}
           {isRemovable && (
-            <Tooltip placement="top-end" title={translate('text_63aa085d28b8510cd46443ff')}>
-              <Button
-                icon="trash"
-                variant="quaternary"
-                data-test={SCOPE_ROW_REMOVE_TEST_ID}
-                onClick={onRemove}
-              />
-            </Tooltip>
+            <div className="flex h-12 items-center">
+              <Tooltip placement="top-end" title={translate('text_63aa085d28b8510cd46443ff')}>
+                <Button
+                  icon="trash"
+                  variant="quaternary"
+                  data-test={SCOPE_ROW_REMOVE_TEST_ID}
+                  onClick={onRemove}
+                />
+              </Tooltip>
+            </div>
           )}
         </div>
 

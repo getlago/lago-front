@@ -150,7 +150,6 @@ export const CatalogPlanWalletsSection = ({
         contentClassName="gap-2"
         action={{
           label: translate('text_1797929926972luvilp7pxfu'),
-          startIcon: 'plus',
           dataTest: CATALOG_PLAN_WALLETS_ADD_WALLET_TEST_ID,
           hidden: !canUpdateWallets,
           disabled: !currency,

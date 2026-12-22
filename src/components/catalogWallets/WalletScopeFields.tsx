@@ -8,7 +8,7 @@ import { Button } from '~/components/designSystem/Button'
 import { getDisplayName } from '~/components/invoices/productCatalog/formatInvoiceProductFees'
 import { buildProductsComboboxData } from '~/components/products/buildProductsComboboxData'
 import { EMPTY_SCOPE_ENTRY, ScopeEntryFormValues } from '~/components/scope/scopeEntry'
-import { ScopeRow } from '~/components/scope/ScopeRow'
+import { ScopeRow, ScopeTypeOption } from '~/components/scope/ScopeRow'
 import { WalletScopeFeeTypeEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { withFieldGroup } from '~/hooks/forms/useAppform'
@@ -44,9 +44,19 @@ export const WalletScopeFields = withFieldGroup({
     const { translate } = useInternationalization()
     const scope = useStore(group.store, (state) => state.values.scope)
 
-    const typeOptions = [
-      { value: FEE_TYPE_SCOPE_TYPE, label: translate('text_1797867430165v4dhqj40k1b') },
-      { value: PRODUCT_SCOPE_TYPE, label: translate('text_1783020794400si0ioidu0m5') },
+    const feeTypeRowIndex = scope.findIndex((entry) => entry.type === FEE_TYPE_SCOPE_TYPE)
+
+    const getTypeOptions = (index: number): ScopeTypeOption[] => [
+      {
+        value: FEE_TYPE_SCOPE_TYPE,
+        label: translate('text_1797867430165v4dhqj40k1b'),
+        disabled: feeTypeRowIndex !== -1 && feeTypeRowIndex !== index,
+      },
+      {
+        value: PRODUCT_SCOPE_TYPE,
+        label: translate('text_1783020794400si0ioidu0m5'),
+        labelNode: translate('text_17979479508058fnvqu8w5vs'),
+      },
     ]
     const feeType = {
       scopeType: FEE_TYPE_SCOPE_TYPE,
@@ -102,7 +112,7 @@ export const WalletScopeFields = withFieldGroup({
               label={translate(
                 index === 0 ? 'text_17957785996155n8vwyzbs2k' : 'text_17978674301664rfn1yo9rkd',
               )}
-              typeOptions={typeOptions}
+              typeOptions={getTypeOptions(index)}
               feeType={feeType}
               products={products}
               getFilters={getFilters}

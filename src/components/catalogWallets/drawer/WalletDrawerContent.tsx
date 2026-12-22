@@ -206,96 +206,90 @@ export const WalletDrawerContent = withForm({
           description={translate('text_1797929926972ffs36rlgmjf')}
         />
 
-        <div>
-          <CenteredPage.SubsectionWrapper>
-            <CenteredPage.PageSection>
-              <CenteredPage.PageSectionTitle
-                title={translate('text_6560809c38fb9de88d8a5090')}
-                description={translate('text_17979299269731x84n3p5ig2')}
-              />
+        <CenteredPage.SubsectionWrapper>
+          <CenteredPage.PageSection>
+            <CenteredPage.PageSectionTitle
+              title={translate('text_6560809c38fb9de88d8a5090')}
+              description={translate('text_17979299269731x84n3p5ig2')}
+            />
 
-              <NameAndCodeGroup
-                form={form}
-                fields={{ name: 'name', code: 'code' }}
-                disableCodeInput={isCodeLocked}
-                disableAutoGenerateCode={isEdition}
-                codeDataTest={WALLET_DRAWER_CODE_TEST_ID}
-              />
+            <NameAndCodeGroup
+              form={form}
+              fields={{ name: 'name', code: 'code' }}
+              disableCodeInput={isCodeLocked}
+              disableAutoGenerateCode={isEdition}
+              codeDataTest={WALLET_DRAWER_CODE_TEST_ID}
+            />
 
-              <form.AppField name="priority">
-                {(field) => (
-                  <field.TextInputField
-                    data-test={WALLET_DRAWER_PRIORITY_TEST_ID}
-                    label={translate('text_1755695821678c8hkgkxkh73')}
-                    placeholder={String(WALLET_PRIORITY_MAX)}
-                    beforeChangeFormatter={['int', 'positiveNumber']}
-                    errorOverride={
-                      getFirstErrorKey(field.state.meta.errors) === PRIORITY_RANGE_ERROR
-                        ? translate(PRIORITY_RANGE_ERROR, {
-                            min: WALLET_PRIORITY_MIN,
-                            max: WALLET_PRIORITY_MAX,
-                          })
-                        : undefined
-                    }
-                  />
-                )}
-              </form.AppField>
-
-              <div className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1">
-                  <Typography variant="captionHl" color="grey700">
-                    {translate('text_1758285686646sieyihhzwak')}
-                  </Typography>
-                  <Typography variant="caption" color="grey600">
-                    {translate('text_179792992697320ibn173y5v')}
-                  </Typography>
-                </div>
-                {renderTopUpLimits()}
-              </div>
-            </CenteredPage.PageSection>
-          </CenteredPage.SubsectionWrapper>
-
-          <CenteredPage.SubsectionWrapper>
-            <CenteredPage.PageSection>
-              <CenteredPage.PageSectionTitle
-                title={translate('text_645bb193927b375079d28ab5')}
-                description={translate('text_1797929926973vr3vsyq2gdl')}
-              />
-
-              <form.AppField name="taxApplication">
-                {(field) => (
-                  <div data-test={WALLET_DRAWER_TAX_APPLICATION_TEST_ID}>
-                    <field.RadioGroupField
-                      label={translate('text_1797929926973hyd07fphgti')}
-                      description={translate('text_17979299269737zf30pch1da')}
-                      options={taxApplicationOptions}
-                    />
-                  </div>
-                )}
-              </form.AppField>
-
-              {taxApplication === WalletTaxApplicationEnum.TaxOnPurchase && (
-                <TaxesSelectorSection
-                  title={translate('text_1788366458013ubk4410jvj7')}
-                  description={translate('text_1797929926973oakpu87s5tp')}
-                  taxes={taxes}
-                  comboboxSelector={SEARCH_TAX_INPUT_FOR_WALLET_CLASSNAME}
-                  onUpdate={(newTaxes) => form.setFieldValue('taxes', newTaxes)}
+            <form.AppField name="priority">
+              {(field) => (
+                <field.TextInputField
+                  data-test={WALLET_DRAWER_PRIORITY_TEST_ID}
+                  label={translate('text_1755695821678c8hkgkxkh73')}
+                  placeholder={String(WALLET_PRIORITY_MAX)}
+                  beforeChangeFormatter={['int', 'positiveNumber']}
+                  errorOverride={
+                    getFirstErrorKey(field.state.meta.errors) === PRIORITY_RANGE_ERROR
+                      ? translate(PRIORITY_RANGE_ERROR, {
+                          min: WALLET_PRIORITY_MIN,
+                          max: WALLET_PRIORITY_MAX,
+                        })
+                      : undefined
+                  }
                 />
               )}
-            </CenteredPage.PageSection>
-          </CenteredPage.SubsectionWrapper>
+            </form.AppField>
 
-          <CenteredPage.SubsectionWrapper>
-            <CenteredPage.PageSection>
-              <CenteredPage.PageSectionTitle
-                title={translate('text_1797929926973dvnf862yrl3')}
-                description={translate('text_17979299269743ri3k7dp9rh')}
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1">
+                <Typography variant="captionHl" color="grey700">
+                  {translate('text_1758285686646sieyihhzwak')}
+                </Typography>
+                <Typography variant="caption" color="grey600">
+                  {translate('text_179792992697320ibn173y5v')}
+                </Typography>
+              </div>
+              {renderTopUpLimits()}
+            </div>
+          </CenteredPage.PageSection>
+
+          <CenteredPage.PageSection>
+            <CenteredPage.PageSectionTitle
+              title={translate('text_645bb193927b375079d28ab5')}
+              description={translate('text_1797929926973vr3vsyq2gdl')}
+            />
+
+            <form.AppField name="taxApplication">
+              {(field) => (
+                <div data-test={WALLET_DRAWER_TAX_APPLICATION_TEST_ID}>
+                  <field.RadioGroupField
+                    label={translate('text_1797929926973hyd07fphgti')}
+                    description={translate('text_17979299269737zf30pch1da')}
+                    options={taxApplicationOptions}
+                  />
+                </div>
+              )}
+            </form.AppField>
+
+            {taxApplication === WalletTaxApplicationEnum.TaxOnPurchase && (
+              <TaxesSelectorSection
+                title={translate('text_1788366458013ubk4410jvj7')}
+                description={translate('text_1797929926973oakpu87s5tp')}
+                taxes={taxes}
+                comboboxSelector={SEARCH_TAX_INPUT_FOR_WALLET_CLASSNAME}
+                onUpdate={(newTaxes) => form.setFieldValue('taxes', newTaxes)}
               />
-              {renderScope()}
-            </CenteredPage.PageSection>
-          </CenteredPage.SubsectionWrapper>
-        </div>
+            )}
+          </CenteredPage.PageSection>
+
+          <CenteredPage.PageSection>
+            <CenteredPage.PageSectionTitle
+              title={translate('text_1797929926973dvnf862yrl3')}
+              description={translate('text_17979299269743ri3k7dp9rh')}
+            />
+            {renderScope()}
+          </CenteredPage.PageSection>
+        </CenteredPage.SubsectionWrapper>
       </>
     )
   },
