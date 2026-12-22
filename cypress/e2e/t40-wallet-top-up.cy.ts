@@ -1,9 +1,4 @@
 import {
-  CREATE_CUSTOMER_DATA_TEST,
-  SUBMIT_CUSTOMER_DATA_TEST,
-} from '~/components/customers/utils/dataTestConstants'
-import { DESKTOP_ACTIONS_BLOCK_TEST_ID } from '~/components/MainHeader/mainHeaderTestIds'
-import {
   CREATE_WALLET_DATA_TEST,
   SUBMIT_WALLET_DATA_TEST,
   WALLET_ACTIONS_DATA_TEST,
@@ -13,25 +8,23 @@ import {
   TOPUP_TYPE_FREE_CREDITS_DATA_TEST,
   TOPUP_TYPE_PREPAID_CREDITS_DATA_TEST,
 } from '~/components/wallets/utils/dataTestConstants'
+import { CurrencyEnum } from '~/generated/graphql'
+
+import { createOrg, type E2eOrg, seedCustomer } from '../support/seed'
 
 const randomId = Math.round(Math.random() * 10000)
 const walletCustomerName = `Wallet Customer ${randomId}`
-const walletCustomerExternalId = `wallet-customer-${randomId}`
 
 describe('Wallet Top-Up', () => {
-  before(() => {
-    // Create a customer and a wallet as prerequisites
-    cy.login().visitApp('/customers')
+  let org: E2eOrg
 
-    // Create customer
-    cy.get(
-      `[data-test="${DESKTOP_ACTIONS_BLOCK_TEST_ID}"] [data-test="${CREATE_CUSTOMER_DATA_TEST}"]`,
-    ).click({ force: true })
-    cy.url().should('include', '/customer/create')
-    cy.get('input[name="externalId"]').type(walletCustomerExternalId)
-    cy.get('input[name="name"]').type(walletCustomerName)
-    cy.get(`[data-test="${SUBMIT_CUSTOMER_DATA_TEST}"]`).click({ force: true })
-    cy.url().should('include', '/customer/')
+  before(() => {
+    createOrg().then((createdOrg) => {
+      org = createdOrg
+      seedCustomer(org, { name: walletCustomerName, currency: CurrencyEnum.Usd }).then(({ id }) => {
+        cy.useOrg(org).visitApp(`/customer/${id}`)
+      })
+    })
     cy.contains(walletCustomerName).should('exist')
 
     // Navigate to wallet tab and create a wallet
@@ -53,7 +46,7 @@ describe('Wallet Top-Up', () => {
   })
 
   beforeEach(() => {
-    cy.login()
+    cy.useOrg(org)
   })
 
   it('should be able to create a prepaid credits top-up', () => {

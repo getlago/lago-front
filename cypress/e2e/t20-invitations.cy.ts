@@ -1,6 +1,16 @@
+import { createOrg, type E2eOrg } from '../support/seed'
+
 describe('Invitations', () => {
+  let org: E2eOrg
+
+  before(() => {
+    createOrg().then((createdOrg) => {
+      org = createdOrg
+    })
+  })
+
   beforeEach(() => {
-    cy.login()
+    cy.useOrg(org)
   })
 
   const inviteEmail = `test-invite-${Date.now()}@gmail.com`

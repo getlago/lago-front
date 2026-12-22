@@ -146,6 +146,7 @@ jobs:
             cypress/e2e/t10-*
             cypress/e2e/t20-*
             cypress/e2e/t30-*
+            cypress/e2e/t40-*
             cypress/e2e/t50-*
 
       - name: Check e2e coverage against the baseline
