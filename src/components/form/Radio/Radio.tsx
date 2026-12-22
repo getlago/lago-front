@@ -1,4 +1,3 @@
-import { isBoolean } from 'lodash'
 import { forwardRef, ReactNode, useId, useRef, useState } from 'react'
 
 import { Typography, TypographyProps } from '~/components/designSystem/Typography'
@@ -23,6 +22,8 @@ export const Radio = forwardRef<HTMLLabelElement, RadioProps>(
     ref,
   ) => {
     const componentId = useId()
+    const labelId = `${componentId}-label`
+    const descriptionId = label && sublabel ? `${componentId}-description` : undefined
 
     const inputRef = useRef<HTMLInputElement>(null)
     const [focused, setFocused] = useState(false)
@@ -39,9 +40,12 @@ export const Radio = forwardRef<HTMLLabelElement, RadioProps>(
             id={componentId}
             ref={inputRef}
             disabled={disabled}
-            aria-label={name}
+            aria-labelledby={label ? labelId : undefined}
+            aria-label={label ? undefined : name}
+            aria-describedby={descriptionId}
             name={name}
-            {...(isBoolean(value) ? { checked: value } : { value: value })}
+            value={typeof value === 'boolean' ? undefined : value}
+            checked={checked}
             type="radio"
             onClick={() => onChange && onChange(value)}
             onFocus={() => setFocused(true)}
@@ -55,18 +59,21 @@ export const Radio = forwardRef<HTMLLabelElement, RadioProps>(
             variant={labelVariant || 'bodyHl'}
             color={disabled ? 'disabled' : 'textSecondary'}
             className={tw(!disabled && 'cursor-pointer')}
-            component={(labelProps) => <label htmlFor={componentId} {...labelProps} />}
+            component="span"
           >
-            {label}
+            <span id={labelId}>{label}</span>
           </Typography>
-          {!!label &&
-            (typeof sublabel === 'string' ? (
-              <Typography variant="caption" color={disabled ? 'disabled' : 'grey600'}>
-                {sublabel}
-              </Typography>
-            ) : (
-              sublabel
-            ))}
+          {descriptionId && (
+            <div id={descriptionId}>
+              {typeof sublabel === 'string' ? (
+                <Typography variant="caption" color={disabled ? 'disabled' : 'grey600'}>
+                  {sublabel}
+                </Typography>
+              ) : (
+                sublabel
+              )}
+            </div>
+          )}
         </div>
       </label>
     )

@@ -27,6 +27,8 @@ gql`
     updateContractAppliedRateCard(input: $input) {
       id
       units
+      scheduledUnits
+      scheduledUnitsEffectiveAt
     }
   }
 `
