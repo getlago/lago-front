@@ -60,7 +60,7 @@ jest.mock('~/components/customerConnections/useTaxProviders', () => ({
   useTaxProviders: () => ({
     taxProviders: undefined,
     isLoadingTaxProviders: false,
-    getTaxProviderFromCode: () => null,
+    getTaxProviderFromCode: (code?: string) => (code === 'anrok-conn' ? 'anrok' : null),
   }),
 }))
 
@@ -333,6 +333,25 @@ describe('ConnectionDrawerProviderContent — accounting', () => {
         fireEvent.click(checkbox)
 
         expect(externalIdInput(container)).toHaveValue('ACC-42')
+      })
+    })
+  })
+})
+
+describe('ConnectionDrawerProviderContent — tax', () => {
+  describe('GIVEN an Anrok connection, which creates the customer at the first invoice', () => {
+    describe('WHEN the content is rendered', () => {
+      it('THEN should label the sync checkbox with the invoice creation copy', () => {
+        const { container } = render(
+          <Harness
+            category={ConnectionCategory.Tax}
+            openedValues={{ ...EMPTY_DEFAULTS, providerCode: 'anrok-conn', providerType: 'anrok' }}
+          />,
+        )
+
+        expect(
+          container.querySelector('[data-test="checkbox-syncWithProvider"]'),
+        ).toHaveTextContent('text_66b4e77677f8c600c8d50ea7')
       })
     })
   })

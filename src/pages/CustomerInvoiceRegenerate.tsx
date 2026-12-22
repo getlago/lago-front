@@ -172,11 +172,10 @@ const CustomerInvoiceRegenerate = () => {
 
   const customer = invoice?.customer
   const billingEntity = invoice?.billingEntity
-  const taxIntegrationCustomer =
+  const hasTaxProvider = !!(
     fullCustomer?.customer &&
     getIntegrationCustomerForCategory(fullCustomer.customer, ConnectionCategory.Tax)
-  const hasTaxProvider =
-    !!taxIntegrationCustomer && taxIntegrationCustomer.__typename !== 'FonoaCustomer'
+  )
 
   const [fees, setFees] = useState(fullFees || [])
   // Store a deep copy of the original fees from the query, to avoid Apollo cache pollution

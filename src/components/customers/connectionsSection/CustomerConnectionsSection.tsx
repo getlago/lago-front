@@ -16,6 +16,7 @@ import {
   CustomerConnectionRow,
   CustomerConnectionsList,
 } from '~/components/customerConnections/CustomerConnectionsList'
+import { getIntegrationCustomerCapabilities } from '~/components/customerConnections/customerIntegrationConst'
 import { getConnectionRowId } from '~/components/customerConnections/getConnectionRowId'
 import { ConnectionCategory } from '~/components/customerConnections/types'
 import { useConnectionOptions } from '~/components/customerConnections/useConnectionOptions'
@@ -195,14 +196,14 @@ export const CustomerConnectionsSection = ({ customer }: CustomerConnectionsSect
     }
 
     const existing = getIntegrationCustomerForCategory(customer, category)
-    const isFonoa = existing?.__typename === 'FonoaCustomer'
 
     return {
       code: existing?.code ?? '',
       providerCode: existing?.integrationCode ?? undefined,
       providerType: existing?.integrationType ?? undefined,
       externalCustomerId: existing?.externalCustomerId ?? '',
-      syncWithProvider: (!isFonoa && existing?.syncWithProvider) ?? false,
+      syncWithProvider:
+        (!!existing && 'syncWithProvider' in existing && existing.syncWithProvider) || false,
       ...(category === ConnectionCategory.Accounting && existing && 'subsidiaryId' in existing
         ? { subsidiaryId: existing.subsidiaryId ?? '' }
         : {}),
@@ -228,7 +229,9 @@ export const CustomerConnectionsSection = ({ customer }: CustomerConnectionsSect
   }
 
   const isConnectionEditable = (row: CustomerConnectionRow) =>
-    getIntegrationCustomerForCategory(customer, row.category)?.__typename !== 'FonoaCustomer'
+    getIntegrationCustomerCapabilities(
+      getIntegrationCustomerForCategory(customer, row.category)?.integrationType,
+    ).editable
 
   const openDeleteDialog = (row: CustomerConnectionRow) => {
     centralizedDialog.open({
