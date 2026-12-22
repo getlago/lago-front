@@ -5855,6 +5855,17 @@ export type FlutterwaveProvider = {
   webhookSecret?: Maybe<Scalars['String']['output']>;
 };
 
+export type FonoaCustomer = {
+  __typename?: 'FonoaCustomer';
+  category?: Maybe<IntegrationConnectionCategoryEnum>;
+  externalCustomerId?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  integrationCode?: Maybe<Scalars['String']['output']>;
+  integrationId?: Maybe<Scalars['ID']['output']>;
+  integrationType?: Maybe<IntegrationTypeEnum>;
+  isDefault: Scalars['Boolean']['output'];
+};
+
 export enum FonoaEnvironmentEnum {
   Production = 'production',
   Test = 'test'
@@ -6098,7 +6109,7 @@ export enum IntegrationConnectionCategoryEnum {
   Tax = 'tax'
 }
 
-export type IntegrationCustomer = AnrokCustomer | AvalaraCustomer | HubspotCustomer | NetsuiteCustomer | QuickbooksCustomer | SalesforceCustomer | XeroCustomer;
+export type IntegrationCustomer = AnrokCustomer | AvalaraCustomer | FonoaCustomer | HubspotCustomer | NetsuiteCustomer | QuickbooksCustomer | SalesforceCustomer | XeroCustomer;
 
 export type IntegrationCustomerInput = {
   code?: InputMaybe<Scalars['String']['input']>;
@@ -15605,6 +15616,7 @@ export type CreditNoteDetailsActivityLogsQuery = { __typename?: 'Query', activit
 export type CustomerForCreditNoteDetailsExternalSyncFragment = { __typename?: 'Customer', anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
     | { __typename?: 'AnrokCustomer' }
     | { __typename?: 'AvalaraCustomer' }
+    | { __typename?: 'FonoaCustomer' }
     | { __typename?: 'HubspotCustomer' }
     | { __typename?: 'NetsuiteCustomer' }
     | { __typename?: 'QuickbooksCustomer', id: string, integrationId?: string | null }
@@ -15620,6 +15632,7 @@ export type GetCreditNoteForDetailsExternalSyncQueryVariables = Exact<{
 export type GetCreditNoteForDetailsExternalSyncQuery = { __typename?: 'Query', creditNote?: { __typename?: 'CreditNote', id: string, taxProviderId?: string | null, taxProviderSyncable: boolean, externalIntegrationId?: string | null, externalIntegrationResourceType?: CreditNoteExternalIntegrationResourceTypeEnum | null, customer: { __typename?: 'Customer', anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
         | { __typename?: 'AnrokCustomer' }
         | { __typename?: 'AvalaraCustomer' }
+        | { __typename?: 'FonoaCustomer' }
         | { __typename?: 'HubspotCustomer' }
         | { __typename?: 'NetsuiteCustomer' }
         | { __typename?: 'QuickbooksCustomer', id: string, integrationId?: string | null }
@@ -15637,6 +15650,7 @@ export type GetIntegrationsListForCreditNoteDetailsExternalSyncQuery = { __typen
       | { __typename: 'AnrokIntegration', id: string }
       | { __typename: 'AvalaraIntegration', id: string, accountId?: string | null, companyId?: string | null }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename: 'NetsuiteIntegration', id: string, accountId?: string | null, name: string }
       | { __typename?: 'OktaIntegration' }
@@ -15686,6 +15700,7 @@ export type GetAccountingIntegrationsForExternalAppsAccordionQuery = { __typenam
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename: 'NetsuiteIntegration', id: string, code: string, name: string }
       | { __typename?: 'OktaIntegration' }
@@ -15712,6 +15727,7 @@ export type GetCrmIntegrationsForExternalAppsAccordionQuery = { __typename?: 'Qu
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename: 'HubspotIntegration', id: string, code: string, name: string, defaultTargetedObject: HubspotTargetedObjectsEnum }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -15778,6 +15794,7 @@ export type SetCustomerIntegrationConnectionAsDefaultMutationVariables = Exact<{
 export type SetCustomerIntegrationConnectionAsDefaultMutation = { __typename?: 'Mutation', setIntegrationCustomerAsDefault?:
     | { __typename?: 'AnrokCustomer', id: string, isDefault: boolean }
     | { __typename?: 'AvalaraCustomer', id: string, isDefault: boolean }
+    | { __typename?: 'FonoaCustomer' }
     | { __typename?: 'HubspotCustomer', id: string, isDefault: boolean }
     | { __typename?: 'NetsuiteCustomer', id: string, isDefault: boolean }
     | { __typename?: 'QuickbooksCustomer', id: string, isDefault: boolean }
@@ -15796,6 +15813,7 @@ export type GetTaxIntegrationsForExternalAppsAccordionQuery = { __typename?: 'Qu
       | { __typename: 'AnrokIntegration', id: string, code: string, name: string }
       | { __typename: 'AvalaraIntegration', id: string, code: string, name: string }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -15996,6 +16014,7 @@ export type GetCustomerInvoicesQuery = { __typename?: 'Query', customerInvoices:
 export type CustomerMainInfosFragment = { __typename?: 'Customer', id: string, customerType?: CustomerTypeEnum | null, name?: string | null, firstname?: string | null, lastname?: string | null, externalId: string, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, phone?: string | null, email?: string | null, currency?: CurrencyEnum | null, addressLine1?: string | null, addressLine2?: string | null, state?: string | null, country?: CountryCode | null, city?: string | null, url?: string | null, x402AgentAddress?: string | null, zipcode?: string | null, paymentProvider?: ProviderTypeEnum | null, timezone?: TimezoneEnum | null, paymentProviderCode?: string | null, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
     | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null }
     | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null }
+    | { __typename?: 'FonoaCustomer' }
     | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, targetedObject?: HubspotTargetedObjectsEnum | null }
     | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null }
     | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null }
@@ -16141,6 +16160,7 @@ export type IntegrationsListForCustomerMainInfosQuery = { __typename?: 'Query', 
       | { __typename: 'AnrokIntegration', id: string, name: string, apiKey: any, externalAccountId?: string | null }
       | { __typename: 'AvalaraIntegration', id: string, name: string, accountId?: string | null }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename: 'HubspotIntegration', id: string, name: string, portalId?: string | null }
       | { __typename: 'NetsuiteIntegration', id: string, name: string, accountId?: string | null }
       | { __typename?: 'OktaIntegration' }
@@ -16178,6 +16198,7 @@ export type CreateCustomerIntegrationConnectionMutationVariables = Exact<{
 export type CreateCustomerIntegrationConnectionMutation = { __typename?: 'Mutation', createIntegrationCustomer?:
     | { __typename: 'AnrokCustomer' }
     | { __typename: 'AvalaraCustomer' }
+    | { __typename: 'FonoaCustomer' }
     | { __typename: 'HubspotCustomer' }
     | { __typename: 'NetsuiteCustomer' }
     | { __typename: 'QuickbooksCustomer' }
@@ -16193,6 +16214,7 @@ export type UpdateCustomerIntegrationConnectionMutationVariables = Exact<{
 export type UpdateCustomerIntegrationConnectionMutation = { __typename?: 'Mutation', updateIntegrationCustomer?:
     | { __typename: 'AnrokCustomer' }
     | { __typename: 'AvalaraCustomer' }
+    | { __typename: 'FonoaCustomer' }
     | { __typename: 'HubspotCustomer' }
     | { __typename: 'NetsuiteCustomer' }
     | { __typename: 'QuickbooksCustomer' }
@@ -17475,6 +17497,7 @@ export type GetAnrokIntegrationsSettingsQuery = { __typename?: 'Query', integrat
     | { __typename?: 'AnrokIntegration', id: string, name: string, code: string, apiKey: any, hasMappingsConfigured?: boolean | null, failedInvoicesCount?: number | null }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -17486,6 +17509,7 @@ export type GetAnrokIntegrationsSettingsQuery = { __typename?: 'Query', integrat
       | { __typename?: 'AnrokIntegration', id: string }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -17573,6 +17597,7 @@ export type GetAvalaraIntegrationSettingsQuery = { __typename?: 'Query', integra
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration', id: string }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -18569,6 +18594,7 @@ export type CreateSubscriptionMutationVariables = Exact<{
 export type CreateSubscriptionMutation = { __typename?: 'Mutation', createSubscription?: { __typename?: 'Subscription', id: string, status?: StatusTypeEnum | null, cancellationReason?: CancellationReasonEnum | null, startedAt?: any | null, subscriptionAt?: any | null, endingAt?: any | null, name?: string | null, purchaseOrderNumber?: string | null, externalId: string, paymentMethodType?: PaymentMethodTypeEnum | null, consolidateInvoice: boolean, skipInvoiceCustomSections?: boolean | null, paymentTerm?: { __typename?: 'PaymentTerm', termType: PaymentTermTypeEnum, days?: number | null, dayOfMonth?: number | null, monthOffset?: number | null } | null, activationRules: Array<{ __typename?: 'SubscriptionActivationRule', id: string, type: ActivationRuleTypeEnum, timeoutHours?: number | null, status: ActivationRuleStatusEnum, expiresAt?: any | null }>, connections: Array<{ __typename?: 'ConnectionRouting', category: ConnectionCategoryEnum, behavior: ConnectionResolvedBehaviorEnum, code?: string | null }>, paymentMethod?: { __typename?: 'PaymentMethod', id: string } | null, selectedInvoiceCustomSections?: Array<{ __typename?: 'InvoiceCustomSection', id: string, name: string }> | null, customer: { __typename?: 'Customer', id: string, activeSubscriptionsCount: number, customerType?: CustomerTypeEnum | null, name?: string | null, displayName: string, firstname?: string | null, lastname?: string | null, externalId: string, hasActiveWallet: boolean, currency?: CurrencyEnum | null, hasCreditNotes: boolean, applicableTimezone: TimezoneEnum, hasOverdueInvoices: boolean, accountType: CustomerAccountTypeEnum, addressLine1?: string | null, addressLine2?: string | null, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, email?: string | null, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, url?: string | null, x402AgentAddress?: string | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, creditNotesBalances: Array<{ __typename?: 'CustomerCreditNotesBalance', currency: CurrencyEnum, billingEntityId: string, amountCents: any, creditsAvailableCount: number }>, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
         | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
         | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
+        | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
         | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, targetedObject?: HubspotTargetedObjectsEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
         | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
         | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -18584,6 +18610,7 @@ export type UpdateSubscriptionMutationVariables = Exact<{
 export type UpdateSubscriptionMutation = { __typename?: 'Mutation', updateSubscription?: { __typename?: 'Subscription', id: string, status?: StatusTypeEnum | null, cancellationReason?: CancellationReasonEnum | null, startedAt?: any | null, subscriptionAt?: any | null, endingAt?: any | null, name?: string | null, purchaseOrderNumber?: string | null, externalId: string, paymentMethodType?: PaymentMethodTypeEnum | null, consolidateInvoice: boolean, skipInvoiceCustomSections?: boolean | null, paymentTerm?: { __typename?: 'PaymentTerm', termType: PaymentTermTypeEnum, days?: number | null, dayOfMonth?: number | null, monthOffset?: number | null } | null, activationRules: Array<{ __typename?: 'SubscriptionActivationRule', id: string, type: ActivationRuleTypeEnum, timeoutHours?: number | null, status: ActivationRuleStatusEnum, expiresAt?: any | null }>, connections: Array<{ __typename?: 'ConnectionRouting', category: ConnectionCategoryEnum, behavior: ConnectionResolvedBehaviorEnum, code?: string | null }>, paymentMethod?: { __typename?: 'PaymentMethod', id: string } | null, selectedInvoiceCustomSections?: Array<{ __typename?: 'InvoiceCustomSection', id: string, name: string }> | null, customer: { __typename?: 'Customer', id: string, activeSubscriptionsCount: number, customerType?: CustomerTypeEnum | null, name?: string | null, displayName: string, firstname?: string | null, lastname?: string | null, externalId: string, hasActiveWallet: boolean, currency?: CurrencyEnum | null, hasCreditNotes: boolean, applicableTimezone: TimezoneEnum, hasOverdueInvoices: boolean, accountType: CustomerAccountTypeEnum, addressLine1?: string | null, addressLine2?: string | null, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, email?: string | null, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, url?: string | null, x402AgentAddress?: string | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, creditNotesBalances: Array<{ __typename?: 'CustomerCreditNotesBalance', currency: CurrencyEnum, billingEntityId: string, amountCents: any, creditsAvailableCount: number }>, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
         | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
         | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
+        | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
         | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, targetedObject?: HubspotTargetedObjectsEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
         | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
         | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -18615,6 +18642,7 @@ export type CustomerIntegrationConnectionsQueryVariables = Exact<{
 export type CustomerIntegrationConnectionsQuery = { __typename?: 'Query', customer?: { __typename?: 'Customer', id: string, integrationCustomers: Array<
       | { __typename: 'AnrokCustomer', id: string, code?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
       | { __typename: 'AvalaraCustomer', id: string, code?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
+      | { __typename: 'FonoaCustomer', id: string, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
       | { __typename: 'HubspotCustomer', id: string, code?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
       | { __typename: 'NetsuiteCustomer', id: string, code?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
       | { __typename: 'QuickbooksCustomer', id: string, code?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
@@ -18849,6 +18877,7 @@ export type UpdateCouponMutation = { __typename?: 'Mutation', updateCoupon?: { _
 export type CustomerForExternalAppsAccordionFragment = { __typename?: 'Customer', id: string, customerType?: CustomerTypeEnum | null, currency?: CurrencyEnum | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
     | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
     | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
+    | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
     | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null, targetedObject?: HubspotTargetedObjectsEnum | null }
     | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
     | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -18859,6 +18888,7 @@ export type CustomerForExternalAppsAccordionFragment = { __typename?: 'Customer'
 export type AddCustomerDrawerFragment = { __typename?: 'Customer', id: string, addressLine1?: string | null, addressLine2?: string | null, applicableTimezone: TimezoneEnum, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, currency?: CurrencyEnum | null, email?: string | null, externalId: string, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, customerType?: CustomerTypeEnum | null, name?: string | null, firstname?: string | null, lastname?: string | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, accountType: CustomerAccountTypeEnum, url?: string | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
     | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
     | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
+    | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
     | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null, targetedObject?: HubspotTargetedObjectsEnum | null }
     | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
     | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -18874,6 +18904,7 @@ export type CreateCustomerMutationVariables = Exact<{
 export type CreateCustomerMutation = { __typename?: 'Mutation', createCustomer?: { __typename?: 'Customer', id: string, addressLine1?: string | null, addressLine2?: string | null, applicableTimezone: TimezoneEnum, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, currency?: CurrencyEnum | null, email?: string | null, externalId: string, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, customerType?: CustomerTypeEnum | null, name?: string | null, firstname?: string | null, lastname?: string | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, accountType: CustomerAccountTypeEnum, url?: string | null, displayName: string, createdAt: any, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
       | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
+      | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
       | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, targetedObject?: HubspotTargetedObjectsEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
       | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -18889,6 +18920,7 @@ export type UpdateCustomerMutationVariables = Exact<{
 export type UpdateCustomerMutation = { __typename?: 'Mutation', updateCustomer?: { __typename?: 'Customer', id: string, addressLine1?: string | null, addressLine2?: string | null, applicableTimezone: TimezoneEnum, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, currency?: CurrencyEnum | null, email?: string | null, externalId: string, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, customerType?: CustomerTypeEnum | null, name?: string | null, firstname?: string | null, lastname?: string | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, accountType: CustomerAccountTypeEnum, url?: string | null, displayName: string, createdAt: any, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
       | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
+      | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
       | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, targetedObject?: HubspotTargetedObjectsEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
       | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -18904,6 +18936,7 @@ export type GetSingleCustomerQueryVariables = Exact<{
 export type GetSingleCustomerQuery = { __typename?: 'Query', customer?: { __typename?: 'Customer', id: string, addressLine1?: string | null, addressLine2?: string | null, applicableTimezone: TimezoneEnum, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, currency?: CurrencyEnum | null, email?: string | null, externalId: string, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, customerType?: CustomerTypeEnum | null, name?: string | null, firstname?: string | null, lastname?: string | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, accountType: CustomerAccountTypeEnum, url?: string | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
       | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
+      | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
       | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null, targetedObject?: HubspotTargetedObjectsEnum | null }
       | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
       | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -19037,6 +19070,7 @@ export type GetTaxProviderPresenceQuery = { __typename?: 'Query', integrations?:
       | { __typename?: 'AnrokIntegration', id: string }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -19316,6 +19350,7 @@ export type CreateCreditNotesDataExportMutation = { __typename?: 'Mutation', cre
 export type CustomerDetailsFragment = { __typename?: 'Customer', id: string, customerType?: CustomerTypeEnum | null, name?: string | null, displayName: string, firstname?: string | null, lastname?: string | null, externalId: string, hasActiveWallet: boolean, currency?: CurrencyEnum | null, hasCreditNotes: boolean, applicableTimezone: TimezoneEnum, hasOverdueInvoices: boolean, accountType: CustomerAccountTypeEnum, addressLine1?: string | null, addressLine2?: string | null, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, email?: string | null, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, url?: string | null, x402AgentAddress?: string | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, creditNotesBalances: Array<{ __typename?: 'CustomerCreditNotesBalance', currency: CurrencyEnum, billingEntityId: string, amountCents: any, creditsAvailableCount: number }>, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
     | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
     | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
+    | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
     | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, targetedObject?: HubspotTargetedObjectsEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
     | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
     | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -19331,6 +19366,7 @@ export type GetCustomerQueryVariables = Exact<{
 export type GetCustomerQuery = { __typename?: 'Query', customer?: { __typename?: 'Customer', id: string, customerType?: CustomerTypeEnum | null, name?: string | null, displayName: string, firstname?: string | null, lastname?: string | null, externalId: string, hasActiveWallet: boolean, currency?: CurrencyEnum | null, hasCreditNotes: boolean, applicableTimezone: TimezoneEnum, hasOverdueInvoices: boolean, accountType: CustomerAccountTypeEnum, addressLine1?: string | null, addressLine2?: string | null, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, email?: string | null, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, url?: string | null, x402AgentAddress?: string | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, creditNotesBalances: Array<{ __typename?: 'CustomerCreditNotesBalance', currency: CurrencyEnum, billingEntityId: string, amountCents: any, creditsAvailableCount: number }>, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
       | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
+      | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
       | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, targetedObject?: HubspotTargetedObjectsEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
       | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -19352,6 +19388,7 @@ export type FeeAppliedTaxesForInvoiceDetailsFragment = { __typename?: 'Fee', app
 export type CustomerForInvoiceDetailsFragment = { __typename?: 'Customer', id: string, name?: string | null, paymentProvider?: ProviderTypeEnum | null, deletedAt?: any | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
     | { __typename?: 'AnrokCustomer' }
     | { __typename?: 'AvalaraCustomer' }
+    | { __typename?: 'FonoaCustomer' }
     | { __typename?: 'HubspotCustomer' }
     | { __typename?: 'NetsuiteCustomer' }
     | { __typename?: 'QuickbooksCustomer', id: string, integrationId?: string | null }
@@ -19388,6 +19425,7 @@ export type GetInvoiceCustomerQueryVariables = Exact<{
 export type GetInvoiceCustomerQuery = { __typename?: 'Query', customer?: { __typename?: 'Customer', id: string, name?: string | null, paymentProvider?: ProviderTypeEnum | null, deletedAt?: any | null, applicableTimezone: TimezoneEnum, accountType: CustomerAccountTypeEnum, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, integrationCustomers: Array<
       | { __typename?: 'AnrokCustomer' }
       | { __typename?: 'AvalaraCustomer' }
+      | { __typename?: 'FonoaCustomer' }
       | { __typename?: 'HubspotCustomer' }
       | { __typename?: 'NetsuiteCustomer' }
       | { __typename?: 'QuickbooksCustomer', id: string, integrationId?: string | null }
@@ -19528,6 +19566,7 @@ export type CreatePaymentRequestMutation = { __typename?: 'Mutation', createPaym
 export type CustomerItemFragment = { __typename?: 'Customer', id: string, name?: string | null, displayName: string, firstname?: string | null, lastname?: string | null, externalId: string, createdAt: any, addressLine1?: string | null, addressLine2?: string | null, applicableTimezone: TimezoneEnum, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, currency?: CurrencyEnum | null, email?: string | null, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, customerType?: CustomerTypeEnum | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, accountType: CustomerAccountTypeEnum, url?: string | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
     | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
     | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
+    | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
     | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null, targetedObject?: HubspotTargetedObjectsEnum | null }
     | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
     | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -19559,6 +19598,7 @@ export type CustomersQueryVariables = Exact<{
 export type CustomersQuery = { __typename?: 'Query', customers: { __typename?: 'CustomerCollection', metadata: { __typename?: 'InvoiceCollectionMetadata', currentPage: number, totalPages: number, totalCount: number, totalCountCapped: boolean, hasNextPage: boolean }, collection: Array<{ __typename?: 'Customer', activeSubscriptionsCount?: number, activeContractsCount?: number, id: string, name?: string | null, displayName: string, firstname?: string | null, lastname?: string | null, externalId: string, createdAt: any, addressLine1?: string | null, addressLine2?: string | null, applicableTimezone: TimezoneEnum, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, currency?: CurrencyEnum | null, email?: string | null, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, customerType?: CustomerTypeEnum | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, accountType: CustomerAccountTypeEnum, url?: string | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
         | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
         | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
+        | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
         | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null, targetedObject?: HubspotTargetedObjectsEnum | null }
         | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
         | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -20759,6 +20799,7 @@ export type GetCreditNoteForDetailsQueryVariables = Exact<{
 export type GetCreditNoteForDetailsQuery = { __typename?: 'Query', creditNote?: { __typename?: 'CreditNote', id: string, number: string, canBeVoided: boolean, totalAmountCents: any, creditAmountCents: any, refundAmountCents: any, offsetAmountCents: any, currency: CurrencyEnum, integrationSyncable: boolean, taxProviderSyncable: boolean, externalIntegrationId?: string | null, externalIntegrationResourceType?: CreditNoteExternalIntegrationResourceTypeEnum | null, taxProviderId?: string | null, xmlUrl?: string | null, refundStatus?: CreditNoteRefundStatusEnum | null, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, name: string, email?: string | null, einvoicing: boolean, emailSettings?: Array<BillingEntityEmailSettingsEnum> | null, logoUrl?: string | null }, customer: { __typename?: 'Customer', id: string, email?: string | null, anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
         | { __typename?: 'AnrokCustomer' }
         | { __typename?: 'AvalaraCustomer' }
+        | { __typename?: 'FonoaCustomer' }
         | { __typename?: 'HubspotCustomer' }
         | { __typename?: 'NetsuiteCustomer' }
         | { __typename?: 'QuickbooksCustomer', id: string, integrationId?: string | null }
@@ -21247,6 +21288,7 @@ export type GetAgentStorefrontIntegrationDetailsQuery = { __typename?: 'Query', 
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -21266,6 +21308,7 @@ export type GetAgentStorefrontIntegrationsListQuery = { __typename?: 'Query', in
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -21288,6 +21331,7 @@ export type GetAnrokIntegrationsDetailsQuery = { __typename?: 'Query', integrati
     | { __typename?: 'AnrokIntegration', id: string, name: string, code: string, apiKey: any }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -21299,6 +21343,7 @@ export type GetAnrokIntegrationsDetailsQuery = { __typename?: 'Query', integrati
       | { __typename?: 'AnrokIntegration', id: string }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -21320,6 +21365,7 @@ export type GetAnrokIntegrationsListQuery = { __typename?: 'Query', integrations
       | { __typename?: 'AnrokIntegration', id: string, name: string, code: string, apiKey: any }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -21342,6 +21388,7 @@ export type GetAvalaraIntegrationsDetailsQuery = { __typename?: 'Query', integra
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration', id: string, name: string, accountId?: string | null, code: string, companyCode: string, licenseKey: any }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -21353,6 +21400,7 @@ export type GetAvalaraIntegrationsDetailsQuery = { __typename?: 'Query', integra
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration', id: string }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -21374,6 +21422,7 @@ export type GetAvalaraIntegrationsListQuery = { __typename?: 'Query', integratio
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration', id: string, name: string, code: string, accountId?: string | null, companyCode: string, licenseKey: any }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -21698,6 +21747,7 @@ export type GetHubspotIntegrationsDetailsQuery = { __typename?: 'Query', integra
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration', id: string, name: string, code: string, defaultTargetedObject: HubspotTargetedObjectsEnum, syncInvoices?: boolean | null, syncSubscriptions?: boolean | null }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -21709,6 +21759,7 @@ export type GetHubspotIntegrationsDetailsQuery = { __typename?: 'Query', integra
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration', id: string }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -21730,6 +21781,7 @@ export type GetHubspotIntegrationsListQuery = { __typename?: 'Query', integratio
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration', id: string, name: string, code: string, defaultTargetedObject: HubspotTargetedObjectsEnum, syncInvoices?: boolean | null, syncSubscriptions?: boolean | null }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -21869,6 +21921,7 @@ export type GetNetsuiteIntegrationsDetailsQuery = { __typename?: 'Query', integr
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration', id: string, name: string, accountId?: string | null, clientId?: string | null, clientSecret?: any | null, code: string, scriptEndpointUrl: string, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null, tokenId?: string | null, tokenSecret?: any | null }
     | { __typename?: 'OktaIntegration' }
@@ -21880,6 +21933,7 @@ export type GetNetsuiteIntegrationsDetailsQuery = { __typename?: 'Query', integr
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration', id: string }
       | { __typename?: 'OktaIntegration' }
@@ -21901,6 +21955,7 @@ export type GetNetsuiteIntegrationsListQuery = { __typename?: 'Query', integrati
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration', id: string, name: string, code: string, accountId?: string | null, clientId?: string | null, clientSecret?: any | null, scriptEndpointUrl: string, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null, tokenId?: string | null, tokenSecret?: any | null }
       | { __typename?: 'OktaIntegration' }
@@ -21942,6 +21997,7 @@ export type GetQuickbooksIntegrationsDetailsQuery = { __typename?: 'Query', inte
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -21953,6 +22009,7 @@ export type GetQuickbooksIntegrationsDetailsQuery = { __typename?: 'Query', inte
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -21981,6 +22038,7 @@ export type GetQuickbooksIntegrationsListQuery = { __typename?: 'Query', integra
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -22003,6 +22061,7 @@ export type GetSalesforceIntegrationsDetailsQuery = { __typename?: 'Query', inte
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -22014,6 +22073,7 @@ export type GetSalesforceIntegrationsDetailsQuery = { __typename?: 'Query', inte
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -22035,6 +22095,7 @@ export type GetSalesforceIntegrationsListQuery = { __typename?: 'Query', integra
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -22174,6 +22235,7 @@ export type GetXeroIntegrationsDetailsQuery = { __typename?: 'Query', integratio
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -22185,6 +22247,7 @@ export type GetXeroIntegrationsDetailsQuery = { __typename?: 'Query', integratio
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -22206,6 +22269,7 @@ export type GetXeroIntegrationsListQuery = { __typename?: 'Query', integrations?
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -22670,6 +22734,7 @@ export type GetAuthIntegrationsQuery = { __typename?: 'Query', integrations?: { 
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration', id: string, domain: string, additionalDomains: Array<string>, clientId?: string | null, clientSecret?: any | null, tenantId: string, host?: string | null, name: string }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration', id: string, domain: string, clientId?: string | null, clientSecret?: any | null, organizationName: string, host?: string | null, name: string }
@@ -22690,6 +22755,7 @@ export type GetEntraIdIntegrationQuery = { __typename?: 'Query', integration?:
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration', id: string, clientId?: string | null, clientSecret?: any | null, code: string, tenantId: string, domain: string, additionalDomains: Array<string>, name: string, host?: string | null }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -22710,6 +22776,7 @@ export type GetOktaIntegrationQuery = { __typename?: 'Query', integration?:
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration', id: string, clientId?: string | null, clientSecret?: any | null, code: string, organizationName: string, domain: string, name: string, host?: string | null }
@@ -27879,6 +27946,15 @@ export const CustomerForExternalAppsAccordionFragmentDoc = gql`
       integrationType
       isDefault
       syncWithProvider
+    }
+    ... on FonoaCustomer {
+      __typename
+      id
+      integrationId
+      externalCustomerId
+      integrationCode
+      integrationType
+      isDefault
     }
     ... on XeroCustomer {
       __typename
@@ -46708,6 +46784,13 @@ export const CustomerIntegrationConnectionsDocument = gql`
         __typename
         id
         code
+        integrationCode
+        integrationType
+        isDefault
+      }
+      ... on FonoaCustomer {
+        __typename
+        id
         integrationCode
         integrationType
         isDefault

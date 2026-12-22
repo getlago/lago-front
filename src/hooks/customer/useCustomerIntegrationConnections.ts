@@ -51,6 +51,13 @@ gql`
           integrationType
           isDefault
         }
+        ... on FonoaCustomer {
+          __typename
+          id
+          integrationCode
+          integrationType
+          isDefault
+        }
         ... on HubspotCustomer {
           __typename
           id
@@ -111,7 +118,7 @@ export const useCustomerIntegrationConnections = ({
   const connections = (data?.customer?.integrationCustomers || []).reduce<
     CustomerIntegrationConnection[]
   >((acc, row) => {
-    if (!row.code || !row.integrationType) return acc
+    if (!('code' in row) || !row.code || !row.integrationType) return acc
     if (INTEGRATION_TYPE_TO_CATEGORY[row.integrationType] !== category) return acc
 
     // `integrationCode` points at the org integration; a customer connection whose integration was

@@ -197,11 +197,12 @@ export const CustomerConnectionsSection = ({ customer }: CustomerConnectionsSect
     const existing = getIntegrationCustomerForCategory(customer, category)
 
     return {
-      code: existing?.code ?? '',
+      code: (!!existing && 'code' in existing && existing.code) || '',
       providerCode: existing?.integrationCode ?? undefined,
       providerType: existing?.integrationType ?? undefined,
       externalCustomerId: existing?.externalCustomerId ?? '',
-      syncWithProvider: existing?.syncWithProvider ?? false,
+      syncWithProvider:
+        (!!existing && 'syncWithProvider' in existing && existing.syncWithProvider) || false,
       ...(category === ConnectionCategory.Accounting && existing && 'subsidiaryId' in existing
         ? { subsidiaryId: existing.subsidiaryId ?? '' }
         : {}),
