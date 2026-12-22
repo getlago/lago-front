@@ -307,5 +307,6 @@
   "text_1796323200000x7k2m9p4q1": "Om du redigerar den här anslutningen kan det påverka din befintliga konfiguration. Kontrollera att den fortfarande fungerar efter att du har sparat ändringarna.",
   "text_1797258953772wb9gwsztrf8": "Begränsa kupongen till specifika avgiftstyper",
   "text_179725895377279xm8o9vbyo": "Lägg till en begränsning per avgiftstyp",
-  "text_1797258953773aguzzdk5xe6": "Sök och välj en avgiftstyp"
+  "text_1797258953773aguzzdk5xe6": "Sök och välj en avgiftstyp",
+  "text_1797872577000a1b2c3d4e5f": "Du kan inte ta bort det här objektet eftersom det är länkat till en plan eller ett avtal."
 }

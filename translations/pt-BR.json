@@ -3151,5 +3151,6 @@
   "text_1796323200000x7k2m9p4q1": "Editar esta conexão pode afetar sua configuração atual. Verifique se ela continua funcionando depois de salvar as alterações.",
   "text_1797258953772wb9gwsztrf8": "Limitar o cupom a tipos de tarifa específicos",
   "text_179725895377279xm8o9vbyo": "Adicionar uma limitação por tipo de tarifa",
-  "text_1797258953773aguzzdk5xe6": "Pesquisar e selecionar um tipo de tarifa"
+  "text_1797258953773aguzzdk5xe6": "Pesquisar e selecionar um tipo de tarifa",
+  "text_1797872577000a1b2c3d4e5f": "Você não pode excluir este objeto porque ele está vinculado a um plano ou contrato."
 }

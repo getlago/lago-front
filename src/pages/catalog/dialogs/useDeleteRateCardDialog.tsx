@@ -12,6 +12,8 @@ import {
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
+import { CATALOG_DELETE_ERROR_CONTEXT, notifyCatalogDeleteError } from './catalogDeleteErrors'
+
 export const RATE_CARD_DELETE_DIALOG_TITLE_KEY = 'text_1784922347134rd7big6t42p'
 export const RATE_CARD_DELETE_DIALOG_DESCRIPTION_KEY = 'text_17849223471357gz7cpjn0ov'
 export const RATE_CARD_DELETE_SUCCESS_TOAST_KEY = 'text_1784922347135r6bqokjjhpd'
@@ -39,7 +41,9 @@ export const useDeleteRateCardDialog = () => {
   const { translate } = useInternationalization()
   const client = useApolloClient()
 
-  const [destroyRateCard] = useDestroyRateCardMutation()
+  const [destroyRateCard] = useDestroyRateCardMutation({
+    context: CATALOG_DELETE_ERROR_CONTEXT,
+  })
 
   const openDeleteRateCardDialog = ({ rateCard, callback }: DeleteRateCardDialogProps) => {
     centralizedDialog.open({
@@ -50,13 +54,15 @@ export const useDeleteRateCardDialog = () => {
       colorVariant: 'danger',
       actionText: translate('text_63ea0f84f400488553caa786'),
       onAction: async () => {
-        const { data } = await destroyRateCard({
+        const { data, errors } = await destroyRateCard({
           variables: {
             input: {
               id: rateCard.id,
             },
           },
         })
+
+        if (notifyCatalogDeleteError(errors)) return
 
         const destroyedId = data?.destroyRateCard?.id
 

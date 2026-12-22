@@ -129,4 +129,34 @@ describe('useDeleteProductDialog', () => {
     expect(callback).not.toHaveBeenCalled()
     expect(addToast).not.toHaveBeenCalled()
   })
+
+  it('shows the linked-object error when the product is attached to a plan or contract', async () => {
+    const callback = jest.fn()
+    const { result } = renderDialogHook([
+      deleteMockFactory({
+        data: null,
+        errors: [
+          new GraphQLError('Unprocessable Entity', {
+            extensions: {
+              code: 'unprocessable_entity',
+              details: { product: ['attached_to_plan_or_subscription'] },
+            },
+          }),
+        ],
+      }),
+    ])
+
+    act(() => result.current.openDeleteProductDialog({ product: productFixture, callback }))
+
+    await act(async () => {
+      await lastDialogArgs?.onAction?.()
+    })
+
+    expect(addToast).toHaveBeenCalledWith({
+      severity: 'danger',
+      translateKey: 'text_1797872577000a1b2c3d4e5f',
+    })
+    expect(evictFromCache).not.toHaveBeenCalled()
+    expect(callback).not.toHaveBeenCalled()
+  })
 })

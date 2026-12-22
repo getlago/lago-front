@@ -56,6 +56,7 @@ export const typeDefs = gql`
 
     # Validation errors
     alert_already_exists
+    attached_to_plan_or_subscription
     coupon_is_not_reusable
     is_succeeded
     currencies_does_not_match

@@ -11,6 +11,8 @@ import {
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
+import { CATALOG_DELETE_ERROR_CONTEXT, notifyCatalogDeleteError } from './catalogDeleteErrors'
+
 gql`
   fragment ProductFilterForDeleteProductFilterDialog on ProductFilter {
     id
@@ -34,7 +36,9 @@ export const useDeleteProductFilterDialog = () => {
   const { translate } = useInternationalization()
   const client = useApolloClient()
 
-  const [deleteProductFilter] = useDeleteProductFilterMutation()
+  const [deleteProductFilter] = useDeleteProductFilterMutation({
+    context: CATALOG_DELETE_ERROR_CONTEXT,
+  })
 
   const openDeleteProductFilterDialog = ({
     productFilter,
@@ -48,13 +52,15 @@ export const useDeleteProductFilterDialog = () => {
       colorVariant: 'danger',
       actionText: translate('text_1784580931344s54qxlevbcb'),
       onAction: async () => {
-        const { data } = await deleteProductFilter({
+        const { data, errors } = await deleteProductFilter({
           variables: {
             input: {
               id: productFilter.id,
             },
           },
         })
+
+        if (notifyCatalogDeleteError(errors)) return
 
         const destroyedId = data?.destroyProductFilter?.id
 

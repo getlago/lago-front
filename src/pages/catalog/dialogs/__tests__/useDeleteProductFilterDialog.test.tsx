@@ -174,4 +174,36 @@ describe('useDeleteProductFilterDialog', () => {
     expect(callback).not.toHaveBeenCalled()
     expect(addToast).not.toHaveBeenCalled()
   })
+
+  it('shows the linked-object error when the filter is attached to a plan or contract', async () => {
+    const callback = jest.fn()
+
+    renderDialog(
+      [
+        deleteProductFilterMock({
+          data: null,
+          errors: [
+            new GraphQLError('Unprocessable Entity', {
+              extensions: {
+                code: 'unprocessable_entity',
+                details: { productFilter: ['attached_to_plan_or_subscription'] },
+              },
+            }),
+          ],
+        }),
+      ],
+      callback,
+    )
+
+    await openDialogAndConfirm()
+
+    await waitFor(() =>
+      expect(addToast).toHaveBeenCalledWith({
+        severity: 'danger',
+        translateKey: 'text_1797872577000a1b2c3d4e5f',
+      }),
+    )
+    expect(evictFromCache).not.toHaveBeenCalled()
+    expect(callback).not.toHaveBeenCalled()
+  })
 })
