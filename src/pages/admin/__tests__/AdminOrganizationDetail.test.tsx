@@ -5,10 +5,12 @@ import { ReasonModalProps } from '~/components/admin/ReasonModal'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
 import { addToast, envGlobalVar } from '~/core/apolloClient'
 import {
+  AdminDeactivationReasonEnum,
   AdminFeatureTypeEnum,
   AdminOrganizationDeletionRequestStatusEnum,
   AdminOrganizationQuery,
   FeatureFlagEnum,
+  OrganizationActivationStatusEnum,
   OrganizationEnvironmentEnum,
   PremiumIntegrationTypeEnum,
 } from '~/generated/graphql'
@@ -16,14 +18,18 @@ import { render } from '~/test-utils'
 
 import AdminOrganizationDetail, {
   ADMIN_ORGANIZATION_DETAIL_COUNTERPART_LINK_TEST_ID,
+  ADMIN_ORGANIZATION_DETAIL_DEACTIVATE_BUTTON_TEST_ID,
+  ADMIN_ORGANIZATION_DETAIL_DEACTIVATION_TEST_ID,
   ADMIN_ORGANIZATION_DETAIL_DELETION_ERROR_TEST_ID,
   ADMIN_ORGANIZATION_DETAIL_DELETION_REQUEST_TEST_ID,
   ADMIN_ORGANIZATION_DETAIL_ENVIRONMENT_TEST_ID,
   ADMIN_ORGANIZATION_DETAIL_LINK_SANDBOX_BUTTON_TEST_ID,
   ADMIN_ORGANIZATION_DETAIL_MANAGED_BY_PRODUCTION_TEST_ID,
+  ADMIN_ORGANIZATION_DETAIL_REACTIVATE_BUTTON_TEST_ID,
   ADMIN_ORGANIZATION_DETAIL_REQUEST_DELETION_BUTTON_TEST_ID,
   ADMIN_ORGANIZATION_DETAIL_RETRY_DELETION_BUTTON_TEST_ID,
   ADMIN_ORGANIZATION_DETAIL_SAVE_BUTTON_TEST_ID,
+  ADMIN_ORGANIZATION_DETAIL_STATUS_TEST_ID,
 } from '../AdminOrganizationDetail'
 import { useLinkSandboxDialog } from '../adminOrganizationDetail/useLinkSandboxDialog'
 import { useRequestDeletionDialog } from '../adminOrganizationDetail/useRequestDeletionDialog'
@@ -38,6 +44,8 @@ const mockRefetch = jest.fn()
 const mockOpenLinkSandboxDialog = jest.fn()
 const mockOpenRequestDeletionDialog = jest.fn()
 const mockOpenRetryDeletionDialog = jest.fn()
+const mockOpenDeactivateOrganizationDialog = jest.fn()
+const mockOpenReactivateOrganizationDialog = jest.fn()
 
 type UseLinkSandboxDialogProps = Parameters<typeof useLinkSandboxDialog>[0]
 type UseRequestDeletionDialogProps = Parameters<typeof useRequestDeletionDialog>[0]
@@ -59,6 +67,18 @@ const mockOrg: AdminOrganization = {
   productionOrganization: null,
   sandboxOrganization: null,
   deletionRequest: null,
+  activationStatus: OrganizationActivationStatusEnum.Active,
+  deactivationReason: null,
+  deactivationNote: null,
+  deactivatedAt: null,
+  deactivatedByEmail: null,
+}
+const DEACTIVATED: Partial<AdminOrganization> = {
+  activationStatus: OrganizationActivationStatusEnum.Deactivated,
+  deactivationReason: AdminDeactivationReasonEnum.Fraud,
+  deactivationNote: 'Stolen card reported',
+  deactivatedAt: '2026-12-15T10:00:00Z',
+  deactivatedByEmail: 'cs@getlago.com',
 }
 const PENDING_DELETION_REQUEST: DeletionRequest = {
   id: 'deletion-request',
@@ -111,6 +131,16 @@ jest.mock('../adminOrganizationDetail/useRetryDeletionDialog', () => ({
 
     return { openRetryDeletionDialog: mockOpenRetryDeletionDialog }
   },
+}))
+jest.mock('../adminOrganizationDetail/useDeactivateOrganizationDialog', () => ({
+  useDeactivateOrganizationDialog: () => ({
+    openDeactivateOrganizationDialog: mockOpenDeactivateOrganizationDialog,
+  }),
+}))
+jest.mock('../adminOrganizationDetail/useReactivateOrganizationDialog', () => ({
+  useReactivateOrganizationDialog: () => ({
+    openReactivateOrganizationDialog: mockOpenReactivateOrganizationDialog,
+  }),
 }))
 
 const setSelfServeEnabled = (selfServeEnabled: boolean): void => {
@@ -700,6 +730,126 @@ describe('AdminOrganizationDetail', () => {
           ),
         ).toBeInTheDocument()
       })
+    })
+  })
+
+  describe('GIVEN an active production organization', () => {
+    beforeEach(() => renderWithOrganization({}))
+
+    describe('WHEN the page renders', () => {
+      it('THEN should show the Active status and no deactivation details', () => {
+        expect(screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_STATUS_TEST_ID)).toHaveTextContent(
+          'Active',
+        )
+        expect(
+          screen.queryByTestId(ADMIN_ORGANIZATION_DETAIL_DEACTIVATION_TEST_ID),
+        ).not.toBeInTheDocument()
+      })
+
+      it('THEN should offer Deactivate and not Reactivate', () => {
+        expect(
+          screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_DEACTIVATE_BUTTON_TEST_ID),
+        ).toBeInTheDocument()
+        expect(
+          screen.queryByTestId(ADMIN_ORGANIZATION_DETAIL_REACTIVATE_BUTTON_TEST_ID),
+        ).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN clicking Deactivate', () => {
+      it('THEN should not open the dialog while the action is turned off', () => {
+        const button = screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_DEACTIVATE_BUTTON_TEST_ID)
+
+        expect(button).toBeDisabled()
+
+        fireEvent.click(button)
+
+        expect(mockOpenDeactivateOrganizationDialog).not.toHaveBeenCalled()
+      })
+    })
+  })
+
+  describe('GIVEN a deactivated production organization', () => {
+    beforeEach(() => renderWithOrganization(DEACTIVATED))
+
+    describe('WHEN the page renders', () => {
+      it('THEN should show the Deactivated status with the reason, note and author', () => {
+        expect(screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_STATUS_TEST_ID)).toHaveTextContent(
+          'Deactivated',
+        )
+
+        const details = screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_DEACTIVATION_TEST_ID)
+
+        expect(details).toHaveTextContent('Fraud')
+        expect(details).toHaveTextContent('Stolen card reported')
+        expect(details).toHaveTextContent('cs@getlago.com')
+      })
+
+      it('THEN should offer Reactivate and not Deactivate', () => {
+        expect(
+          screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_REACTIVATE_BUTTON_TEST_ID),
+        ).toBeInTheDocument()
+        expect(
+          screen.queryByTestId(ADMIN_ORGANIZATION_DETAIL_DEACTIVATE_BUTTON_TEST_ID),
+        ).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN clicking Reactivate', () => {
+      it('THEN should not open the dialog while the action is turned off', () => {
+        const button = screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_REACTIVATE_BUTTON_TEST_ID)
+
+        expect(button).toBeDisabled()
+
+        fireEvent.click(button)
+
+        expect(mockOpenReactivateOrganizationDialog).not.toHaveBeenCalled()
+      })
+    })
+  })
+
+  describe('GIVEN an organization waiting for a payment method', () => {
+    it('THEN should show that status and offer Deactivate', () => {
+      renderWithOrganization({
+        activationStatus: OrganizationActivationStatusEnum.PendingPaymentMethod,
+      })
+
+      expect(screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_STATUS_TEST_ID)).toHaveTextContent(
+        'Waiting for payment method',
+      )
+      expect(
+        screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_DEACTIVATE_BUTTON_TEST_ID),
+      ).toBeInTheDocument()
+    })
+  })
+
+  describe('GIVEN the activation controls on other organizations', () => {
+    it.each([
+      [
+        'a sandbox',
+        () =>
+          renderWithOrganization({
+            environment: OrganizationEnvironmentEnum.Sandbox,
+            productionOrganization: PRODUCTION_LINK,
+          }),
+      ],
+      [
+        'a deployment without self-serve',
+        () => {
+          setSelfServeEnabled(false)
+          renderWithOrganization({})
+        },
+      ],
+    ])('THEN should show no status and no activation button on %s', (_, renderPage) => {
+      renderPage()
+
+      for (const testId of [
+        ADMIN_ORGANIZATION_DETAIL_STATUS_TEST_ID,
+        ADMIN_ORGANIZATION_DETAIL_DEACTIVATE_BUTTON_TEST_ID,
+        ADMIN_ORGANIZATION_DETAIL_REACTIVATE_BUTTON_TEST_ID,
+      ]) {
+        expect(screen.queryByTestId(testId)).not.toBeInTheDocument()
+      }
     })
   })
 })
