@@ -68,7 +68,7 @@ const WhopIntegrations = () => {
       ? () =>
           navigate(
             generatePath(INTEGRATIONS_ROUTE, {
-              integrationGroup: IntegrationsTabsOptionsEnum.Community,
+              integrationGroup: IntegrationsTabsOptionsEnum.Lago,
             }),
           )
       : undefined
@@ -84,7 +84,7 @@ const WhopIntegrations = () => {
           {
             label: translate('text_62b1edddbf5f461ab9712750'),
             path: generatePath(INTEGRATIONS_ROUTE, {
-              integrationGroup: IntegrationsTabsOptionsEnum.Community,
+              integrationGroup: IntegrationsTabsOptionsEnum.Lago,
             }),
           },
         ]}
@@ -126,7 +126,7 @@ const WhopIntegrations = () => {
                   key={`whop-connection-${index}`}
                   to={generatePath(WHOP_INTEGRATION_DETAILS_ROUTE, {
                     integrationId: connection.id,
-                    integrationGroup: IntegrationsTabsOptionsEnum.Community,
+                    integrationGroup: IntegrationsTabsOptionsEnum.Lago,
                   })}
                   label={connection.name}
                   subLabel={connection.code}
