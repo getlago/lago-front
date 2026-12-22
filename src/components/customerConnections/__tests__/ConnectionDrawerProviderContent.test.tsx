@@ -56,11 +56,16 @@ jest.mock('~/components/customerConnections/useAccountingProviders', () => ({
   }),
 }))
 
+const TAX_PROVIDER_BY_CODE: Record<string, string> = {
+  'anrok-conn': 'anrok',
+  'fonoa-conn': 'fonoa',
+}
+
 jest.mock('~/components/customerConnections/useTaxProviders', () => ({
   useTaxProviders: () => ({
     taxProviders: undefined,
     isLoadingTaxProviders: false,
-    getTaxProviderFromCode: (code?: string) => (code === 'fonoa-conn' ? 'fonoa' : null),
+    getTaxProviderFromCode: (code?: string) => (code ? (TAX_PROVIDER_BY_CODE[code] ?? null) : null),
   }),
 }))
 
@@ -351,6 +356,23 @@ describe('ConnectionDrawerProviderContent — tax', () => {
 
         expect(externalIdInput(container)).not.toBeInTheDocument()
         expect(syncCheckbox(container)).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN an Anrok connection, which creates the customer at the first invoice', () => {
+    describe('WHEN the content is rendered', () => {
+      it('THEN should label the sync checkbox with the invoice creation copy', () => {
+        const { container } = render(
+          <Harness
+            category={ConnectionCategory.Tax}
+            openedValues={{ ...EMPTY_DEFAULTS, providerCode: 'anrok-conn', providerType: 'anrok' }}
+          />,
+        )
+
+        expect(
+          container.querySelector('[data-test="checkbox-syncWithProvider"]'),
+        ).toHaveTextContent('text_66b4e77677f8c600c8d50ea7')
       })
     })
   })

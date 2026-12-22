@@ -26,6 +26,34 @@ export const INTEGRATION_TYPE_TO_CATEGORY: Partial<
   [IntegrationTypeEnum.Salesforce]: ConnectionCategory.Crm,
 }
 
+type IntegrationCustomerCapabilities = {
+  providerCustomer: boolean
+  syncsOnFirstInvoice: boolean
+  editable: boolean
+}
+
+const DEFAULT_INTEGRATION_CUSTOMER_CAPABILITIES: IntegrationCustomerCapabilities = {
+  providerCustomer: true,
+  syncsOnFirstInvoice: false,
+  editable: true,
+}
+
+// Keyed by string so that a payment provider type can be looked up too (it gets the defaults)
+const INTEGRATION_CUSTOMER_CAPABILITIES: Partial<
+  Record<string, Partial<IntegrationCustomerCapabilities>>
+> = {
+  [IntegrationTypeEnum.Anrok]: { syncsOnFirstInvoice: true },
+  // Fonoa has no customer record: a link only records that the customer uses Fonoa for taxes
+  [IntegrationTypeEnum.Fonoa]: { providerCustomer: false, editable: false },
+}
+
+export const getIntegrationCustomerCapabilities = (
+  integrationType?: string | null,
+): IntegrationCustomerCapabilities => ({
+  ...DEFAULT_INTEGRATION_CUSTOMER_CAPABILITIES,
+  ...(integrationType ? INTEGRATION_CUSTOMER_CAPABILITIES[integrationType] : undefined),
+})
+
 /**
  * Providers and integrations with no provider-customer mapping (no customer id, no sync):
  * every surface dealing with that id has to skip them.

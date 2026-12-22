@@ -4,7 +4,10 @@ import { useEffect, useMemo } from 'react'
 import { ConnectionComboBoxLabel } from '~/components/customerConnections/ConnectionComboBox'
 import { ConnectionDrawerSection } from '~/components/customerConnections/ConnectionDrawerSection'
 import type { CustomerConnectionDrawerFormApi } from '~/components/customerConnections/CustomerConnectionDrawer'
-import { PROVIDERS_WITHOUT_CUSTOMER_MAPPING } from '~/components/customerConnections/customerIntegrationConst'
+import {
+  getIntegrationCustomerCapabilities,
+  PROVIDERS_WITHOUT_CUSTOMER_MAPPING,
+} from '~/components/customerConnections/customerIntegrationConst'
 import { getAllIntegrationForAnIntegrationType } from '~/components/customerConnections/getAllIntegrationForAnIntegrationType'
 import { QuickbooksCustomerIdField } from '~/components/customerConnections/QuickbooksCustomerIdField'
 import { ConnectionCategory } from '~/components/customerConnections/types'
@@ -191,8 +194,9 @@ export const ConnectionDrawerProviderContent = ({
   const isMappingSupported = !PROVIDERS_WITHOUT_CUSTOMER_MAPPING.has(resolvedProviderType)
 
   const getSyncLabelKey = () => {
-    // Anrok creates the customer at invoice creation, not immediately
-    if (resolvedProviderType === IntegrationTypeEnum.Anrok) return 'text_66b4e77677f8c600c8d50ea7'
+    if (getIntegrationCustomerCapabilities(resolvedProviderType).syncsOnFirstInvoice) {
+      return 'text_66b4e77677f8c600c8d50ea7'
+    }
     if (resolvedProviderType === ProviderTypeEnum.Gocardless) return 'text_635bdbda84c98758f9bba8aa'
     if (resolvedProviderType === ProviderTypeEnum.Adyen) return 'text_645d0728ea0a5a7bbf76d5c7'
     if (resolvedProviderType === ProviderTypeEnum.Moneyhash) return 'text_1733992108437qlovqhjhqj4'
