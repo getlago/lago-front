@@ -1,5 +1,6 @@
 import NiceModal from '@ebay/nice-modal-react'
 import { fireEvent, render, RenderResult, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 
 import { OPEN_ACTION_BUTTON_TEST_ID } from '~/components/designSystem/Table/Table'
 import CentralizedDialog from '~/components/dialogs/CentralizedDialog'
@@ -10,12 +11,13 @@ import {
   PlanWalletForWalletsSectionFragment,
   WalletTaxApplicationEnum,
 } from '~/generated/graphql'
-import { AllTheProviders, TestMocksType } from '~/test-utils'
+import { AllTheProviders, testMockNavigateFn, TestMocksType } from '~/test-utils'
 
 import {
   CATALOG_PLAN_WALLETS_ADD_WALLET_TEST_ID,
   CATALOG_PLAN_WALLETS_DELETE_ACTION_TEST_ID,
   CATALOG_PLAN_WALLETS_EDIT_ACTION_TEST_ID,
+  CATALOG_PLAN_WALLETS_SEARCH_INPUT_TEST_ID,
   CATALOG_PLAN_WALLETS_SECTION_TEST_ID,
   CatalogPlanWalletsSection,
 } from '../CatalogPlanWalletsSection'
@@ -71,10 +73,11 @@ const buildListMock = (
   collection: PlanWalletForWalletsSectionFragment[],
   page = 1,
   onRequest?: jest.Mock,
+  searchTerm?: string,
 ): TestMocksType[number] => ({
   request: {
     query: GetPlanWalletsForWalletsSectionDocument,
-    variables: { planId: 'plan-1', page, limit: 20 },
+    variables: { planId: 'plan-1', page, limit: 20, ...(searchTerm && { searchTerm }) },
   },
   result: () => {
     onRequest?.()
@@ -236,6 +239,30 @@ describe('CatalogPlanWalletsSection', () => {
         renderSection([buildListMock(walletsFixture, 2, onRequest)])
 
         await waitFor(() => expect(onRequest).toHaveBeenCalled())
+      })
+    })
+
+    describe('WHEN a search term is typed', () => {
+      it('THEN should reset to page 1 and list only the wallets matching that term', async () => {
+        const user = userEvent.setup({ pointerEventsCheck: 0 })
+        const onSearchRequest = jest.fn()
+
+        renderSection([
+          buildListMock(walletsFixture),
+          buildListMock([walletsFixture[0]], 1, onSearchRequest, 'wallet_a'),
+        ])
+        await waitForRows()
+
+        const searchContainer = screen.getByTestId(CATALOG_PLAN_WALLETS_SEARCH_INPUT_TEST_ID)
+        const searchInput = (searchContainer.querySelector('input') ??
+          searchContainer) as HTMLInputElement
+
+        await user.type(searchInput, 'wallet_a')
+
+        expect(testMockNavigateFn).toHaveBeenCalledWith({ search: '' }, { replace: true })
+        await waitFor(() => expect(onSearchRequest).toHaveBeenCalled(), { timeout: 2000 })
+        await waitForRows()
+        expect(screen.queryByText('wallet_b')).not.toBeInTheDocument()
       })
     })
   })
