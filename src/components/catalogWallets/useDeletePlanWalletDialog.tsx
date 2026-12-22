@@ -29,7 +29,7 @@ export const useDeletePlanWalletDialog = (): {
   })
 
   const openDeletePlanWalletDialog = (id: string): void => {
-    centralizedDialog.open({
+    void centralizedDialog.open({
       title: translate('text_1797929926974pww1i8wz234'),
       description: translate('text_1797929926974c9oac9za2an'),
       colorVariant: 'danger',
