@@ -51,6 +51,14 @@ gql`
           integrationType
           isDefault
         }
+        ... on FonoaCustomer {
+          __typename
+          id
+          code
+          integrationCode
+          integrationType
+          isDefault
+        }
         ... on HubspotCustomer {
           __typename
           id
