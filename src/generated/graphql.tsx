@@ -473,6 +473,10 @@ export enum AdminActionEnum {
   DeletionRetried = 'deletion_retried',
   /** Feature set during org creation */
   OrgCreated = 'org_created',
+  /** Organization was deactivated */
+  OrgDeactivated = 'org_deactivated',
+  /** Organization was reactivated */
+  OrgReactivated = 'org_reactivated',
   /** Change was rolled back */
   Rollback = 'rollback',
   /** Organization was linked as a sandbox */
@@ -498,10 +502,7 @@ export type AdminAuditLog = {
   organizationName: Scalars['String']['output'];
   reason: Scalars['String']['output'];
   rollbackOfId?: Maybe<Scalars['ID']['output']>;
-  /**
-   * False for a rollback, an entry already rolled back, an organization creation,
-   * or an entry of a sandbox, whose settings follow its production
-   */
+  /** False for a rollback, an entry already rolled back, an organization creation, a deactivation or reactivation, or an entry of a sandbox, whose settings follow its production */
   rollbackable: Scalars['Boolean']['output'];
   rolledBack: Scalars['Boolean']['output'];
 };
@@ -536,6 +537,32 @@ export type AdminCreateOrganizationPayload = {
   sandboxOrganization?: Maybe<AdminOrganization>;
 };
 
+/** Deactivate organization input arguments */
+export type AdminDeactivateOrganizationInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  /** Required for the other reason, at most 400 characters */
+  note?: InputMaybe<Scalars['String']['input']>;
+  organizationId: Scalars['ID']['input'];
+  reason: AdminDeactivationReasonEnum;
+};
+
+/** Why CS deactivated an organization */
+export enum AdminDeactivationReasonEnum {
+  /** Sanctions, KYC failure, legal request; locks the sandbox too */
+  Compliance = 'compliance',
+  /** The customer asked to stop or close */
+  CustomerRequest = 'customer_request',
+  /** Stolen cards, fake identity, payment fraud; locks the sandbox too */
+  Fraud = 'fraud',
+  /** Anything else; a note is required */
+  Other = 'other',
+  /** Lago bill unpaid after dunning */
+  PaymentOverdue = 'payment_overdue',
+  /** Spam, API misuse, anything against our terms; locks the sandbox too */
+  TermsViolation = 'terms_violation'
+}
+
 export enum AdminFeatureTypeEnum {
   /** Feature flag toggle */
   FeatureFlag = 'feature_flag',
@@ -564,6 +591,11 @@ export type AdminOrganization = {
   __typename?: 'AdminOrganization';
   activationStatus: OrganizationActivationStatusEnum;
   createdAt: Scalars['ISO8601DateTime']['output'];
+  deactivatedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  /** The CS admin who deactivated it */
+  deactivatedByEmail?: Maybe<Scalars['String']['output']>;
+  deactivationNote?: Maybe<Scalars['String']['output']>;
+  deactivationReason?: Maybe<AdminDeactivationReasonEnum>;
   /** The deletion request of the organization, or of its production for a sandbox */
   deletionRequest?: Maybe<AdminOrganizationDeletionRequest>;
   email?: Maybe<Scalars['String']['output']>;
@@ -604,6 +636,15 @@ export enum AdminOrganizationDeletionRequestStatusEnum {
   Purged = 'purged',
   Purging = 'purging'
 }
+
+/** Reactivate organization input arguments */
+export type AdminReactivateOrganizationInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  /** Why the organization reopens, at most 400 characters */
+  note: Scalars['String']['input'];
+  organizationId: Scalars['ID']['input'];
+};
 
 /** Request organization deletion input arguments */
 export type AdminRequestOrganizationDeletionInput = {
@@ -3798,10 +3839,7 @@ export type CurrencyMappingItemInput = {
 export type CurrentOrganization = {
   __typename?: 'CurrentOrganization';
   accessibleByCurrentSession: Scalars['Boolean']['output'];
-  /**
-   * Always active when reachable: an organization waiting for a payment method is
-   * refused with organization_inactive. Clients read the waiting status from currentUser.
-   */
+  /** Active, or deactivated by Lago: an organization waiting for a payment method is refused with organization_inactive. Clients read the waiting status from currentUser. */
   activationStatus: OrganizationActivationStatusEnum;
   addressLine1?: Maybe<Scalars['String']['output']>;
   addressLine2?: Maybe<Scalars['String']['output']>;
@@ -6528,7 +6566,9 @@ export enum LagoApiError {
   NotVoidable = 'not_voidable',
   OktaLoginMethodNotAuthorized = 'okta_login_method_not_authorized',
   OktaUserinfoError = 'okta_userinfo_error',
+  OrganizationAlreadyDeactivated = 'organization_already_deactivated',
   OrganizationInactive = 'organization_inactive',
+  OrganizationNotDeactivated = 'organization_not_deactivated',
   OrganizationPendingDeletion = 'organization_pending_deletion',
   PasswordRequired = 'password_required',
   PaymentProcessorIsCurrentlyHandlingPayment = 'payment_processor_is_currently_handling_payment',
@@ -6552,6 +6592,7 @@ export enum LagoApiError {
   ResendLimitReached = 'resend_limit_reached',
   ResendTooSoon = 'resend_too_soon',
   SandboxAlreadyLinked = 'sandbox_already_linked',
+  SandboxCannotBeDeactivated = 'sandbox_cannot_be_deactivated',
   SandboxHasExtraFeatureFlags = 'sandbox_has_extra_feature_flags',
   SandboxHasExtraPremiumIntegrations = 'sandbox_has_extra_premium_integrations',
   SandboxHasLivePaymentProvider = 'sandbox_has_live_payment_provider',
@@ -6589,6 +6630,7 @@ export enum LagoApiError {
   ValueDoesNotMatch = 'value_does_not_match',
   ValueIsDuplicated = 'value_is_duplicated',
   ValueIsInvalid = 'value_is_invalid',
+  ValueIsMandatory = 'value_is_mandatory',
   ValueIsOutOfRange = 'value_is_out_of_range',
   ValueIsTooLong = 'value_is_too_long',
   WalletRefreshUnavailable = 'wallet_refresh_unavailable'
@@ -6842,8 +6884,12 @@ export type Mutation = {
   addWhopPaymentProvider?: Maybe<WhopProvider>;
   /** Create a new organization with pre-configured features */
   adminCreateOrganization?: Maybe<AdminCreateOrganizationPayload>;
+  /** Deactivates a production organization: its API, app and billing stop until CS reactivates it */
+  adminDeactivateOrganization?: Maybe<AdminOrganization>;
   /** Turns an existing organization into the sandbox of a production organization */
   adminLinkSandboxOrganization?: Maybe<AdminLinkSandboxOrganizationPayload>;
+  /** Reactivates an organization that CS deactivated: it opens as active */
+  adminReactivateOrganization?: Maybe<AdminOrganization>;
   /** Requests the deletion of an organization and its sandbox, purged 90 days later */
   adminRequestOrganizationDeletion?: Maybe<AdminOrganization>;
   /** Sets a failed organization deletion request back to pending, so its purge starts again within the hour */
@@ -7429,8 +7475,18 @@ export type MutationAdminCreateOrganizationArgs = {
 };
 
 
+export type MutationAdminDeactivateOrganizationArgs = {
+  input: AdminDeactivateOrganizationInput;
+};
+
+
 export type MutationAdminLinkSandboxOrganizationArgs = {
   input: AdminLinkSandboxOrganizationInput;
+};
+
+
+export type MutationAdminReactivateOrganizationArgs = {
+  input: AdminReactivateOrganizationInput;
 };
 
 
@@ -9008,10 +9064,12 @@ export type Organization = {
   timezone?: Maybe<TimezoneEnum>;
 };
 
-/** Whether an organization is open, or a self-serve production organization waiting for a payment method */
+/** Whether an organization is open, waiting for a payment method, or deactivated by Lago */
 export enum OrganizationActivationStatusEnum {
   /** Open */
   Active = 'active',
+  /** Deactivated by Lago */
+  Deactivated = 'deactivated',
   /** Waiting for a payment method before it opens */
   PendingPaymentMethod = 'pending_payment_method'
 }
@@ -10520,8 +10578,6 @@ export type QueryApiLogsArgs = {
 export type QueryAppliedCouponsArgs = {
   couponCode?: InputMaybe<Array<Scalars['String']['input']>>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  page?: InputMaybe<Scalars['Int']['input']>;
   status?: InputMaybe<AppliedCouponStatusEnum>;
 };
 
@@ -10574,12 +10630,12 @@ export type QueryCatalogPlanArgs = {
 
 export type QueryCatalogPlanEntitlementsArgs = {
   catalogPlanId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type QueryCatalogPlansArgs = {
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  page?: InputMaybe<Scalars['Int']['input']>;
   productCategoryIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   productFilterIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   productIds?: InputMaybe<Array<Scalars['ID']['input']>>;
@@ -10638,6 +10694,8 @@ export type QueryContractEntitlementArgs = {
 
 export type QueryContractEntitlementsArgs = {
   contractId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -19622,7 +19680,7 @@ export type AdminOrganizationQueryVariables = Exact<{
 }>;
 
 
-export type AdminOrganizationQuery = { __typename?: 'Query', adminOrganization?: { __typename?: 'AdminOrganization', id: string, name: string, email?: string | null, createdAt: any, premiumIntegrations: Array<string>, featureFlags: Array<string>, environment: OrganizationEnvironmentEnum, productionOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null, sandboxOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null, deletionRequest?: { __typename?: 'AdminOrganizationDeletionRequest', id: string, status: AdminOrganizationDeletionRequestStatusEnum, requestedAt: any, purgeAt: any, purgedAt?: any | null, failedAt?: any | null, lastError?: any | null } | null } | null };
+export type AdminOrganizationQuery = { __typename?: 'Query', adminOrganization?: { __typename?: 'AdminOrganization', id: string, name: string, email?: string | null, createdAt: any, premiumIntegrations: Array<string>, featureFlags: Array<string>, environment: OrganizationEnvironmentEnum, activationStatus: OrganizationActivationStatusEnum, deactivationReason?: AdminDeactivationReasonEnum | null, deactivationNote?: string | null, deactivatedAt?: any | null, deactivatedByEmail?: string | null, productionOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null, sandboxOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null, deletionRequest?: { __typename?: 'AdminOrganizationDeletionRequest', id: string, status: AdminOrganizationDeletionRequestStatusEnum, requestedAt: any, purgeAt: any, purgedAt?: any | null, failedAt?: any | null, lastError?: any | null } | null } | null };
 
 export type AdminToggleFeatureMutationVariables = Exact<{
   input: AdminToggleFeatureInput;
@@ -19640,6 +19698,15 @@ export type AdminOrganizationsQueryVariables = Exact<{
 
 export type AdminOrganizationsQuery = { __typename?: 'Query', adminOrganizations: { __typename?: 'AdminOrganizationCollection', collection: Array<{ __typename?: 'AdminOrganization', id: string, name: string, email?: string | null, createdAt: any, premiumIntegrations: Array<string>, featureFlags: Array<string> }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalCount: number, totalPages: number } } };
 
+export type AdminOrganizationActivationFragment = { __typename?: 'AdminOrganization', id: string, activationStatus: OrganizationActivationStatusEnum, deactivationReason?: AdminDeactivationReasonEnum | null, deactivationNote?: string | null, deactivatedAt?: any | null, deactivatedByEmail?: string | null };
+
+export type AdminDeactivateOrganizationMutationVariables = Exact<{
+  input: AdminDeactivateOrganizationInput;
+}>;
+
+
+export type AdminDeactivateOrganizationMutation = { __typename?: 'Mutation', adminDeactivateOrganization?: { __typename?: 'AdminOrganization', id: string, activationStatus: OrganizationActivationStatusEnum, deactivationReason?: AdminDeactivationReasonEnum | null, deactivationNote?: string | null, deactivatedAt?: any | null, deactivatedByEmail?: string | null } | null };
+
 export type GetAdminOrganizationsForLinkSandboxQueryVariables = Exact<{
   searchTerm?: InputMaybe<Scalars['String']['input']>;
   page?: InputMaybe<Scalars['Int']['input']>;
@@ -19655,6 +19722,13 @@ export type AdminLinkSandboxOrganizationMutationVariables = Exact<{
 
 
 export type AdminLinkSandboxOrganizationMutation = { __typename?: 'Mutation', adminLinkSandboxOrganization?: { __typename?: 'AdminLinkSandboxOrganizationPayload', organization: { __typename?: 'AdminOrganization', id: string, environment: OrganizationEnvironmentEnum, sandboxOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null }, sandboxOrganization: { __typename?: 'AdminOrganization', id: string, environment: OrganizationEnvironmentEnum, productionOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null } } | null };
+
+export type AdminReactivateOrganizationMutationVariables = Exact<{
+  input: AdminReactivateOrganizationInput;
+}>;
+
+
+export type AdminReactivateOrganizationMutation = { __typename?: 'Mutation', adminReactivateOrganization?: { __typename?: 'AdminOrganization', id: string, activationStatus: OrganizationActivationStatusEnum, deactivationReason?: AdminDeactivationReasonEnum | null, deactivationNote?: string | null, deactivatedAt?: any | null, deactivatedByEmail?: string | null } | null };
 
 export type AdminRequestOrganizationDeletionMutationVariables = Exact<{
   input: AdminRequestOrganizationDeletionInput;
@@ -28186,6 +28260,16 @@ export const SubscriptionForSubscriptionsListFragmentDoc = gql`
     externalId
     status
   }
+}
+    `;
+export const AdminOrganizationActivationFragmentDoc = gql`
+    fragment AdminOrganizationActivation on AdminOrganization {
+  id
+  activationStatus
+  deactivationReason
+  deactivationNote
+  deactivatedAt
+  deactivatedByEmail
 }
     `;
 export const CatalogPlanForTableColumnsFragmentDoc = gql`
@@ -51380,9 +51464,10 @@ export const AdminOrganizationDocument = gql`
       failedAt
       lastError
     }
+    ...AdminOrganizationActivation
   }
 }
-    `;
+    ${AdminOrganizationActivationFragmentDoc}`;
 
 /**
  * __useAdminOrganizationQuery__
@@ -51509,6 +51594,40 @@ export type AdminOrganizationsQueryHookResult = ReturnType<typeof useAdminOrgani
 export type AdminOrganizationsLazyQueryHookResult = ReturnType<typeof useAdminOrganizationsLazyQuery>;
 export type AdminOrganizationsSuspenseQueryHookResult = ReturnType<typeof useAdminOrganizationsSuspenseQuery>;
 export type AdminOrganizationsQueryResult = Apollo.QueryResult<AdminOrganizationsQuery, AdminOrganizationsQueryVariables>;
+export const AdminDeactivateOrganizationDocument = gql`
+    mutation adminDeactivateOrganization($input: AdminDeactivateOrganizationInput!) {
+  adminDeactivateOrganization(input: $input) {
+    id
+    ...AdminOrganizationActivation
+  }
+}
+    ${AdminOrganizationActivationFragmentDoc}`;
+export type AdminDeactivateOrganizationMutationFn = Apollo.MutationFunction<AdminDeactivateOrganizationMutation, AdminDeactivateOrganizationMutationVariables>;
+
+/**
+ * __useAdminDeactivateOrganizationMutation__
+ *
+ * To run a mutation, you first call `useAdminDeactivateOrganizationMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useAdminDeactivateOrganizationMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [adminDeactivateOrganizationMutation, { data, loading, error }] = useAdminDeactivateOrganizationMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useAdminDeactivateOrganizationMutation(baseOptions?: Apollo.MutationHookOptions<AdminDeactivateOrganizationMutation, AdminDeactivateOrganizationMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<AdminDeactivateOrganizationMutation, AdminDeactivateOrganizationMutationVariables>(AdminDeactivateOrganizationDocument, options);
+      }
+export type AdminDeactivateOrganizationMutationHookResult = ReturnType<typeof useAdminDeactivateOrganizationMutation>;
+export type AdminDeactivateOrganizationMutationResult = Apollo.MutationResult<AdminDeactivateOrganizationMutation>;
+export type AdminDeactivateOrganizationMutationOptions = Apollo.BaseMutationOptions<AdminDeactivateOrganizationMutation, AdminDeactivateOrganizationMutationVariables>;
 export const GetAdminOrganizationsForLinkSandboxDocument = gql`
     query getAdminOrganizationsForLinkSandbox($searchTerm: String, $page: Int, $limit: Int) {
   adminOrganizations(searchTerm: $searchTerm, page: $page, limit: $limit) {
@@ -51605,6 +51724,40 @@ export function useAdminLinkSandboxOrganizationMutation(baseOptions?: Apollo.Mut
 export type AdminLinkSandboxOrganizationMutationHookResult = ReturnType<typeof useAdminLinkSandboxOrganizationMutation>;
 export type AdminLinkSandboxOrganizationMutationResult = Apollo.MutationResult<AdminLinkSandboxOrganizationMutation>;
 export type AdminLinkSandboxOrganizationMutationOptions = Apollo.BaseMutationOptions<AdminLinkSandboxOrganizationMutation, AdminLinkSandboxOrganizationMutationVariables>;
+export const AdminReactivateOrganizationDocument = gql`
+    mutation adminReactivateOrganization($input: AdminReactivateOrganizationInput!) {
+  adminReactivateOrganization(input: $input) {
+    id
+    ...AdminOrganizationActivation
+  }
+}
+    ${AdminOrganizationActivationFragmentDoc}`;
+export type AdminReactivateOrganizationMutationFn = Apollo.MutationFunction<AdminReactivateOrganizationMutation, AdminReactivateOrganizationMutationVariables>;
+
+/**
+ * __useAdminReactivateOrganizationMutation__
+ *
+ * To run a mutation, you first call `useAdminReactivateOrganizationMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useAdminReactivateOrganizationMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [adminReactivateOrganizationMutation, { data, loading, error }] = useAdminReactivateOrganizationMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useAdminReactivateOrganizationMutation(baseOptions?: Apollo.MutationHookOptions<AdminReactivateOrganizationMutation, AdminReactivateOrganizationMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<AdminReactivateOrganizationMutation, AdminReactivateOrganizationMutationVariables>(AdminReactivateOrganizationDocument, options);
+      }
+export type AdminReactivateOrganizationMutationHookResult = ReturnType<typeof useAdminReactivateOrganizationMutation>;
+export type AdminReactivateOrganizationMutationResult = Apollo.MutationResult<AdminReactivateOrganizationMutation>;
+export type AdminReactivateOrganizationMutationOptions = Apollo.BaseMutationOptions<AdminReactivateOrganizationMutation, AdminReactivateOrganizationMutationVariables>;
 export const AdminRequestOrganizationDeletionDocument = gql`
     mutation adminRequestOrganizationDeletion($input: AdminRequestOrganizationDeletionInput!) {
   adminRequestOrganizationDeletion(input: $input) {

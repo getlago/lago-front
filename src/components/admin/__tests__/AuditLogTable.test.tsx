@@ -49,6 +49,8 @@ describe('AuditLogTable', () => {
     'sandbox_linked',
     'deletion_requested',
     'deletion_retried',
+    'org_deactivated',
+    'org_reactivated',
     'already_rolled_back',
   ])('hides rollback for %s', (kind) => {
     render(

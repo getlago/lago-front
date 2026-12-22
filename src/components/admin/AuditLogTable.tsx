@@ -39,6 +39,8 @@ const ACTION_STATUS_MAP: Record<string, ActionStatusConfig> = {
   sandbox_linked: { label: 'Sandbox Linked', type: StatusType.default },
   deletion_requested: { label: 'Deletion Requested', type: StatusType.danger },
   deletion_retried: { label: 'Deletion Retried', type: StatusType.danger },
+  org_deactivated: { label: 'Deactivated', type: StatusType.danger },
+  org_reactivated: { label: 'Reactivated', type: StatusType.success },
 }
 
 // A feature toggle carries its key in exactly one of the two feature-type columns; every other
@@ -186,14 +188,16 @@ export const AuditLogTable = ({
           title: 'Actions',
           minWidth: 100,
           content: (entry) => {
-            // Rollback only applies to feature toggles. Hide it for rollback entries themselves,
-            // org-creation entries (not reversible), and changes already rolled back.
+            // Rollback only applies to feature toggles not already rolled back: the API refuses
+            // it for the other actions.
             if (
               entry.action === 'rollback' ||
               entry.action === 'org_created' ||
               entry.action === 'sandbox_linked' ||
               entry.action === 'deletion_requested' ||
               entry.action === 'deletion_retried' ||
+              entry.action === 'org_deactivated' ||
+              entry.action === 'org_reactivated' ||
               entry.rolledBack
             ) {
               return null
