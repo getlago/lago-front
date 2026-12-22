@@ -135,16 +135,10 @@ export const ConnectionDetailsPanel = ({
   const { translate } = useInternationalization()
   const { hasFeatureFlag } = useOrganizationInfos()
 
-  const categoryIntegrationCustomer =
-    row.category === ConnectionCategory.Payment
-      ? undefined
-      : getIntegrationCustomerForCategory(customer, row.category)
   const connectionCode =
     row.category === ConnectionCategory.Payment
       ? getProviderPaymentConnection(customer)?.code
-      : categoryIntegrationCustomer && 'code' in categoryIntegrationCustomer
-        ? categoryIntegrationCustomer.code
-        : undefined
+      : getIntegrationCustomerForCategory(customer, row.category)?.code
 
   // Connection identity, shown by both variants
   const identityGrid = [
@@ -320,10 +314,7 @@ export const ConnectionDetailsPanel = ({
                 missingIdReason={getMissingProviderIdReason({
                   syncsOnFirstInvoice:
                     integrationCustomer?.integrationType === IntegrationTypeEnum.Anrok,
-                  syncWithProvider:
-                    integrationCustomer && 'syncWithProvider' in integrationCustomer
-                      ? integrationCustomer.syncWithProvider
-                      : undefined,
+                  syncWithProvider: integrationCustomer?.syncWithProvider,
                 })}
               />
             ),
