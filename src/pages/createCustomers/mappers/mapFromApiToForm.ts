@@ -109,15 +109,13 @@ const mapIntegrationCustomers = (
     return [
       {
         id: integrationCustomer.id,
-        code: 'code' in integrationCustomer ? (integrationCustomer.code ?? undefined) : undefined,
+        code: integrationCustomer.code ?? undefined,
         category,
         isDefault: integrationCustomer.isDefault,
         providerCode: integrationCustomer.integrationCode ?? '',
         providerType: integrationCustomer.integrationType ?? undefined,
         externalCustomerId: integrationCustomer.externalCustomerId ?? '',
-        syncWithProvider:
-          ('syncWithProvider' in integrationCustomer && integrationCustomer.syncWithProvider) ||
-          false,
+        syncWithProvider: integrationCustomer.syncWithProvider ?? false,
         ...('subsidiaryId' in integrationCustomer &&
         typeof integrationCustomer.subsidiaryId === 'string'
           ? { subsidiaryId: integrationCustomer.subsidiaryId }

@@ -54,6 +54,7 @@ gql`
         ... on FonoaCustomer {
           __typename
           id
+          code
           integrationCode
           integrationType
           isDefault
@@ -118,7 +119,7 @@ export const useCustomerIntegrationConnections = ({
   const connections = (data?.customer?.integrationCustomers || []).reduce<
     CustomerIntegrationConnection[]
   >((acc, row) => {
-    if (!('code' in row) || !row.code || !row.integrationType) return acc
+    if (!row.code || !row.integrationType) return acc
     if (INTEGRATION_TYPE_TO_CATEGORY[row.integrationType] !== category) return acc
 
     // `integrationCode` points at the org integration; a customer connection whose integration was
