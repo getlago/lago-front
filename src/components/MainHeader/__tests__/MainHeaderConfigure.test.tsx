@@ -244,24 +244,30 @@ describe('MainHeaderConfigure', () => {
           return null
         }
 
+        const PlanPage: FC<{ code: string }> = ({ code }) => (
+          <MainHeaderConfigure entity={{ viewName: 'Plan', metadata: <span>{code}</span> }} />
+        )
+
         let capturedMetadata: unknown = null
 
         const { rerender } = render(
           <MainHeaderProvider>
-            <MainHeaderConfigure entity={{ viewName: 'Plan', metadata: <span>old_code</span> }} />
+            <PlanPage code="old_code" />
             <ReadMetadataSpy onMetadata={(m) => (capturedMetadata = m)} />
           </MainHeaderProvider>,
         )
 
         rerender(
           <MainHeaderProvider>
-            <MainHeaderConfigure entity={{ viewName: 'Plan', metadata: <span>new_code</span> }} />
+            <PlanPage code="new_code" />
             <ReadMetadataSpy onMetadata={(m) => (capturedMetadata = m)} />
           </MainHeaderProvider>,
         )
 
         // Editing a plan code in place kept the old code in the header until a reload.
-        expect(capturedMetadata).toEqual(<span>new_code</span>)
+        expect(capturedMetadata).toEqual(
+          expect.objectContaining({ props: { children: 'new_code' } }),
+        )
       })
     })
   })

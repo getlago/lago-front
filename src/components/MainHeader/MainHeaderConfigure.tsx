@@ -17,6 +17,7 @@ function configSnapshot(config: MainHeaderConfig): string {
     if (key === 'filtersSection') return undefined
     if (key === 'icon' && typeof value !== 'string') return undefined
     if (key === 'snapshotKey') return value
+    if (key === 'ref') return undefined
 
     // A React element carries a circular `_owner` Fiber that crashes JSON.stringify: keep
     // only its props, so a node passed as `metadata` still updates when its text changes.

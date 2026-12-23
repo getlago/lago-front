@@ -122,11 +122,7 @@ describe('Edit plan', () => {
     // Existing charges are displayed
     cy.get(`[data-test="${USAGE_CHARGE_ACCORDION_TEST_ID_PREFIX}0"]`).should('exist')
 
-    // Should be able to add a new charge even on a used plan; the granular
-    // mutation saves immediately when the drawer is submitted. The charge gets
-    // a unique code (regenerated on each test retry) so the assertion targets
-    // this exact charge instead of a count, which is unstable across retries
-    // and cache-first repaints.
+    // A unique charge code: a charge count is unstable across cache-first repaints.
     const chargeCode = `e2e_charge_${Math.round(Math.random() * 100000)}`
 
     cy.get(`[data-test="${DETAILS_ADD_USAGE_CHARGE_TEST_ID}"]`).scrollIntoView()
