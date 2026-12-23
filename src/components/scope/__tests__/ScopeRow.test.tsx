@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { ReactNode } from 'react'
 
 import { ComboboxDataGrouped, ComboBoxProps } from '~/components/form/ComboBox/types'
+import { MultipleComboBoxProps } from '~/components/form/MultipleComboBox/types'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { AllTheProviders } from '~/test-utils'
 
@@ -10,7 +11,9 @@ import { EMPTY_SCOPE_ENTRY, ScopeEntryFormValues } from '../scopeEntry'
 import {
   SCOPE_ROW_ADD_FILTERS_TEST_ID,
   SCOPE_ROW_ALL_FILTERS_TEST_ID,
+  SCOPE_ROW_EMPTY_VALUE_TEST_ID,
   SCOPE_ROW_ERROR_TEST_ID,
+  SCOPE_ROW_FEE_TYPES_TEST_ID,
   SCOPE_ROW_FILTER_TEST_ID,
   SCOPE_ROW_PRODUCT_TEST_ID,
   SCOPE_ROW_REMOVE_FILTER_TEST_ID,
@@ -38,6 +41,27 @@ jest.mock('~/components/form/ComboBox/ComboBox', () => ({
   ),
 }))
 
+jest.mock('~/components/form/MultipleComboBox/MultipleComboBox', () => ({
+  MultipleComboBox: ({ data, disabled, value, onChange }: MultipleComboBoxProps) => (
+    <select
+      multiple
+      disabled={disabled}
+      value={(value ?? []).map(({ value: selectedValue }) => selectedValue)}
+      onChange={(event) =>
+        onChange(
+          Array.from(event.target.selectedOptions).map(({ value: code }) => ({ value: code })),
+        )
+      }
+    >
+      {data?.map(({ value: optionValue, label }) => (
+        <option key={optionValue} value={optionValue}>
+          {label}
+        </option>
+      ))}
+    </select>
+  ),
+}))
+
 const TYPE_OPTIONS: ScopeTypeOption[] = [
   { value: 'a', label: 'Type A' },
   { value: 'b', label: 'Type B' },
@@ -58,6 +82,16 @@ const FILTERS: Record<string, Array<{ value: string; label: string }>> = {
   ],
 }
 
+const FEE_TYPE = {
+  scopeType: 'fee',
+  options: [
+    { value: 'fixed', label: 'Fixed' },
+    { value: 'metered', label: 'Metered' },
+  ],
+}
+
+const TYPED_ENTRY: ScopeEntryFormValues = { ...EMPTY_SCOPE_ENTRY, type: 'a' }
+
 let latestValue: ScopeEntryFormValues | undefined
 
 type HostProps = {
@@ -67,10 +101,12 @@ type HostProps = {
   disabled?: boolean
   errorMessage?: string
   lockedWithProductFilters?: boolean
+  maxFilterCount?: number
+  feeType?: typeof FEE_TYPE
   onRemove?: () => void
 }
 
-const Host = ({ initial = EMPTY_SCOPE_ENTRY, ...props }: HostProps): JSX.Element => {
+const Host = ({ initial = TYPED_ENTRY, ...props }: HostProps): JSX.Element => {
   const form = useAppForm({ defaultValues: { scope: initial } })
   const value = useStore(form.store, (state) => state.values.scope)
 
@@ -85,6 +121,7 @@ const Host = ({ initial = EMPTY_SCOPE_ENTRY, ...props }: HostProps): JSX.Element
       products={PRODUCTS}
       getFilters={(productCode: string) => FILTERS[productCode] ?? []}
       disabled={false}
+      maxFilterCount={1}
       {...props}
     />
   )
@@ -106,6 +143,18 @@ const getSelect = (testId: string): HTMLSelectElement =>
 const getCheckbox = (): HTMLInputElement =>
   within(screen.getByTestId(SCOPE_ROW_ALL_FILTERS_TEST_ID)).getByRole('checkbox')
 
+const selectMany = async (testId: string, values: string[]): Promise<void> => {
+  const select = within(screen.getByTestId(testId)).getByRole('listbox') as HTMLSelectElement
+
+  Array.from(select.options).forEach((option) => {
+    option.selected = values.includes(option.value)
+  })
+
+  await act(async () => {
+    fireEvent.change(select)
+  })
+}
+
 const change = async (testId: string, value: string): Promise<void> => {
   await act(async () => {
     fireEvent.change(getSelect(testId), { target: { value } })
@@ -126,7 +175,10 @@ describe('ScopeRow', () => {
   describe('GIVEN the type options', () => {
     describe('WHEN a single option is available', () => {
       it('THEN should prefill it and disable the type select', async () => {
-        await renderRow({ typeOptions: [{ value: 'a', label: 'Type A' }] })
+        await renderRow({
+          initial: EMPTY_SCOPE_ENTRY,
+          typeOptions: [{ value: 'a', label: 'Type A' }],
+        })
 
         expect(latestValue?.type).toBe('a')
         expect(getSelect(SCOPE_ROW_TYPE_TEST_ID)).toBeDisabled()
@@ -135,7 +187,7 @@ describe('ScopeRow', () => {
 
     describe('WHEN several options are available', () => {
       it('THEN should leave the type empty and enabled', async () => {
-        await renderRow()
+        await renderRow({ initial: EMPTY_SCOPE_ENTRY })
 
         expect(latestValue?.type).toBe('')
         expect(getSelect(SCOPE_ROW_TYPE_TEST_ID)).not.toBeDisabled()
@@ -145,6 +197,7 @@ describe('ScopeRow', () => {
     describe('WHEN every option but one is disabled', () => {
       it('THEN should prefill the available one and disable the type select', async () => {
         await renderRow({
+          initial: EMPTY_SCOPE_ENTRY,
           typeOptions: [
             { value: 'a', label: 'Type A' },
             { value: 'b', label: 'Type B', disabled: true },
@@ -162,7 +215,8 @@ describe('ScopeRow', () => {
           initial: {
             type: 'a',
             productCode: 'P1',
-            productFilterCode: '',
+            productFilterCodes: [],
+            feeTypes: [],
             withProductFilters: true,
           },
         })
@@ -172,7 +226,8 @@ describe('ScopeRow', () => {
         expect(latestValue).toEqual({
           type: 'b',
           productCode: '',
-          productFilterCode: '',
+          productFilterCodes: [],
+          feeTypes: [],
           withProductFilters: false,
         })
       })
@@ -234,7 +289,7 @@ describe('ScopeRow', () => {
         await change(SCOPE_ROW_FILTER_TEST_ID, 'F1')
 
         expect(latestValue).toEqual(
-          expect.objectContaining({ productFilterCode: 'F1', withProductFilters: false }),
+          expect.objectContaining({ productFilterCodes: ['F1'], withProductFilters: false }),
         )
       })
     })
@@ -245,7 +300,7 @@ describe('ScopeRow', () => {
         await click(screen.getByTestId(SCOPE_ROW_ADD_FILTERS_TEST_ID))
 
         expect(latestValue?.isFilterAdded).toBe(true)
-        expect(latestValue?.productFilterCode).toBe('')
+        expect(latestValue?.productFilterCodes).toEqual([])
       })
 
       it('THEN should unmark it once the filter line is removed', async () => {
@@ -264,14 +319,15 @@ describe('ScopeRow', () => {
           initial: {
             type: 'a',
             productCode: 'P1',
-            productFilterCode: 'F1',
+            productFilterCodes: ['F1'],
+            feeTypes: [],
             withProductFilters: false,
           },
         })
 
         await click(screen.getByTestId(SCOPE_ROW_REMOVE_FILTER_TEST_ID))
 
-        expect(latestValue?.productFilterCode).toBe('')
+        expect(latestValue?.productFilterCodes).toEqual([])
         expect(screen.queryByTestId(SCOPE_ROW_FILTER_TEST_ID)).not.toBeInTheDocument()
         expect(screen.getByTestId(SCOPE_ROW_ALL_FILTERS_TEST_ID)).toBeInTheDocument()
       })
@@ -283,7 +339,8 @@ describe('ScopeRow', () => {
           initial: {
             type: 'a',
             productCode: 'P1',
-            productFilterCode: 'F1',
+            productFilterCodes: ['F1'],
+            feeTypes: [],
             withProductFilters: false,
           },
         })
@@ -291,7 +348,7 @@ describe('ScopeRow', () => {
         await change(SCOPE_ROW_PRODUCT_TEST_ID, 'P2')
 
         expect(latestValue).toEqual(
-          expect.objectContaining({ productCode: 'P2', productFilterCode: '' }),
+          expect.objectContaining({ productCode: 'P2', productFilterCodes: [] }),
         )
         expect(screen.queryByTestId(SCOPE_ROW_FILTER_TEST_ID)).not.toBeInTheDocument()
       })
@@ -319,7 +376,8 @@ describe('ScopeRow', () => {
           initial: {
             type: 'a',
             productCode: 'P1',
-            productFilterCode: '',
+            productFilterCodes: [],
+            feeTypes: [],
             withProductFilters: !locked,
           },
           lockedWithProductFilters: locked,
@@ -336,7 +394,8 @@ describe('ScopeRow', () => {
           initial: {
             type: 'a',
             productCode: 'P1',
-            productFilterCode: '',
+            productFilterCodes: [],
+            feeTypes: [],
             withProductFilters: true,
           },
           lockedWithProductFilters: true,
@@ -390,7 +449,8 @@ describe('ScopeRow', () => {
           initial: {
             type: 'a',
             productCode: 'P1',
-            productFilterCode: '',
+            productFilterCodes: [],
+            feeTypes: [],
             withProductFilters: true,
           },
         })
@@ -408,13 +468,103 @@ describe('ScopeRow', () => {
           initial: {
             type: 'a',
             productCode: 'P1',
-            productFilterCode: 'F1',
+            productFilterCodes: ['F1'],
+            feeTypes: [],
             withProductFilters: false,
           },
         })
 
         expect(getSelect(SCOPE_ROW_FILTER_TEST_ID)).toBeDisabled()
         expect(screen.queryByTestId(SCOPE_ROW_REMOVE_FILTER_TEST_ID)).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN no type is picked among several options', () => {
+    describe('WHEN the row renders', () => {
+      it('THEN should show the empty value slot and no product nor filter line', async () => {
+        await renderRow({ initial: EMPTY_SCOPE_ENTRY, feeType: FEE_TYPE })
+
+        expect(screen.getByTestId(SCOPE_ROW_EMPTY_VALUE_TEST_ID)).toBeInTheDocument()
+        expect(screen.queryByTestId(SCOPE_ROW_PRODUCT_TEST_ID)).not.toBeInTheDocument()
+        expect(screen.queryByTestId(SCOPE_ROW_ALL_FILTERS_TEST_ID)).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN the fee type row', () => {
+    const FEE_TYPE_OPTIONS: ScopeTypeOption[] = [
+      { value: 'fee', label: 'Fee type' },
+      { value: 'a', label: 'Product' },
+    ]
+
+    describe('WHEN the fee type is picked', () => {
+      it('THEN should show the fee types select instead of the product line', async () => {
+        await renderRow({ typeOptions: FEE_TYPE_OPTIONS, feeType: FEE_TYPE })
+
+        await change(SCOPE_ROW_TYPE_TEST_ID, 'fee')
+
+        expect(screen.getByTestId(SCOPE_ROW_FEE_TYPES_TEST_ID)).toBeInTheDocument()
+        expect(screen.queryByTestId(SCOPE_ROW_PRODUCT_TEST_ID)).not.toBeInTheDocument()
+        expect(screen.queryByTestId(SCOPE_ROW_ALL_FILTERS_TEST_ID)).not.toBeInTheDocument()
+        expect(screen.queryByTestId(SCOPE_ROW_ADD_FILTERS_TEST_ID)).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN picking fee types', () => {
+      it('THEN should store their codes', async () => {
+        await renderRow({
+          typeOptions: FEE_TYPE_OPTIONS,
+          feeType: FEE_TYPE,
+          initial: { ...EMPTY_SCOPE_ENTRY, type: 'fee' },
+        })
+
+        await selectMany(SCOPE_ROW_FEE_TYPES_TEST_ID, ['fixed', 'metered'])
+
+        expect(latestValue?.feeTypes).toEqual(['fixed', 'metered'])
+      })
+    })
+
+    describe('WHEN the type changes away from fee type', () => {
+      it('THEN should reset the fee types', async () => {
+        await renderRow({
+          typeOptions: FEE_TYPE_OPTIONS,
+          feeType: FEE_TYPE,
+          initial: { ...EMPTY_SCOPE_ENTRY, type: 'fee', feeTypes: ['fixed'] },
+        })
+
+        await change(SCOPE_ROW_TYPE_TEST_ID, 'a')
+
+        expect(latestValue?.feeTypes).toEqual([])
+        expect(screen.getByTestId(SCOPE_ROW_PRODUCT_TEST_ID)).toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN the filter count is not limited', () => {
+    describe('WHEN picking several filters', () => {
+      it('THEN should store every filter code', async () => {
+        await renderRow({
+          maxFilterCount: undefined,
+          initial: { ...TYPED_ENTRY, productCode: 'P1', isFilterAdded: true },
+        })
+
+        await selectMany(SCOPE_ROW_FILTER_TEST_ID, ['F1', 'F2'])
+
+        expect(latestValue?.productFilterCodes).toEqual(['F1', 'F2'])
+      })
+    })
+  })
+
+  describe('GIVEN the filter count is limited to one', () => {
+    describe('WHEN picking a filter', () => {
+      it('THEN should use the single select and store a one-code list', async () => {
+        await renderRow({ initial: { ...TYPED_ENTRY, productCode: 'P1', isFilterAdded: true } })
+
+        await change(SCOPE_ROW_FILTER_TEST_ID, 'F2')
+
+        expect(getSelect(SCOPE_ROW_FILTER_TEST_ID).multiple).toBe(false)
+        expect(latestValue?.productFilterCodes).toEqual(['F2'])
       })
     })
   })

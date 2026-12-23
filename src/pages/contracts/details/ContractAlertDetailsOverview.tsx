@@ -3,6 +3,7 @@ import { Typography } from '~/components/designSystem/Typography'
 import { TypographyWithCopy } from '~/components/designSystem/TypographyWithCopy'
 import { DetailsPage } from '~/components/layouts/DetailsPage'
 import { SectionHeader } from '~/components/plans/details-v2/shared/SectionHeader'
+import { getProductScopeChipLabels } from '~/components/scope/scopeChipLabels'
 import { intlFormatNumber } from '~/core/formats/intlFormatNumber'
 import { deserializeAmount } from '~/core/serializers/serializeAmount'
 import {
@@ -71,22 +72,19 @@ export const ContractAlertDetailsOverview = ({
   const getScopeChipLabels = (): string[] => {
     if (!alert.scope.length) return [translate('text_1795788761952p7rvsj0a7jb')]
 
-    return alert.scope.map(({ product, productFilters, withProductFilters }) => {
-      const productName = product.invoiceDisplayName || product.name
+    return alert.scope.flatMap(({ product, productFilters, withProductFilters }) => {
       const [productFilter] = productFilters ?? []
 
-      if (productFilter) {
-        return translate('text_17957887619522gmmevjwqbp', {
-          filterName: productFilter.invoiceDisplayName || productFilter.name,
-          productName,
-        })
-      }
-
-      if (withProductFilters) {
-        return translate('text_1795788761952xv920y6zhgk', { productName })
-      }
-
-      return translate('text_1795788761952z950mwwnvax', { productName })
+      return getProductScopeChipLabels(
+        {
+          productName: product.invoiceDisplayName || product.name,
+          filterNames: productFilter
+            ? [productFilter.invoiceDisplayName || productFilter.name]
+            : [],
+          withProductFilters: !!withProductFilters,
+        },
+        translate,
+      )
     })
   }
 

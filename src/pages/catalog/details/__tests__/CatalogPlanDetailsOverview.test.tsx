@@ -202,8 +202,11 @@ describe('CatalogPlanDetailsOverview', () => {
     expect(screen.getByTestId('nav')).not.toHaveAttribute('data-metadata-count')
   })
 
-  it('GIVEN an unknown section THEN falls back to the plan overview section', () => {
-    mockParams.section = 'not-a-section'
+  it.each([
+    ['an unknown section', 'not-a-section'],
+    ['the wallets section, not rendered yet', 'wallets'],
+  ])('GIVEN %s THEN falls back to the plan overview section', (_, section) => {
+    mockParams.section = section
     renderOverview()
 
     expect(screen.getByTestId('plan-overview-section')).toBeInTheDocument()
