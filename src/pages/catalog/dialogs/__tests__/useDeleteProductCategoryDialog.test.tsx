@@ -167,7 +167,7 @@ describe('useDeleteProductCategoryDialog', () => {
 
     expect(addToast).toHaveBeenCalledWith({
       severity: 'danger',
-      translateKey: 'text_1797872577000a1b2c3d4e5f',
+      translateKey: 'text_1798038530872th51n011bp6',
     })
     expect(evictFromCache).not.toHaveBeenCalled()
     expect(callback).not.toHaveBeenCalled()
