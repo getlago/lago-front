@@ -213,18 +213,6 @@ describe('MetadataSection', () => {
       })
       expect(mockDrawerProps.onDelete).toBeUndefined()
     })
-
-    it('THEN should leave the drawer layout unset when no drawerLayout is given', () => {
-      renderSection()
-
-      expect(mockDrawerProps.layout).toBeUndefined()
-    })
-
-    it('THEN should forward the given drawerLayout to the drawer', () => {
-      renderSection({ drawerLayout: 'table' })
-
-      expect(mockDrawerProps.layout).toBe('table')
-    })
   })
 
   describe('GIVEN the action is clicked', () => {

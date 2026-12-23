@@ -1,7 +1,6 @@
 import React from 'react'
 
 import { Button } from '~/components/designSystem/Button'
-import { ChargeTable } from '~/components/designSystem/Table/ChargeTable'
 import { Tooltip } from '~/components/designSystem/Tooltip'
 import { Typography } from '~/components/designSystem/Typography'
 import { isZodErrors } from '~/core/form/isZodErrors'
@@ -13,10 +12,7 @@ type MetadataRowsValues = {
   metadata: Array<{ key: string; value: string }>
 }
 
-export type MetadataRowsLayout = 'grid' | 'table'
-
 type MetadataRowsFieldGroupProps = {
-  layout?: MetadataRowsLayout
   keyMaxLength: number
   valueMaxLength: number
   maxCount: number
@@ -53,7 +49,6 @@ const VALUE_MAX_LENGTH_ERROR = 'text_63fcc3218d35b9377840f5e5'
 const KEY_REQUIRED_ERROR = 'text_1764753433918x3icklnboak'
 const VALUE_REQUIRED_ERROR = 'text_1764753433918nlsnvdnwjmo'
 const REMOVE_ROW_TOOLTIP = 'text_63fcc3218d35b9377840f5e1'
-const TABLE_COLUMN_SIZE = 300
 
 // A row can carry several issues at once (an empty key is also a duplicate);
 // the first known one is the message the cell shows.
@@ -70,7 +65,6 @@ export const MetadataRowsFieldGroup = withFieldGroup({
   props: defaultProps,
   render: function MetadataRowsFieldGroupRender({
     group,
-    layout = 'grid',
     keyMaxLength,
     valueMaxLength,
     maxCount,
@@ -117,7 +111,6 @@ export const MetadataRowsFieldGroup = withFieldGroup({
                 disableHoverListener={!hasCustomError}
               >
                 <field.TextInputField
-                  variant={layout === 'table' ? 'outlined' : 'default'}
                   silentError={!hasCustomError}
                   placeholder={
                     (isKey ? keyPlaceholder : valuePlaceholder) ??
@@ -128,62 +121,6 @@ export const MetadataRowsFieldGroup = withFieldGroup({
               </Tooltip>
             )
           }}
-        </group.AppField>
-      )
-    }
-
-    const renderAddRowButton = (rowCount: number): JSX.Element => (
-      <Button
-        className={rowCount > 0 ? 'mt-4' : undefined}
-        startIcon="plus"
-        variant="inline"
-        disabled={rowCount >= maxCount}
-        onClick={() => group.pushFieldValue('metadata', { key: '', value: '' })}
-        data-test={addRowDataTest}
-      >
-        {addRowLabel}
-      </Button>
-    )
-
-    if (layout === 'table') {
-      return (
-        <group.AppField name="metadata" mode="array">
-          {(field) => (
-            <div>
-              {field.state.value.length > 0 && (
-                <div className="-mx-4 -my-1 w-full overflow-auto px-4 py-1">
-                  <ChargeTable
-                    className="w-full"
-                    name="metadata-rows"
-                    data={field.state.value}
-                    deleteTooltipContent={removeRowTooltip ?? translate(REMOVE_ROW_TOOLTIP)}
-                    onDeleteRow={(_row, index) => group.removeFieldValue('metadata', index)}
-                    columns={[
-                      {
-                        size: TABLE_COLUMN_SIZE,
-                        title: (
-                          <Typography variant="captionHl" className="px-4">
-                            {keyColumnLabel}
-                          </Typography>
-                        ),
-                        content: (_row, index) => renderCell(index, 'key'),
-                      },
-                      {
-                        size: TABLE_COLUMN_SIZE,
-                        title: (
-                          <Typography variant="captionHl" className="px-4">
-                            {valueColumnLabel}
-                          </Typography>
-                        ),
-                        content: (_row, index) => renderCell(index, 'value'),
-                      },
-                    ]}
-                  />
-                </div>
-              )}
-              {renderAddRowButton(field.state.value.length)}
-            </div>
-          )}
         </group.AppField>
       )
     }
@@ -222,7 +159,16 @@ export const MetadataRowsFieldGroup = withFieldGroup({
                 </React.Fragment>
               ))}
             </div>
-            {renderAddRowButton(field.state.value.length)}
+            <Button
+              className={field.state.value.length > 0 ? 'mt-4' : undefined}
+              startIcon="plus"
+              variant="inline"
+              disabled={field.state.value.length >= maxCount}
+              onClick={() => group.pushFieldValue('metadata', { key: '', value: '' })}
+              data-test={addRowDataTest}
+            >
+              {addRowLabel}
+            </Button>
           </div>
         )}
       </group.AppField>

@@ -1,9 +1,6 @@
 import { Typography } from '~/components/designSystem/Typography'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
-import {
-  MetadataRowsFieldGroup,
-  MetadataRowsLayout,
-} from '~/components/metadata/MetadataRowsFieldGroup'
+import { MetadataRowsFieldGroup } from '~/components/metadata/MetadataRowsFieldGroup'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { withForm } from '~/hooks/forms/useAppform'
 
@@ -24,7 +21,6 @@ interface ItemMetadataDrawerContentExtraProps {
   keyPlaceholder?: string
   valuePlaceholder?: string
   removeRowTooltip?: string
-  layout?: MetadataRowsLayout
 }
 
 const itemMetadataDrawerContentDefaultProps: ItemMetadataDrawerContentExtraProps = {
@@ -43,7 +39,6 @@ export const ItemMetadataDrawerContent = withForm({
     keyPlaceholder,
     valuePlaceholder,
     removeRowTooltip,
-    layout,
   }) {
     const { translate } = useInternationalization()
 
@@ -60,7 +55,6 @@ export const ItemMetadataDrawerContent = withForm({
 
           <MetadataRowsFieldGroup
             form={form}
-            layout={layout}
             fields={{ metadata: 'metadata' }}
             keyMaxLength={ITEM_METADATA_KEY_MAX_LENGTH}
             valueMaxLength={ITEM_METADATA_VALUE_MAX_LENGTH}

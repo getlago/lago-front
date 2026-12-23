@@ -6,7 +6,6 @@ import { usePageSearchParam } from '~/components/designSystem/Pagination/usePage
 import { Table, TableColumn } from '~/components/designSystem/Table/Table'
 import { Typography } from '~/components/designSystem/Typography'
 import { PageSectionTitle } from '~/components/layouts/Section'
-import { MetadataRowsLayout } from '~/components/metadata/MetadataRowsFieldGroup'
 import {
   ItemMetadataFormValues,
   useItemMetadataDrawer,
@@ -49,7 +48,6 @@ export type MetadataSectionProps = {
   emptyStateSubtitle: string
   successToast: string
   drawerDescription: string
-  drawerLayout?: MetadataRowsLayout
 }
 
 type MetadataRow = { id: string } & MetadataPair
@@ -67,7 +65,6 @@ export const MetadataSection = ({
   emptyStateSubtitle,
   successToast,
   drawerDescription,
-  drawerLayout,
 }: MetadataSectionProps): JSX.Element => {
   const { translate } = useInternationalization()
   const { page, goToPage } = usePageSearchParam()
@@ -120,7 +117,6 @@ export const MetadataSection = ({
 
   const { openDrawer } = useItemMetadataDrawer({
     description: drawerDescription,
-    layout: drawerLayout,
     copy: {
       addTitle: translate('text_1796047505677q87kcgb807w'),
       editTitle: translate('text_6405cac5c833dcf18cacff2a'),

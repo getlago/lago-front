@@ -16,7 +16,6 @@ import {
   type ItemMetadataFormValues,
 } from './constants'
 import { ItemMetadataDrawerContent } from './ItemMetadataDrawerContent'
-import { MetadataRowsLayout } from './MetadataRowsFieldGroup'
 import { useDeleteAllMetadataDialog } from './useDeleteAllMetadataDialog'
 
 export { type ItemMetadataFormValues } from './constants'
@@ -45,7 +44,6 @@ export type OpenItemMetadataDrawerOptions = { appendEmptyRow?: boolean }
 export type UseItemMetadataDrawerProps = {
   description: string
   copy?: ItemMetadataDrawerCopy
-  layout?: MetadataRowsLayout
   onSave: (values: ItemMetadataFormValues) => void | boolean | Promise<void | boolean>
   onDelete?: () => void | boolean | Promise<void | boolean>
 }
@@ -57,7 +55,6 @@ type UseItemMetadataDrawerReturn = {
 export const useItemMetadataDrawer = ({
   description,
   copy,
-  layout,
   onSave,
   onDelete,
 }: UseItemMetadataDrawerProps): UseItemMetadataDrawerReturn => {
@@ -129,7 +126,6 @@ export const useItemMetadataDrawer = ({
           keyPlaceholder={copy?.keyPlaceholder}
           valuePlaceholder={copy?.valuePlaceholder}
           removeRowTooltip={copy?.removeRowTooltip}
-          layout={layout}
         />
       ),
       mainAction: (

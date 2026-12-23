@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ReactNode } from 'react'
 
@@ -10,7 +10,6 @@ import {
   ITEM_METADATA_VALUE_MAX_LENGTH,
   MAX_ITEM_METADATA_COUNT,
 } from '../constants'
-import { MetadataRowsLayout } from '../MetadataRowsFieldGroup'
 import {
   ITEM_METADATA_DRAWER_DELETE_ALL_TEST_ID,
   ITEM_METADATA_DRAWER_SAVE_TEST_ID,
@@ -110,12 +109,10 @@ describe('useItemMetadataDrawer', () => {
     onSave = jest.fn(),
     onDelete,
     copy,
-    layout,
   }: {
     onSave?: jest.Mock
     onDelete?: jest.Mock
     copy?: ItemMetadataDrawerCopy
-    layout?: MetadataRowsLayout
   } = {}) => {
     const ref: { current: DrawerApi | undefined } = { current: undefined }
 
@@ -123,7 +120,6 @@ describe('useItemMetadataDrawer', () => {
       ref.current = useItemMetadataDrawer({
         description: 'Store pairs on this plan.',
         copy,
-        layout,
         onSave,
         onDelete,
       })
@@ -265,62 +261,6 @@ describe('useItemMetadataDrawer', () => {
       expect(
         await screen.findByLabelText('Value must be a string of 255 characters maximum'),
       ).toBeInTheDocument()
-    })
-  })
-
-  describe('GIVEN the layout option', () => {
-    const metadata = [
-      { key: 'region', value: 'eu' },
-      { key: 'tier', value: 'gold' },
-    ]
-
-    it('WHEN no layout is given THEN should render the rows without a table', () => {
-      const { ref } = renderDrawer()
-
-      act(() => ref.current?.openDrawer({ metadata }))
-      render(<CapturedDrawer />)
-
-      expect(screen.getAllByRole('textbox')).toHaveLength(4)
-      expect(screen.queryByTestId('row-0')).not.toBeInTheDocument()
-    })
-
-    it('WHEN the table layout is given THEN should render one table row per pair', () => {
-      const { ref } = renderDrawer({ layout: 'table' })
-
-      act(() => ref.current?.openDrawer({ metadata }))
-      render(<CapturedDrawer />)
-
-      expect(within(screen.getByTestId('row-0')).getByDisplayValue('region')).toBeInTheDocument()
-      expect(within(screen.getByTestId('row-1')).getByDisplayValue('tier')).toBeInTheDocument()
-      expect(screen.queryByTestId('row-2')).not.toBeInTheDocument()
-    })
-
-    it('WHEN the table layout is given and a key is too long THEN should flag the cell of that row', async () => {
-      const user = userEvent.setup()
-      const { ref } = renderDrawer({ layout: 'table' })
-
-      act(() =>
-        ref.current?.openDrawer({
-          metadata: [
-            { key: 'region', value: 'eu' },
-            { key: 'k'.repeat(ITEM_METADATA_KEY_MAX_LENGTH + 1), value: 'v' },
-          ],
-        }),
-      )
-      render(<CapturedDrawer />)
-
-      await user.click(screen.getByTestId(SAVE_BUTTON_TEST_ID))
-
-      expect(
-        await within(screen.getByTestId('row-1')).findByLabelText(
-          'Key must be a string under 100 characters',
-        ),
-      ).toBeInTheDocument()
-      expect(
-        within(screen.getByTestId('row-0')).queryByLabelText(
-          'Key must be a string under 100 characters',
-        ),
-      ).not.toBeInTheDocument()
     })
   })
 
