@@ -335,6 +335,9 @@ describe('Coupons', () => {
 - `getSharedOrg()` returns one org for every spec of a `cypress run` (cached by a task in the
   config process). `cy.useOrg(org)` sets the slug and premium flag, and `cy.visitApp()` then
   boots the app already logged in, without the login form.
+- CI (`.github/workflows/cypress.yml`) splits every spec under `cypress/e2e` across matrix
+  shards with `cypress-split`. Each shard is its own `cypress run` against its own Docker
+  stack, so it signs up its own shared org, and a new spec runs without being listed anywhere.
 - In the shared org, name every seeded record uniquely and reach it by name or id: pick
   options with `cy.contains('[data-option-index]', name)`, open a customer with
   `/customer/${id}`, never `[data-option-index="0"]` or a list row by position.
