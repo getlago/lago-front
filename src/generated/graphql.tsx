@@ -6804,6 +6804,7 @@ export enum LagoApiError {
   TaxCodeAssociatedWithItemCodeNotFound = 'TaxCodeAssociatedWithItemCodeNotFound',
   AgentStorefrontHasEnrolledAgents = 'agent_storefront_has_enrolled_agents',
   AlertAlreadyExists = 'alert_already_exists',
+  AttachedToPlanOrSubscription = 'attached_to_plan_or_subscription',
   CannotLinkOrganizationToItself = 'cannot_link_organization_to_itself',
   CaptchaFailed = 'captcha_failed',
   CaptchaUnavailable = 'captcha_unavailable',
