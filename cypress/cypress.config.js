@@ -55,6 +55,11 @@ export default defineConfig({
       // Splits only when SPLIT and SPLIT_INDEX1 are set, as on the CI shards.
       cypressSplit(on, config)
 
+      // cypress-split runs a placeholder spec, and passes, when a shard gets no spec.
+      if (process.env.SPLIT && !Array.isArray(config.specPattern)) {
+        throw new Error(`Shard ${process.env.SPLIT_INDEX1}/${process.env.SPLIT} got no spec to run`)
+      }
+
       return config
     },
   },
