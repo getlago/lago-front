@@ -3,9 +3,15 @@ import { z } from 'zod'
 import { isThresholdValueValid } from '~/components/alerts/Thresholds'
 import { refineThresholdsNotifyOn } from '~/components/alerts/utils'
 import { ScopeEntryFormValues } from '~/components/scope/scopeEntry'
-import { ContractAlertTypeEnum, NotifyOnEnum, ThresholdInput } from '~/generated/graphql'
+import {
+  ContractAlertTypeEnum,
+  ContractAlertWindowTypeEnum,
+  NotifyOnEnum,
+  ThresholdInput,
+} from '~/generated/graphql'
 
 import { isWholeContractTaken, toScopeKey } from './alertScope'
+import { isLifetimeWindowDisabled, LIFETIME_WINDOW_UNSUPPORTED_ERROR } from './alertWindow'
 
 const MANDATORY_ERROR = 'text_624ea7c29103fd010732ab7d'
 const REQUIRED_ERROR = 'text_1771342994699klxu2paz7g8'
@@ -18,6 +24,7 @@ export type ContractAlertFormValues = {
   code: string
   alertType?: ContractAlertTypeEnum | ''
   scope: ScopeEntryFormValues | null
+  windowType: ContractAlertWindowTypeEnum
   thresholds: ThresholdInput[]
 }
 
@@ -26,6 +33,7 @@ export const CONTRACT_ALERT_FORM_DEFAULTS: ContractAlertFormValues = {
   code: '',
   alertType: '',
   scope: null,
+  windowType: ContractAlertWindowTypeEnum.ContractInterval,
   thresholds: [{ code: '', recurring: false, value: '', notifyOn: [NotifyOnEnum.Triggered] }],
 }
 
@@ -68,9 +76,15 @@ const refineThresholdValues = (thresholds: ThresholdInput[], ctx: z.RefinementCt
   })
 }
 
-export const buildContractAlertSchema = (
-  takenScopeKeys: Set<string>,
-): z.ZodType<ContractAlertFormValues, ContractAlertFormValues> =>
+type ContractAlertSchemaContext = {
+  takenScopeKeys: Set<string>
+  lifetimeUnsupportedProductCodes: Set<string>
+}
+
+export const buildContractAlertSchema = ({
+  takenScopeKeys,
+  lifetimeUnsupportedProductCodes,
+}: ContractAlertSchemaContext): z.ZodType<ContractAlertFormValues, ContractAlertFormValues> =>
   z
     .object({
       name: z.string().trim().min(1, { message: MANDATORY_ERROR }),
@@ -80,16 +94,29 @@ export const buildContractAlertSchema = (
         .optional()
         .refine((value) => !!value, { message: REQUIRED_ERROR }),
       scope: scopeSchema.nullable(),
+      windowType: z.enum(ContractAlertWindowTypeEnum, { message: REQUIRED_ERROR }),
       thresholds: z.array(thresholdSchema).superRefine(refineThresholdsNotifyOn),
     })
-    .superRefine(({ alertType, scope, thresholds }, ctx) => {
+    .superRefine(({ alertType, scope, windowType, thresholds }, ctx) => {
       refineThresholdValues(thresholds, ctx)
 
       if (!alertType) return
 
+      if (
+        windowType === ContractAlertWindowTypeEnum.Lifetime &&
+        isLifetimeWindowDisabled(alertType, scope?.productCode, lifetimeUnsupportedProductCodes)
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['windowType'],
+          message: LIFETIME_WINDOW_UNSUPPORTED_ERROR,
+        })
+      }
+
       if (!scope) {
         const isScopeRequired =
-          alertType === ContractAlertTypeEnum.UsageUnits || isWholeContractTaken(takenScopeKeys)
+          alertType === ContractAlertTypeEnum.UsageUnits ||
+          isWholeContractTaken(takenScopeKeys, windowType)
 
         if (isScopeRequired) {
           ctx.addIssue({ code: 'custom', path: ['scope'], message: MANDATORY_ERROR })
@@ -116,6 +143,7 @@ export const buildContractAlertSchema = (
 
       const scopeKey = toScopeKey({
         alertType,
+        windowType,
         productCode: scope.productCode,
         productFilterCode: scope.productFilterCode,
         withProductFilters: !scope.productFilterCode && scope.withProductFilters,
