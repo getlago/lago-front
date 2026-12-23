@@ -11287,6 +11287,7 @@ export type QueryContractWalletsArgs = {
   contractId: Scalars['ID']['input'];
   limit?: InputMaybe<Scalars['Int']['input']>;
   page?: InputMaybe<Scalars['Int']['input']>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -11931,6 +11932,7 @@ export type QueryPlanWalletsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   page?: InputMaybe<Scalars['Int']['input']>;
   planId: Scalars['ID']['input'];
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -20963,6 +20965,7 @@ export type GetPlanWalletsForWalletsSectionQueryVariables = Exact<{
   planId: Scalars['ID']['input'];
   page?: InputMaybe<Scalars['Int']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
@@ -54515,8 +54518,13 @@ export type GetPlanAppliedRateCardsForRateCardsSectionLazyQueryHookResult = Retu
 export type GetPlanAppliedRateCardsForRateCardsSectionSuspenseQueryHookResult = ReturnType<typeof useGetPlanAppliedRateCardsForRateCardsSectionSuspenseQuery>;
 export type GetPlanAppliedRateCardsForRateCardsSectionQueryResult = Apollo.QueryResult<GetPlanAppliedRateCardsForRateCardsSectionQuery, GetPlanAppliedRateCardsForRateCardsSectionQueryVariables>;
 export const GetPlanWalletsForWalletsSectionDocument = gql`
-    query getPlanWalletsForWalletsSection($planId: ID!, $page: Int, $limit: Int) {
-  planWallets(planId: $planId, page: $page, limit: $limit) {
+    query getPlanWalletsForWalletsSection($planId: ID!, $page: Int, $limit: Int, $searchTerm: String) {
+  planWallets(
+    planId: $planId
+    page: $page
+    limit: $limit
+    searchTerm: $searchTerm
+  ) {
     collection {
       ...PlanWalletForWalletsSection
     }
@@ -54544,6 +54552,7 @@ export const GetPlanWalletsForWalletsSectionDocument = gql`
  *      planId: // value for 'planId'
  *      page: // value for 'page'
  *      limit: // value for 'limit'
+ *      searchTerm: // value for 'searchTerm'
  *   },
  * });
  */

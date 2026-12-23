@@ -9,14 +9,16 @@ import { Table, TableColumn } from '~/components/designSystem/Table/Table'
 import { ActionItem } from '~/components/designSystem/Table/types'
 import { Typography } from '~/components/designSystem/Typography'
 import { SectionHeader } from '~/components/plans/details-v2/shared/SectionHeader'
+import { SearchInput } from '~/components/SearchInput'
 import { DEFAULT_PAGE_SIZE } from '~/core/constants/pagination'
 import {
   CurrencyEnum,
   PlanWalletForWalletDrawerFragmentDoc,
   PlanWalletForWalletsSectionFragment,
-  useGetPlanWalletsForWalletsSectionQuery,
+  useGetPlanWalletsForWalletsSectionLazyQuery,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useDebouncedSearch } from '~/hooks/useDebouncedSearch'
 import { usePermissions } from '~/hooks/usePermissions'
 
 gql`
@@ -28,8 +30,13 @@ gql`
     ...PlanWalletForWalletDrawer
   }
 
-  query getPlanWalletsForWalletsSection($planId: ID!, $page: Int, $limit: Int) {
-    planWallets(planId: $planId, page: $page, limit: $limit) {
+  query getPlanWalletsForWalletsSection(
+    $planId: ID!
+    $page: Int
+    $limit: Int
+    $searchTerm: String
+  ) {
+    planWallets(planId: $planId, page: $page, limit: $limit, searchTerm: $searchTerm) {
       collection {
         ...PlanWalletForWalletsSection
       }
@@ -45,6 +52,7 @@ gql`
 `
 
 export const CATALOG_PLAN_WALLETS_SECTION_TEST_ID = 'catalog-plan-wallets-section'
+export const CATALOG_PLAN_WALLETS_SEARCH_INPUT_TEST_ID = 'catalog-plan-wallets-search-input'
 export const CATALOG_PLAN_WALLETS_ADD_WALLET_TEST_ID = 'catalog-plan-wallets-add-wallet'
 export const CATALOG_PLAN_WALLETS_EDIT_ACTION_TEST_ID = 'catalog-plan-wallets-edit-action'
 export const CATALOG_PLAN_WALLETS_DELETE_ACTION_TEST_ID = 'catalog-plan-wallets-delete-action'
@@ -67,18 +75,24 @@ export const CatalogPlanWalletsSection = ({
   const { page, goToPage } = usePageSearchParam()
   const canUpdateWallets = hasPermissions(['plansUpdate'])
 
-  const { data, loading, error } = useGetPlanWalletsForWalletsSectionQuery({
-    variables: { planId: catalogPlanId, page, limit: DEFAULT_PAGE_SIZE },
-    skip: !catalogPlanId,
-    notifyOnNetworkStatusChange: true,
-    fetchPolicy: 'network-only',
-    nextFetchPolicy: 'network-only',
-  })
+  const [getPlanWallets, { data, loading, error, variables }] =
+    useGetPlanWalletsForWalletsSectionLazyQuery({
+      variables: { planId: catalogPlanId, page, limit: DEFAULT_PAGE_SIZE },
+      notifyOnNetworkStatusChange: true,
+      fetchPolicy: 'network-only',
+      nextFetchPolicy: 'network-only',
+    })
+  const { debouncedSearch, isLoading } = useDebouncedSearch(getPlanWallets, loading)
+
+  const searchInputOnChange = (value: string): void => {
+    goToPage(1)
+    debouncedSearch?.(value)
+  }
 
   const placeholder = buildSearchAwareTablePlaceholder({
     translate,
-    hasSearchTerm: false,
-    noResultTitleKey: 'text_1797929926972vzwe6qylk6o',
+    hasSearchTerm: !!variables?.searchTerm,
+    noResultTitleKey: 'text_1797960279434a090m9wml60',
     emptyTitleKey: 'text_1797929926972vzwe6qylk6o',
     emptySubtitleKey: 'text_1797930161311ytmym5j1iep',
   })
@@ -161,15 +175,21 @@ export const CatalogPlanWalletsSection = ({
         }}
       />
 
+      <SearchInput
+        onChange={searchInputOnChange}
+        placeholder={translate('text_1797960279433mexy1jr0ihr')}
+        data-test={CATALOG_PLAN_WALLETS_SEARCH_INPUT_TEST_ID}
+      />
+
       <PaginatedContent
         metadata={data?.planWallets?.metadata}
-        loading={loading}
+        loading={isLoading}
         onPageChange={goToPage}
       >
         <Table
           name="catalog-plan-wallets"
           data={data?.planWallets?.collection ?? []}
-          isLoading={loading}
+          isLoading={isLoading}
           hasError={!!error}
           placeholder={placeholder}
           containerSize={0}
