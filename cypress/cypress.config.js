@@ -18,7 +18,7 @@ dotenv.config({ path: '../.env' })
 
 export default defineConfig({
   projectId: 'u863yi',
-  retries: 3,
+  retries: { runMode: 0, openMode: 0 },
   expose: {
     apiUrl: process.env.API_URL,
   },
