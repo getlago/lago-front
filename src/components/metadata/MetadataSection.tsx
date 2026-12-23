@@ -207,7 +207,6 @@ export const MetadataSection = ({
       />
 
       <PaginatedContent
-        sticky={false}
         metadata={{ currentPage: page, totalPages, totalCount: pairs.length }}
         loading={isLoading}
         onPageChange={goToPage}
@@ -219,14 +218,13 @@ export const MetadataSection = ({
           isLoading={isLoading}
           hasError={hasError}
           containerSize={0}
-          containerClassName="border-t border-grey-300"
+          containerClassName="h-auto shrink-0 -mb-px border-t border-grey-300"
           placeholder={{
             emptyState: {
               title: translate('text_1796047505677b879ezzha6x'),
               subtitle: emptyStateSubtitle,
             },
           }}
-          hideLastRowBorder
         />
       </PaginatedContent>
     </section>

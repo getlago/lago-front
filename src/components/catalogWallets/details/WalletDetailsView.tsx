@@ -157,7 +157,7 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
             ],
             dataTest: WALLET_DETAILS_OVERVIEW_TAB_TEST_ID,
             content: (
-              <DetailsPage.Container className="pt-12">
+              <DetailsPage.Container className="pb-0 pt-6">
                 <div className="flex gap-12">
                   <WalletOverviewNav
                     activeSection={activeSection}
@@ -177,7 +177,7 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
             }),
             dataTest: WALLET_DETAILS_ACTIVITY_LOGS_TAB_TEST_ID,
             content: (
-              <DetailsPage.Container className="flex-1 pb-0 pt-12">
+              <DetailsPage.Container className="flex-1 pb-0 pt-6">
                 <WalletActivityLogs owner={owner} walletId={wallet.id} />
               </DetailsPage.Container>
             ),
