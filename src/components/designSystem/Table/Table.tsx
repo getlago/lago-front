@@ -631,6 +631,7 @@ export const Table = <T extends DataItem>({
                   <TableInnerCell
                     className="min-h-10 text-grey-600"
                     align={column.textAlign}
+                    minWidth={column.minWidth}
                     style={{
                       fontSize: theme.typography.captionHl.fontSize,
                       fontWeight: theme.typography.captionHl.fontWeight,

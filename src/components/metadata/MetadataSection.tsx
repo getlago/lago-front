@@ -165,8 +165,7 @@ export const MetadataSection = ({
     {
       key: 'key',
       title: translate('text_63fcc3218d35b9377840f5a3'),
-      minWidth: 240,
-      tdCellClassName: 'w-60',
+      minWidth: 180,
       content: (row) => (
         <Typography variant="body" color="grey600" className="break-words">
           {row.key}
