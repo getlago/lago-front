@@ -122,6 +122,8 @@ exports[`permissionsConst snapshot tests allPermissions matches snapshot 1`] = `
   "RolesDelete",
   "RolesUpdate",
   "RolesView",
+  "ScimUpdate",
+  "ScimView",
   "SecurityLogsView",
   "SubscriptionsCreate",
   "SubscriptionsUpdate",
