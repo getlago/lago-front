@@ -7,23 +7,26 @@ import {
   SUBSCRIPTION_INFORMATION_FIELDS_TEST_ID,
 } from '~/components/subscriptions/subscriptionTestIds'
 
-import { createOrg, type E2eOrg, seedCustomer, seedPlan } from '../support/seed'
+import { type E2eOrg, getSharedOrg, seedCustomer, seedPlan } from '../support/seed'
 
 describe('Subscriptions', () => {
   let org: E2eOrg
-  const customerName = `Subscription customer ${Math.round(Math.random() * 10000)}`
+  let customerId: string
+  const runId = Math.round(Math.random() * 100000)
+  const planName = `Subscription plan ${runId}`
 
   before(() => {
-    createOrg().then((createdOrg) => {
-      org = createdOrg
-      seedPlan(org)
-      seedCustomer(org, { name: customerName })
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
+      seedPlan(org, { name: planName })
+      seedCustomer(org, { name: `Subscription customer ${runId}` }).then(({ id }) => {
+        customerId = id
+      })
     })
   })
 
   beforeEach(() => {
-    cy.useOrg(org).visitApp('/customers')
-    cy.get('[data-test="table-customers-list"] tr').contains(customerName).click()
+    cy.useOrg(org).visitApp(`/customer/${customerId}`)
   })
 
   const subscriptionName = `Subscription-${Math.round(Math.random() * 10000)}`
@@ -40,7 +43,7 @@ describe('Subscriptions', () => {
 
     // Select a plan from the combobox to show form sections
     cy.get('input[name="planId"]').click({ force: true })
-    cy.get('[data-option-index="0"]', { timeout: 10000 }).click({ force: true })
+    cy.contains('[data-option-index]', planName, { timeout: 10000 }).click({ force: true })
 
     cy.get('[data-test="create-subscription-form-wrapper"]').within(() => {
       // Set subscription date

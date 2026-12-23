@@ -1,8 +1,18 @@
 import { ACTIONS_BLOCK_TEST_ID } from '~/components/MainHeader/mainHeaderTestIds'
 
+import { type E2eOrg, getSharedOrg } from '../../support/seed'
+
 describe('Create billable metrics', () => {
+  let org: E2eOrg
+
+  before(() => {
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
+    })
+  })
+
   beforeEach(() => {
-    cy.login().visitApp('/billable-metrics')
+    cy.useOrg(org).visitApp('/billable-metrics')
   })
 
   it('should create count billable metric', () => {

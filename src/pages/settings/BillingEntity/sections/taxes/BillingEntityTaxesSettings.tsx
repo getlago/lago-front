@@ -113,7 +113,7 @@ const BillingEntityTaxesSettings = () => {
                       {hasPermissions(['billingEntitiesUpdate']) && (
                         <Button
                           variant="inline"
-                          disabled={loading}
+                          disabled={loading || !billingEntity?.id}
                           onClick={() => {
                             if (billingEntity?.id) {
                               openApplyTaxDialog(billingEntity.id)

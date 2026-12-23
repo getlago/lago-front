@@ -1,7 +1,7 @@
 import { ACTIONS_BLOCK_TEST_ID } from '~/components/MainHeader/mainHeaderTestIds'
 import { FIXED_CHARGES_ADD_BUTTON_TEST_ID } from '~/components/plans/chargeTestIds'
 
-import { customerName } from '../../support/reusableConstants'
+import { type E2eOrg, getSharedOrg, seedCustomer } from '../../support/seed'
 
 /**
  * E2E coverage for the per-subscription fixed-charge units override.
@@ -27,9 +27,15 @@ describe.skip('Subscription fixed charge units override', () => {
   const subscriptionName = `Sub FC ${randomId}`
   const baseUnits = '10'
   const overrideUnits = '25'
+  const customerName = `Fixed charge customer ${randomId}`
+  let org: E2eOrg
 
   before(() => {
-    cy.login()
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
+      seedCustomer(org, { name: customerName })
+      cy.useOrg(org)
+    })
 
     // 1. Create an add-on to back the plan's fixed charge.
     cy.visitApp('/add-ons')
@@ -66,7 +72,7 @@ describe.skip('Subscription fixed charge units override', () => {
     cy.get('[data-test="submit"]').click({ force: true })
     cy.url().should('include', '/overview')
 
-    // 3. Subscribe an existing customer to the new plan.
+    // 3. Subscribe the seeded customer to the new plan.
     cy.visitApp('/customers')
     cy.get('[data-test="table-customers-list"] tr').contains(customerName).click({ force: true })
     cy.get('[data-test="add-subscription"]').click({ force: true })
@@ -84,7 +90,7 @@ describe.skip('Subscription fixed charge units override', () => {
   })
 
   it('displays the override units after editing units on the subscription, and persists across reload', () => {
-    cy.login().visitApp('/customers')
+    cy.useOrg(org).visitApp('/customers')
     cy.get('[data-test="table-customers-list"] tr').contains(customerName).click({ force: true })
     cy.get(`[data-test="${subscriptionName}"]`, { timeout: 15000 }).click({ force: true })
 

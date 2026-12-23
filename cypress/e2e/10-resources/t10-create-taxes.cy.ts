@@ -4,16 +4,24 @@ import {
   APPLY_TAX_DIALOG_SUBMIT_BUTTON_TEST_ID,
 } from '~/pages/settings/BillingEntity/sections/taxes/dataTestConstants'
 
-import {
-  TAX_TEN_CODE,
-  TAX_TEN_NAME,
-  TAX_TWENTY_CODE,
-  TAX_TWENTY_NAME,
-} from '../../support/reusableConstants'
+import { createOrg, type E2eOrg } from '../../support/seed'
+
+const TAX_TEN_NAME = 'Ten tax'
+const TAX_TEN_CODE = 'ten_tax'
+const TAX_TWENTY_NAME = 'Twenty tax'
+const TAX_TWENTY_CODE = 'twenty_tax'
 
 describe('Create taxes', () => {
+  let org: E2eOrg
+
+  before(() => {
+    createOrg().then((createdOrg) => {
+      org = createdOrg
+    })
+  })
+
   beforeEach(() => {
-    cy.login()
+    cy.useOrg(org)
   })
 
   it('should create taxes', () => {

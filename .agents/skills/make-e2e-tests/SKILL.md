@@ -250,9 +250,12 @@ import { FEATURE_SUBMIT_DATA_TEST } from '~/components/feature/utils/dataTestCon
 cy.get(`[data-test="${FEATURE_SUBMIT_DATA_TEST}"]`).click({ force: true })
 ```
 
-### Step 3.2: Add Reusable Constants (if needed)
+### Step 3.2: Seed the Spec's Own Data
 
-If the test needs shared constants, add them to `cypress/support/reusableConstants.ts`. Only add if the value is used across multiple test files.
+A spec never reads records another spec made. Seed its prerequisites in the shared org
+(`getSharedOrg()`) with the `seed*` helpers of `cypress/support/seed.ts`, uniquely named,
+and pick them by name or id; add a helper there when one is missing. See "Cypress specs own
+their data" in `.agents/docs/testing-practices.md`.
 
 ### Step 3.3: Write the E2E Test File
 
@@ -261,20 +264,31 @@ If the test needs shared constants, add them to `cypress/support/reusableConstan
 ```typescript
 // Imports
 import { SOME_TEST_ID } from '~/components/path/to/testIds'
-import { customerName } from '../../support/reusableConstants'
+
+import { type E2eOrg, getSharedOrg, seedCustomer } from '../../support/seed'
 
 // Test-scoped unique data (outside describe, shared across tests in file)
 const randomId = Math.round(Math.random() * 10000)
 const resourceName = `Resource ${randomId}`
 const resourceCode = `resource_${randomId}`
+const customerName = `Customer ${randomId}`
 
 describe('Feature Name', () => {
+  let org: E2eOrg
+
+  before(() => {
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
+      seedCustomer(org, { name: customerName })
+    })
+  })
+
   beforeEach(() => {
-    cy.login()
+    cy.useOrg(org)
   })
 
   it('should be able to create a <resource>', () => {
-    cy.visit('/resource/create')
+    cy.visitApp('/resource/create')
 
     // Fill only required fields
     cy.get('input[name="name"]').type(resourceName)
@@ -287,7 +301,7 @@ describe('Feature Name', () => {
   })
 
   it('should be able to edit the <resource>', () => {
-    cy.visit('/resources')
+    cy.visitApp('/resources')
     cy.get(`[data-test="${resourceName}"]`).click({ force: true })
 
     // Open edit
@@ -367,7 +381,9 @@ cy.get('input[name="field"]').scrollIntoView({ offset: { top: -100, left: 0 }, d
 
 ### Step 3.7: Custom Commands Available
 
-- `cy.login(email?, password?)` — logs in (defaults to test user from reusableConstants)
+- `cy.useOrg(org)`: authenticates as the org from `getSharedOrg()` or `createOrg()`, no login form
+- `cy.visitApp(path)`: visits an authenticated path under the org slug
+- `cy.login(email, password)`: logs in through the form (auth flows only, e.g. `org.email`)
 - `cy.logout()` — logs out current user
 - `cy.signup({ organizationName, email, password })` — signs up a new user
 
@@ -436,7 +452,7 @@ Files Created:
 
 Files Modified:
   - src/pages/feature/Component.tsx (added data-test attributes)
-  - cypress/support/reusableConstants.ts (added constants) [if applicable]
+  - cypress/support/seed.ts (added seed helpers) [if applicable]
 
 Test Cases:
   1. should be able to create a resource

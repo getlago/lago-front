@@ -9,6 +9,9 @@ import { registerE2eCoverage } from './coverageTasks.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
+// Lives in the config process, so every spec of one `cypress run` reads the same shared org.
+let sharedOrg = null
+
 dotenv.config({ path: '../.env' })
 
 export default defineConfig({
@@ -23,6 +26,14 @@ export default defineConfig({
     setupNodeEvents(on) {
       on('file:preprocessor', vitePreprocessor(path.resolve(__dirname, 'vite.config.ts')))
       registerE2eCoverage(on, path.resolve(__dirname, '../coverage-e2e/coverage.json'))
+      on('task', {
+        getSharedOrg: () => sharedOrg,
+        setSharedOrg: (org) => {
+          sharedOrg = org
+
+          return null
+        },
+      })
       on('after:spec', (_spec, results) => {
         if (results && results.video) {
           // Do we have failures for any retry attempts?
