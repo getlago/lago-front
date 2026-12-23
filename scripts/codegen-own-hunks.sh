@@ -16,7 +16,8 @@
 # Usage: codegen-own-hunks.sh <worktree> [<base-ref>] [<extra-regex>]
 #   base-ref     where the diff's GraphQL documents are read from, default origin/main
 #   extra-regex  ERE alternation of additional names to keep, e.g. 'RateCard|ContractStatusEnum'
-# Exit 0 = done (stdout: kept / reverted hunk counts); 1 = nothing to match on; 2 = apply failed.
+# Exit 0 = done (stdout: kept / reverted hunk counts); 1 = nothing to match on; 2 = apply failed;
+#      4 = a kept hunk references a type whose own hunk was reverted (names on stderr).
 set -euo pipefail
 
 WT="${1:?worktree path}"
@@ -57,6 +58,21 @@ if [ "$reverted" -gt 0 ]; then
   cat "$drift.header" "$drift" >"$drift.patch"
   git -C "$WT" apply -R --unidiff-zero "$drift.patch" \
     || { echo "codegen-own-hunks: reverse apply failed, $GEN left as codegen wrote it" >&2; exit 2; }
+fi
+
+# A zero-context hunk is a whole contiguous added block, so a kept one can declare types that
+# reference another type whose hunk was reverted. Type-check the file alone so that never ships.
+tsc="$WT/node_modules/.bin/tsc"
+if [ "$reverted" -gt 0 ] && [ -x "$tsc" ]; then
+  dangling="$("$tsc" --ignoreConfig --noEmit --skipLibCheck --target es2020 --module esnext \
+    --moduleResolution bundler --jsx react-jsx "$WT/$GEN" 2>&1 \
+    | sed -nE "s/.*error TS(2304|2552): Cannot find name '([A-Za-z_][A-Za-z0-9_]*)'.*/\2/p" \
+    | sort -u | paste -sd '|' -)" || true
+  if [ -n "$dangling" ]; then
+    echo "codegen-own-hunks: kept hunks reference reverted types: $dangling" >&2
+    echo "codegen-own-hunks: rerun pnpm codegen, then pass them in <extra-regex>" >&2
+    exit 4
+  fi
 fi
 
 echo "codegen-own-hunks: kept $kept hunk(s) matching /$pattern/, reverted $reverted drift hunk(s)"

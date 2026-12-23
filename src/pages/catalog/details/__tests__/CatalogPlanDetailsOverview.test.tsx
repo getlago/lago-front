@@ -1,20 +1,26 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
 
 import { CatalogPlanOverviewSectionsEnum } from '~/core/constants/tabsOptions'
-import { CurrencyEnum } from '~/generated/graphql'
-import { AllTheProviders } from '~/test-utils'
+import {
+  CurrencyEnum,
+  FeatureFlagEnum,
+  GetPlanWalletsCountForOverviewNavDocument,
+} from '~/generated/graphql'
+import { AllTheProviders, TestMocksType } from '~/test-utils'
 
 import { CatalogPlanDetailsOverview } from '../CatalogPlanDetailsOverview'
 import type { CatalogPlanMetadataSection } from '../CatalogPlanMetadataSection'
 import type { CatalogPlanOverviewNav } from '../CatalogPlanOverviewNav'
 import type { CatalogPlanOverviewSection } from '../CatalogPlanOverviewSection'
+import type { CatalogPlanWalletsSection } from '../CatalogPlanWalletsSection'
 
 const mockParams = { catalogPlanId: 'plan-1', section: undefined as string | undefined }
 const mockNavigate = jest.fn()
 const mockOpenAppliedRateCardDrawer = jest.fn()
 const mockHasPermissions = jest.fn()
+const mockHasFeatureFlag = jest.fn()
 
 jest.mock('react-router', () => ({
   ...jest.requireActual('react-router'),
@@ -32,6 +38,11 @@ jest.mock('~/components/appliedRateCards/drawers/appliedRateCard/useAppliedRateC
 
 jest.mock('~/hooks/usePermissions', () => ({
   usePermissions: () => ({ hasPermissions: mockHasPermissions }),
+}))
+
+jest.mock('~/hooks/useOrganizationInfos', () => ({
+  ...jest.requireActual('~/hooks/useOrganizationInfos'),
+  useOrganizationInfos: () => ({ hasFeatureFlag: mockHasFeatureFlag }),
 }))
 
 jest.mock('~/hooks/core/useInternationalization', () => ({
@@ -61,6 +72,21 @@ jest.mock('../CatalogPlanRateCardsSection', () => ({
   CatalogPlanRateCardsSection: () => <div data-test="rate-cards-section" />,
 }))
 
+jest.mock('../CatalogPlanWalletsSection', () => ({
+  CatalogPlanWalletsSection: ({
+    catalogPlanId,
+    currency,
+    isCodeLocked,
+  }: ComponentProps<typeof CatalogPlanWalletsSection>) => (
+    <div
+      data-test="wallets-section"
+      data-plan-id={catalogPlanId}
+      data-currency={currency}
+      data-code-locked={String(isCodeLocked)}
+    />
+  ),
+}))
+
 jest.mock('../CatalogPlanMetadataSection', () => ({
   CatalogPlanMetadataSection: ({
     catalogPlanId,
@@ -83,6 +109,7 @@ jest.mock('../CatalogPlanOverviewNav', () => ({
     metadataCount,
     rateCardsCount,
     loading,
+    wallets,
   }: ComponentProps<typeof CatalogPlanOverviewNav>) => (
     <div
       data-test="nav"
@@ -90,6 +117,9 @@ jest.mock('../CatalogPlanOverviewNav', () => ({
       data-metadata-count={metadataCount}
       data-rate-cards-count={rateCardsCount}
       data-loading={String(loading)}
+      data-wallets-visible={String(wallets.isVisible)}
+      data-wallets-count={wallets.isVisible ? wallets.count : undefined}
+      data-wallets-loading={wallets.isVisible ? String(wallets.loading) : undefined}
     />
   ),
 }))
@@ -97,29 +127,49 @@ jest.mock('../CatalogPlanOverviewNav', () => ({
 type OverviewOverrides = {
   currency?: CurrencyEnum | null
   isRateCardsLocked?: boolean
+  mocks?: TestMocksType
 }
 
 const renderOverview = ({
   currency = CurrencyEnum.Usd,
   isRateCardsLocked = false,
+  mocks = [],
 }: OverviewOverrides = {}): void => {
   render(
-    <CatalogPlanDetailsOverview
-      // `null` (not a plain optional default) models "no currency yet" explicitly.
-      currency={currency ?? undefined}
-      isRateCardsLocked={isRateCardsLocked}
-      rateCardsCount={0}
-    />,
-    {
-      wrapper: AllTheProviders,
-    },
+    <AllTheProviders forceTypenames mocks={mocks}>
+      <CatalogPlanDetailsOverview
+        currency={currency ?? undefined}
+        isRateCardsLocked={isRateCardsLocked}
+        rateCardsCount={0}
+      />
+    </AllTheProviders>,
   )
 }
+
+const buildWalletsCountMock = (onRequest: jest.Mock, totalCount = 3): TestMocksType[number] => ({
+  request: {
+    query: GetPlanWalletsCountForOverviewNavDocument,
+    variables: { planId: 'plan-1' },
+  },
+  result: () => {
+    onRequest()
+
+    return {
+      data: {
+        planWallets: {
+          __typename: 'PlanWalletCollection',
+          metadata: { __typename: 'CollectionMetadata', totalCount },
+        },
+      },
+    }
+  },
+})
 
 describe('CatalogPlanDetailsOverview', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockHasPermissions.mockReturnValue(true)
+    mockHasFeatureFlag.mockReturnValue(false)
   })
 
   it('GIVEN no section param THEN renders the plan overview section', () => {
@@ -202,13 +252,16 @@ describe('CatalogPlanDetailsOverview', () => {
     expect(screen.getByTestId('nav')).not.toHaveAttribute('data-metadata-count')
   })
 
-  it('GIVEN an unknown section THEN falls back to the plan overview section', () => {
-    mockParams.section = 'not-a-section'
-    renderOverview()
+  it.each([['an unknown section', 'not-a-section']])(
+    'GIVEN %s THEN falls back to the plan overview section',
+    (_, section) => {
+      mockParams.section = section
+      renderOverview()
 
-    expect(screen.getByTestId('plan-overview-section')).toBeInTheDocument()
-    expect(screen.getByTestId('nav')).toHaveAttribute('data-active', 'plan-overview')
-  })
+      expect(screen.getByTestId('plan-overview-section')).toBeInTheDocument()
+      expect(screen.getByTestId('nav')).toHaveAttribute('data-active', 'plan-overview')
+    },
+  )
 
   it('GIVEN rateCardsCount and loading THEN forwards both to the nav', () => {
     mockParams.section = undefined
@@ -262,5 +315,87 @@ describe('CatalogPlanDetailsOverview', () => {
     renderOverview({ currency: null })
 
     expect(screen.queryByTestId('assign-rate-card')).not.toBeInTheDocument()
+  })
+
+  describe('GIVEN the catalog wallets flag and plansView', () => {
+    beforeEach(() => {
+      mockHasFeatureFlag.mockImplementation(
+        (flag: FeatureFlagEnum) => flag === FeatureFlagEnum.CatalogWallets,
+      )
+      mockHasPermissions.mockImplementation((permissions: string[]) =>
+        permissions.includes('plansView'),
+      )
+    })
+
+    describe('WHEN the overview renders', () => {
+      it('THEN should fetch the wallets count and pass it to the nav', async () => {
+        const onRequest = jest.fn()
+
+        mockParams.section = undefined
+        renderOverview({ mocks: [buildWalletsCountMock(onRequest, 3)] })
+
+        expect(screen.getByTestId('nav')).toHaveAttribute('data-wallets-visible', 'true')
+        await waitFor(() =>
+          expect(screen.getByTestId('nav')).toHaveAttribute('data-wallets-count', '3'),
+        )
+        expect(screen.getByTestId('nav')).toHaveAttribute('data-wallets-loading', 'false')
+        expect(onRequest).toHaveBeenCalledTimes(1)
+      })
+    })
+
+    describe.each([{ isRateCardsLocked: false }, { isRateCardsLocked: true }])(
+      'WHEN the wallets section is requested with isRateCardsLocked $isRateCardsLocked',
+      ({ isRateCardsLocked }) => {
+        it('THEN should render the wallets section with the plan, currency and code lock', () => {
+          mockParams.section = CatalogPlanOverviewSectionsEnum.wallets
+          renderOverview({ isRateCardsLocked, mocks: [buildWalletsCountMock(jest.fn())] })
+
+          const section = screen.getByTestId('wallets-section')
+
+          expect(screen.queryByTestId('plan-overview-section')).not.toBeInTheDocument()
+          expect(section).toHaveAttribute('data-plan-id', 'plan-1')
+          expect(section).toHaveAttribute('data-currency', CurrencyEnum.Usd)
+          expect(section).toHaveAttribute('data-code-locked', String(isRateCardsLocked))
+          expect(screen.getByTestId('nav')).toHaveAttribute('data-active', 'wallets')
+        })
+      },
+    )
+  })
+
+  describe.each([
+    {
+      label: 'the catalog wallets flag off with plansView',
+      hasFlag: false,
+      hasPlansView: true,
+    },
+    {
+      label: 'the catalog wallets flag on without plansView',
+      hasFlag: true,
+      hasPlansView: false,
+    },
+  ])('GIVEN $label', ({ hasFlag, hasPlansView }) => {
+    beforeEach(() => {
+      mockHasFeatureFlag.mockReturnValue(hasFlag)
+      mockHasPermissions.mockImplementation((permissions: string[]) =>
+        permissions.includes('plansView') ? hasPlansView : true,
+      )
+    })
+
+    describe('WHEN the wallets section is requested', () => {
+      it('THEN should fall back to the plan overview, hide the wallets nav item and skip the count query', async () => {
+        const onRequest = jest.fn()
+
+        mockParams.section = CatalogPlanOverviewSectionsEnum.wallets
+        renderOverview({ mocks: [buildWalletsCountMock(onRequest)] })
+
+        expect(screen.getByTestId('plan-overview-section')).toBeInTheDocument()
+        expect(screen.queryByTestId('wallets-section')).not.toBeInTheDocument()
+        expect(screen.getByTestId('nav')).toHaveAttribute('data-active', 'plan-overview')
+        expect(screen.getByTestId('nav')).toHaveAttribute('data-wallets-visible', 'false')
+
+        await new Promise((resolve) => setTimeout(resolve, 0))
+        expect(onRequest).not.toHaveBeenCalled()
+      })
+    })
   })
 })

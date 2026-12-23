@@ -15,7 +15,9 @@
 #
 # A new named declaration export that no other file under src/ mentions is
 # reported as `unused-export:` whether declared or not: an export nothing imports
-# is dead weight the plan cannot justify. Default exports are skipped, since the
+# is dead weight the plan cannot justify. One exception: a ticket that requires an
+# export for a later phase declares it in plan.md with `forward: <consumer>` on the
+# same line; it is reported as `forward-export:` and does not fail the gate. Default exports are skipped, since the
 # importer names them freely.
 #
 # Usage: loop-plan-check.sh <worktree> <plan.md> [<base-ref>]
@@ -38,6 +40,7 @@ undeclared=0
 new=0
 
 declared() { grep -qwF -- "$1" "$PLAN"; }
+forward() { grep -wF -- "$1" "$PLAN" | grep -qF 'forward:'; }
 
 # New files: `git diff --diff-filter=A`, minus generated output.
 while IFS= read -r f; do
@@ -63,7 +66,10 @@ done < <(printf '%s\n' "$added_exports" \
 while IFS= read -r sym; do
   [ -n "$sym" ] || continue
   users="$(git -C "$WT" grep -lw -- "$sym" -- src ':!src/generated' | wc -l | tr -d ' ')"
-  [ "$users" -gt 1 ] || { echo "unused-export: $sym"; undeclared=1; }
+  [ "$users" -gt 1 ] && continue
+  if forward "$sym"; then echo "forward-export: $sym"; continue; fi
+  echo "unused-export: $sym"
+  undeclared=1
 done < <(printf '%s\n' "$added_exports" \
   | sed -nE 's/^export (async )?(const|let|var|function|class|type|interface|enum|abstract class) ([A-Za-z_$][A-Za-z0-9_$]*).*/\3/p' \
   | sort -u)

@@ -22,6 +22,7 @@ gql`
 `
 
 const isOverviewSection = (value?: string): value is ContractOverviewSectionsEnum =>
+  value !== ContractOverviewSectionsEnum.wallets &&
   Object.values(ContractOverviewSectionsEnum).includes(value as ContractOverviewSectionsEnum)
 
 type ContractDetailsOverviewProps = {
