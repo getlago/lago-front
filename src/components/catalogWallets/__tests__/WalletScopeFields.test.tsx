@@ -1,7 +1,8 @@
 import { useStore } from '@tanstack/react-form'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 
-import { ComboBoxProps } from '~/components/form/ComboBox/types'
+import { PRODUCT_SCOPE_TYPE } from '~/components/contracts/drawers/contractAlert/alertScope'
+import { BasicComboBoxData, ComboBoxProps } from '~/components/form/ComboBox/types'
 import { MultipleComboBoxProps } from '~/components/form/MultipleComboBox/types'
 import { EMPTY_SCOPE_ENTRY, ScopeEntryFormValues } from '~/components/scope/scopeEntry'
 import {
@@ -20,22 +21,33 @@ import {
   WalletScopeFields,
 } from '../WalletScopeFields'
 
+const mockComboBoxData = jest.fn()
+
 jest.mock('~/components/form/ComboBox/ComboBox', () => ({
-  ComboBox: ({ data, disabled, value, onChange, 'data-test': dataTest }: ComboBoxProps) => (
-    <select
-      data-test={dataTest}
-      disabled={disabled}
-      value={value ?? ''}
-      onChange={(event) => onChange(event.target.value)}
-    >
-      <option value="" />
-      {data?.map(({ value: optionValue, label }) => (
-        <option key={optionValue} value={optionValue}>
-          {label}
-        </option>
-      ))}
-    </select>
-  ),
+  ComboBox: ({ data, disabled, value, onChange, 'data-test': dataTest }: ComboBoxProps) => {
+    mockComboBoxData(dataTest, data)
+
+    return (
+      <select
+        data-test={dataTest}
+        disabled={disabled}
+        value={value ?? ''}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <option value="" />
+        {data?.map(({ value: optionValue, label, disabled: optionDisabled }) => (
+          <option
+            key={optionValue}
+            value={optionValue}
+            disabled={optionDisabled}
+            data-test={`${dataTest}-${optionValue}`}
+          >
+            {label}
+          </option>
+        ))}
+      </select>
+    )
+  },
 }))
 
 const mockMultipleComboBoxData = jest.fn()
@@ -98,6 +110,16 @@ const renderFields = async (props: HostProps = {}): Promise<void> => {
   })
 }
 
+const FEE_TYPE_OPTION_TEST_ID = `${SCOPE_ROW_TYPE_TEST_ID}-${FEE_TYPE_SCOPE_TYPE}`
+
+const getLastTypeOptions = (): BasicComboBoxData[] => {
+  const typeCalls: Array<[string, BasicComboBoxData[]]> = mockComboBoxData.mock.calls.filter(
+    ([dataTest]) => dataTest === SCOPE_ROW_TYPE_TEST_ID,
+  )
+
+  return typeCalls[typeCalls.length - 1]?.[1] ?? []
+}
+
 const click = async (testId: string): Promise<void> => {
   await act(async () => {
     fireEvent.click(screen.getByTestId(testId))
@@ -107,6 +129,7 @@ const click = async (testId: string): Promise<void> => {
 describe('WalletScopeFields', () => {
   beforeEach(() => {
     latestScope = undefined
+    mockComboBoxData.mockClear()
   })
 
   describe('GIVEN an empty scope', () => {
@@ -205,6 +228,57 @@ describe('WalletScopeFields', () => {
         await renderFields({ disabled: true })
 
         expect(screen.queryByTestId(WALLET_SCOPE_ADD_TEST_ID)).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN no fee type row', () => {
+    describe('WHEN it renders', () => {
+      it('THEN should keep the fee type option enabled on every row', async () => {
+        await renderFields({ initial: [PRODUCT_ROW, PRODUCT_ROW] })
+
+        const feeTypeOptions = screen.getAllByTestId(FEE_TYPE_OPTION_TEST_ID)
+
+        expect(feeTypeOptions).toHaveLength(2)
+        feeTypeOptions.forEach((option) => expect(option).toBeEnabled())
+      })
+    })
+  })
+
+  describe('GIVEN one fee type row', () => {
+    describe('WHEN it renders', () => {
+      it('THEN should keep the fee type option enabled on that row only', async () => {
+        await renderFields({ initial: [PRODUCT_ROW, FEE_ROW, PRODUCT_ROW] })
+
+        const feeTypeOptions = screen.getAllByTestId(FEE_TYPE_OPTION_TEST_ID)
+
+        expect(feeTypeOptions[0]).toBeDisabled()
+        expect(feeTypeOptions[1]).toBeEnabled()
+        expect(feeTypeOptions[2]).toBeDisabled()
+      })
+    })
+
+    describe('WHEN adding a scope', () => {
+      it('THEN should set the new row to the product type and lock its type', async () => {
+        await renderFields({ initial: [FEE_ROW] })
+
+        await click(WALLET_SCOPE_ADD_TEST_ID)
+
+        expect(latestScope?.[1]?.type).toBe(PRODUCT_SCOPE_TYPE)
+        expect(screen.getAllByTestId(SCOPE_ROW_TYPE_TEST_ID)[1]).toBeDisabled()
+      })
+    })
+  })
+
+  describe('GIVEN the scope type options', () => {
+    describe('WHEN they are built', () => {
+      it('THEN should give the product option a list label distinct from its selected label', async () => {
+        await renderFields({ initial: [PRODUCT_ROW] })
+
+        const productOption = getLastTypeOptions().find(({ value }) => value === PRODUCT_SCOPE_TYPE)
+
+        expect(productOption?.labelNode).toEqual(expect.any(String))
+        expect(productOption?.labelNode).not.toBe(productOption?.label)
       })
     })
   })
