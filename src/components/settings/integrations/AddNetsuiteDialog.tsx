@@ -1,7 +1,7 @@
 import { gql, useApolloClient } from '@apollo/client'
 import { AnyFormApi, revalidateLogic } from '@tanstack/react-form'
 import { GraphQLFormattedError } from 'graphql'
-import { useId, useRef } from 'react'
+import { useRef } from 'react'
 import { generatePath } from 'react-router'
 import { z } from 'zod'
 
@@ -11,7 +11,7 @@ import { useFormDialogOpeningDialog } from '~/components/dialogs/FormDialogOpeni
 import { DialogResult } from '~/components/dialogs/types'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import { Checkbox } from '~/components/form'
-import { addToast, envGlobalVar, hasDefinedGQLError } from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
 import { EXISTING_CODE_FIELD_ERRORS } from '~/core/form/existingCodeError'
@@ -19,6 +19,7 @@ import { NETSUITE_INTEGRATION_DETAILS_ROUTE, useNavigate } from '~/core/router'
 import { zodOptionalUrl } from '~/formValidation/zodCustoms'
 import {
   GetNetsuiteIntegrationsListDocument,
+  IntegrationTypeEnum,
   NetsuiteForCreateDialogDialogFragment,
   useCreateNetsuiteIntegrationMutation,
   useDestroyNangoIntegrationMutation,
@@ -35,6 +36,7 @@ import {
   INTEGRATION_CONNECTION_SILENT_ERROR_CODES,
   shouldShowIntegrationConnectionGlobalError,
 } from './integrationConnectionSubmitErrors'
+import { useNangoConnect } from './useNangoConnect'
 
 gql`
   fragment NetsuiteForCreateDialogDialog on NetsuiteIntegration {
@@ -206,8 +208,7 @@ type OpenAddNetsuiteDialogData = {
 }
 
 export const useAddNetsuiteDialog = () => {
-  const componentId = useId()
-  const { nangoPublicKey } = envGlobalVar()
+  const { connect } = useNangoConnect()
 
   const { translate } = useInternationalization()
   const navigate = useNavigate()
@@ -283,22 +284,20 @@ export const useAddNetsuiteDialog = () => {
 
   const createNetsuite = async (value: AddNetsuiteFormValues, formApi: AnyFormApi) => {
     const { accountId, clientId, clientSecret, tokenId, tokenSecret } = value
-    const connectionId = `netsuite-tba-${componentId.replaceAll(':', '')}-${Date.now()}`
-    const Nango = (await import('@nangohq/frontend')).default
-    const nango = new Nango({ publicKey: nangoPublicKey })
 
     try {
-      const nangoAuthResult = await nango.auth('netsuite-tba', connectionId, {
-        params: { accountId },
-        credentials: {
-          token_id: tokenId,
-          token_secret: tokenSecret,
-          oauth_client_id_override: clientId,
-          oauth_client_secret_override: clientSecret,
+      const connectionId = await connect({
+        integrationType: IntegrationTypeEnum.Netsuite,
+        options: {
+          params: { accountId },
+          credentials: {
+            token_id: tokenId,
+            token_secret: tokenSecret,
+            oauth_client_id_override: clientId,
+            oauth_client_secret_override: clientSecret,
+          },
         },
       })
-
-      if (!nangoAuthResult) return
 
       const res = await createIntegration({
         variables: {
@@ -312,6 +311,7 @@ export const useAddNetsuiteDialog = () => {
             connectionId,
           },
         },
+        context: { silentErrorCodes: INTEGRATION_CONNECTION_SILENT_ERROR_CODES },
       })
 
       if (res.errors) {

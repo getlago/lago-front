@@ -1,4 +1,4 @@
-import { IntegrationTypeEnum } from '~/generated/graphql'
+import { IntegrationTypeEnum, MappableTypeEnum } from '~/generated/graphql'
 
 import { getMappingInfos } from '../getMappingInfos'
 
@@ -25,6 +25,18 @@ describe('getMappingInfos', () => {
       id: 'AC-456',
       name: 'External Name',
     })
+  })
+
+  it('should return the tax type of a Xero tax mapping, which has no name', () => {
+    const taxMapping = {
+      id: '123',
+      externalId: 'OUTPUT2',
+      externalName: null,
+      mappableType: MappableTypeEnum.Tax,
+    }
+    const result = getMappingInfos(taxMapping, IntegrationTypeEnum.Xero)
+
+    expect(result).toEqual({ id: undefined, name: 'OUTPUT2' })
   })
 
   it('should return correct mapping info for non-Xero providers', () => {

@@ -8,7 +8,7 @@ import { renderIntegrationPage } from './integrationTestHelpers'
 
 import QuickbooksIntegrationDetails from '../QuickbooksIntegrationDetails'
 
-const mockNangoAuth = jest.fn()
+const mockReconnect = jest.fn()
 const mockAddToast = jest.fn()
 
 jest.mock('~/core/apolloClient', () => ({
@@ -16,9 +16,8 @@ jest.mock('~/core/apolloClient', () => ({
   addToast: (...args: unknown[]) => mockAddToast(...args),
 }))
 
-jest.mock('@nangohq/frontend', () => ({
-  __esModule: true,
-  default: jest.fn().mockImplementation(() => ({ auth: mockNangoAuth })),
+jest.mock('~/components/settings/integrations/useNangoConnect', () => ({
+  useNangoConnect: () => ({ reconnect: mockReconnect }),
 }))
 jest.mock('~/components/settings/integrations/AddQuickbooksDialog', () => ({
   useAddQuickbooksDialog: () => ({ openAddQuickbooksDialog: jest.fn() }),
@@ -152,10 +151,10 @@ describe('QuickbooksIntegrationDetails', () => {
     })
   })
 
-  describe('GIVEN a sandbox connection', () => {
+  describe('GIVEN a connection', () => {
     describe('WHEN re-authenticating', () => {
-      it('THEN opens the sandbox Nango integration for the same connection', async () => {
-        mockNangoAuth.mockResolvedValue({})
+      it('THEN re-authorizes through the backend reconnect session, not a connection id', async () => {
+        mockReconnect.mockResolvedValue(undefined)
         mockVerifyConnection.mockResolvedValue({
           data: { verifyQuickbooksIntegrationConnection: { id: 'test-id' } },
         })
@@ -181,7 +180,7 @@ describe('QuickbooksIntegrationDetails', () => {
         await userEvent.click(await screen.findByRole('button', { name: /Re-authenticate/ }))
 
         await waitFor(() => {
-          expect(mockNangoAuth).toHaveBeenCalledWith('quickbooks-sandbox', 'quickbooks-conn-123')
+          expect(mockReconnect).toHaveBeenCalledWith({ integrationId: 'test-id' })
         })
       })
     })
@@ -191,7 +190,7 @@ describe('QuickbooksIntegrationDetails', () => {
     it('THEN shows no toast and does not check the connection', async () => {
       mockAddToast.mockClear()
       mockVerifyConnection.mockReset()
-      mockNangoAuth.mockRejectedValue(Object.assign(new Error('closed'), { type: 'window_closed' }))
+      mockReconnect.mockRejectedValue(Object.assign(new Error('closed'), { type: 'window_closed' }))
       mockQueryResult.mockReturnValue({
         data: {
           integration: {
@@ -213,9 +212,7 @@ describe('QuickbooksIntegrationDetails', () => {
       await userEvent.click(await screen.findByRole('button', { name: /Actions/ }))
       await userEvent.click(await screen.findByRole('button', { name: /Re-authenticate/ }))
 
-      await waitFor(() =>
-        expect(mockNangoAuth).toHaveBeenCalledWith('quickbooks', 'quickbooks-conn-123'),
-      )
+      await waitFor(() => expect(mockReconnect).toHaveBeenCalledWith({ integrationId: 'test-id' }))
       expect(mockAddToast).not.toHaveBeenCalled()
       expect(mockVerifyConnection).not.toHaveBeenCalled()
     })
@@ -225,7 +222,7 @@ describe('QuickbooksIntegrationDetails', () => {
     beforeEach(() => {
       mockAddToast.mockClear()
       mockVerifyConnection.mockReset()
-      mockNangoAuth.mockResolvedValue({})
+      mockReconnect.mockResolvedValue(undefined)
       mockQueryResult.mockReturnValue(loadedIntegration())
     })
 

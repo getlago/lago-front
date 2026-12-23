@@ -4,6 +4,7 @@ import { INVALID_DATE_VALUE, UNSUPPORTED_DATE_ERROR } from '~/core/constants/for
 import {
   CouponExpiration,
   CouponFrequency,
+  CouponLimitationFeeTypesEnum,
   CouponTypeEnum,
   CurrencyEnum,
 } from '~/generated/graphql'
@@ -45,6 +46,8 @@ describe('couponValidationSchema', () => {
     limitPlansList: [],
     hasBillableMetricLimit: false,
     limitBillableMetricsList: [],
+    hasFeeTypeLimit: false,
+    limitFeeTypesList: [],
     ...overrides,
   })
 
@@ -571,6 +574,56 @@ describe('couponValidationSchema', () => {
     })
   })
 
+  describe('GIVEN hasFeeTypeLimit is true', () => {
+    describe('WHEN limitFeeTypesList is empty', () => {
+      it('THEN should fail validation with error on limitFeeTypesList field', () => {
+        const data = createValidCouponData({
+          hasFeeTypeLimit: true,
+          limitFeeTypesList: [],
+        })
+
+        const result = couponValidationSchema.safeParse(data)
+
+        expect(result.success).toBe(false)
+        if (!result.success) {
+          const feeTypeError = result.error.issues.find((issue) =>
+            issue.path.includes('limitFeeTypesList'),
+          )
+
+          expect(feeTypeError?.message).toBe(COUPON_LIMIT_REQUIRED_ERROR)
+        }
+      })
+    })
+
+    describe('WHEN limitFeeTypesList has items', () => {
+      it('THEN should pass validation', () => {
+        const data = createValidCouponData({
+          hasFeeTypeLimit: true,
+          limitFeeTypesList: [CouponLimitationFeeTypesEnum.Subscription],
+        })
+
+        const result = couponValidationSchema.safeParse(data)
+
+        expect(result.success).toBe(true)
+      })
+    })
+  })
+
+  describe('GIVEN hasFeeTypeLimit is false', () => {
+    describe('WHEN limitFeeTypesList is empty', () => {
+      it('THEN should pass validation', () => {
+        const data = createValidCouponData({
+          hasFeeTypeLimit: false,
+          limitFeeTypesList: [],
+        })
+
+        const result = couponValidationSchema.safeParse(data)
+
+        expect(result.success).toBe(true)
+      })
+    })
+  })
+
   describe('GIVEN emptyCouponDefaultValues', () => {
     describe('WHEN validating default values', () => {
       it('THEN should fail due to empty required fields', () => {
@@ -597,6 +650,8 @@ describe('couponValidationSchema', () => {
           limitPlansList: [],
           hasBillableMetricLimit: false,
           limitBillableMetricsList: [],
+          hasFeeTypeLimit: false,
+          limitFeeTypesList: [],
         })
       })
     })

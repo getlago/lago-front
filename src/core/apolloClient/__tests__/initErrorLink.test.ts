@@ -3,7 +3,7 @@ import { ErrorResponse } from '@apollo/client/link/error'
 import { captureException } from '@sentry/react'
 import { GraphQLFormattedError, parse } from 'graphql'
 
-import { addToast } from '~/core/apolloClient/reactiveVars'
+import { addToast, pendingDeletionOrganizationIdsVar } from '~/core/apolloClient/reactiveVars'
 import { LagoApiError } from '~/generated/graphql'
 
 import { initializeApolloClient, setAuthErrorHandler } from '../init'
@@ -200,6 +200,7 @@ describe('initializeApolloClient error link', () => {
   describe.each([
     ['forbidden', LagoApiError.Forbidden],
     ['organization inactive', LagoApiError.OrganizationInactive],
+    ['organization pending deletion', LagoApiError.OrganizationPendingDeletion],
   ])('GIVEN a GraphQL error with the %s code', (_, code) => {
     describe('WHEN the operation does not silence it', () => {
       it('THEN should neither toast nor report the error', () => {
@@ -219,6 +220,59 @@ describe('initializeApolloClient error link', () => {
         expect(captureException).toHaveBeenCalledTimes(1)
         expect(addToast).toHaveBeenCalledTimes(1)
         expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'danger' }))
+      })
+    })
+  })
+
+  describe('GIVEN a GraphQL error with the organization pending deletion code', () => {
+    const ORGANIZATION_ID = 'closed-org'
+    const headers = { 'x-lago-organization': ORGANIZATION_ID }
+
+    beforeEach(() => {
+      pendingDeletionOrganizationIdsVar([])
+    })
+
+    describe('WHEN the operation was sent for an organization', () => {
+      it('THEN should record that organization as pending deletion once', () => {
+        triggerGraphQLError(LagoApiError.OrganizationPendingDeletion, { headers })
+        triggerGraphQLError(LagoApiError.OrganizationPendingDeletion, { headers })
+
+        expect(pendingDeletionOrganizationIdsVar()).toEqual([ORGANIZATION_ID])
+      })
+
+      it('THEN should keep the organizations recorded before', () => {
+        pendingDeletionOrganizationIdsVar(['other-closed-org'])
+
+        triggerGraphQLError(LagoApiError.OrganizationPendingDeletion, { headers })
+
+        expect(pendingDeletionOrganizationIdsVar()).toEqual(['other-closed-org', ORGANIZATION_ID])
+      })
+    })
+
+    describe('WHEN the operation lists the code in silentErrorCodes', () => {
+      it('THEN should not record the organization sent with it', () => {
+        triggerGraphQLError(LagoApiError.OrganizationPendingDeletion, {
+          headers,
+          silentErrorCodes: [LagoApiError.OrganizationPendingDeletion],
+        })
+
+        expect(pendingDeletionOrganizationIdsVar()).toEqual([])
+      })
+    })
+
+    describe('WHEN the operation was sent without an organization', () => {
+      it('THEN should record nothing', () => {
+        triggerGraphQLError(LagoApiError.OrganizationPendingDeletion, { headers: {} })
+
+        expect(pendingDeletionOrganizationIdsVar()).toEqual([])
+      })
+    })
+
+    describe('WHEN another code is answered for an organization', () => {
+      it('THEN should record nothing', () => {
+        triggerGraphQLError(LagoApiError.OrganizationInactive, { headers })
+
+        expect(pendingDeletionOrganizationIdsVar()).toEqual([])
       })
     })
   })

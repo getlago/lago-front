@@ -92,6 +92,14 @@ export const buildQuickbooksCreditMemoUrl = (
 
   return `https://${host}/app/creditmemo?txnId=${quickbooksCreditMemoId}`
 }
+export const buildQuickbooksRefundReceiptUrl = (
+  quickbooksRefundReceiptId?: string | null,
+  sandbox?: boolean | null,
+) => {
+  const host = sandbox ? 'app.sandbox.qbo.intuit.com' : 'app.qbo.intuit.com'
+
+  return `https://${host}/app/refundreceipt?txnId=${quickbooksRefundReceiptId}`
+}
 export const buildHubspotObjectUrl = ({
   portalId,
   objectId,
@@ -144,6 +152,20 @@ export const buildStripePaymentUrl = (stripePaymentId: string) => {
 
 export const buildGoCardlessPaymentUrl = (goCardlessPaymentId: string) => {
   return `https://manage.gocardless.com/payments/${goCardlessPaymentId}`
+}
+
+export const buildWhopPaymentUrl = ({
+  accountId,
+  providerPaymentId,
+  sandbox,
+}: {
+  accountId: string
+  providerPaymentId: string
+  sandbox: boolean
+}): string => {
+  const host = sandbox ? 'sandbox.whop.com' : 'whop.com'
+
+  return `https://${host}/dashboard/${accountId}/payments/${providerPaymentId}`
 }
 export const buildAvalaraObjectId = ({
   accountId,

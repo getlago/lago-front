@@ -3,12 +3,18 @@ import { TypographyWithCopy } from '~/components/designSystem/TypographyWithCopy
 import { DetailsPage } from '~/components/layouts/DetailsPage'
 import { SectionHeader } from '~/components/plans/details-v2/shared/SectionHeader'
 import { intlFormatDateTime } from '~/core/timezone'
-import { ProductTypeEnum, RatePhaseForDrawerFragment, TimezoneEnum } from '~/generated/graphql'
+import {
+  ContractAppliedRateCardBillingScopeEnum,
+  ProductTypeEnum,
+  RatePhaseForDrawerFragment,
+  TimezoneEnum,
+} from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { CatalogRelationsInfoGrid } from '~/pages/catalog/details/CatalogRelationsInfoGrid'
 
 import { AppliedRateCardPhasesTable } from './AppliedRateCardPhasesTable'
 import { AppliedRateCardDetailsData } from './types'
+import { getScheduledUnitsChange } from './useContractAppliedRateCardForDetails'
 import { RatePhaseActions } from './useRatePhaseActions'
 
 export const APPLIED_RATE_CARD_OVERVIEW_TEST_ID = 'applied-rate-card-overview'
@@ -16,12 +22,20 @@ export const APPLIED_RATE_CARD_OVERVIEW_RELATIONS_TEST_ID = 'applied-rate-card-o
 export const APPLIED_RATE_CARD_OVERVIEW_NAME_TEST_ID = 'applied-rate-card-overview-name'
 export const APPLIED_RATE_CARD_OVERVIEW_CODE_TEST_ID = 'applied-rate-card-overview-code'
 export const APPLIED_RATE_CARD_OVERVIEW_UNITS_TEST_ID = 'applied-rate-card-overview-units'
+export const APPLIED_RATE_CARD_OVERVIEW_BILLING_SCOPE_TEST_ID =
+  'applied-rate-card-overview-billing-scope'
 export const APPLIED_RATE_CARD_OVERVIEW_EFFECTIVE_DATE_TEST_ID =
   'applied-rate-card-overview-effective-date'
 export const APPLIED_RATE_CARD_OVERVIEW_ADD_PHASE_TEST_ID = 'applied-rate-card-overview-add-phase'
 
+const BILLING_SCOPE_TRANSLATION_KEY: Record<ContractAppliedRateCardBillingScopeEnum, string> = {
+  [ContractAppliedRateCardBillingScopeEnum.Cycle]: 'text_1796834306513n9xhf4emuvk',
+  [ContractAppliedRateCardBillingScopeEnum.Segment]: 'text_17968343065132jeccl75xtb',
+}
+
 type AppliedRateCardDetailsOverviewProps = {
   data: AppliedRateCardDetailsData
+  editActiveUnits?: () => void
   rateCard: RateCardForRatePhaseFields | undefined
   createPhase: RatePhaseActions['createPhase']
   getPhaseActions: RatePhaseActions['getPhaseActions']
@@ -30,6 +44,7 @@ type AppliedRateCardDetailsOverviewProps = {
 
 export const AppliedRateCardDetailsOverview = ({
   data,
+  editActiveUnits,
   rateCard,
   createPhase,
   getPhaseActions,
@@ -39,11 +54,17 @@ export const AppliedRateCardDetailsOverview = ({
   const { appliedRateCard } = data
 
   const isFixedProduct = appliedRateCard.product.productType === ProductTypeEnum.Fixed
-  const effectiveDate =
-    data.context === 'contract'
-      ? intlFormatDateTime(data.appliedRateCard.effectiveDate, { timezone: TimezoneEnum.TzUtc })
-          .date
-      : undefined
+  const billingScopeKey: string | undefined =
+    BILLING_SCOPE_TRANSLATION_KEY[appliedRateCard.billingScope]
+  const contractCard = data.context === 'contract' ? data.appliedRateCard : undefined
+  const effectiveDate = contractCard
+    ? intlFormatDateTime(contractCard.effectiveDate, { timezone: TimezoneEnum.TzUtc }).date
+    : undefined
+
+  const scheduledChange =
+    isFixedProduct && contractCard ? getScheduledUnitsChange(contractCard) : undefined
+  const scheduledUnitsText =
+    scheduledChange && translate('text_1796991233987v6qcl7wn58v', scheduledChange)
 
   return (
     <div className="flex flex-col gap-12" data-test={APPLIED_RATE_CARD_OVERVIEW_TEST_ID}>
@@ -51,6 +72,12 @@ export const AppliedRateCardDetailsOverview = ({
         <SectionHeader
           title={translate('text_628cf761cbe6820138b8f2e4')}
           description={translate('text_1789030049529jp760bke0x8')}
+          action={
+            editActiveUnits && {
+              label: translate('text_17950691724841bhd45g69u8'),
+              onClick: editActiveUnits,
+            }
+          }
           contentClassName="gap-2"
         />
 
@@ -91,28 +118,42 @@ export const AppliedRateCardDetailsOverview = ({
             ]}
           />
 
-          {(isFixedProduct || effectiveDate) && (
-            <DetailsPage.InfoGrid
-              grid={[
-                isFixedProduct && {
-                  label: translate('text_65771fa3f4ab9a00720726ce'),
-                  value: (
-                    <span data-test={APPLIED_RATE_CARD_OVERVIEW_UNITS_TEST_ID}>
-                      {appliedRateCard.units ?? '-'}
-                    </span>
-                  ),
-                },
-                !!effectiveDate && {
-                  label: translate('text_1787737220227bfxpshdo133'),
-                  value: (
-                    <span data-test={APPLIED_RATE_CARD_OVERVIEW_EFFECTIVE_DATE_TEST_ID}>
-                      {effectiveDate}
-                    </span>
-                  ),
-                },
-              ]}
-            />
-          )}
+          <DetailsPage.InfoGrid
+            grid={[
+              isFixedProduct && {
+                label: translate(
+                  data.context === 'contract'
+                    ? 'text_1753095789277t9kbe8y5pmh'
+                    : 'text_65771fa3f4ab9a00720726ce',
+                ),
+                value: (
+                  <span data-test={APPLIED_RATE_CARD_OVERVIEW_UNITS_TEST_ID}>
+                    {appliedRateCard.units ?? '-'}
+                  </span>
+                ),
+              },
+              !!scheduledUnitsText && {
+                label: translate('text_1796991233987q6squ019x8f'),
+                value: scheduledUnitsText,
+              },
+              {
+                label: translate('text_17968328066333wz8yk5f3zz'),
+                value: (
+                  <span data-test={APPLIED_RATE_CARD_OVERVIEW_BILLING_SCOPE_TEST_ID}>
+                    {billingScopeKey ? translate(billingScopeKey) : '-'}
+                  </span>
+                ),
+              },
+              !!effectiveDate && {
+                label: translate('text_1787737220227bfxpshdo133'),
+                value: (
+                  <span data-test={APPLIED_RATE_CARD_OVERVIEW_EFFECTIVE_DATE_TEST_ID}>
+                    {effectiveDate}
+                  </span>
+                ),
+              },
+            ]}
+          />
         </div>
       </section>
 

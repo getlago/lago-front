@@ -1,8 +1,8 @@
-import { act, cleanup, renderHook } from '@testing-library/react'
+import { act, cleanup, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ReactNode } from 'react'
 
-import { AddAvalaraIntegrationDialogFragment } from '~/generated/graphql'
+import { AddAvalaraIntegrationDialogFragment, IntegrationTypeEnum } from '~/generated/graphql'
 import { AllTheProviders, render } from '~/test-utils'
 
 import { describeDuplicateRejectionRouting, rejectedUnder } from './duplicateRejectionHelpers'
@@ -26,6 +26,7 @@ const mockCreate = jest.fn()
 const mockUpdate = jest.fn()
 const mockDestroyNango = jest.fn()
 const mockNangoAuth = jest.fn()
+const mockCreateSession = jest.fn()
 
 jest.mock('@nangohq/frontend', () => ({
   __esModule: true,
@@ -50,6 +51,7 @@ jest.mock('~/generated/graphql', () => ({
   useCreateAvalaraIntegrationMutation: () => [mockCreate],
   useUpdateAvalaraIntegrationMutation: () => [mockUpdate],
   useDestroyNangoIntegrationMutation: () => [mockDestroyNango],
+  useCreateNangoConnectSessionMutation: () => [mockCreateSession],
 }))
 
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -78,6 +80,11 @@ describe('useAddAvalaraDialog', () => {
     // Keep the dialog pending so the `.then` cleanup does not reset the form mid-test
     mockDialogOpen.mockImplementation(() => new Promise(() => {}))
     mockNangoAuth.mockResolvedValue({ connectionId: 'nango-connection-id' })
+    mockCreateSession.mockResolvedValue({
+      data: {
+        createNangoConnectSession: { token: 'session-token', providerConfigKey: 'avalara-sandbox' },
+      },
+    })
   })
 
   describeDuplicateRejectionRouting(
@@ -126,4 +133,56 @@ describe('useAddAvalaraDialog', () => {
     },
     () => expect(mockAddToast).not.toHaveBeenCalled(),
   )
+
+  describe('GIVEN a new connection', () => {
+    const submitNewConnection = async () => {
+      const user = userEvent.setup()
+      const { result } = renderHook(() => useAddAvalaraDialog(), { wrapper })
+
+      act(() => {
+        result.current.openAddAvalaraDialog()
+      })
+
+      const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+      await act(() => render(<>{dialogProps.children}</>))
+
+      await user.type(getInput('name'), 'Test Integration')
+      await user.type(getInput('accountId'), 'account-id')
+      await user.type(getInput('licenseKey'), 'license-key')
+      await user.type(getInput('companyCode'), 'company-code')
+
+      await act(async () => {
+        await dialogProps.form.submit().catch(() => undefined)
+      })
+    }
+
+    it('THEN authorizes Avalara with the account credentials and creates it', async () => {
+      mockCreate.mockResolvedValue({ data: { createAvalaraIntegration: null } })
+      await submitNewConnection()
+
+      expect(mockCreateSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          variables: { input: { integrationType: IntegrationTypeEnum.Avalara } },
+        }),
+      )
+      expect(mockNangoAuth).toHaveBeenCalledWith('avalara-sandbox', {
+        params: { avalaraClient: 'asd' },
+        credentials: { username: 'account-id', password: 'license-key' },
+      })
+      expect(mockCreate).toHaveBeenCalledWith({
+        variables: { input: expect.objectContaining({ connectionId: 'nango-connection-id' }) },
+      })
+    })
+
+    it('THEN shows the error in the dialog and creates nothing without a session', async () => {
+      mockCreateSession.mockResolvedValue({ data: null, errors: [{ message: 'error' }] })
+      await submitNewConnection()
+
+      expect(screen.getByTestId('alert-type-danger')).toHaveTextContent(
+        'text_1749562792335fy21gc3sxn0',
+      )
+      expect(mockCreate).not.toHaveBeenCalled()
+    })
+  })
 })

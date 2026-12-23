@@ -2,7 +2,7 @@ import { act, cleanup, renderHook, screen, waitFor } from '@testing-library/reac
 import userEvent from '@testing-library/user-event'
 import { ReactNode } from 'react'
 
-import { NetsuiteForCreateDialogDialogFragment } from '~/generated/graphql'
+import { IntegrationTypeEnum, NetsuiteForCreateDialogDialogFragment } from '~/generated/graphql'
 import { AllTheProviders, render } from '~/test-utils'
 
 import { describeDuplicateRejectionRouting, rejectedUnder } from './duplicateRejectionHelpers'
@@ -22,6 +22,7 @@ const mockDialogOpen = jest.fn()
 const mockCreate = jest.fn()
 const mockUpdate = jest.fn()
 const mockDestroyNango = jest.fn()
+const mockCreateSession = jest.fn()
 
 jest.mock('~/components/dialogs/FormDialogOpeningDialog', () => ({
   useFormDialogOpeningDialog: () => ({ open: mockDialogOpen, close: jest.fn() }),
@@ -45,6 +46,7 @@ jest.mock('~/generated/graphql', () => ({
   useCreateNetsuiteIntegrationMutation: () => [mockCreate],
   useUpdateNetsuiteIntegrationMutation: () => [mockUpdate],
   useDestroyNangoIntegrationMutation: () => [mockDestroyNango],
+  useCreateNangoConnectSessionMutation: () => [mockCreateSession],
 }))
 
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -66,6 +68,9 @@ const netsuiteProvider: NetsuiteForCreateDialogDialogFragment = {
   syncInvoices: true,
   syncPayments: true,
 }
+
+const getInput = (name: string): HTMLInputElement =>
+  document.querySelector(`input[name="${name}"]`) as HTMLInputElement
 
 const openEditDialog = async (
   provider: NetsuiteForCreateDialogDialogFragment = netsuiteProvider,
@@ -104,6 +109,91 @@ describe('useAddNetsuiteDialog', () => {
     await act(() => render(<>{mockDialogOpen.mock.calls[0][0].children}</>))
 
     expect(screen.queryByTestId('alert-type-warning')).not.toBeInTheDocument()
+  })
+
+  describe('GIVEN a new connection', () => {
+    const submitNewConnection = async () => {
+      const { result } = renderHook(() => useAddNetsuiteDialog(), { wrapper })
+
+      act(() => {
+        result.current.openAddNetsuiteDialog()
+      })
+
+      const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+      await act(() => render(<>{dialogProps.children}</>))
+      await userEvent.type(screen.getByPlaceholderText('text_6584550dc4cec7adf861504f'), 'NetSuite')
+      await userEvent.type(getInput('accountId'), 'account-id')
+      await userEvent.type(getInput('clientId'), 'client-id')
+      await userEvent.type(getInput('clientSecret'), 'client-secret')
+      await userEvent.type(getInput('tokenId'), 'token-id')
+      await userEvent.type(getInput('tokenSecret'), 'token-secret')
+      await userEvent.type(getInput('scriptEndpointUrl'), 'https://example.com/script')
+
+      await act(async () => {
+        await dialogProps.form.submit().catch(() => undefined)
+      })
+    }
+
+    beforeEach(() => {
+      mockCreateSession.mockResolvedValue({
+        data: {
+          createNangoConnectSession: { token: 'session-token', providerConfigKey: 'netsuite-tba' },
+        },
+      })
+      mockNangoAuth.mockResolvedValue({ connectionId: 'nango-connection-id' })
+      mockCreate.mockResolvedValue({ data: { createNetsuiteIntegration: null } })
+    })
+
+    it('THEN authorizes Netsuite and creates it with the connection id of Nango', async () => {
+      await submitNewConnection()
+
+      expect(mockCreateSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          variables: { input: { integrationType: IntegrationTypeEnum.Netsuite } },
+        }),
+      )
+      expect(mockNangoAuth).toHaveBeenCalledWith('netsuite-tba', {
+        params: { accountId: 'account-id' },
+        credentials: {
+          token_id: 'token-id',
+          token_secret: 'token-secret',
+          oauth_client_id_override: 'client-id',
+          oauth_client_secret_override: 'client-secret',
+        },
+      })
+      expect(mockCreate).toHaveBeenCalledWith({
+        variables: {
+          input: expect.objectContaining({
+            accountId: 'account-id',
+            clientId: 'client-id',
+            clientSecret: 'client-secret',
+            tokenId: 'token-id',
+            tokenSecret: 'token-secret',
+            connectionId: 'nango-connection-id',
+          }),
+        },
+        context: { silentErrorCodes: ['unprocessable_entity', 'third_party_error'] },
+      })
+      expect(screen.queryByTestId('alert-type-danger')).not.toBeInTheDocument()
+    })
+
+    it('THEN shows the global error and creates nothing without a session', async () => {
+      mockCreateSession.mockResolvedValue({ data: null, errors: [{ message: 'error' }] })
+      await submitNewConnection()
+
+      expect(screen.getByTestId('alert-type-danger')).toBeInTheDocument()
+      expect(mockCreate).not.toHaveBeenCalled()
+    })
+
+    it('THEN a third-party error of the create shows the global error', async () => {
+      mockCreate.mockResolvedValue({ errors: [{ extensions: { code: 'third_party_error' } }] })
+      await submitNewConnection()
+
+      expect(screen.getByTestId('alert-type-danger')).toHaveTextContent(
+        'text_1749562792335fy21gc3sxn0',
+      )
+    })
   })
 
   describe('GIVEN an existing connection', () => {

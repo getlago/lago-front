@@ -5,6 +5,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { registerE2eCoverage } from './coverageTasks.js'
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 dotenv.config({ path: '../.env' })
@@ -12,11 +14,15 @@ dotenv.config({ path: '../.env' })
 export default defineConfig({
   projectId: 'u863yi',
   retries: 3,
+  expose: {
+    apiUrl: process.env.API_URL,
+  },
   e2e: {
     baseUrl: process.env.CYPRESS_APP_URL,
     experimentalRunAllSpecs: true,
     setupNodeEvents(on) {
       on('file:preprocessor', vitePreprocessor(path.resolve(__dirname, 'vite.config.ts')))
+      registerE2eCoverage(on, path.resolve(__dirname, '../coverage-e2e/coverage.json'))
       on('after:spec', (_spec, results) => {
         if (results && results.video) {
           // Do we have failures for any retry attempts?

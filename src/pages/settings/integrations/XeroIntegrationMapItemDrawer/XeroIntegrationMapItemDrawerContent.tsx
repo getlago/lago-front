@@ -8,6 +8,7 @@ import {
 
 import { useXeroIntegrationItems } from './useXeroIntegrationItems'
 import { XeroIntegrationMapItemFormWrapper } from './XeroIntegrationMapItemFormWrapper'
+import { XeroIntegrationMapItemTaxForm } from './XeroIntegrationMapItemTaxForm'
 
 type XeroIntegrationMapItemDrawerContentProps = Omit<
   IntegrationMapItemDrawerContentProps,
@@ -24,23 +25,32 @@ export const XeroIntegrationMapItemDrawerContent = ({
   form,
   ...contentProps
 }: XeroIntegrationMapItemDrawerContentProps): JSX.Element => {
-  const { items, isLoading, refresh } = useXeroIntegrationItems(formType, integrationId)
+  const isTaxMapping = formType === MappableTypeEnum.Tax
+  // The tax type is typed in, so a tax mapping has no item to load
+  const { items, isLoading, refresh } = useXeroIntegrationItems(
+    formType,
+    isTaxMapping ? undefined : integrationId,
+  )
 
   return (
     <IntegrationMapItemDrawerContent
       {...contentProps}
       form={form}
-      renderForm={(billingEntityKey) => (
-        <XeroIntegrationMapItemFormWrapper
-          form={form}
-          billingEntityKey={billingEntityKey}
-          items={items}
-          isLoading={isLoading}
-          formType={formType}
-          integrationId={integrationId}
-          onRefresh={refresh}
-        />
-      )}
+      renderForm={(billingEntityKey) =>
+        isTaxMapping ? (
+          <XeroIntegrationMapItemTaxForm form={form} billingEntityKey={billingEntityKey} />
+        ) : (
+          <XeroIntegrationMapItemFormWrapper
+            form={form}
+            billingEntityKey={billingEntityKey}
+            items={items}
+            isLoading={isLoading}
+            formType={formType}
+            integrationId={integrationId}
+            onRefresh={refresh}
+          />
+        )
+      }
     />
   )
 }

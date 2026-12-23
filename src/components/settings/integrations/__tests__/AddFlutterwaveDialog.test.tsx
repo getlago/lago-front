@@ -133,4 +133,39 @@ describe('useAddFlutterwaveDialog', () => {
       })
     })
   })
+
+  describe('GIVEN a success redirect URL padded with whitespace', () => {
+    describe('WHEN saving the connection', () => {
+      it('THEN sends the trimmed URL', async () => {
+        mockGetProviderByCode.mockResolvedValue({ data: { paymentProvider: { id: provider.id } } })
+        mockUpdate.mockResolvedValue({ data: null, errors: undefined })
+
+        const { result } = renderHook(() => useAddFlutterwaveDialog(), { wrapper })
+
+        act(() => {
+          result.current.openAddFlutterwaveDialog({
+            provider: { ...provider, successRedirectUrl: '  https://example.com/redirect  ' },
+          })
+        })
+
+        const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+        await act(() => render(<>{dialogProps.children}</>))
+
+        await act(async () => {
+          await dialogProps.form.submit().catch(() => undefined)
+        })
+
+        expect(mockUpdate).toHaveBeenCalledWith(
+          expect.objectContaining({
+            variables: {
+              input: expect.objectContaining({
+                successRedirectUrl: 'https://example.com/redirect',
+              }),
+            },
+          }),
+        )
+      })
+    })
+  })
 })

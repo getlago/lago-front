@@ -29,7 +29,6 @@ jest.mock('~/core/apolloClient', () => ({
     billingAccountsUrl: '',
     appVersion: 'test',
     sentryDsn: 'test',
-    nangoPublicKey: 'test',
   })),
   initializeTranslations: jest.fn(),
 }))
@@ -132,7 +131,6 @@ describe('usePermissionsInvoiceActions', () => {
       billingAccountsUrl: '',
       appVersion: 'test',
       sentryDsn: 'test',
-      nangoPublicKey: 'test',
       lagoSupersetUrl: '',
     })
   })
@@ -219,7 +217,6 @@ describe('usePermissionsInvoiceActions', () => {
         billingAccountsUrl: '',
         appVersion: 'test',
         sentryDsn: 'test',
-        nangoPublicKey: 'test',
         lagoSupersetUrl: '',
       })
 

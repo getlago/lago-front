@@ -27,7 +27,6 @@ import {
   InvoiceListItemFragmentDoc,
   LagoApiError,
   useGetInvoiceDetailsQuery,
-  useVoidInvoiceMutation,
   VoidInvoiceInput,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
@@ -36,6 +35,7 @@ import { useCustomerHasActiveWallet } from '~/hooks/customer/useCustomerHasActiv
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { usePermissionsInvoiceActions } from '~/hooks/usePermissionsInvoiceActions'
+import { useVoidInvoice } from '~/hooks/useVoidInvoice'
 import EmptyImage from '~/public/images/maneki/empty.svg'
 import ErrorImage from '~/public/images/maneki/error.svg'
 import { FormLoadingSkeleton } from '~/styles/mainObjectsForm'
@@ -82,7 +82,7 @@ const CustomerInvoiceVoid = () => {
     customerId,
   })
 
-  const [voidInvoice, { loading: voidLoading }] = useVoidInvoiceMutation({
+  const { voidInvoice, loading: voidLoading } = useVoidInvoice({
     context: { silentErrorCodes: [LagoApiError.NotVoidable] },
     update(cache, { data: invoiceData }) {
       if (!invoiceData?.voidInvoice) return
@@ -124,11 +124,9 @@ const CustomerInvoiceVoid = () => {
       generateCreditNote: false,
     }
 
-    const result = await voidInvoice({
-      variables: {
-        input,
-      },
-    })
+    const result = await voidInvoice(input)
+
+    if (!result) return
 
     if (!result.data?.voidInvoice) {
       if (hasDefinedGQLError('NotVoidable', result.errors)) {

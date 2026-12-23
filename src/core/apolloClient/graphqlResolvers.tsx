@@ -6,6 +6,9 @@ export const typeDefs = gql`
     unauthorized
     forbidden
     organization_inactive
+    organization_pending_deletion
+    deletion_request_not_failed
+    deletion_request_on_hold
     feature_unavailable
     production_is_a_sandbox
     production_already_has_sandbox
@@ -38,6 +41,9 @@ export const typeDefs = gql`
     plan_sold_by_agent_storefront
     export_expired
     export_unavailable
+    sandbox_cannot_be_deactivated
+    organization_already_deactivated
+    organization_not_deactivated
 
     # Authentication & authentication errors
     token_encoding_error
@@ -82,8 +88,10 @@ export const typeDefs = gql`
     user_already_exists
     user_does_not_exist
     value_already_exist
+    value_does_not_match
     value_is_duplicated
     value_is_invalid
+    value_is_mandatory
     value_is_out_of_range
     value_is_too_long
     invalid_characters
@@ -155,6 +163,7 @@ export const typeDefs = gql`
     billing_entity
     contract
     contract_rate_card
+    contract_wallet
     coupon
     credit_note
     customer
@@ -172,6 +181,7 @@ export const typeDefs = gql`
     payment_method
     plan
     plan_rate_card
+    plan_wallet
     product
     product_category
     rate_card

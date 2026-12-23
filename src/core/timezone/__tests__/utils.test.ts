@@ -110,7 +110,7 @@ describe('intlFormatDateTime', () => {
           formatTime: TimeFormat.TIME_SIMPLE,
         })
 
-        expect(time).toEqual('1:41\u202FAM')
+        expect(time).toEqual('1:41 AM')
       })
 
       it('should format to "1:41 PM"', () => {
@@ -118,15 +118,15 @@ describe('intlFormatDateTime', () => {
           formatTime: TimeFormat.TIME_SIMPLE,
         })
 
-        expect(time).toEqual('1:41\u202FPM')
+        expect(time).toEqual('1:41 PM')
       })
 
-      it('should format to "6:00:39\u202FPM"', () => {
+      it('should format to "6:00:39 PM"', () => {
         const { time } = intlFormatDateTime('2025-04-18T18:00:39Z', {
           formatTime: TimeFormat.TIME_WITH_SECONDS,
         })
 
-        expect(time).toEqual('6:00:39\u202FPM')
+        expect(time).toEqual('6:00:39 PM')
       })
 
       it('should format to "13:41"', () => {
@@ -212,7 +212,7 @@ describe('intlFormatDateTime', () => {
         expect(result).toEqual('From Apr 2024 to Apr 2025')
       })
 
-      it('should format to "Apr 3, 2025, 6:06 PM UTC±0:00"', () => {
+      it('should format to "Apr 3, 2025, 6:06 PM UTC±0:00"', () => {
         const { date, time, timezone } = intlFormatDateTime('2025-04-03T18:06:33Z', {
           timezone: TimezoneEnum.TzUtc,
           formatDate: DateFormat.DATE_MED,
@@ -221,7 +221,7 @@ describe('intlFormatDateTime', () => {
 
         const result = `${date}, ${time} ${timezone}`
 
-        expect(result).toEqual('Apr 3, 2025, 6:06 PM UTC±0:00')
+        expect(result).toEqual('Apr 3, 2025, 6:06 PM UTC±0:00')
       })
 
       it('should format to "Apr 18, 2025 UTC-11:00"', () => {
@@ -246,7 +246,7 @@ describe('intlFormatDateTime', () => {
         expect(result).toEqual('Saturday, April 19, 2025 UTC+8:00')
       })
 
-      it('should format to "April 2, 2025 at 3:30:13 PM UTC±0:00"', () => {
+      it('should format to "April 2, 2025 at 3:30:13 PM UTC±0:00"', () => {
         const { date, time, timezone } = intlFormatDateTime('2025-04-02T15:30:13Z', {
           formatDate: DateFormat.DATE_FULL,
           formatTime: TimeFormat.TIME_WITH_SECONDS,
@@ -254,7 +254,7 @@ describe('intlFormatDateTime', () => {
 
         const result = `${date} at ${time} ${timezone}`
 
-        expect(result).toEqual('April 2, 2025 at 3:30:13 PM UTC±0:00')
+        expect(result).toEqual('April 2, 2025 at 3:30:13 PM UTC±0:00')
       })
 
       it('should format to "Thu, Apr 3, 2025 09:32:01"', () => {
@@ -381,7 +381,7 @@ describe('intlFormatDateTime', () => {
           formatTime: TimeFormat.TIME_SIMPLE,
         })
 
-        expect(time).toEqual('1:41\u202FAM')
+        expect(time).toEqual('1:41 AM')
       })
 
       it('should format to "1:41 PM"', () => {
@@ -389,7 +389,7 @@ describe('intlFormatDateTime', () => {
           formatTime: TimeFormat.TIME_SIMPLE,
         })
 
-        expect(time).toEqual('1:41\u202FPM')
+        expect(time).toEqual('1:41 PM')
       })
 
       it('should format to "6:00:39 PM"', () => {
@@ -397,7 +397,7 @@ describe('intlFormatDateTime', () => {
           formatTime: TimeFormat.TIME_WITH_SECONDS,
         })
 
-        expect(time).toEqual('6:00:39\u202FPM')
+        expect(time).toEqual('6:00:39 PM')
       })
 
       it('should format to "13:41"', () => {
@@ -492,7 +492,7 @@ describe('intlFormatDateTime', () => {
 
         const result = `${date}, ${time} ${timezone}`
 
-        expect(result).toEqual('Jan 15, 2025, 6:06\u202FPM UTC±0:00')
+        expect(result).toEqual('Jan 15, 2025, 6:06 PM UTC±0:00')
       })
 
       it('should format to "Jan 15, 2025 UTC-11:00"', () => {
@@ -525,7 +525,7 @@ describe('intlFormatDateTime', () => {
 
         const result = `${date} at ${time} ${timezone}`
 
-        expect(result).toEqual('January 15, 2025 at 3:30:13\u202FPM UTC±0:00')
+        expect(result).toEqual('January 15, 2025 at 3:30:13 PM UTC±0:00')
       })
 
       it('should format to "Wed, Jan 15, 2025 09:32:01"', () => {

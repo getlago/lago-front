@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react-swc'
 import { resolve } from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import { createHtmlPlugin } from 'vite-plugin-html'
+import istanbul from 'vite-plugin-istanbul'
 import svgr from 'vite-plugin-svgr'
 import wasm from 'vite-plugin-wasm'
 
@@ -61,6 +62,18 @@ export default defineConfig(({ mode }) => {
 
     versionStampPlugin(),
   ]
+
+  // Set only by the e2e workflow's front image build: never ship an instrumented bundle.
+  if (env.E2E_COVERAGE === 'true') {
+    plugins.push(
+      istanbul({
+        include: 'src/**',
+        exclude: ['node_modules', 'src/generated/**'],
+        extension: ['.ts', '.tsx'],
+        forceBuildInstrument: true,
+      }),
+    )
+  }
 
   // Add Sentry plugin only in production builds with required env vars
   if (shouldUploadSourceMaps) {
@@ -127,7 +140,6 @@ export default defineConfig(({ mode }) => {
       LAGO_EU_FRONT_URL: JSON.stringify(env.LAGO_EU_FRONT_URL),
       LAGO_RECAPTCHA_SITE_KEY: JSON.stringify(env.LAGO_RECAPTCHA_SITE_KEY),
       LAGO_BILLING_ACCOUNTS_URL: JSON.stringify(env.LAGO_BILLING_ACCOUNTS_URL),
-      NANGO_PUBLIC_KEY: JSON.stringify(env.NANGO_PUBLIC_KEY),
       SENTRY_DSN: JSON.stringify(env.SENTRY_DSN),
       LAGO_DISABLE_PDF_GENERATION: JSON.stringify(env.LAGO_DISABLE_PDF_GENERATION),
       LAGO_SUPERSET_URL: JSON.stringify(env.LAGO_SUPERSET_URL),

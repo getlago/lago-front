@@ -1,11 +1,17 @@
 import { z } from 'zod'
 
-import { CreatePlanAppliedRateCardInput, CurrencyEnum, ProductTypeEnum } from '~/generated/graphql'
+import {
+  ContractAppliedRateCardBillingScopeEnum,
+  CreatePlanAppliedRateCardInput,
+  CurrencyEnum,
+  ProductTypeEnum,
+} from '~/generated/graphql'
 
 import { mapFromFormToApi as mapPhaseFromFormToApi } from '../ratePhase/mappers'
 import { RatePhaseFormValues } from '../ratePhase/ratePhaseFormSchema'
 
 export interface AppliedRateCardDrawerValues {
+  billingScope: ContractAppliedRateCardBillingScopeEnum
   productId: string
   productFilterId: string
   productType: ProductTypeEnum | undefined
@@ -15,6 +21,7 @@ export interface AppliedRateCardDrawerValues {
 }
 
 export const APPLIED_RATE_CARD_FORM_DEFAULTS: AppliedRateCardDrawerValues = {
+  billingScope: ContractAppliedRateCardBillingScopeEnum.Cycle,
   productId: '',
   productFilterId: '',
   productType: undefined,
@@ -73,10 +80,14 @@ export const buildAppliedRateCardFormSchema = () =>
 export const mapFromFormToApi = (
   values: AppliedRateCardDrawerValues,
   currency: CurrencyEnum,
-): Pick<CreatePlanAppliedRateCardInput, 'rateCardCode' | 'ratePhases' | 'units'> => {
+): Pick<
+  CreatePlanAppliedRateCardInput,
+  'billingScope' | 'rateCardCode' | 'ratePhases' | 'units'
+> => {
   const units = values.units.trim()
 
   return {
+    billingScope: values.billingScope,
     rateCardCode: values.rateCardId,
     ...(units ? { units: Number(units) } : {}),
     ...(values.ratePhases.length > 0

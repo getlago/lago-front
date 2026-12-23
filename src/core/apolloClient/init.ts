@@ -11,6 +11,7 @@ import {
   addToast,
   AUTH_TOKEN_LS_KEY,
   envGlobalVar,
+  pendingDeletionOrganizationIdsVar,
   updateAuthTokenVar,
 } from '~/core/apolloClient/reactiveVars'
 import { buildWebSocketUrl } from '~/core/apolloClient/websocketUrl'
@@ -26,7 +27,7 @@ import { omitDeep } from './cacheUtils'
 import {
   AUTH_ERRORS,
   buildGraphQLErrorFingerprint,
-  ERROR_LINK_SILENCED_CODES,
+  getErrorLinkSilencedCodes,
   getGraphQLErrorCode,
   isSilencedGQLError,
   redactSensitiveVariables,
@@ -141,7 +142,7 @@ export const initializeApolloClient = async () => {
     } = operation.getContext()
 
     // Silent auth and permissions related errors by default
-    const silencedCodes = [...silentErrorCodes, ...AUTH_ERRORS, ...ERROR_LINK_SILENCED_CODES]
+    const silencedCodes = getErrorLinkSilencedCodes(silentErrorCodes)
 
     // Get operation type (query/mutation/subscription) for better grouping in Sentry
     const definition = getMainDefinition(operation.query)
@@ -163,6 +164,22 @@ export const initializeApolloClient = async () => {
 
           if (!isPublicPath && onAuthError) {
             onAuthError()
+          }
+        }
+
+        // An admin mutation answers this code about its target organization, and silences it.
+        if (
+          extensions?.code === LagoApiError.OrganizationPendingDeletion &&
+          !silentErrorCodes.includes(LagoApiError.OrganizationPendingDeletion)
+        ) {
+          const organizationId: unknown = operation.getContext().headers?.['x-lago-organization']
+          const pendingDeletionOrganizationIds = pendingDeletionOrganizationIdsVar()
+
+          if (
+            typeof organizationId === 'string' &&
+            !pendingDeletionOrganizationIds.includes(organizationId)
+          ) {
+            pendingDeletionOrganizationIdsVar([...pendingDeletionOrganizationIds, organizationId])
           }
         }
 

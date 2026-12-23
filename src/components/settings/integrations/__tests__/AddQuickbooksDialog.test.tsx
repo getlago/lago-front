@@ -15,6 +15,7 @@ const mockCreate = jest.fn()
 const mockUpdate = jest.fn()
 const mockDestroyNango = jest.fn()
 const mockNangoAuth = jest.fn()
+const mockCreateSession = jest.fn()
 
 jest.mock('~/components/drawers/useDrawer', () => ({
   useDrawer: () => ({ open: jest.fn(), close: jest.fn() }),
@@ -48,6 +49,7 @@ jest.mock('~/generated/graphql', () => ({
   useCreateQuickbooksIntegrationMutation: () => [mockCreate],
   useUpdateQuickbooksIntegrationMutation: () => [mockUpdate],
   useDestroyNangoIntegrationMutation: () => [mockDestroyNango],
+  useCreateNangoConnectSessionMutation: () => [mockCreateSession],
 }))
 
 const mockHasPermissions = jest.fn()
@@ -99,7 +101,20 @@ describe('useAddQuickbooksDialog', () => {
 
     // Keep the dialog pending so the `.then` cleanup does not reset the form mid-test
     mockDialogOpen.mockImplementation(() => new Promise(() => {}))
-    mockNangoAuth.mockResolvedValue({ connectionId: 'connection-id' })
+    // The API picks the Nango integration of the environment, and Nango generates each connection id.
+    mockCreateSession.mockImplementation(({ variables: { input } }) =>
+      Promise.resolve({
+        data: {
+          createNangoConnectSession: {
+            token: 'session-token',
+            providerConfigKey: input.sandbox ? 'quickbooks-sandbox' : 'quickbooks',
+          },
+        },
+      }),
+    )
+    mockNangoAuth.mockImplementation(() =>
+      Promise.resolve({ connectionId: `nango-connection-${mockNangoAuth.mock.calls.length}` }),
+    )
     mockCreate.mockResolvedValue({ data: { createQuickbooksIntegration: { id: 'new-id' } } })
   })
 
@@ -121,14 +136,19 @@ describe('useAddQuickbooksDialog', () => {
           await submit().catch(() => undefined)
         })
 
-        expect(mockNangoAuth).toHaveBeenCalledWith('quickbooks-sandbox', expect.any(String))
+        expect(mockCreateSession).toHaveBeenCalledWith(
+          expect.objectContaining({
+            variables: { input: { integrationType: 'quickbooks', sandbox: true } },
+          }),
+        )
+        expect(mockNangoAuth).toHaveBeenCalledWith('quickbooks-sandbox', undefined)
         expect(mockCreate).toHaveBeenCalledWith({
           variables: {
             input: expect.objectContaining({
               name: 'QuickBooks',
               code: 'quickbooks',
               sandbox: true,
-              connectionId: mockNangoAuth.mock.calls[0][1],
+              connectionId: 'nango-connection-1',
             }),
           },
           context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },
@@ -146,7 +166,7 @@ describe('useAddQuickbooksDialog', () => {
           await submit().catch(() => undefined)
         })
 
-        expect(mockNangoAuth).toHaveBeenCalledWith('quickbooks', expect.any(String))
+        expect(mockNangoAuth).toHaveBeenCalledWith('quickbooks', undefined)
         expect(mockCreate).toHaveBeenCalledWith({
           variables: { input: expect.objectContaining({ sandbox: false }) },
           context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },
@@ -195,9 +215,7 @@ describe('useAddQuickbooksDialog', () => {
 
       expect(mockNangoAuth).toHaveBeenCalledTimes(1)
       expect(mockCreate).toHaveBeenCalledTimes(2)
-      expect(mockCreate.mock.calls[1][0].variables.input.connectionId).toBe(
-        mockNangoAuth.mock.calls[0][1],
-      )
+      expect(mockCreate.mock.calls[1][0].variables.input.connectionId).toBe('nango-connection-1')
     })
   })
 

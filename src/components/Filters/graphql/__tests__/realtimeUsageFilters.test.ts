@@ -49,6 +49,20 @@ describe('real-time usage filters', () => {
     })
   })
 
+  describe('contract', () => {
+    const value = `contract_1${filterDataInlineSeparator}contract_1 - Acme`
+
+    it('queries the external id only', () => {
+      expect(FILTER_VALUE_MAP[AvailableFiltersEnum.contractExternalId](value)).toBe('contract_1')
+    })
+
+    it('shows the label', () => {
+      expect(formatActiveFilterValueDisplay(AvailableFiltersEnum.contractExternalId, value)).toBe(
+        'contract_1 - Acme',
+      )
+    })
+  })
+
   describe('time range', () => {
     it('shows the preset label, or the bounds of a custom range', () => {
       const translate = (key: string): string =>

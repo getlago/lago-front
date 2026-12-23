@@ -12,6 +12,7 @@ import {
   CurrencyEnum,
   InvoiceStatusTypeEnum,
   InvoiceTaxStatusTypeEnum,
+  InvoiceTypeEnum,
   LagoApiError,
 } from '~/generated/graphql'
 import { render, testMockNavigateFn } from '~/test-utils'
@@ -1585,6 +1586,35 @@ describe('CustomerInvoiceDetails', () => {
       render(<CustomerInvoiceDetails />)
 
       expect(mockMutationOptions.retryInvoice.refetchQueries).toEqual(expected)
+    })
+
+    describe('WHEN the catalog query resolves a credit purchase invoice', () => {
+      beforeEach(() => {
+        mockIsProductCatalogEnabled = true
+        mockUseGetInvoiceProductCatalogContractsQuery.mockReturnValue({
+          data: {
+            invoice: {
+              id: 'invoice-123',
+              invoiceType: InvoiceTypeEnum.CreditPurchase,
+              productCatalogContracts: [],
+            },
+          },
+          loading: false,
+        })
+        render(<CustomerInvoiceDetails />)
+      })
+
+      it('THEN loads the legacy fees instead of the catalog view', () => {
+        expect(mockUseGetInvoiceFeesQuery).toHaveBeenLastCalledWith(
+          expect.objectContaining({ skip: false }),
+        )
+        expect(capturedConfig?.tabs?.some(({ link }) => link?.endsWith('/metadata'))).toBe(false)
+      })
+
+      it('THEN refreshes and retries through the legacy fees', () => {
+        expect(mockMutationOptions.refreshInvoice.variables.includeLegacyFees).toBe(true)
+        expect(mockMutationOptions.retryInvoice.refetchQueries).toEqual(['getInvoiceFees'])
+      })
     })
 
     it('THEN changes the header snapshot when the skeleton changes on the same mounted page', () => {

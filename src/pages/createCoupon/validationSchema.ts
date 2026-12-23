@@ -6,6 +6,7 @@ import {
   BillableMetricsForCouponsFragment,
   CouponExpiration,
   CouponFrequency,
+  CouponLimitationFeeTypesEnum,
   CouponTypeEnum,
   CurrencyEnum,
   PlansForCouponsFragment,
@@ -39,6 +40,8 @@ export const couponValidationSchema = z
     limitPlansList: z.array(planSchema),
     hasBillableMetricLimit: z.boolean(),
     limitBillableMetricsList: z.array(billableMetricSchema),
+    hasFeeTypeLimit: z.boolean(),
+    limitFeeTypesList: z.array(z.enum(CouponLimitationFeeTypesEnum)),
   })
   // Validate amountCents when couponType is FixedAmount
   .refine(
@@ -149,6 +152,11 @@ export const couponValidationSchema = z
     message: COUPON_LIMIT_REQUIRED_ERROR,
     path: ['limitBillableMetricsList'],
   })
+  // Validate limitFeeTypesList when hasFeeTypeLimit is true
+  .refine((data) => !data.hasFeeTypeLimit || data.limitFeeTypesList.length > 0, {
+    message: COUPON_LIMIT_REQUIRED_ERROR,
+    path: ['limitFeeTypesList'],
+  })
 
 export type CouponFormValues = z.infer<typeof couponValidationSchema>
 
@@ -169,4 +177,6 @@ export const emptyCouponDefaultValues: CouponFormValues = {
   limitPlansList: [],
   hasBillableMetricLimit: false,
   limitBillableMetricsList: [],
+  hasFeeTypeLimit: false,
+  limitFeeTypesList: [],
 }

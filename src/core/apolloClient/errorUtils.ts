@@ -25,6 +25,7 @@ export const AUTH_ERRORS: LagoApiError[] = [
 export const ERROR_LINK_SILENCED_CODES: LagoApiError[] = [
   LagoApiError.Forbidden,
   LagoApiError.OrganizationInactive,
+  LagoApiError.OrganizationPendingDeletion,
 ]
 
 export const extractThirdPartyErrorMessage = (
@@ -93,6 +94,26 @@ export const isSilencedGQLError = ({
 
   return detailCodes.every((code) => silentErrorDetailsAllMatch.includes(code))
 }
+
+// The codes the global error link silences for an operation: its own, plus
+// the auth and access errors it always silences.
+export const getErrorLinkSilencedCodes = (silentErrorCodes: unknown[]): unknown[] => [
+  ...silentErrorCodes,
+  ...AUTH_ERRORS,
+  ...ERROR_LINK_SILENCED_CODES,
+]
+
+// Whether the global error link stayed silent on an operation's first error,
+// so the caller shows it itself; otherwise the link already toasted it.
+export const isSilencedByErrorLink = (
+  errors: readonly GraphQLFormattedError[],
+  silentErrorCodes: unknown[],
+): boolean =>
+  isSilencedGQLError({
+    extensions: errors[0]?.extensions,
+    silentErrorCodes: getErrorLinkSilencedCodes(silentErrorCodes),
+    silentErrorDetails: [],
+  })
 
 export const getDetailError = (
   details: unknown,

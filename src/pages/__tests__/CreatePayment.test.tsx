@@ -434,9 +434,12 @@ describe('CreatePayment', () => {
       })
     })
 
-    describe('WHEN the invoice is a credit invoice', () => {
+    describe.each([
+      ['a credit invoice', InvoiceTypeEnum.Credit],
+      ['a credit purchase invoice', InvoiceTypeEnum.CreditPurchase],
+    ])('WHEN the invoice is %s', (_, invoiceType) => {
       beforeEach(() => {
-        mockInvoiceQuery({ invoiceType: InvoiceTypeEnum.Credit })
+        mockInvoiceQuery({ invoiceType })
       })
 
       it('THEN should prefill the full due amount and lock the amount input', async () => {
@@ -446,6 +449,25 @@ describe('CreatePayment', () => {
           expect(getInput('amountCents')).toHaveValue('100')
         })
         expect(getInput('amountCents')).toBeDisabled()
+      })
+    })
+
+    describe('WHEN the preselected invoice is beyond the first page of payable invoices', () => {
+      beforeEach(() => {
+        mockUseGetPayableInvoicesQuery.mockReturnValue({
+          data: { invoices: { collection: [{ id: 'invoice-2', number: 'INV-002' }] } },
+          loading: false,
+        })
+        mockInvoiceQuery({ status: 'finalized' })
+      })
+
+      it('THEN should still offer the preselected invoice', async () => {
+        renderOnInvoiceRoute()
+
+        await waitFor(() => {
+          expect(screen.getByTestId('combobox-option-invoice-1')).toBeInTheDocument()
+        })
+        expect(screen.getByTestId('combobox-option-invoice-2')).toBeInTheDocument()
       })
     })
 

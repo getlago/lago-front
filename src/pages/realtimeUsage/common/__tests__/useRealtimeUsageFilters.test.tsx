@@ -1,17 +1,27 @@
 import { act, renderHook } from '@testing-library/react'
 import { Settings } from 'luxon'
 
+import {
+  AvailableFiltersEnum,
+  filterDataInlineSeparator,
+  keyWithPrefix,
+} from '~/components/Filters'
 import { TimeRangeEnum } from '~/components/realtimeUsage/constants'
+import { REALTIME_USAGE_FILTER_PREFIX } from '~/core/constants/filters'
 import { TimezoneEnum } from '~/generated/graphql'
 import { AllTheProviders } from '~/test-utils'
 
 import { TIME_RANGE_SEARCH_PARAM } from '../useRealtimeUsageControls'
 import { useRealtimeUsageFilters } from '../useRealtimeUsageFilters'
 
+let mockIsProductCatalog = false
+
 jest.mock('~/hooks/useOrganizationInfos', () => ({
   useOrganizationInfos: () => ({
     organization: { realtimeUsageEnabled: true },
     timezone: 'TZ_ASIA_KOLKATA' as TimezoneEnum,
+    // FeatureFlagEnum.ProductCatalog: a jest.mock factory cannot read an import.
+    hasFeatureFlag: (flag: string) => mockIsProductCatalog && flag === 'product_catalog',
   }),
 }))
 
@@ -28,6 +38,7 @@ const renderFilters = (search = '') => {
 }
 
 beforeEach(() => {
+  mockIsProductCatalog = false
   mockedNow = Date.parse(NOW)
   Settings.now = () => mockedNow
 })
@@ -74,6 +85,43 @@ describe('useRealtimeUsageFilters', () => {
       const { result } = renderFilters(`?${TIME_RANGE_SEARCH_PARAM}=${range}`)
 
       expect(result.current.filters.toDatetime).toBe(NOW)
+    })
+  })
+
+  describe('GIVEN a subscription and a contract filter in the URL', () => {
+    const search = () => {
+      const params = new URLSearchParams()
+
+      params.set(
+        keyWithPrefix(AvailableFiltersEnum.subscriptionExternalId, REALTIME_USAGE_FILTER_PREFIX),
+        `sub_1${filterDataInlineSeparator}sub_1 - Acme`,
+      )
+      params.set(
+        keyWithPrefix(AvailableFiltersEnum.contractExternalId, REALTIME_USAGE_FILTER_PREFIX),
+        `contract_1${filterDataInlineSeparator}contract_1 - Acme`,
+      )
+
+      return `?${params.toString()}`
+    }
+
+    it('THEN queries the subscription only', () => {
+      const { result } = renderFilters(search())
+
+      expect(result.current.isProductCatalog).toBe(false)
+      expect(result.current.filters.externalSubscriptionId).toBe('sub_1')
+      expect(result.current.filters.externalContractId).toBeUndefined()
+    })
+
+    describe('WHEN the organization has the product catalog', () => {
+      it('THEN queries the contract only', () => {
+        mockIsProductCatalog = true
+
+        const { result } = renderFilters(search())
+
+        expect(result.current.isProductCatalog).toBe(true)
+        expect(result.current.filters.externalContractId).toBe('contract_1')
+        expect(result.current.filters.externalSubscriptionId).toBeUndefined()
+      })
     })
   })
 })

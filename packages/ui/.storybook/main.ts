@@ -28,7 +28,6 @@ const config: StorybookConfig = {
       LAGO_US_FRONT_URL: JSON.stringify(''),
       LAGO_EU_FRONT_URL: JSON.stringify(''),
       LAGO_RECAPTCHA_SITE_KEY: JSON.stringify(''),
-      NANGO_PUBLIC_KEY: JSON.stringify(''),
       SENTRY_DSN: JSON.stringify(''),
       LAGO_DISABLE_PDF_GENERATION: JSON.stringify('true'),
       LAGO_SUPERSET_URL: JSON.stringify(''),

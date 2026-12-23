@@ -5,11 +5,10 @@ import { addToast } from '~/core/apolloClient'
 import { useQuickbooksAuthorization } from '../useQuickbooksAuthorization'
 import { QUICKBOOKS_LOGIN_ERROR_KEY, QUICKBOOKS_POPUP_BLOCKED_KEY } from '../utils'
 
-const mockNangoAuth = jest.fn()
+const mockConnect = jest.fn()
 
-jest.mock('@nangohq/frontend', () => ({
-  __esModule: true,
-  default: jest.fn().mockImplementation(() => ({ auth: mockNangoAuth })),
+jest.mock('../useNangoConnect', () => ({
+  useNangoConnect: () => ({ connect: mockConnect }),
 }))
 
 jest.mock('~/core/apolloClient', () => ({
@@ -33,15 +32,17 @@ const authorize = async (sandbox: boolean) => {
 describe('useQuickbooksAuthorization', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    mockNangoAuth.mockResolvedValue({})
+    mockConnect.mockImplementation(() =>
+      Promise.resolve(`nango-connection-${mockConnect.mock.calls.length}`),
+    )
   })
 
   describe('GIVEN a successful login', () => {
-    it('THEN logs in to the Nango integration of the environment and returns the connection', async () => {
+    it('THEN logs in through a connect session of the environment and returns the connection', async () => {
       const { connectionId } = await authorize(true)
 
-      expect(mockNangoAuth).toHaveBeenCalledWith('quickbooks-sandbox', connectionId)
-      expect(connectionId).toMatch(/^quickbooks-/)
+      expect(mockConnect).toHaveBeenCalledWith({ integrationType: 'quickbooks', sandbox: true })
+      expect(connectionId).toBe('nango-connection-1')
     })
 
     it('THEN reuses the login for the same environment and logs in again after a reset', async () => {
@@ -53,14 +54,14 @@ describe('useQuickbooksAuthorization', () => {
       })
 
       expect(again).toBe(connectionId)
-      expect(mockNangoAuth).toHaveBeenCalledTimes(1)
+      expect(mockConnect).toHaveBeenCalledTimes(1)
 
       act(() => result.current.reset())
       await act(async () => {
         await result.current.authorize(false)
       })
 
-      expect(mockNangoAuth).toHaveBeenCalledTimes(2)
+      expect(mockConnect).toHaveBeenCalledTimes(2)
     })
 
     it('THEN logs in again when the environment changes', async () => {
@@ -70,13 +71,13 @@ describe('useQuickbooksAuthorization', () => {
         await result.current.authorize(true)
       })
 
-      expect(mockNangoAuth).toHaveBeenLastCalledWith('quickbooks-sandbox', expect.any(String))
+      expect(mockConnect).toHaveBeenLastCalledWith({ integrationType: 'quickbooks', sandbox: true })
     })
   })
 
   describe('GIVEN the login window is closed', () => {
     it('THEN returns no connection and shows no toast', async () => {
-      mockNangoAuth.mockRejectedValueOnce(authError('window_closed'))
+      mockConnect.mockRejectedValueOnce(authError('window_closed'))
 
       const { connectionId } = await authorize(false)
 
@@ -87,7 +88,7 @@ describe('useQuickbooksAuthorization', () => {
 
   describe('GIVEN the browser blocks the login window', () => {
     it('THEN asks to allow pop-ups', async () => {
-      mockNangoAuth.mockRejectedValueOnce(authError('blocked_by_browser'))
+      mockConnect.mockRejectedValueOnce(authError('blocked_by_browser'))
 
       const { connectionId } = await authorize(false)
 
@@ -101,7 +102,7 @@ describe('useQuickbooksAuthorization', () => {
 
   describe('GIVEN the login fails otherwise', () => {
     it('THEN shows the login error', async () => {
-      mockNangoAuth.mockRejectedValueOnce(new Error('Network error'))
+      mockConnect.mockRejectedValueOnce(new Error('Network error'))
 
       const { connectionId } = await authorize(false)
 

@@ -12,10 +12,9 @@ import { useFormDialog } from '~/components/dialogs/FormDialog'
 import { DialogResult } from '~/components/dialogs/types'
 import {
   addToast,
-  AUTH_ERRORS,
-  ERROR_LINK_SILENCED_CODES,
   getGraphQLErrorCode,
   hasDefinedGQLError,
+  isSilencedByErrorLink,
 } from '~/core/apolloClient'
 import {
   LagoApiError,
@@ -103,6 +102,7 @@ type LinkRefusalCode =
   | LagoApiError.SandboxHasOtherMemberRoles
   | LagoApiError.SandboxHasLivePaymentProvider
   | LagoApiError.LockAcquisitionFailed
+  | LagoApiError.OrganizationPendingDeletion
 
 const LINK_REFUSAL_MESSAGES: Record<LinkRefusalCode, string> = {
   [LagoApiError.SelfServeDisabled]:
@@ -136,6 +136,8 @@ const LINK_REFUSAL_MESSAGES: Record<LinkRefusalCode, string> = {
   [LagoApiError.SandboxHasLivePaymentProvider]:
     'This organization has a live payment provider, or one a sandbox cannot use. Remove it before linking.',
   [LagoApiError.LockAcquisitionFailed]: 'Another link is in progress. Try again in a moment.',
+  [LagoApiError.OrganizationPendingDeletion]:
+    'One of these organizations is pending deletion, so they cannot be linked.',
 }
 
 const isLinkRefusalCode = (code: string): code is LinkRefusalCode =>
@@ -145,12 +147,6 @@ const LINK_SILENT_ERROR_CODES: LagoApiError[] = [
   ...Object.values(LagoApiError).filter(isLinkRefusalCode),
   LagoApiError.NotFound,
   LagoApiError.UnprocessableEntity,
-]
-
-const SILENCED_LINK_ERROR_CODES: LagoApiError[] = [
-  ...LINK_SILENT_ERROR_CODES,
-  ...AUTH_ERRORS,
-  ...ERROR_LINK_SILENCED_CODES,
 ]
 
 const GENERIC_LINK_ERROR_MESSAGE = 'Failed to link the organizations. Please try again.'
@@ -177,7 +173,9 @@ const getLinkErrorMessage = (errors: readonly GraphQLFormattedError[]): string |
   if (isLinkRefusalCode(code)) return LINK_REFUSAL_MESSAGES[code]
 
   // Unsilenced codes already get the global error toast
-  if (!SILENCED_LINK_ERROR_CODES.some((silentCode) => silentCode === code)) return null
+  if (!isSilencedByErrorLink(errors, LINK_SILENT_ERROR_CODES)) {
+    return null
+  }
 
   return GENERIC_LINK_ERROR_MESSAGE
 }

@@ -722,6 +722,91 @@ describe('ApiKeysForm', () => {
       )
     })
 
+    describe('WHEN catalog wallets are available', () => {
+      beforeEach(() => {
+        mockHasFeatureFlag.mockImplementation(
+          (flag: FeatureFlagEnum) =>
+            flag === FeatureFlagEnum.ProductCatalog || flag === FeatureFlagEnum.CatalogWallets,
+        )
+      })
+
+      it.each([
+        ['plan wallets', ApiKeysPermissionsEnum.PlanWallet],
+        ['contract wallets', ApiKeysPermissionsEnum.ContractWallet],
+      ])('THEN should display the %s row with read and write', async (_, permission) => {
+        render(<ApiKeysForm />)
+
+        await waitFor(() => {
+          expect(screen.getByTestId(API_KEYS_FORM_PERMISSIONS_TABLE_TEST_ID)).toBeInTheDocument()
+        })
+
+        const row = screen.getByTestId(getApiKeysFormPermissionRowTestId(permission))
+
+        expect(row.querySelectorAll('input[type="checkbox"]')).toHaveLength(2)
+      })
+
+      it('THEN should submit read and write on plan wallets and contract wallets', async () => {
+        const user = userEvent.setup()
+        let submittedPermissions: Record<string, string[]> = {}
+
+        const createApiKeyWithPermissionsMock: MockedResponse = {
+          request: { query: CreateApiKeyDocument },
+          variableMatcher: (variables) => {
+            submittedPermissions = variables.input.permissions
+
+            return true
+          },
+          result: { data: { createApiKey: { id: 'new-api-key-456' } } },
+        }
+
+        render(<ApiKeysForm />, { mocks: [createApiKeyWithPermissionsMock] })
+
+        await waitFor(() => {
+          expect(screen.getByTestId(API_KEYS_FORM_PERMISSIONS_TABLE_TEST_ID)).toBeInTheDocument()
+        })
+
+        await user.type(screen.getByRole('textbox'), 'New API Key')
+        await user.click(screen.getByRole('button', { name: /add api key/i }))
+
+        await waitFor(() => {
+          expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
+        })
+
+        expect(submittedPermissions[ApiKeysPermissionsEnum.PlanWallet]).toEqual(['read', 'write'])
+        expect(submittedPermissions[ApiKeysPermissionsEnum.ContractWallet]).toEqual([
+          'read',
+          'write',
+        ])
+      })
+    })
+
+    describe('WHEN catalog wallets are not available', () => {
+      it.each([
+        ['the catalog wallets feature flag is off', [FeatureFlagEnum.ProductCatalog]],
+        ['the product catalog feature flag is off', [FeatureFlagEnum.CatalogWallets]],
+      ])(
+        'THEN should display neither plan wallets nor contract wallets when %s',
+        async (_, enabledFlags) => {
+          mockHasFeatureFlag.mockImplementation((flag: FeatureFlagEnum) =>
+            enabledFlags.includes(flag),
+          )
+
+          render(<ApiKeysForm />)
+
+          await waitFor(() => {
+            expect(screen.getByTestId(API_KEYS_FORM_PERMISSIONS_TABLE_TEST_ID)).toBeInTheDocument()
+          })
+          ;[ApiKeysPermissionsEnum.PlanWallet, ApiKeysPermissionsEnum.ContractWallet].forEach(
+            (permission) => {
+              expect(
+                screen.queryByTestId(getApiKeysFormPermissionRowTestId(permission)),
+              ).not.toBeInTheDocument()
+            },
+          )
+        },
+      )
+    })
+
     describe('WHEN editing a key whose stored permissions include resources the table does not display', () => {
       beforeEach(() => {
         const useParamsMock = jest.requireMock('react-router').useParams as jest.Mock
@@ -744,6 +829,7 @@ describe('ApiKeysForm', () => {
                 ...mockApiKeyData.apiKey,
                 permissions: {
                   [ApiKeysPermissionsEnum.AttributedUsage]: ['read'],
+                  [ApiKeysPermissionsEnum.ContractWallet]: ['write'],
                   [ApiKeysPermissionsEnum.Customer]: ['read'],
                   [ApiKeysPermissionsEnum.Product]: ['read'],
                   unknown_resource: ['read', 'write'],
@@ -788,6 +874,7 @@ describe('ApiKeysForm', () => {
         expect(submittedPermissions.unknown_resource).toEqual(['read', 'write'])
         expect(submittedPermissions[ApiKeysPermissionsEnum.Customer]).toEqual(['read', 'write'])
         expect(submittedPermissions[ApiKeysPermissionsEnum.AttributedUsage]).toEqual(['read'])
+        expect(submittedPermissions[ApiKeysPermissionsEnum.ContractWallet]).toEqual(['write'])
       })
     })
   })

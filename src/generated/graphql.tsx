@@ -15,10 +15,7 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean; }
   Int: { input: number; output: number; }
   Float: { input: number; output: number; }
-  /**
-   * Represents non-fractional signed whole numeric values. Since the value may
-   * exceed the size of a 32-bit integer, it's encoded as a string.
-   */
+  /** Represents non-fractional signed whole numeric values. Since the value may exceed the size of a 32-bit integer, it's encoded as a string. */
   BigInt: { input: any; output: any; }
   ChargeFilterValues: { input: any; output: any; }
   /** Api Logs HTTP status */
@@ -36,8 +33,6 @@ export type Scalars = {
 export type AcceptInviteInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
-  /** @deprecated The email is resolved from the invitation token. */
-  email?: InputMaybe<Scalars['String']['input']>;
   password: Scalars['String']['input'];
   /** Uniq token of the Invite */
   token: Scalars['String']['input'];
@@ -85,7 +80,7 @@ export type ActivityLogCollection = {
 };
 
 /** Activity log resource */
-export type ActivityLogResourceObject = BillableMetric | BillingEntity | CatalogPlan | Contract | ContractAppliedRateCard | Coupon | CreditNote | Customer | FeatureObject | Invoice | Order | OrderForm | PaymentReceipt | PaymentRequest | Plan | PlanAppliedRateCard | Product | ProductCategory | ProductFilter | Quote | RateCard | RateCardRate | Subscription | Wallet;
+export type ActivityLogResourceObject = BillableMetric | BillingEntity | CatalogPlan | Contract | ContractAppliedRateCard | ContractWallet | Coupon | CreditNote | Customer | FeatureObject | Invoice | Order | OrderForm | PaymentReceipt | PaymentRequest | Plan | PlanAppliedRateCard | PlanWallet | Product | ProductCategory | ProductFilter | Quote | RateCard | RateCardRate | Subscription | Wallet | WalletCreditAllocation;
 
 /** Activity Logs source enums */
 export enum ActivitySourceEnum {
@@ -140,6 +135,12 @@ export enum ActivityTypeEnum {
   ContractUpdated = 'contract_updated',
   /** contract_wallet.created */
   ContractWalletCreated = 'contract_wallet_created',
+  /** contract_wallet_credit_allocation.created */
+  ContractWalletCreditAllocationCreated = 'contract_wallet_credit_allocation_created',
+  /** contract_wallet_credit_allocation.deleted */
+  ContractWalletCreditAllocationDeleted = 'contract_wallet_credit_allocation_deleted',
+  /** contract_wallet_credit_allocation.updated */
+  ContractWalletCreditAllocationUpdated = 'contract_wallet_credit_allocation_updated',
   /** contract_wallet.deleted */
   ContractWalletDeleted = 'contract_wallet_deleted',
   /** contract_wallet.updated */
@@ -246,6 +247,12 @@ export enum ActivityTypeEnum {
   PlanUpdated = 'plan_updated',
   /** plan_wallet.created */
   PlanWalletCreated = 'plan_wallet_created',
+  /** plan_wallet_credit_allocation.created */
+  PlanWalletCreditAllocationCreated = 'plan_wallet_credit_allocation_created',
+  /** plan_wallet_credit_allocation.deleted */
+  PlanWalletCreditAllocationDeleted = 'plan_wallet_credit_allocation_deleted',
+  /** plan_wallet_credit_allocation.updated */
+  PlanWalletCreditAllocationUpdated = 'plan_wallet_credit_allocation_updated',
   /** plan_wallet.deleted */
   PlanWalletDeleted = 'plan_wallet_deleted',
   /** plan_wallet.updated */
@@ -437,14 +444,34 @@ export type AddStripePaymentProviderInput = {
   supports3ds?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
+/** Whop input arguments */
+export type AddWhopPaymentProviderInput = {
+  accountId: Scalars['String']['input'];
+  apiKey: Scalars['String']['input'];
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code: Scalars['String']['input'];
+  name: Scalars['String']['input'];
+  sandbox?: InputMaybe<Scalars['Boolean']['input']>;
+  successRedirectUrl?: InputMaybe<Scalars['String']['input']>;
+};
+
 export enum AdjustedFeeTypeEnum {
   AdjustedAmount = 'adjusted_amount',
   AdjustedUnits = 'adjusted_units'
 }
 
 export enum AdminActionEnum {
+  /** Organization deletion was requested */
+  DeletionRequested = 'deletion_requested',
+  /** Failed organization deletion was retried */
+  DeletionRetried = 'deletion_retried',
   /** Feature set during org creation */
   OrgCreated = 'org_created',
+  /** Organization was deactivated */
+  OrgDeactivated = 'org_deactivated',
+  /** Organization was reactivated */
+  OrgReactivated = 'org_reactivated',
   /** Change was rolled back */
   Rollback = 'rollback',
   /** Organization was linked as a sandbox */
@@ -470,10 +497,7 @@ export type AdminAuditLog = {
   organizationName: Scalars['String']['output'];
   reason: Scalars['String']['output'];
   rollbackOfId?: Maybe<Scalars['ID']['output']>;
-  /**
-   * False for a rollback, an entry already rolled back, an organization creation,
-   * or an entry of a sandbox, whose settings follow its production
-   */
+  /** False for a rollback, an entry already rolled back, an organization creation, a deactivation or reactivation, or an entry of a sandbox, whose settings follow its production */
   rollbackable: Scalars['Boolean']['output'];
   rolledBack: Scalars['Boolean']['output'];
 };
@@ -508,6 +532,32 @@ export type AdminCreateOrganizationPayload = {
   sandboxOrganization?: Maybe<AdminOrganization>;
 };
 
+/** Deactivate organization input arguments */
+export type AdminDeactivateOrganizationInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  /** Required for the other reason, at most 400 characters */
+  note?: InputMaybe<Scalars['String']['input']>;
+  organizationId: Scalars['ID']['input'];
+  reason: AdminDeactivationReasonEnum;
+};
+
+/** Why CS deactivated an organization */
+export enum AdminDeactivationReasonEnum {
+  /** Sanctions, KYC failure, legal request; locks the sandbox too */
+  Compliance = 'compliance',
+  /** The customer asked to stop or close */
+  CustomerRequest = 'customer_request',
+  /** Stolen cards, fake identity, payment fraud; locks the sandbox too */
+  Fraud = 'fraud',
+  /** Anything else; a note is required */
+  Other = 'other',
+  /** Lago bill unpaid after dunning */
+  PaymentOverdue = 'payment_overdue',
+  /** Spam, API misuse, anything against our terms; locks the sandbox too */
+  TermsViolation = 'terms_violation'
+}
+
 export enum AdminFeatureTypeEnum {
   /** Feature flag toggle */
   FeatureFlag = 'feature_flag',
@@ -536,6 +586,13 @@ export type AdminOrganization = {
   __typename?: 'AdminOrganization';
   activationStatus: OrganizationActivationStatusEnum;
   createdAt: Scalars['ISO8601DateTime']['output'];
+  deactivatedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  /** The CS admin who deactivated it */
+  deactivatedByEmail?: Maybe<Scalars['String']['output']>;
+  deactivationNote?: Maybe<Scalars['String']['output']>;
+  deactivationReason?: Maybe<AdminDeactivationReasonEnum>;
+  /** The deletion request of the organization, or of its production for a sandbox */
+  deletionRequest?: Maybe<AdminOrganizationDeletionRequest>;
   email?: Maybe<Scalars['String']['output']>;
   environment: OrganizationEnvironmentEnum;
   featureFlags: Array<Scalars['String']['output']>;
@@ -554,6 +611,52 @@ export type AdminOrganizationCollection = {
   collection: Array<AdminOrganization>;
   /** Pagination Metadata for navigating the Pagination */
   metadata: CollectionMetadata;
+};
+
+/** The deletion request of an organization, from the CS admin request to the purge */
+export type AdminOrganizationDeletionRequest = {
+  __typename?: 'AdminOrganizationDeletionRequest';
+  failedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  id: Scalars['ID']['output'];
+  lastError?: Maybe<Scalars['JSON']['output']>;
+  purgeAt: Scalars['ISO8601DateTime']['output'];
+  purgedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  requestedAt: Scalars['ISO8601DateTime']['output'];
+  status: AdminOrganizationDeletionRequestStatusEnum;
+};
+
+export enum AdminOrganizationDeletionRequestStatusEnum {
+  Failed = 'failed',
+  Pending = 'pending',
+  Purged = 'purged',
+  Purging = 'purging'
+}
+
+/** Reactivate organization input arguments */
+export type AdminReactivateOrganizationInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  /** Why the organization reopens, at most 400 characters */
+  note: Scalars['String']['input'];
+  organizationId: Scalars['ID']['input'];
+};
+
+/** Request organization deletion input arguments */
+export type AdminRequestOrganizationDeletionInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  organizationId: Scalars['ID']['input'];
+  /** Retyped to confirm the organization */
+  organizationName: Scalars['String']['input'];
+  reason: Scalars['String']['input'];
+};
+
+/** Retry organization deletion input arguments */
+export type AdminRetryOrganizationDeletionInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  deletionRequestId: Scalars['ID']['input'];
+  reason: Scalars['String']['input'];
 };
 
 /** Autogenerated input type of AdminRollbackChange */
@@ -784,6 +887,7 @@ export enum ApiKeysPermissionsEnum {
   BillingEntity = 'billing_entity',
   Contract = 'contract',
   ContractRateCard = 'contract_rate_card',
+  ContractWallet = 'contract_wallet',
   Coupon = 'coupon',
   CreditNote = 'credit_note',
   Customer = 'customer',
@@ -801,6 +905,7 @@ export enum ApiKeysPermissionsEnum {
   PaymentRequest = 'payment_request',
   Plan = 'plan',
   PlanRateCard = 'plan_rate_card',
+  PlanWallet = 'plan_wallet',
   Product = 'product',
   ProductCategory = 'product_category',
   RateCard = 'rate_card',
@@ -993,10 +1098,7 @@ export type AttributedUsageChargeUsage = {
   units: Scalars['Float']['output'];
 };
 
-/**
- * Keeps the events whose attribution label of the given type matches one of the
- * values. An empty value matches the events without that label.
- */
+/** Keeps the events whose attribution label of the given type matches one of the values. An empty value matches the events without that label. */
 export type AttributedUsageFilterInput = {
   /** Code of the usage attribution type */
   code: Scalars['String']['input'];
@@ -1572,10 +1674,7 @@ export type Contract = {
   code?: Maybe<Scalars['String']['output']>;
   consolidateInvoice: Scalars['Boolean']['output'];
   createdAt: Scalars['ISO8601DateTime']['output'];
-  /**
-   * The currency fees bill in: the plan's when there is one, otherwise the
-   * customer's, falling back to the organization default
-   */
+  /** The currency fees bill in: the plan's when there is one, otherwise the customer's, falling back to the organization default */
   currency: CurrencyEnum;
   customer: Customer;
   /** The anchor billing uses: billing_anchor_date when set, else the start day in the customer's timezone */
@@ -1592,6 +1691,10 @@ export type Contract = {
   skipInvoiceCustomSections: Scalars['Boolean']['output'];
   startedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
   status: ContractStatusEnum;
+  /** Whether the contract follows its plan */
+  syncFromPlan: Scalars['Boolean']['output'];
+  /** The contract's own taxes, which its fees take before its plan's */
+  taxes: Array<Tax>;
   terminatedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
   updatedAt: Scalars['ISO8601DateTime']['output'];
 };
@@ -1613,6 +1716,7 @@ export type ContractAlert = {
   scope: Array<ContractAlertScope>;
   thresholds: Array<AlertThreshold>;
   updatedAt: Scalars['ISO8601DateTime']['output'];
+  window: ContractAlertWindow;
 };
 
 /** ContractAlertCollection type */
@@ -1648,6 +1752,20 @@ export enum ContractAlertTypeEnum {
   UsageUnits = 'usage_units'
 }
 
+export type ContractAlertWindow = {
+  __typename?: 'ContractAlertWindow';
+  type: ContractAlertWindowTypeEnum;
+};
+
+export type ContractAlertWindowInput = {
+  type: ContractAlertWindowTypeEnum;
+};
+
+export enum ContractAlertWindowTypeEnum {
+  ContractInterval = 'contract_interval',
+  Lifetime = 'lifetime'
+}
+
 /** Rate card applied to a contract */
 export type ContractAppliedRateCard = {
   __typename?: 'ContractAppliedRateCard';
@@ -1662,9 +1780,16 @@ export type ContractAppliedRateCard = {
   rateCard: RateCard;
   ratePhases: Array<RatePhase>;
   ratePhasesCount: Scalars['Int']['output'];
+  scheduledUnits?: Maybe<Scalars['Float']['output']>;
+  scheduledUnitsEffectiveAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
   units?: Maybe<Scalars['Float']['output']>;
   updatedAt: Scalars['ISO8601DateTime']['output'];
 };
+
+export enum ContractAppliedRateCardApplyUnitsEnum {
+  NextBillingCycle = 'next_billing_cycle',
+  Now = 'now'
+}
 
 export enum ContractAppliedRateCardBillingScopeEnum {
   Cycle = 'cycle',
@@ -1759,6 +1884,123 @@ export enum ContractStatusEnum {
   Draft = 'draft',
   Pending = 'pending',
   Terminated = 'terminated'
+}
+
+/** A wallet of a contract, holding prepaid credits */
+export type ContractWallet = {
+  __typename?: 'ContractWallet';
+  balanceCents: Scalars['BigInt']['output'];
+  code: Scalars['String']['output'];
+  contract: Contract;
+  createdAt: Scalars['ISO8601DateTime']['output'];
+  currency: CurrencyEnum;
+  id: Scalars['ID']['output'];
+  invoiceDisplayName?: Maybe<Scalars['String']['output']>;
+  metadata?: Maybe<Array<ItemMetadata>>;
+  name?: Maybe<Scalars['String']['output']>;
+  ongoingBalanceCents: Scalars['BigInt']['output'];
+  priority: Scalars['Int']['output'];
+  scope: Array<WalletScope>;
+  taxApplication: WalletTaxApplicationEnum;
+  taxes: Array<Tax>;
+  topUpMaxAmountCents?: Maybe<Scalars['BigInt']['output']>;
+  topUpMinAmountCents?: Maybe<Scalars['BigInt']['output']>;
+  updatedAt: Scalars['ISO8601DateTime']['output'];
+};
+
+/** ContractWalletCollection type */
+export type ContractWalletCollection = {
+  __typename?: 'ContractWalletCollection';
+  /** A collection of paginated ContractWalletCollection */
+  collection: Array<ContractWallet>;
+  /** Pagination Metadata for navigating the Pagination */
+  metadata: CollectionMetadata;
+};
+
+/** Credits of an inbound contract wallet entry spent by an outbound entry */
+export type ContractWalletConsumption = {
+  __typename?: 'ContractWalletConsumption';
+  createdAt: Scalars['ISO8601DateTime']['output'];
+  /** Credits spent, as a decimal in the wallet currency */
+  creditAmount: Scalars['String']['output'];
+  creditAmountCents: Scalars['BigInt']['output'];
+  currency: CurrencyEnum;
+  feeId?: Maybe<Scalars['ID']['output']>;
+  id: Scalars['ID']['output'];
+  inboundTransaction: ContractWalletTransaction;
+  invoiceId?: Maybe<Scalars['ID']['output']>;
+  outboundTransaction: ContractWalletTransaction;
+  walletId: Scalars['ID']['output'];
+};
+
+/** ContractWalletConsumptionCollection type */
+export type ContractWalletConsumptionCollection = {
+  __typename?: 'ContractWalletConsumptionCollection';
+  /** A collection of paginated ContractWalletConsumptionCollection */
+  collection: Array<ContractWalletConsumption>;
+  /** Pagination Metadata for navigating the Pagination */
+  metadata: CollectionMetadata;
+};
+
+/** An entry of a contract wallet: credits in (top-up, grant, invoice void) or out (invoice application, void) */
+export type ContractWalletTransaction = {
+  __typename?: 'ContractWalletTransaction';
+  allocationType?: Maybe<WalletCreditAllocationTriggerEnum>;
+  createdAt: Scalars['ISO8601DateTime']['output'];
+  creditAllocationCode?: Maybe<Scalars['String']['output']>;
+  creditAllocationId?: Maybe<Scalars['ID']['output']>;
+  /** Credits of the entry, as a decimal in the wallet currency */
+  creditAmount: Scalars['String']['output'];
+  creditAmountCents: Scalars['BigInt']['output'];
+  currency: CurrencyEnum;
+  direction: ContractWalletTransactionDirectionEnum;
+  externalId?: Maybe<Scalars['String']['output']>;
+  failedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  id: Scalars['ID']['output'];
+  invoice?: Maybe<Invoice>;
+  /** For a paid top-up, whether its invoice waits for a successful payment. Null for other entries. */
+  invoiceRequiresSuccessfulPayment?: Maybe<Scalars['Boolean']['output']>;
+  metadata?: Maybe<Array<ItemMetadata>>;
+  /** Spending priority of an inbound entry. Null for an outbound entry. */
+  priority?: Maybe<Scalars['Int']['output']>;
+  purchaseAmountCents?: Maybe<Scalars['BigInt']['output']>;
+  reason: ContractWalletTransactionReasonEnum;
+  /** Credits left to spend, as a decimal in the wallet currency */
+  remainingCreditAmount?: Maybe<Scalars['String']['output']>;
+  remainingCreditAmountCents?: Maybe<Scalars['BigInt']['output']>;
+  settledAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  status: ContractWalletTransactionStatusEnum;
+  updatedAt: Scalars['ISO8601DateTime']['output'];
+  wallet: ContractWallet;
+  walletId: Scalars['ID']['output'];
+};
+
+/** ContractWalletTransactionCollection type */
+export type ContractWalletTransactionCollection = {
+  __typename?: 'ContractWalletTransactionCollection';
+  /** A collection of paginated ContractWalletTransactionCollection */
+  collection: Array<ContractWalletTransaction>;
+  /** Pagination Metadata for navigating the Pagination */
+  metadata: CollectionMetadata;
+};
+
+export enum ContractWalletTransactionDirectionEnum {
+  Inbound = 'inbound',
+  Outbound = 'outbound'
+}
+
+export enum ContractWalletTransactionReasonEnum {
+  CreditAllocation = 'credit_allocation',
+  InvoiceApplication = 'invoice_application',
+  InvoiceVoid = 'invoice_void',
+  TopUp = 'top_up',
+  Void = 'void'
+}
+
+export enum ContractWalletTransactionStatusEnum {
+  Failed = 'failed',
+  Pending = 'pending',
+  Settled = 'settled'
 }
 
 /** Copy to production input arguments */
@@ -2308,10 +2550,12 @@ export type Coupon = {
   description?: Maybe<Scalars['String']['output']>;
   expiration: CouponExpiration;
   expirationAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  feeTypes: Array<CouponLimitationFeeTypesEnum>;
   frequency: CouponFrequency;
   frequencyDuration?: Maybe<Scalars['Int']['output']>;
   id: Scalars['ID']['output'];
   limitedBillableMetrics: Scalars['Boolean']['output'];
+  limitedFeeTypes: Scalars['Boolean']['output'];
   limitedPlans: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
   organization?: Maybe<Organization>;
@@ -2341,6 +2585,12 @@ export enum CouponFrequency {
   Forever = 'forever',
   Once = 'once',
   Recurring = 'recurring'
+}
+
+export enum CouponLimitationFeeTypesEnum {
+  Charge = 'charge',
+  FixedCharge = 'fixed_charge',
+  Subscription = 'subscription'
 }
 
 export enum CouponStatusEnum {
@@ -2517,6 +2767,7 @@ export type CreateContractAlertInput = {
   name?: InputMaybe<Scalars['String']['input']>;
   scope: Array<ContractAlertScopeInput>;
   thresholds: Array<ThresholdInput>;
+  window?: InputMaybe<ContractAlertWindowInput>;
 };
 
 /** Attach rate card to contract input arguments */
@@ -2549,6 +2800,7 @@ export type CreateContractInput = {
   purchaseOrderNumber?: InputMaybe<Scalars['String']['input']>;
   startedAt?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
   status?: InputMaybe<CreateContractStatusEnum>;
+  taxCodes?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
 /** Insert a phase into a contract rate card's sequence */
@@ -2566,6 +2818,60 @@ export type CreateContractRatePhaseInput = {
 export enum CreateContractStatusEnum {
   Draft = 'draft'
 }
+
+/** Create wallet alert input arguments */
+export type CreateContractWalletAlertInput = {
+  alertType: WalletAlertTypeEnum;
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code: Scalars['String']['input'];
+  contractWalletId: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+  thresholds: Array<ThresholdInput>;
+};
+
+/** Create wallet credit allocation input arguments */
+export type CreateContractWalletCreditAllocationInput = {
+  /** billing_cycle trigger only. Number of cycles granted, unlimited when null. */
+  billingCycles?: InputMaybe<Scalars['Int']['input']>;
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code: Scalars['String']['input'];
+  contractWalletId: Scalars['ID']['input'];
+  /** Credits granted, as a decimal in the wallet currency */
+  creditAmount: Scalars['String']['input'];
+  /** ongoing_balance trigger only, required. */
+  invoiceRequiresSuccessfulPayment?: InputMaybe<Scalars['Boolean']['input']>;
+  priority: Scalars['Int']['input'];
+  /** billing_cycle trigger only, required. Product priced on the plan or the contract of the wallet. */
+  productCode?: InputMaybe<Scalars['String']['input']>;
+  /** billing_cycle trigger only. Filter of that product. */
+  productFilterCode?: InputMaybe<Scalars['String']['input']>;
+  /** ongoing_balance trigger only, required. */
+  purchaseAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+  /** ongoing_balance trigger only, required. Balance under which credits are granted, as a decimal in the wallet currency. */
+  thresholdCredits?: InputMaybe<Scalars['String']['input']>;
+  trigger: WalletCreditAllocationTriggerEnum;
+};
+
+/** Create contract wallet input arguments */
+export type CreateContractWalletInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code: Scalars['String']['input'];
+  contractId: Scalars['ID']['input'];
+  currency: CurrencyEnum;
+  invoiceDisplayName?: InputMaybe<Scalars['String']['input']>;
+  /** Omit or null for none, [] to store an empty set. */
+  metadata?: InputMaybe<Array<MetadataInput>>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  priority?: InputMaybe<Scalars['Int']['input']>;
+  scope?: InputMaybe<Array<WalletScopeInput>>;
+  taxApplication?: InputMaybe<WalletTaxApplicationEnum>;
+  taxCodes?: InputMaybe<Array<Scalars['String']['input']>>;
+  topUpMaxAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+  topUpMinAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+};
 
 /** Autogenerated input type of CreateCoupon */
 export type CreateCouponInput = {
@@ -2674,16 +2980,10 @@ export type CreateCustomerWalletInput = {
   currency: CurrencyEnum;
   customerId: Scalars['ID']['input'];
   expirationAt?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
-  /** @deprecated The app no longer creates a transaction on wallet creation. Use createCustomerWalletTransaction. */
-  grantedCredits?: InputMaybe<Scalars['String']['input']>;
-  /** @deprecated The app no longer creates a transaction on wallet creation. Use createCustomerWalletTransaction. */
-  ignorePaidTopUpLimitsOnCreation?: InputMaybe<Scalars['Boolean']['input']>;
   invoiceCustomSection?: InputMaybe<InvoiceCustomSectionsReferenceInput>;
   invoiceRequiresSuccessfulPayment?: InputMaybe<Scalars['Boolean']['input']>;
   metadata?: InputMaybe<Array<MetadataInput>>;
   name?: InputMaybe<Scalars['String']['input']>;
-  /** @deprecated The app no longer creates a transaction on wallet creation. Use createCustomerWalletTransaction. */
-  paidCredits?: InputMaybe<Scalars['String']['input']>;
   paidTopUpMaxAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
   paidTopUpMinAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
   paymentMethod?: InputMaybe<PaymentMethodReferenceInput>;
@@ -2692,8 +2992,6 @@ export type CreateCustomerWalletInput = {
   purchaseOrderNumber?: InputMaybe<Scalars['String']['input']>;
   rateAmount: Scalars['String']['input'];
   recurringTransactionRules?: InputMaybe<Array<CreateRecurringTransactionRuleInput>>;
-  /** @deprecated The app no longer creates a transaction on wallet creation. Use createCustomerWalletTransaction. */
-  transactionName?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** Autogenerated input type of CreateCustomerWalletTransaction */
@@ -2861,6 +3159,22 @@ export type CreateInvoiceInput = {
   voidedInvoiceId?: InputMaybe<Scalars['ID']['input']>;
 };
 
+/** Autogenerated input type of CreateNangoConnectSession */
+export type CreateNangoConnectSessionInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  integrationType: IntegrationTypeEnum;
+  sandbox?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Autogenerated input type of CreateNangoReconnectSession */
+export type CreateNangoReconnectSessionInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  /** The integration whose Nango connection is re-authorized */
+  id: Scalars['ID']['input'];
+};
+
 /** Autogenerated input type of CreateNetsuiteIntegration */
 export type CreateNetsuiteIntegrationInput = {
   accountId: Scalars['String']['input'];
@@ -2946,6 +3260,7 @@ export type CreatePaymentProviderCustomerInput = {
 
 /** Apply rate card to plan input arguments */
 export type CreatePlanAppliedRateCardInput = {
+  billingScope?: InputMaybe<ContractAppliedRateCardBillingScopeEnum>;
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   planId: Scalars['ID']['input'];
@@ -2976,6 +3291,60 @@ export type CreatePlanInput = {
   taxCodes?: InputMaybe<Array<Scalars['String']['input']>>;
   trialPeriod?: InputMaybe<Scalars['Float']['input']>;
   usageThresholds?: InputMaybe<Array<UsageThresholdInput>>;
+};
+
+/** Create wallet alert input arguments */
+export type CreatePlanWalletAlertInput = {
+  alertType: WalletAlertTypeEnum;
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code: Scalars['String']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+  planWalletId: Scalars['ID']['input'];
+  thresholds: Array<ThresholdInput>;
+};
+
+/** Create wallet credit allocation input arguments */
+export type CreatePlanWalletCreditAllocationInput = {
+  /** billing_cycle trigger only. Number of cycles granted, unlimited when null. */
+  billingCycles?: InputMaybe<Scalars['Int']['input']>;
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code: Scalars['String']['input'];
+  /** Credits granted, as a decimal in the wallet currency */
+  creditAmount: Scalars['String']['input'];
+  /** ongoing_balance trigger only, required. */
+  invoiceRequiresSuccessfulPayment?: InputMaybe<Scalars['Boolean']['input']>;
+  planWalletId: Scalars['ID']['input'];
+  priority: Scalars['Int']['input'];
+  /** billing_cycle trigger only, required. Product priced on the plan or the contract of the wallet. */
+  productCode?: InputMaybe<Scalars['String']['input']>;
+  /** billing_cycle trigger only. Filter of that product. */
+  productFilterCode?: InputMaybe<Scalars['String']['input']>;
+  /** ongoing_balance trigger only, required. */
+  purchaseAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+  /** ongoing_balance trigger only, required. Balance under which credits are granted, as a decimal in the wallet currency. */
+  thresholdCredits?: InputMaybe<Scalars['String']['input']>;
+  trigger: WalletCreditAllocationTriggerEnum;
+};
+
+/** Create plan wallet input arguments */
+export type CreatePlanWalletInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code: Scalars['String']['input'];
+  currency: CurrencyEnum;
+  invoiceDisplayName?: InputMaybe<Scalars['String']['input']>;
+  /** Omit or null for none, [] to store an empty set. */
+  metadata?: InputMaybe<Array<MetadataInput>>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  planId: Scalars['ID']['input'];
+  priority?: InputMaybe<Scalars['Int']['input']>;
+  scope?: InputMaybe<Array<WalletScopeInput>>;
+  taxApplication?: InputMaybe<WalletTaxApplicationEnum>;
+  taxCodes?: InputMaybe<Array<Scalars['String']['input']>>;
+  topUpMaxAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+  topUpMinAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
 };
 
 /** Autogenerated input type of CreatePricingUnit */
@@ -3135,6 +3504,14 @@ export type CreateSalesforceIntegrationInput = {
   name: Scalars['String']['input'];
 };
 
+/** Autogenerated input type of CreateScimToken */
+export type CreateScimTokenInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  expiresAt?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
+  name: Scalars['String']['input'];
+};
+
 /** Signup Step 3 answers: the organization name, and the role and source sent to analytics only */
 export type CreateSelfServeOrganizationInput = {
   /** A unique identifier for the client performing the mutation. */
@@ -3252,6 +3629,16 @@ export type CreateXeroIntegrationInput = {
   syncPayments?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
+export type CreatedScimToken = {
+  __typename?: 'CreatedScimToken';
+  createdAt: Scalars['ISO8601DateTime']['output'];
+  expiresAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  id: Scalars['ID']['output'];
+  lastUsedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  name: Scalars['String']['output'];
+  token: Scalars['String']['output'];
+};
+
 /** CreditNote */
 export type CreditNote = {
   __typename?: 'CreditNote';
@@ -3270,6 +3657,8 @@ export type CreditNote = {
   description?: Maybe<Scalars['String']['output']>;
   errorDetails?: Maybe<Array<ErrorDetail>>;
   externalIntegrationId?: Maybe<Scalars['String']['output']>;
+  /** Accounting document that external_integration_id points to: a credit memo, or a QuickBooks refund receipt */
+  externalIntegrationResourceType?: Maybe<CreditNoteExternalIntegrationResourceTypeEnum>;
   fileUrl?: Maybe<Scalars['String']['output']>;
   fileUrlExpiresAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
   id: Scalars['ID']['output'];
@@ -3293,6 +3682,7 @@ export type CreditNote = {
   totalAmountCents: Scalars['BigInt']['output'];
   updatedAt: Scalars['ISO8601DateTime']['output'];
   voidedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  walletCreditBeforeTaxAdjustmentAmountCents: Scalars['BigInt']['output'];
   xmlUrl?: Maybe<Scalars['String']['output']>;
   xmlUrlExpiresAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
 };
@@ -3343,11 +3733,17 @@ export type CreditNoteEstimate = {
   subTotalExcludingTaxesAmountCents: Scalars['BigInt']['output'];
   taxesAmountCents: Scalars['BigInt']['output'];
   taxesRate: Scalars['Float']['output'];
+  walletCreditBeforeTaxAdjustmentAmountCents: Scalars['BigInt']['output'];
 };
 
 export enum CreditNoteExportTypeEnum {
   CreditNoteItems = 'credit_note_items',
   CreditNotes = 'credit_notes'
+}
+
+export enum CreditNoteExternalIntegrationResourceTypeEnum {
+  CreditNote = 'credit_note',
+  RefundReceipt = 'refund_receipt'
 }
 
 export type CreditNoteItem = {
@@ -3697,10 +4093,7 @@ export type CurrencyMappingItemInput = {
 export type CurrentOrganization = {
   __typename?: 'CurrentOrganization';
   accessibleByCurrentSession: Scalars['Boolean']['output'];
-  /**
-   * Always active when reachable: an organization waiting for a payment method is
-   * refused with organization_inactive. Clients read the waiting status from currentUser.
-   */
+  /** Active, or deactivated by Lago: an organization waiting for a payment method is refused with organization_inactive. Clients read the waiting status from currentUser. */
   activationStatus: OrganizationActivationStatusEnum;
   addressLine1?: Maybe<Scalars['String']['output']>;
   addressLine2?: Maybe<Scalars['String']['output']>;
@@ -4165,10 +4558,7 @@ export type DataApiMrrPlan = {
   planCode: Scalars['String']['output'];
   planDeletedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
   planId: Scalars['ID']['output'];
-  /**
-   * Interval of the plan. Null for product catalog plans and contracts without a
-   * plan, whose rate cards each have their own interval
-   */
+  /** Interval of the plan. Null for product catalog plans and contracts without a plan, whose rate cards each have their own interval */
   planInterval?: Maybe<PlanInterval>;
   planName: Scalars['String']['output'];
 };
@@ -4256,10 +4646,7 @@ export type DataApiRevenueStreamPlan = {
   planCode: Scalars['String']['output'];
   planDeletedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
   planId: Scalars['ID']['output'];
-  /**
-   * Interval of the plan. Null for product catalog plans and contracts without a
-   * plan, whose rate cards each have their own interval
-   */
+  /** Interval of the plan. Null for product catalog plans and contracts without a plan, whose rate cards each have their own interval */
   planInterval?: Maybe<PlanInterval>;
   planName: Scalars['String']['output'];
 };
@@ -4531,6 +4918,20 @@ export type DestroyContractRatePhaseInput = {
   contractAppliedRateCardId: Scalars['ID']['input'];
 };
 
+/** Autogenerated input type of DestroyContractWalletAlert */
+export type DestroyContractWalletAlertInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+};
+
+/** Autogenerated input type of DestroyContractWalletCreditAllocation */
+export type DestroyContractWalletCreditAllocationInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+};
+
 /** Autogenerated input type of DestroyCoupon */
 export type DestroyCouponInput = {
   /** A unique identifier for the client performing the mutation. */
@@ -4747,6 +5148,27 @@ export type DestroyPlanPayload = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: Maybe<Scalars['String']['output']>;
   id?: Maybe<Scalars['ID']['output']>;
+};
+
+/** Autogenerated input type of DestroyPlanWalletAlert */
+export type DestroyPlanWalletAlertInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+};
+
+/** Autogenerated input type of DestroyPlanWalletCreditAllocation */
+export type DestroyPlanWalletCreditAllocationInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+};
+
+/** Autogenerated input type of DestroyPlanWallet */
+export type DestroyPlanWalletInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
 };
 
 /** Autogenerated input type of DestroyProductCategory */
@@ -5301,7 +5723,7 @@ export enum FeatureFlagEnum {
   CatalogWallets = 'catalog_wallets',
   ChargeFiltersSingleScan = 'charge_filters_single_scan',
   ContractAlerts = 'contract_alerts',
-  EntitlementEvents = 'entitlement_events',
+  ContractLifetimeAlerts = 'contract_lifetime_alerts',
   FixedChargeUsageDeltaMigration = 'fixed_charge_usage_delta_migration',
   IncrementalChargeCache = 'incremental_charge_cache',
   InvoiceUsageOnWalletExpiration = 'invoice_usage_on_wallet_expiration',
@@ -5320,6 +5742,7 @@ export enum FeatureFlagEnum {
   SsoCrossOrganizationSessions = 'sso_cross_organization_sessions',
   StandardWebhooksSignature = 'standard_webhooks_signature',
   StripeSharedPaymentToken = 'stripe_shared_payment_token',
+  TopPrioWalletStamping = 'top_prio_wallet_stamping',
   UsagePrefilterIncremental = 'usage_prefilter_incremental',
   UsagePrefilterShortCache = 'usage_prefilter_short_cache',
   WalletTraceability = 'wallet_traceability',
@@ -5363,6 +5786,7 @@ export type Fee = InvoiceItem & {
   chargeFilter?: Maybe<ChargeFilter>;
   contract?: Maybe<Contract>;
   contractRateCard?: Maybe<ContractAppliedRateCard>;
+  contractWalletTransaction?: Maybe<ContractWalletTransaction>;
   creditableAmountCents: Scalars['BigInt']['output'];
   currency: CurrencyEnum;
   description?: Maybe<Scalars['String']['output']>;
@@ -5401,10 +5825,13 @@ export type Fee = InvoiceItem & {
   taxesAmountCents: Scalars['BigInt']['output'];
   taxesPreciseAmountCents: Scalars['Float']['output'];
   taxesRate?: Maybe<Scalars['Float']['output']>;
+  totalAfterCreditsAmountCents?: Maybe<Scalars['BigInt']['output']>;
   totalAmountCents: Scalars['BigInt']['output'];
   trueUpFee?: Maybe<Fee>;
   trueUpParentFee?: Maybe<Fee>;
   units: Scalars['Float']['output'];
+  walletCreditAfterTaxAmountCents: Scalars['BigInt']['output'];
+  walletCreditBeforeTaxAmountCents: Scalars['BigInt']['output'];
   walletTransaction?: Maybe<WalletTransaction>;
 };
 
@@ -5705,6 +6132,26 @@ export type FlutterwaveProvider = {
   webhookSecret?: Maybe<Scalars['String']['output']>;
 };
 
+export type FonoaCustomer = {
+  __typename?: 'FonoaCustomer';
+  category?: Maybe<IntegrationConnectionCategoryEnum>;
+  code?: Maybe<Scalars['String']['output']>;
+  externalCustomerId?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  integrationCode?: Maybe<Scalars['String']['output']>;
+  integrationId?: Maybe<Scalars['ID']['output']>;
+  integrationType?: Maybe<IntegrationTypeEnum>;
+  isDefault: Scalars['Boolean']['output'];
+  syncWithProvider?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export type FonoaIntegration = {
+  __typename?: 'FonoaIntegration';
+  code: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+};
+
 /** Autogenerated input type of GenerateCheckoutUrl */
 export type GenerateCheckoutUrlInput = {
   /** A unique identifier for the client performing the mutation. */
@@ -5913,7 +6360,7 @@ export enum HubspotTargetedObjectsEnum {
   Contacts = 'contacts'
 }
 
-export type Integration = AgentStorefrontIntegration | AnrokIntegration | AvalaraIntegration | EntraIdIntegration | HubspotIntegration | NetsuiteIntegration | OktaIntegration | QuickbooksIntegration | SalesforceIntegration | XeroIntegration;
+export type Integration = AgentStorefrontIntegration | AnrokIntegration | AvalaraIntegration | EntraIdIntegration | FonoaIntegration | HubspotIntegration | NetsuiteIntegration | OktaIntegration | QuickbooksIntegration | SalesforceIntegration | XeroIntegration;
 
 /** IntegrationCollection type */
 export type IntegrationCollection = {
@@ -5931,7 +6378,7 @@ export enum IntegrationConnectionCategoryEnum {
   Tax = 'tax'
 }
 
-export type IntegrationCustomer = AnrokCustomer | AvalaraCustomer | HubspotCustomer | NetsuiteCustomer | QuickbooksCustomer | SalesforceCustomer | XeroCustomer;
+export type IntegrationCustomer = AnrokCustomer | AvalaraCustomer | FonoaCustomer | HubspotCustomer | NetsuiteCustomer | QuickbooksCustomer | SalesforceCustomer | XeroCustomer;
 
 export type IntegrationCustomerInput = {
   code?: InputMaybe<Scalars['String']['input']>;
@@ -5983,6 +6430,7 @@ export enum IntegrationTypeEnum {
   CustomRoles = 'custom_roles',
   EntraId = 'entra_id',
   EventsTargetingWallets = 'events_targeting_wallets',
+  Fonoa = 'fonoa',
   ForecastedUsage = 'forecasted_usage',
   FromEmail = 'from_email',
   GranularLifetimeUsage = 'granular_lifetime_usage',
@@ -6004,6 +6452,7 @@ export enum IntegrationTypeEnum {
   RevenueRecognition = 'revenue_recognition',
   RevenueShare = 'revenue_share',
   Salesforce = 'salesforce',
+  Scim = 'scim',
   SecurityLogs = 'security_logs',
   Xero = 'xero'
 }
@@ -6111,6 +6560,8 @@ export type Invoice = {
   voidable: Scalars['Boolean']['output'];
   voidedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
   voidedInvoiceId?: Maybe<Scalars['String']['output']>;
+  walletCreditAfterTaxAmountCents: Scalars['BigInt']['output'];
+  walletCreditBeforeTaxAmountCents: Scalars['BigInt']['output'];
   xmlUrl?: Maybe<Scalars['String']['output']>;
   xmlUrlExpiresAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
 };
@@ -6362,6 +6813,8 @@ export enum LagoApiError {
   CurrencyCodeNotSupported = 'currencyCodeNotSupported',
   CustomerAddressCouldNotResolve = 'customerAddressCouldNotResolve',
   CustomerAddressCountryNotSupported = 'customerAddressCountryNotSupported',
+  DeletionRequestNotFailed = 'deletion_request_not_failed',
+  DeletionRequestOnHold = 'deletion_request_on_hold',
   DoesNotMatchItemAmounts = 'does_not_match_item_amounts',
   DomainNotConfigured = 'domain_not_configured',
   DuplicateThresholdCodes = 'duplicate_threshold_codes',
@@ -6405,7 +6858,10 @@ export enum LagoApiError {
   NotVoidable = 'not_voidable',
   OktaLoginMethodNotAuthorized = 'okta_login_method_not_authorized',
   OktaUserinfoError = 'okta_userinfo_error',
+  OrganizationAlreadyDeactivated = 'organization_already_deactivated',
   OrganizationInactive = 'organization_inactive',
+  OrganizationNotDeactivated = 'organization_not_deactivated',
+  OrganizationPendingDeletion = 'organization_pending_deletion',
   PasswordRequired = 'password_required',
   PaymentProcessorIsCurrentlyHandlingPayment = 'payment_processor_is_currently_handling_payment',
   PaymentProviderNotFound = 'payment_provider_not_found',
@@ -6428,6 +6884,7 @@ export enum LagoApiError {
   ResendLimitReached = 'resend_limit_reached',
   ResendTooSoon = 'resend_too_soon',
   SandboxAlreadyLinked = 'sandbox_already_linked',
+  SandboxCannotBeDeactivated = 'sandbox_cannot_be_deactivated',
   SandboxHasExtraFeatureFlags = 'sandbox_has_extra_feature_flags',
   SandboxHasExtraPremiumIntegrations = 'sandbox_has_extra_premium_integrations',
   SandboxHasLivePaymentProvider = 'sandbox_has_live_payment_provider',
@@ -6462,8 +6919,10 @@ export enum LagoApiError {
   UserDoesNotExist = 'user_does_not_exist',
   UserNotEligible = 'user_not_eligible',
   ValueAlreadyExist = 'value_already_exist',
+  ValueDoesNotMatch = 'value_does_not_match',
   ValueIsDuplicated = 'value_is_duplicated',
   ValueIsInvalid = 'value_is_invalid',
+  ValueIsMandatory = 'value_is_mandatory',
   ValueIsOutOfRange = 'value_is_out_of_range',
   ValueIsTooLong = 'value_is_too_long',
   WalletRefreshUnavailable = 'wallet_refresh_unavailable'
@@ -6471,6 +6930,7 @@ export enum LagoApiError {
 
 export type LimitationInput = {
   billableMetricIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  feeTypes?: InputMaybe<Array<CouponLimitationFeeTypesEnum>>;
   planIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
@@ -6512,6 +6972,10 @@ export enum LogEventEnum {
   RoleDeleted = 'role_deleted',
   /** role.updated */
   RoleUpdated = 'role_updated',
+  /** scim_token.created */
+  ScimTokenCreated = 'scim_token_created',
+  /** scim_token.deleted */
+  ScimTokenDeleted = 'scim_token_deleted',
   /** user.added */
   UserAdded = 'user_added',
   /** user.deleted */
@@ -6550,6 +7014,8 @@ export enum LogTypeEnum {
   Organization = 'organization',
   /** role */
   Role = 'role',
+  /** scim_token */
+  ScimToken = 'scim_token',
   /** user */
   User = 'user',
   /** webhook_endpoint */
@@ -6582,7 +7048,8 @@ export type LoseInvoiceDisputeInput = {
 export enum MappableTypeEnum {
   AddOn = 'AddOn',
   BillableMetric = 'BillableMetric',
-  Product = 'Product'
+  Product = 'Product',
+  Tax = 'Tax'
 }
 
 export type Mapping = {
@@ -6711,10 +7178,20 @@ export type Mutation = {
   addQuoteImage?: Maybe<AddQuoteImagePayload>;
   /** Add Stripe API keys to the organization */
   addStripePaymentProvider?: Maybe<StripeProvider>;
+  /** Add Whop payment provider */
+  addWhopPaymentProvider?: Maybe<WhopProvider>;
   /** Create a new organization with pre-configured features */
   adminCreateOrganization?: Maybe<AdminCreateOrganizationPayload>;
+  /** Deactivates a production organization: its API, app and billing stop until CS reactivates it */
+  adminDeactivateOrganization?: Maybe<AdminOrganization>;
   /** Turns an existing organization into the sandbox of a production organization */
   adminLinkSandboxOrganization?: Maybe<AdminLinkSandboxOrganizationPayload>;
+  /** Reactivates an organization that CS deactivated: it opens as active */
+  adminReactivateOrganization?: Maybe<AdminOrganization>;
+  /** Requests the deletion of an organization and its sandbox, purged 90 days later */
+  adminRequestOrganizationDeletion?: Maybe<AdminOrganization>;
+  /** Sets a failed organization deletion request back to pending, so its purge starts again within the hour */
+  adminRetryOrganizationDeletion?: Maybe<AdminOrganizationDeletionRequest>;
   /** Rollback a single admin audit log entry */
   adminRollbackChange?: Maybe<AdminAuditLog>;
   /** Toggle a feature flag or premium integration for an organization */
@@ -6767,6 +7244,12 @@ export type Mutation = {
   createContractAppliedRateCard?: Maybe<ContractAppliedRateCard>;
   /** Inserts a phase into a contract rate card's sequence */
   createContractRatePhase?: Maybe<RatePhase>;
+  /** Adds a wallet to a contract */
+  createContractWallet?: Maybe<ContractWallet>;
+  /** Adds an alert to a wallet of a contract */
+  createContractWalletAlert?: Maybe<WalletAlert>;
+  /** Adds a credit allocation to a wallet of a contract */
+  createContractWalletCreditAllocation?: Maybe<WalletCreditAllocation>;
   /** Creates a new Coupon */
   createCoupon?: Maybe<Coupon>;
   /** Creates a new Credit Note */
@@ -6807,6 +7290,10 @@ export type Mutation = {
   createInvoiceCustomSection?: Maybe<InvoiceCustomSection>;
   /** Request data export of invoices */
   createInvoicesDataExport?: Maybe<DataExport>;
+  /** Creates a Nango connect session bound to the current organization */
+  createNangoConnectSession?: Maybe<NangoConnectSession>;
+  /** Creates a Nango connect session bound to an existing connection of the organization */
+  createNangoReconnectSession?: Maybe<NangoConnectSession>;
   /** Create Netsuite integration */
   createNetsuiteIntegration?: Maybe<NetsuiteIntegration>;
   /** Create Okta integration */
@@ -6827,6 +7314,12 @@ export type Mutation = {
   createPlan?: Maybe<Plan>;
   /** Applies a rate card to a plan */
   createPlanAppliedRateCard?: Maybe<PlanAppliedRateCard>;
+  /** Adds a wallet template to a catalog plan */
+  createPlanWallet?: Maybe<PlanWallet>;
+  /** Adds an alert to a wallet template of a catalog plan */
+  createPlanWalletAlert?: Maybe<WalletAlert>;
+  /** Adds a credit allocation to a wallet template of a catalog plan */
+  createPlanWalletCreditAllocation?: Maybe<WalletCreditAllocation>;
   /** Creates a new pricing unit */
   createPricingUnit?: Maybe<PricingUnit>;
   /** Creates a new product */
@@ -6849,6 +7342,8 @@ export type Mutation = {
   createRole?: Maybe<Role>;
   /** Create Salesforce integration */
   createSalesforceIntegration?: Maybe<SalesforceIntegration>;
+  /** Creates a new SCIM token */
+  createScimToken?: Maybe<CreatedScimToken>;
   /** Signup Step 3: creates the production organization of a self-serve user, with its sandbox */
   createSelfServeOrganization?: Maybe<CreateSelfServeOrganizationPayload>;
   /** Create a new Subscription */
@@ -6893,6 +7388,10 @@ export type Mutation = {
   destroyContractAppliedRateCard?: Maybe<ContractAppliedRateCard>;
   /** Removes a single phase of a contract rate card; the indefinite terminal phase cannot be removed */
   destroyContractRatePhase?: Maybe<RatePhase>;
+  /** Deletes an alert of a contract wallet, with its thresholds */
+  destroyContractWalletAlert?: Maybe<WalletAlert>;
+  /** Deletes a credit allocation of a wallet of a contract */
+  destroyContractWalletCreditAllocation?: Maybe<WalletCreditAllocation>;
   /** Deletes a coupon */
   destroyCoupon?: Maybe<DestroyCouponPayload>;
   /** Delete a Customer */
@@ -6925,6 +7424,12 @@ export type Mutation = {
   destroyPlan?: Maybe<DestroyPlanPayload>;
   /** Removes a rate card from a plan without contracts */
   destroyPlanAppliedRateCard?: Maybe<PlanAppliedRateCard>;
+  /** Deletes a wallet template of a catalog plan, with its credit allocations and alerts */
+  destroyPlanWallet?: Maybe<PlanWallet>;
+  /** Deletes an alert of a wallet template, with its thresholds */
+  destroyPlanWalletAlert?: Maybe<WalletAlert>;
+  /** Deletes a credit allocation of a wallet template of a catalog plan */
+  destroyPlanWalletCreditAllocation?: Maybe<WalletCreditAllocation>;
   /** Deletes a product */
   destroyProduct?: Maybe<DestroyProductPayload>;
   /** Deletes a product_category */
@@ -7059,6 +7564,8 @@ export type Mutation = {
   revokeInvite?: Maybe<Invite>;
   /** Revoke a membership */
   revokeMembership?: Maybe<Membership>;
+  /** Revokes a SCIM token */
+  revokeScimToken?: Maybe<ScimToken>;
   /** Create new ApiKey while expiring provided */
   rotateApiKey?: Maybe<ApiKey>;
   /** Set an integration connection as the default for its category */
@@ -7089,6 +7596,8 @@ export type Mutation = {
   terminateCustomerWallet?: Maybe<Wallet>;
   /** Terminate a Subscription */
   terminateSubscription?: Maybe<Subscription>;
+  /** Adds credits to a contract wallet, free or invoiced through a credit purchase */
+  topUpContractWallet?: Maybe<ContractWalletTransaction>;
   /** Update an existing add-on */
   updateAddOn?: Maybe<AddOn>;
   /** Update Adyen payment provider */
@@ -7116,12 +7625,18 @@ export type Mutation = {
   updateContract?: Maybe<Contract>;
   /** Updates the name and the thresholds of a contract alert */
   updateContractAlert?: Maybe<ContractAlert>;
-  /** Updates a rate card attached to a pending contract */
+  /** Updates a pending contract rate card or changes units on an active contract */
   updateContractAppliedRateCard?: Maybe<ContractAppliedRateCard>;
   /** Sets the whole value set of one feature on a contract: a privilege left out no longer applies */
   updateContractEntitlement?: Maybe<ContractEntitlement>;
   /** Updates a single phase of a contract rate card, addressed by its code */
   updateContractRatePhase?: Maybe<RatePhase>;
+  /** Updates a wallet of a contract */
+  updateContractWallet?: Maybe<ContractWallet>;
+  /** Updates the name and the thresholds of an alert of a contract wallet */
+  updateContractWalletAlert?: Maybe<WalletAlert>;
+  /** Updates a credit allocation of a wallet of a contract */
+  updateContractWalletCreditAllocation?: Maybe<WalletCreditAllocation>;
   /** Update an existing coupon */
   updateCoupon?: Maybe<Coupon>;
   /** Updates an existing Credit Note */
@@ -7180,6 +7695,12 @@ export type Mutation = {
   updatePlan?: Maybe<Plan>;
   /** Updates a rate card applied to a plan without contracts */
   updatePlanAppliedRateCard?: Maybe<PlanAppliedRateCard>;
+  /** Updates a wallet template of a catalog plan */
+  updatePlanWallet?: Maybe<PlanWallet>;
+  /** Updates the name and the thresholds of a wallet template's alert */
+  updatePlanWalletAlert?: Maybe<WalletAlert>;
+  /** Updates a credit allocation of a wallet template of a catalog plan */
+  updatePlanWalletCreditAllocation?: Maybe<WalletCreditAllocation>;
   updatePricingUnit?: Maybe<PricingUnit>;
   /** Updates an existing product */
   updateProduct?: Maybe<Product>;
@@ -7221,6 +7742,8 @@ export type Mutation = {
   updateUsageAttributionType?: Maybe<UsageAttributionType>;
   /** Update a new webhook endpoint */
   updateWebhookEndpoint?: Maybe<WebhookEndpoint>;
+  /** Update Whop payment provider */
+  updateWhopPaymentProvider?: Maybe<WhopProvider>;
   /** Updates an x402 connection */
   updateX402Connection?: Maybe<X402ConnectionObject>;
   /** Update Xero integration */
@@ -7229,6 +7752,8 @@ export type Mutation = {
   verifyAgentClaim?: Maybe<VerifyAgentClaimPayload>;
   /** Checks that the QuickBooks connection still points at the company of the integration */
   verifyQuickbooksIntegrationConnection?: Maybe<QuickbooksIntegration>;
+  /** Voids credits of a settled inbound entry of a contract wallet */
+  voidContractWalletTransaction?: Maybe<ContractWalletTransaction>;
   /** Voids a Credit Note */
   voidCreditNote?: Maybe<CreditNote>;
   /** Void an invoice */
@@ -7280,13 +7805,38 @@ export type MutationAddStripePaymentProviderArgs = {
 };
 
 
+export type MutationAddWhopPaymentProviderArgs = {
+  input: AddWhopPaymentProviderInput;
+};
+
+
 export type MutationAdminCreateOrganizationArgs = {
   input: AdminCreateOrganizationInput;
 };
 
 
+export type MutationAdminDeactivateOrganizationArgs = {
+  input: AdminDeactivateOrganizationInput;
+};
+
+
 export type MutationAdminLinkSandboxOrganizationArgs = {
   input: AdminLinkSandboxOrganizationInput;
+};
+
+
+export type MutationAdminReactivateOrganizationArgs = {
+  input: AdminReactivateOrganizationInput;
+};
+
+
+export type MutationAdminRequestOrganizationDeletionArgs = {
+  input: AdminRequestOrganizationDeletionInput;
+};
+
+
+export type MutationAdminRetryOrganizationDeletionArgs = {
+  input: AdminRetryOrganizationDeletionInput;
 };
 
 
@@ -7425,6 +7975,21 @@ export type MutationCreateContractRatePhaseArgs = {
 };
 
 
+export type MutationCreateContractWalletArgs = {
+  input: CreateContractWalletInput;
+};
+
+
+export type MutationCreateContractWalletAlertArgs = {
+  input: CreateContractWalletAlertInput;
+};
+
+
+export type MutationCreateContractWalletCreditAllocationArgs = {
+  input: CreateContractWalletCreditAllocationInput;
+};
+
+
 export type MutationCreateCouponArgs = {
   input: CreateCouponInput;
 };
@@ -7525,6 +8090,16 @@ export type MutationCreateInvoicesDataExportArgs = {
 };
 
 
+export type MutationCreateNangoConnectSessionArgs = {
+  input: CreateNangoConnectSessionInput;
+};
+
+
+export type MutationCreateNangoReconnectSessionArgs = {
+  input: CreateNangoReconnectSessionInput;
+};
+
+
 export type MutationCreateNetsuiteIntegrationArgs = {
   input: CreateNetsuiteIntegrationInput;
 };
@@ -7572,6 +8147,21 @@ export type MutationCreatePlanArgs = {
 
 export type MutationCreatePlanAppliedRateCardArgs = {
   input: CreatePlanAppliedRateCardInput;
+};
+
+
+export type MutationCreatePlanWalletArgs = {
+  input: CreatePlanWalletInput;
+};
+
+
+export type MutationCreatePlanWalletAlertArgs = {
+  input: CreatePlanWalletAlertInput;
+};
+
+
+export type MutationCreatePlanWalletCreditAllocationArgs = {
+  input: CreatePlanWalletCreditAllocationInput;
 };
 
 
@@ -7627,6 +8217,11 @@ export type MutationCreateRoleArgs = {
 
 export type MutationCreateSalesforceIntegrationArgs = {
   input: CreateSalesforceIntegrationInput;
+};
+
+
+export type MutationCreateScimTokenArgs = {
+  input: CreateScimTokenInput;
 };
 
 
@@ -7740,6 +8335,16 @@ export type MutationDestroyContractRatePhaseArgs = {
 };
 
 
+export type MutationDestroyContractWalletAlertArgs = {
+  input: DestroyContractWalletAlertInput;
+};
+
+
+export type MutationDestroyContractWalletCreditAllocationArgs = {
+  input: DestroyContractWalletCreditAllocationInput;
+};
+
+
 export type MutationDestroyCouponArgs = {
   input: DestroyCouponInput;
 };
@@ -7817,6 +8422,21 @@ export type MutationDestroyPlanArgs = {
 
 export type MutationDestroyPlanAppliedRateCardArgs = {
   input: DestroyPlanAppliedRateCardInput;
+};
+
+
+export type MutationDestroyPlanWalletArgs = {
+  input: DestroyPlanWalletInput;
+};
+
+
+export type MutationDestroyPlanWalletAlertArgs = {
+  input: DestroyPlanWalletAlertInput;
+};
+
+
+export type MutationDestroyPlanWalletCreditAllocationArgs = {
+  input: DestroyPlanWalletCreditAllocationInput;
 };
 
 
@@ -8165,6 +8785,11 @@ export type MutationRevokeMembershipArgs = {
 };
 
 
+export type MutationRevokeScimTokenArgs = {
+  input: RevokeScimTokenInput;
+};
+
+
 export type MutationRotateApiKeyArgs = {
   input: RotateApiKeyInput;
 };
@@ -8237,6 +8862,11 @@ export type MutationTerminateCustomerWalletArgs = {
 
 export type MutationTerminateSubscriptionArgs = {
   input: TerminateSubscriptionInput;
+};
+
+
+export type MutationTopUpContractWalletArgs = {
+  input: TopUpContractWalletInput;
 };
 
 
@@ -8322,6 +8952,21 @@ export type MutationUpdateContractEntitlementArgs = {
 
 export type MutationUpdateContractRatePhaseArgs = {
   input: UpdateContractRatePhaseInput;
+};
+
+
+export type MutationUpdateContractWalletArgs = {
+  input: UpdateContractWalletInput;
+};
+
+
+export type MutationUpdateContractWalletAlertArgs = {
+  input: UpdateContractWalletAlertInput;
+};
+
+
+export type MutationUpdateContractWalletCreditAllocationArgs = {
+  input: UpdateContractWalletCreditAllocationInput;
 };
 
 
@@ -8470,6 +9115,21 @@ export type MutationUpdatePlanAppliedRateCardArgs = {
 };
 
 
+export type MutationUpdatePlanWalletArgs = {
+  input: UpdatePlanWalletInput;
+};
+
+
+export type MutationUpdatePlanWalletAlertArgs = {
+  input: UpdatePlanWalletAlertInput;
+};
+
+
+export type MutationUpdatePlanWalletCreditAllocationArgs = {
+  input: UpdatePlanWalletCreditAllocationInput;
+};
+
+
 export type MutationUpdatePricingUnitArgs = {
   input: UpdatePricingUnitInput;
 };
@@ -8575,6 +9235,11 @@ export type MutationUpdateWebhookEndpointArgs = {
 };
 
 
+export type MutationUpdateWhopPaymentProviderArgs = {
+  input: UpdateWhopPaymentProviderInput;
+};
+
+
 export type MutationUpdateX402ConnectionArgs = {
   input: UpdateX402ConnectionInput;
 };
@@ -8595,6 +9260,11 @@ export type MutationVerifyQuickbooksIntegrationConnectionArgs = {
 };
 
 
+export type MutationVoidContractWalletTransactionArgs = {
+  input: VoidContractWalletTransactionInput;
+};
+
+
 export type MutationVoidCreditNoteArgs = {
   input: VoidCreditNoteInput;
 };
@@ -8612,6 +9282,15 @@ export type MutationVoidOrderFormArgs = {
 
 export type MutationVoidQuoteVersionArgs = {
   input: VoidQuoteVersionInput;
+};
+
+/** Short-lived Nango session the front exchanges for a connection of the organization */
+export type NangoConnectSession = {
+  __typename?: 'NangoConnectSession';
+  expiresAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  /** The Nango integration to authorize */
+  providerConfigKey: Scalars['String']['output'];
+  token: Scalars['String']['output'];
 };
 
 export type NetsuiteCustomer = {
@@ -8830,10 +9509,12 @@ export type Organization = {
   timezone?: Maybe<TimezoneEnum>;
 };
 
-/** Whether an organization is open, or a self-serve production organization waiting for a payment method */
+/** Whether an organization is open, waiting for a payment method, or deactivated by Lago */
 export enum OrganizationActivationStatusEnum {
   /** Open */
   Active = 'active',
+  /** Deactivated by Lago */
+  Deactivated = 'deactivated',
   /** Waiting for a payment method before it opens */
   PendingPaymentMethod = 'pending_payment_method'
 }
@@ -8960,7 +9641,7 @@ export enum PaymentMethodTypeEnum {
   Provider = 'provider'
 }
 
-export type PaymentProvider = AdyenProvider | CashfreeProvider | FlutterwaveProvider | GocardlessProvider | MoneyhashProvider | StripeProvider;
+export type PaymentProvider = AdyenProvider | CashfreeProvider | FlutterwaveProvider | GocardlessProvider | MoneyhashProvider | StripeProvider | WhopProvider;
 
 /** PaymentProviderCollection type */
 export type PaymentProviderCollection = {
@@ -9189,6 +9870,8 @@ export enum PermissionEnum {
   RolesDelete = 'roles_delete',
   RolesUpdate = 'roles_update',
   RolesView = 'roles_view',
+  ScimUpdate = 'scim_update',
+  ScimView = 'scim_view',
   SecurityLogsView = 'security_logs_view',
   SubscriptionsCreate = 'subscriptions_create',
   SubscriptionsUpdate = 'subscriptions_update',
@@ -9342,6 +10025,8 @@ export type Permissions = {
   rolesDelete: Scalars['Boolean']['output'];
   rolesUpdate: Scalars['Boolean']['output'];
   rolesView: Scalars['Boolean']['output'];
+  scimUpdate: Scalars['Boolean']['output'];
+  scimView: Scalars['Boolean']['output'];
   securityLogsView: Scalars['Boolean']['output'];
   subscriptionsCreate: Scalars['Boolean']['output'];
   subscriptionsUpdate: Scalars['Boolean']['output'];
@@ -9415,6 +10100,7 @@ export type Plan = {
 /** Rate card applied to a plan */
 export type PlanAppliedRateCard = {
   __typename?: 'PlanAppliedRateCard';
+  billingScope: ContractAppliedRateCardBillingScopeEnum;
   catalogPlan: CatalogPlan;
   createdAt: Scalars['ISO8601DateTime']['output'];
   id: Scalars['ID']['output'];
@@ -9491,6 +10177,34 @@ export type PlanOverridesInput = {
   trialPeriod?: InputMaybe<Scalars['Float']['input']>;
 };
 
+/** A wallet template of a catalog plan, copied to the contracts of the plan */
+export type PlanWallet = {
+  __typename?: 'PlanWallet';
+  code: Scalars['String']['output'];
+  createdAt: Scalars['ISO8601DateTime']['output'];
+  currency: CurrencyEnum;
+  id: Scalars['ID']['output'];
+  invoiceDisplayName?: Maybe<Scalars['String']['output']>;
+  metadata?: Maybe<Array<ItemMetadata>>;
+  name?: Maybe<Scalars['String']['output']>;
+  priority: Scalars['Int']['output'];
+  scope: Array<WalletScope>;
+  taxApplication: WalletTaxApplicationEnum;
+  taxes: Array<Tax>;
+  topUpMaxAmountCents?: Maybe<Scalars['BigInt']['output']>;
+  topUpMinAmountCents?: Maybe<Scalars['BigInt']['output']>;
+  updatedAt: Scalars['ISO8601DateTime']['output'];
+};
+
+/** PlanWalletCollection type */
+export type PlanWalletCollection = {
+  __typename?: 'PlanWalletCollection';
+  /** A collection of paginated PlanWalletCollection */
+  collection: Array<PlanWallet>;
+  /** Pagination Metadata for navigating the Pagination */
+  metadata: CollectionMetadata;
+};
+
 export enum PremiumIntegrationTypeEnum {
   AgentStorefront = 'agent_storefront',
   AnalyticsDashboards = 'analytics_dashboards',
@@ -9501,6 +10215,7 @@ export enum PremiumIntegrationTypeEnum {
   CustomRoles = 'custom_roles',
   EntraId = 'entra_id',
   EventsTargetingWallets = 'events_targeting_wallets',
+  Fonoa = 'fonoa',
   ForecastedUsage = 'forecasted_usage',
   FromEmail = 'from_email',
   GranularLifetimeUsage = 'granular_lifetime_usage',
@@ -9522,6 +10237,7 @@ export enum PremiumIntegrationTypeEnum {
   RevenueRecognition = 'revenue_recognition',
   RevenueShare = 'revenue_share',
   Salesforce = 'salesforce',
+  Scim = 'scim',
   SecurityLogs = 'security_logs',
   Xero = 'xero'
 }
@@ -9866,7 +10582,8 @@ export enum ProviderTypeEnum {
   Flutterwave = 'flutterwave',
   Gocardless = 'gocardless',
   Moneyhash = 'moneyhash',
-  Stripe = 'stripe'
+  Stripe = 'stripe',
+  Whop = 'whop'
 }
 
 /** Publish contract input arguments */
@@ -9950,6 +10667,24 @@ export type Query = {
   contractEntitlements: ContractEntitlementCollection;
   /** Query a contract's computed usage for the current billing period, paginated */
   contractUsages: RateCardUsageCollection;
+  /** Query a single wallet of a contract */
+  contractWallet?: Maybe<ContractWallet>;
+  /** Query a single alert of a wallet of a contract */
+  contractWalletAlert?: Maybe<WalletAlert>;
+  /** Query the alerts of a wallet of a contract */
+  contractWalletAlerts: WalletAlertCollection;
+  /** Query the consumptions of a wallet of a contract: the credits its inbound entries paid to its outbound ones */
+  contractWalletConsumptions: ContractWalletConsumptionCollection;
+  /** Query a single credit allocation of a wallet of a contract */
+  contractWalletCreditAllocation?: Maybe<WalletCreditAllocation>;
+  /** Query the credit allocations of a wallet of a contract */
+  contractWalletCreditAllocations: WalletCreditAllocationCollection;
+  /** Query a single entry of a wallet of a contract */
+  contractWalletTransaction?: Maybe<ContractWalletTransaction>;
+  /** Query the entries of a wallet of a contract */
+  contractWalletTransactions: ContractWalletTransactionCollection;
+  /** Query the wallets of a contract */
+  contractWallets: ContractWalletCollection;
   /** Query contracts of an organization */
   contracts: ContractCollection;
   /** Query a single coupon of an organization */
@@ -10104,6 +10839,18 @@ export type Query = {
   planAppliedRateCard?: Maybe<PlanAppliedRateCard>;
   /** Query rate cards applied to a plan */
   planAppliedRateCards: PlanAppliedRateCardCollection;
+  /** Query a single wallet template of a catalog plan */
+  planWallet?: Maybe<PlanWallet>;
+  /** Query a single alert of a wallet template of a catalog plan */
+  planWalletAlert?: Maybe<WalletAlert>;
+  /** Query the alerts of a wallet template of a catalog plan */
+  planWalletAlerts: WalletAlertCollection;
+  /** Query a single credit allocation of a wallet template of a catalog plan */
+  planWalletCreditAllocation?: Maybe<WalletCreditAllocation>;
+  /** Query the credit allocations of a wallet template of a catalog plan */
+  planWalletCreditAllocations: WalletCreditAllocationCollection;
+  /** Query the wallet templates of a catalog plan */
+  planWallets: PlanWalletCollection;
   /** Query plans of an organization */
   plans: PlanCollection;
   /** Query the pricing unit */
@@ -10150,6 +10897,8 @@ export type Query = {
   role?: Maybe<Role>;
   /** Query roles available for the organization */
   roles: Array<Role>;
+  /** Query the SCIM tokens of current organization */
+  scimTokens: ScimTokenCollection;
   /** Query a single security log by ID */
   securityLog?: Maybe<SecurityLog>;
   /** Query security logs of an organization */
@@ -10393,6 +11142,8 @@ export type QueryCatalogPlanArgs = {
 
 export type QueryCatalogPlanEntitlementsArgs = {
   catalogPlanId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -10457,6 +11208,8 @@ export type QueryContractEntitlementArgs = {
 
 export type QueryContractEntitlementsArgs = {
   contractId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -10474,6 +11227,68 @@ export type QueryContractUsagesArgs = {
 };
 
 
+export type QueryContractWalletArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryContractWalletAlertArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryContractWalletAlertsArgs = {
+  contractWalletId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QueryContractWalletConsumptionsArgs = {
+  contractWalletId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  walletTransactionId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryContractWalletCreditAllocationArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryContractWalletCreditAllocationsArgs = {
+  contractWalletId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QueryContractWalletTransactionArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryContractWalletTransactionsArgs = {
+  contractWalletId: Scalars['ID']['input'];
+  createdAtFrom?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
+  createdAtTo?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
+  creditAllocationCode?: InputMaybe<Scalars['String']['input']>;
+  direction?: InputMaybe<ContractWalletTransactionDirectionEnum>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  reason?: InputMaybe<ContractWalletTransactionReasonEnum>;
+  status?: InputMaybe<ContractWalletTransactionStatusEnum>;
+};
+
+
+export type QueryContractWalletsArgs = {
+  contractId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
 export type QueryContractsArgs = {
   billingEntityIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
@@ -10484,6 +11299,7 @@ export type QueryContractsArgs = {
   planCode?: InputMaybe<Scalars['String']['input']>;
   searchTerm?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Array<ContractStatusEnum>>;
+  syncFromPlan?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 
@@ -11081,6 +11897,42 @@ export type QueryPlanAppliedRateCardsArgs = {
 };
 
 
+export type QueryPlanWalletArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryPlanWalletAlertArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryPlanWalletAlertsArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  planWalletId: Scalars['ID']['input'];
+};
+
+
+export type QueryPlanWalletCreditAllocationArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryPlanWalletCreditAllocationsArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  planWalletId: Scalars['ID']['input'];
+};
+
+
+export type QueryPlanWalletsArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  planId: Scalars['ID']['input'];
+};
+
+
 export type QueryPlansArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   page?: InputMaybe<Scalars['Int']['input']>;
@@ -11203,6 +12055,7 @@ export type QueryRateCardsArgs = {
 export type QueryRealtimeUsageBillableMetricArgs = {
   billableMetricCode: Scalars['String']['input'];
   dimensionKeys?: InputMaybe<Array<Scalars['String']['input']>>;
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -11211,6 +12064,7 @@ export type QueryRealtimeUsageBillableMetricArgs = {
 
 
 export type QueryRealtimeUsageBillableMetricsArgs = {
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -11222,6 +12076,7 @@ export type QueryRealtimeUsageBillableMetricsArgs = {
 
 export type QueryRealtimeUsageDimensionNamesArgs = {
   billableMetricCode: Scalars['String']['input'];
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -11233,6 +12088,7 @@ export type QueryRealtimeUsageDimensionNamesArgs = {
 export type QueryRealtimeUsageDimensionsArgs = {
   billableMetricCode: Scalars['String']['input'];
   dimensionKeys?: InputMaybe<Array<Scalars['String']['input']>>;
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -11243,6 +12099,7 @@ export type QueryRealtimeUsageDimensionsArgs = {
 
 
 export type QueryRealtimeUsageEventsArgs = {
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -11252,6 +12109,12 @@ export type QueryRealtimeUsageEventsArgs = {
 
 export type QueryRoleArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type QueryScimTokensArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -12148,6 +13011,8 @@ export enum ResourceTypeEnum {
   ContractRateCard = 'contract_rate_card',
   /** CatalogWallet */
   ContractWallet = 'contract_wallet',
+  /** CatalogWalletCreditAllocation */
+  ContractWalletCreditAllocation = 'contract_wallet_credit_allocation',
   /** Coupon */
   Coupon = 'coupon',
   /** CreditNote */
@@ -12172,6 +13037,8 @@ export enum ResourceTypeEnum {
   PlanRateCard = 'plan_rate_card',
   /** PlanWallet */
   PlanWallet = 'plan_wallet',
+  /** PlanWalletCreditAllocation */
+  PlanWalletCreditAllocation = 'plan_wallet_credit_allocation',
   /** Product */
   Product = 'product',
   /** ProductCategory */
@@ -12252,6 +13119,13 @@ export type RevokeMembershipInput = {
   id: Scalars['ID']['input'];
 };
 
+/** Autogenerated input type of RevokeScimToken */
+export type RevokeScimTokenInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+};
+
 export type Role = {
   __typename?: 'Role';
   admin: Scalars['Boolean']['output'];
@@ -12318,6 +13192,24 @@ export type SanitizedApiKeyCollection = {
   __typename?: 'SanitizedApiKeyCollection';
   /** A collection of paginated SanitizedApiKeyCollection */
   collection: Array<SanitizedApiKey>;
+  /** Pagination Metadata for navigating the Pagination */
+  metadata: CollectionMetadata;
+};
+
+export type ScimToken = {
+  __typename?: 'ScimToken';
+  createdAt: Scalars['ISO8601DateTime']['output'];
+  expiresAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  id: Scalars['ID']['output'];
+  lastUsedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  name: Scalars['String']['output'];
+};
+
+/** ScimTokenCollection type */
+export type ScimTokenCollection = {
+  __typename?: 'ScimTokenCollection';
+  /** A collection of paginated ScimTokenCollection */
+  collection: Array<ScimToken>;
   /** Pagination Metadata for navigating the Pagination */
   metadata: CollectionMetadata;
 };
@@ -12741,12 +13633,18 @@ export type Tax = {
   customersCount: Scalars['Int']['output'];
   description?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
+  integrationMappings?: Maybe<Array<Mapping>>;
   name: Scalars['String']['output'];
   organization?: Maybe<Organization>;
   /** Number of plans using this tax */
   plansCount: Scalars['Int']['output'];
   rate: Scalars['Float']['output'];
   updatedAt: Scalars['ISO8601DateTime']['output'];
+};
+
+
+export type TaxIntegrationMappingsArgs = {
+  integrationId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type TaxBreakdownObject = {
@@ -12846,11 +13744,7 @@ export type TerminateSubscriptionInput = {
 
 export type ThresholdInput = {
   code?: InputMaybe<Scalars['String']['input']>;
-  /**
-   * Transitions this threshold notifies on. Must include triggered. Adding
-   * resolved requires a code that is unique within the alert, and is not supported
-   * on recurring thresholds.
-   */
+  /** Transitions this threshold notifies on. Must include triggered. Adding resolved requires a code that is unique within the alert, and is not supported on recurring thresholds. */
   notifyOn?: InputMaybe<Array<NotifyOnEnum>>;
   recurring?: InputMaybe<Scalars['Boolean']['input']>;
   value: Scalars['String']['input'];
@@ -13139,6 +14033,24 @@ export enum TimezoneEnum {
   TzUtc = 'TZ_UTC'
 }
 
+/** Top up contract wallet input arguments */
+export type TopUpContractWalletInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  contractWalletId: Scalars['ID']['input'];
+  /** Credits to add, as a decimal in the wallet currency */
+  creditAmount: Scalars['String']['input'];
+  externalId: Scalars['String']['input'];
+  ignoreTopUpLimits?: InputMaybe<Scalars['Boolean']['input']>;
+  /** For a paid top-up, finalize its invoice only once the payment succeeds. Omit, null or false to finalize it before the payment */
+  invoiceRequiresSuccessfulPayment?: InputMaybe<Scalars['Boolean']['input']>;
+  /** Omit or null for none, [] to store an empty set. */
+  metadata?: InputMaybe<Array<MetadataInput>>;
+  priority?: InputMaybe<Scalars['Int']['input']>;
+  /** Amount invoiced for the credits. Omit or 0 for a free top-up */
+  purchaseAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+};
+
 export type TransactionMetadata = {
   __typename?: 'TransactionMetadata';
   key: Scalars['String']['output'];
@@ -13312,6 +14224,7 @@ export type UpdateContractAlertInput = {
 
 /** Update contract applied rate card input arguments */
 export type UpdateContractAppliedRateCardInput = {
+  applyUnits?: InputMaybe<ContractAppliedRateCardApplyUnitsEnum>;
   billingAnchorDate?: InputMaybe<Scalars['ISO8601Date']['input']>;
   billingScope?: InputMaybe<ContractAppliedRateCardBillingScopeEnum>;
   /** A unique identifier for the client performing the mutation. */
@@ -13343,6 +14256,7 @@ export type UpdateContractInput = {
   planCode?: InputMaybe<Scalars['String']['input']>;
   purchaseOrderNumber?: InputMaybe<Scalars['String']['input']>;
   startedAt?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
+  taxCodes?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
 /** Update a single phase of a contract rate card, addressed by its code */
@@ -13356,6 +14270,56 @@ export type UpdateContractRatePhaseInput = {
   newCode?: InputMaybe<Scalars['String']['input']>;
   position?: InputMaybe<Scalars['Int']['input']>;
   rateOverride?: InputMaybe<RateOverrideInput>;
+};
+
+/** Update wallet alert input arguments. The code and the alert type cannot be changed. */
+export type UpdateContractWalletAlertInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+  /** Replaces every threshold of the alert when sent */
+  thresholds?: InputMaybe<Array<ThresholdInput>>;
+};
+
+/** Update wallet credit allocation input arguments. The trigger and the product cannot be changed. */
+export type UpdateContractWalletCreditAllocationInput = {
+  /** billing_cycle trigger only. Number of cycles granted, unlimited when null. */
+  billingCycles?: InputMaybe<Scalars['Int']['input']>;
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code?: InputMaybe<Scalars['String']['input']>;
+  /** Credits granted, as a decimal in the wallet currency */
+  creditAmount?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+  /** ongoing_balance trigger only. */
+  invoiceRequiresSuccessfulPayment?: InputMaybe<Scalars['Boolean']['input']>;
+  priority?: InputMaybe<Scalars['Int']['input']>;
+  /** ongoing_balance trigger only. */
+  purchaseAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+  /** ongoing_balance trigger only. Balance under which credits are granted, as a decimal in the wallet currency. */
+  thresholdCredits?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Update contract wallet input arguments */
+export type UpdateContractWalletInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code?: InputMaybe<Scalars['String']['input']>;
+  currency?: InputMaybe<CurrencyEnum>;
+  id: Scalars['ID']['input'];
+  invoiceDisplayName?: InputMaybe<Scalars['String']['input']>;
+  /** Replaces all pairs. Omit to keep them, [] to empty, null to remove. */
+  metadata?: InputMaybe<Array<MetadataInput>>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  priority?: InputMaybe<Scalars['Int']['input']>;
+  /** Replaces the list. Omit or null to keep it, [] to empty. */
+  scope?: InputMaybe<Array<WalletScopeInput>>;
+  taxApplication?: InputMaybe<WalletTaxApplicationEnum>;
+  /** Replaces the list. Omit or null to keep it, [] to empty. */
+  taxCodes?: InputMaybe<Array<Scalars['String']['input']>>;
+  topUpMaxAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+  topUpMinAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
 };
 
 /** Autogenerated input type of UpdateCoupon */
@@ -13756,6 +14720,7 @@ export type UpdatePaymentProviderCustomerInput = {
 
 /** Update plan applied rate card input arguments */
 export type UpdatePlanAppliedRateCardInput = {
+  billingScope?: InputMaybe<ContractAppliedRateCardBillingScopeEnum>;
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
@@ -13786,6 +14751,56 @@ export type UpdatePlanInput = {
   taxCodes?: InputMaybe<Array<Scalars['String']['input']>>;
   trialPeriod?: InputMaybe<Scalars['Float']['input']>;
   usageThresholds?: InputMaybe<Array<UsageThresholdInput>>;
+};
+
+/** Update wallet alert input arguments. The code and the alert type cannot be changed. */
+export type UpdatePlanWalletAlertInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+  /** Replaces every threshold of the alert when sent */
+  thresholds?: InputMaybe<Array<ThresholdInput>>;
+};
+
+/** Update wallet credit allocation input arguments. The trigger and the product cannot be changed. */
+export type UpdatePlanWalletCreditAllocationInput = {
+  /** billing_cycle trigger only. Number of cycles granted, unlimited when null. */
+  billingCycles?: InputMaybe<Scalars['Int']['input']>;
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code?: InputMaybe<Scalars['String']['input']>;
+  /** Credits granted, as a decimal in the wallet currency */
+  creditAmount?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+  /** ongoing_balance trigger only. */
+  invoiceRequiresSuccessfulPayment?: InputMaybe<Scalars['Boolean']['input']>;
+  priority?: InputMaybe<Scalars['Int']['input']>;
+  /** ongoing_balance trigger only. */
+  purchaseAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+  /** ongoing_balance trigger only. Balance under which credits are granted, as a decimal in the wallet currency. */
+  thresholdCredits?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Update plan wallet input arguments */
+export type UpdatePlanWalletInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code?: InputMaybe<Scalars['String']['input']>;
+  currency?: InputMaybe<CurrencyEnum>;
+  id: Scalars['ID']['input'];
+  invoiceDisplayName?: InputMaybe<Scalars['String']['input']>;
+  /** Replaces all pairs. Omit to keep them, [] to empty, null to remove. */
+  metadata?: InputMaybe<Array<MetadataInput>>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  priority?: InputMaybe<Scalars['Int']['input']>;
+  /** Replaces the list. Omit or null to keep it, [] to empty. */
+  scope?: InputMaybe<Array<WalletScopeInput>>;
+  taxApplication?: InputMaybe<WalletTaxApplicationEnum>;
+  /** Replaces the list. Omit or null to keep it, [] to empty. */
+  taxCodes?: InputMaybe<Array<Scalars['String']['input']>>;
+  topUpMaxAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
+  topUpMinAmountCents?: InputMaybe<Scalars['BigInt']['input']>;
 };
 
 /** Autogenerated input type of UpdatePricingUnit */
@@ -14057,6 +15072,21 @@ export type UpdateUsageAttributionTypeInput = {
   role?: InputMaybe<UsageAttributionTypeRoleEnum>;
 };
 
+/** Whop update input arguments */
+export type UpdateWhopPaymentProviderInput = {
+  apiKey?: InputMaybe<Scalars['String']['input']>;
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  code?: InputMaybe<Scalars['String']['input']>;
+  flowId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+  requireTermsOfServiceConsent?: InputMaybe<Scalars['Boolean']['input']>;
+  sellerProfile?: InputMaybe<Scalars['String']['input']>;
+  successRedirectUrl?: InputMaybe<Scalars['String']['input']>;
+  supports3ds?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
 /** Autogenerated input type of UpdateX402Connection */
 export type UpdateX402ConnectionInput = {
   allowedOrigins?: InputMaybe<Array<Scalars['String']['input']>>;
@@ -14166,6 +15196,16 @@ export type VerifyAgentClaimPayload = {
 export type VerifyQuickbooksIntegrationConnectionInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+};
+
+/** Void contract wallet transaction input arguments */
+export type VoidContractWalletTransactionInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  /** Credits to void, as a decimal in the wallet currency. Omit to void the whole remainder. */
+  creditAmount?: InputMaybe<Scalars['String']['input']>;
+  externalId: Scalars['String']['input'];
   id: Scalars['ID']['input'];
 };
 
@@ -14282,6 +15322,34 @@ export type Wallet = {
   updatedAt: Scalars['ISO8601DateTime']['output'];
 };
 
+/** An alert on the balance of a wallet, triggered when it falls under one of its thresholds */
+export type WalletAlert = {
+  __typename?: 'WalletAlert';
+  alertType: WalletAlertTypeEnum;
+  code: Scalars['String']['output'];
+  createdAt: Scalars['ISO8601DateTime']['output'];
+  direction: DirectionEnum;
+  id: Scalars['ID']['output'];
+  name?: Maybe<Scalars['String']['output']>;
+  thresholds: Array<AlertThreshold>;
+  updatedAt: Scalars['ISO8601DateTime']['output'];
+  walletId: Scalars['ID']['output'];
+};
+
+/** WalletAlertCollection type */
+export type WalletAlertCollection = {
+  __typename?: 'WalletAlertCollection';
+  /** A collection of paginated WalletAlertCollection */
+  collection: Array<WalletAlert>;
+  /** Pagination Metadata for navigating the Pagination */
+  metadata: CollectionMetadata;
+};
+
+export enum WalletAlertTypeEnum {
+  Balance = 'balance',
+  OngoingBalance = 'ongoing_balance'
+}
+
 export type WalletAppliesTo = {
   __typename?: 'WalletAppliesTo';
   billableMetrics?: Maybe<Array<BillableMetric>>;
@@ -14311,9 +15379,82 @@ export type WalletCollectionMetadata = {
   totalPages: Scalars['Int']['output'];
 };
 
+/** A rule that grants credits to a wallet, each billing cycle or when its balance runs low */
+export type WalletCreditAllocation = {
+  __typename?: 'WalletCreditAllocation';
+  billingCycles?: Maybe<Scalars['Int']['output']>;
+  code: Scalars['String']['output'];
+  createdAt: Scalars['ISO8601DateTime']['output'];
+  /** Credits granted, as a decimal in the wallet currency */
+  creditAmount: Scalars['String']['output'];
+  currency: CurrencyEnum;
+  /** Contract wallets only: billing cycles granted so far, settled or pending. Null for an ongoing_balance allocation and for a plan wallet template. */
+  grantedBillingCycles?: Maybe<Scalars['Int']['output']>;
+  id: Scalars['ID']['output'];
+  invoiceRequiresSuccessfulPayment?: Maybe<Scalars['Boolean']['output']>;
+  priority: Scalars['Int']['output'];
+  productCode?: Maybe<Scalars['String']['output']>;
+  productFilterCode?: Maybe<Scalars['String']['output']>;
+  purchaseAmountCents?: Maybe<Scalars['BigInt']['output']>;
+  /** Contract wallets only: billing cycles left to grant. Null when unlimited, for an ongoing_balance allocation and for a plan wallet template. */
+  remainingBillingCycles?: Maybe<Scalars['Int']['output']>;
+  /** Balance under which credits are granted, as a decimal in the wallet currency */
+  thresholdCredits?: Maybe<Scalars['String']['output']>;
+  trigger: WalletCreditAllocationTriggerEnum;
+  updatedAt: Scalars['ISO8601DateTime']['output'];
+  walletId: Scalars['ID']['output'];
+};
+
+/** WalletCreditAllocationCollection type */
+export type WalletCreditAllocationCollection = {
+  __typename?: 'WalletCreditAllocationCollection';
+  /** A collection of paginated WalletCreditAllocationCollection */
+  collection: Array<WalletCreditAllocation>;
+  /** Pagination Metadata for navigating the Pagination */
+  metadata: CollectionMetadata;
+};
+
+export enum WalletCreditAllocationTriggerEnum {
+  BillingCycle = 'billing_cycle',
+  OngoingBalance = 'ongoing_balance'
+}
+
+/** An entry of a wallet scope: fee types, a product, or filters of a product */
+export type WalletScope = {
+  __typename?: 'WalletScope';
+  feeTypes?: Maybe<Array<WalletScopeFeeTypeEnum>>;
+  productCode?: Maybe<Scalars['String']['output']>;
+  productFilterCodes?: Maybe<Array<Scalars['String']['output']>>;
+  type: WalletScopeTypeEnum;
+  withProductFilters?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export enum WalletScopeFeeTypeEnum {
+  Fixed = 'fixed',
+  Metered = 'metered'
+}
+
+/** A scope entry of a wallet: `feeTypes`, `productCode` with `withProductFilters`, or `productCode` with `productFilterCodes` */
+export type WalletScopeInput = {
+  feeTypes?: InputMaybe<Array<WalletScopeFeeTypeEnum>>;
+  productCode?: InputMaybe<Scalars['String']['input']>;
+  productFilterCodes?: InputMaybe<Array<Scalars['String']['input']>>;
+  type: WalletScopeTypeEnum;
+  withProductFilters?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export enum WalletScopeTypeEnum {
+  Contract = 'contract'
+}
+
 export enum WalletStatusEnum {
   Active = 'active',
   Terminated = 'terminated'
+}
+
+export enum WalletTaxApplicationEnum {
+  TaxOnConsumption = 'tax_on_consumption',
+  TaxOnPurchase = 'tax_on_purchase'
 }
 
 export type WalletTransaction = {
@@ -14528,6 +15669,17 @@ export enum WeightedIntervalEnum {
   Seconds = 'seconds'
 }
 
+export type WhopProvider = {
+  __typename?: 'WhopProvider';
+  accountId?: Maybe<Scalars['String']['output']>;
+  apiKey?: Maybe<Scalars['ObfuscatedString']['output']>;
+  code: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  sandbox: Scalars['Boolean']['output'];
+  successRedirectUrl?: Maybe<Scalars['String']['output']>;
+};
+
 export enum X402AssetEnum {
   Usdc = 'usdc'
 }
@@ -14642,6 +15794,15 @@ export type GetProductFiltersForFilterItemAppliedRateCardProductFilterQueryVaria
 
 export type GetProductFiltersForFilterItemAppliedRateCardProductFilterQuery = { __typename?: 'Query', productFilters: { __typename?: 'ProductFilterCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number }, collection: Array<{ __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null }> } };
 
+export type GetContractsForFilterItemContractQueryVariables = Exact<{
+  page?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type GetContractsForFilterItemContractQuery = { __typename?: 'Query', contracts: { __typename?: 'ContractCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number }, collection: Array<{ __typename?: 'Contract', id: string, externalId: string, customer: { __typename?: 'Customer', id: string, displayName: string } }> } };
+
 export type GetCatalogPlansForFiltersItemContractPlanQueryVariables = Exact<{
   page?: InputMaybe<Scalars['Int']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -14729,7 +15890,7 @@ export type GetSubscriptionsForFilterItemSubscriptionQuery = { __typename?: 'Que
 export type UserIdentifierQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type UserIdentifierQuery = { __typename?: 'Query', me: { __typename?: 'User', id: string, email?: string | null, premium: boolean, csAdmin: boolean, memberships: Array<{ __typename?: 'Membership', roles: Array<string>, id: string, organization: { __typename?: 'Organization', name: string, logoUrl?: string | null, accessibleByCurrentSession: boolean, environment: OrganizationEnvironmentEnum, id: string, slug: string, activationStatus?: OrganizationActivationStatusEnum | null, productionOrganization?: { __typename?: 'LinkedOrganization', id: string } | null, sandboxOrganization?: { __typename?: 'LinkedOrganization', id: string } | null }, permissions: { __typename?: 'Permissions', aiConversationsView: boolean, aiConversationsCreate: boolean, addonsCreate: boolean, addonsDelete: boolean, addonsUpdate: boolean, addonsView: boolean, analyticsView: boolean, attributedUsageView: boolean, auditLogsView: boolean, authenticationMethodsView: boolean, authenticationMethodsUpdate: boolean, billableMetricsCreate: boolean, billableMetricsDelete: boolean, billableMetricsUpdate: boolean, billableMetricsView: boolean, billingEntitiesView: boolean, billingEntitiesCreate: boolean, billingEntitiesUpdate: boolean, billingEntitiesDelete: boolean, chargesCreate: boolean, chargesDelete: boolean, chargesUpdate: boolean, contractsCreate: boolean, contractsTerminate: boolean, contractsUpdate: boolean, contractsView: boolean, couponsAttach: boolean, couponsCreate: boolean, couponsDelete: boolean, couponsDetach: boolean, couponsUpdate: boolean, couponsView: boolean, creditNotesCreate: boolean, creditNotesView: boolean, creditNotesVoid: boolean, creditNotesSend: boolean, customersCreate: boolean, customersDelete: boolean, customersUpdate: boolean, customersView: boolean, dataApiView: boolean, developersKeysManage: boolean, developersManage: boolean, dunningCampaignsCreate: boolean, dunningCampaignsDelete: boolean, dunningCampaignsUpdate: boolean, dunningCampaignsView: boolean, featuresCreate: boolean, featuresDelete: boolean, featuresUpdate: boolean, featuresView: boolean, invoiceCustomSectionsCreate: boolean, invoiceCustomSectionsUpdate: boolean, invoiceCustomSectionsDelete: boolean, invoicesCreate: boolean, invoicesDelete: boolean, invoicesSend: boolean, invoicesUpdate: boolean, invoicesView: boolean, invoicesVoid: boolean, copyToProductionCreate: boolean, organizationEmailsUpdate: boolean, organizationEmailsView: boolean, organizationIntegrationsCreate: boolean, organizationIntegrationsDelete: boolean, organizationIntegrationsUpdate: boolean, organizationIntegrationsView: boolean, organizationInvoicesUpdate: boolean, organizationInvoicesView: boolean, organizationMembersCreate: boolean, organizationMembersDelete: boolean, organizationMembersUpdate: boolean, organizationMembersView: boolean, organizationTaxesUpdate: boolean, organizationTaxesView: boolean, organizationUpdate: boolean, organizationView: boolean, paymentsCreate: boolean, paymentsView: boolean, paymentReceiptsView: boolean, paymentReceiptsSend: boolean, plansCreate: boolean, plansDelete: boolean, plansUpdate: boolean, plansView: boolean, quotesApprove: boolean, quotesClone: boolean, quotesCreate: boolean, quotesUpdate: boolean, quotesView: boolean, quotesVoid: boolean, orderFormsSign: boolean, orderFormsView: boolean, orderFormsVoid: boolean, ordersExecute: boolean, ordersUpdate: boolean, ordersView: boolean, pricingUnitsCreate: boolean, pricingUnitsUpdate: boolean, pricingUnitsView: boolean, productsView: boolean, productsCreate: boolean, productsUpdate: boolean, productsDelete: boolean, rateCardsView: boolean, rateCardsCreate: boolean, rateCardsUpdate: boolean, rateCardsDelete: boolean, rolesCreate: boolean, rolesDelete: boolean, rolesUpdate: boolean, rolesView: boolean, securityLogsView: boolean, subscriptionsCreate: boolean, subscriptionsUpdate: boolean, subscriptionsView: boolean, usageAttributionTypesView: boolean, usageAttributionTypesCreate: boolean, usageAttributionTypesUpdate: boolean, usageAttributionTypesDelete: boolean, walletsCreate: boolean, walletsTerminate: boolean, walletsTopUp: boolean, walletsUpdate: boolean } }> }, organization?: { __typename?: 'CurrentOrganization', id: string, name: string, slug: string, logoUrl?: string | null, timezone?: TimezoneEnum | null, defaultCurrency: CurrencyEnum, eventsStore: EventsStoreEnum, featureFlags: Array<FeatureFlagEnum>, premiumIntegrations: Array<PremiumIntegrationTypeEnum>, realtimeUsageEnabled: boolean, canCreateBillingEntity: boolean, authenticationMethods: Array<AuthenticationMethodsEnum>, authenticatedMethod: AuthenticationMethodsEnum, environment: OrganizationEnvironmentEnum, productionOrganization?: { __typename?: 'LinkedOrganization', id: string, slug: string } | null } | null };
+export type UserIdentifierQuery = { __typename?: 'Query', me: { __typename?: 'User', id: string, email?: string | null, premium: boolean, csAdmin: boolean, memberships: Array<{ __typename?: 'Membership', roles: Array<string>, id: string, organization: { __typename?: 'Organization', name: string, logoUrl?: string | null, accessibleByCurrentSession: boolean, environment: OrganizationEnvironmentEnum, id: string, slug: string, activationStatus?: OrganizationActivationStatusEnum | null, productionOrganization?: { __typename?: 'LinkedOrganization', id: string } | null, sandboxOrganization?: { __typename?: 'LinkedOrganization', id: string } | null }, permissions: { __typename?: 'Permissions', aiConversationsView: boolean, aiConversationsCreate: boolean, addonsCreate: boolean, addonsDelete: boolean, addonsUpdate: boolean, addonsView: boolean, analyticsView: boolean, attributedUsageView: boolean, auditLogsView: boolean, authenticationMethodsView: boolean, authenticationMethodsUpdate: boolean, billableMetricsCreate: boolean, billableMetricsDelete: boolean, billableMetricsUpdate: boolean, billableMetricsView: boolean, billingEntitiesView: boolean, billingEntitiesCreate: boolean, billingEntitiesUpdate: boolean, billingEntitiesDelete: boolean, chargesCreate: boolean, chargesDelete: boolean, chargesUpdate: boolean, contractsCreate: boolean, contractsTerminate: boolean, contractsUpdate: boolean, contractsView: boolean, couponsAttach: boolean, couponsCreate: boolean, couponsDelete: boolean, couponsDetach: boolean, couponsUpdate: boolean, couponsView: boolean, creditNotesCreate: boolean, creditNotesView: boolean, creditNotesVoid: boolean, creditNotesSend: boolean, customersCreate: boolean, customersDelete: boolean, customersUpdate: boolean, customersView: boolean, dataApiView: boolean, developersKeysManage: boolean, developersManage: boolean, dunningCampaignsCreate: boolean, dunningCampaignsDelete: boolean, dunningCampaignsUpdate: boolean, dunningCampaignsView: boolean, featuresCreate: boolean, featuresDelete: boolean, featuresUpdate: boolean, featuresView: boolean, invoiceCustomSectionsCreate: boolean, invoiceCustomSectionsUpdate: boolean, invoiceCustomSectionsDelete: boolean, invoicesCreate: boolean, invoicesDelete: boolean, invoicesSend: boolean, invoicesUpdate: boolean, invoicesView: boolean, invoicesVoid: boolean, copyToProductionCreate: boolean, organizationEmailsUpdate: boolean, organizationEmailsView: boolean, organizationIntegrationsCreate: boolean, organizationIntegrationsDelete: boolean, organizationIntegrationsUpdate: boolean, organizationIntegrationsView: boolean, organizationInvoicesUpdate: boolean, organizationInvoicesView: boolean, organizationMembersCreate: boolean, organizationMembersDelete: boolean, organizationMembersUpdate: boolean, organizationMembersView: boolean, organizationTaxesUpdate: boolean, organizationTaxesView: boolean, organizationUpdate: boolean, organizationView: boolean, paymentsCreate: boolean, paymentsView: boolean, paymentReceiptsView: boolean, paymentReceiptsSend: boolean, plansCreate: boolean, plansDelete: boolean, plansUpdate: boolean, plansView: boolean, quotesApprove: boolean, quotesClone: boolean, quotesCreate: boolean, quotesUpdate: boolean, quotesView: boolean, quotesVoid: boolean, orderFormsSign: boolean, orderFormsView: boolean, orderFormsVoid: boolean, ordersExecute: boolean, ordersUpdate: boolean, ordersView: boolean, pricingUnitsCreate: boolean, pricingUnitsUpdate: boolean, pricingUnitsView: boolean, productsView: boolean, productsCreate: boolean, productsUpdate: boolean, productsDelete: boolean, rateCardsView: boolean, rateCardsCreate: boolean, rateCardsUpdate: boolean, rateCardsDelete: boolean, rolesCreate: boolean, rolesDelete: boolean, rolesUpdate: boolean, rolesView: boolean, securityLogsView: boolean, subscriptionsCreate: boolean, subscriptionsUpdate: boolean, subscriptionsView: boolean, usageAttributionTypesView: boolean, usageAttributionTypesCreate: boolean, usageAttributionTypesUpdate: boolean, usageAttributionTypesDelete: boolean, walletsCreate: boolean, walletsTerminate: boolean, walletsTopUp: boolean, walletsUpdate: boolean } }> }, organization?: { __typename?: 'CurrentOrganization', id: string, name: string, slug: string, logoUrl?: string | null, timezone?: TimezoneEnum | null, defaultCurrency: CurrencyEnum, eventsStore: EventsStoreEnum, featureFlags: Array<FeatureFlagEnum>, premiumIntegrations: Array<PremiumIntegrationTypeEnum>, realtimeUsageEnabled: boolean, canCreateBillingEntity: boolean, authenticationMethods: Array<AuthenticationMethodsEnum>, authenticatedMethod: AuthenticationMethodsEnum, environment: OrganizationEnvironmentEnum, selfServe: boolean, productionOrganization?: { __typename?: 'LinkedOrganization', id: string, slug: string } | null } | null };
 
 export type ActivityLogsTableDataFragment = { __typename?: 'ActivityLog', activityId: string, activityType: ActivityTypeEnum, activityObject?: any | null, loggedAt: any, externalCustomerId?: string | null, externalSubscriptionId?: string | null };
 
@@ -14939,23 +16100,23 @@ export type AppliedRateCardActivityLogsQueryVariables = Exact<{
 
 export type AppliedRateCardActivityLogsQuery = { __typename?: 'Query', activityLogs?: { __typename?: 'ActivityLogCollection', collection: Array<{ __typename?: 'ActivityLog', activityId: string, activityType: ActivityTypeEnum, activityObject?: any | null, loggedAt: any, externalCustomerId?: string | null, externalSubscriptionId?: string | null }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } | null };
 
-export type ContractAppliedRateCardForDetailsFragment = { __typename?: 'ContractAppliedRateCard', id: string, units?: number | null, effectiveDate: any, ratePhasesCount: number, contract: { __typename?: 'Contract', id: string, name?: string | null, externalId: string, status: ContractStatusEnum, plan?: { __typename?: 'CatalogPlan', id: string, name: string } | null }, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, billableMetric?: { __typename?: 'BillableMetric', id: string, aggregationType: AggregationTypeEnum, recurring: boolean } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, currency: CurrencyEnum, billingTiming: RateCardBillingTimingEnum, appliedPricingUnitCode?: string | null, proration: boolean, ratesCount: number, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null, nextPendingRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, code: string, name?: string | null, position: number, billingIntervalCycleCount?: number | null, rateOverride?: { __typename?: 'RateOverride', rateModel: RateCardRateModelEnum, billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null, minAmountCents: any, pricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }> };
+export type ContractAppliedRateCardForDetailsFragment = { __typename?: 'ContractAppliedRateCard', id: string, units?: number | null, billingScope: ContractAppliedRateCardBillingScopeEnum, scheduledUnits?: number | null, scheduledUnitsEffectiveAt?: any | null, effectiveDate: any, ratePhasesCount: number, contract: { __typename?: 'Contract', id: string, name?: string | null, externalId: string, status: ContractStatusEnum, customer: { __typename?: 'Customer', id: string, applicableTimezone: TimezoneEnum }, plan?: { __typename?: 'CatalogPlan', id: string, name: string } | null }, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, billableMetric?: { __typename?: 'BillableMetric', id: string, aggregationType: AggregationTypeEnum, recurring: boolean } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, currency: CurrencyEnum, billingTiming: RateCardBillingTimingEnum, appliedPricingUnitCode?: string | null, proration: boolean, ratesCount: number, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null, nextPendingRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, code: string, name?: string | null, position: number, billingIntervalCycleCount?: number | null, rateOverride?: { __typename?: 'RateOverride', rateModel: RateCardRateModelEnum, billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null, minAmountCents: any, pricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }> };
 
 export type GetContractAppliedRateCardForDetailsQueryVariables = Exact<{
   appliedRateCardId: Scalars['ID']['input'];
 }>;
 
 
-export type GetContractAppliedRateCardForDetailsQuery = { __typename?: 'Query', contractAppliedRateCard?: { __typename?: 'ContractAppliedRateCard', id: string, units?: number | null, effectiveDate: any, ratePhasesCount: number, contract: { __typename?: 'Contract', id: string, name?: string | null, externalId: string, status: ContractStatusEnum, plan?: { __typename?: 'CatalogPlan', id: string, name: string } | null }, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, billableMetric?: { __typename?: 'BillableMetric', id: string, aggregationType: AggregationTypeEnum, recurring: boolean } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, currency: CurrencyEnum, billingTiming: RateCardBillingTimingEnum, appliedPricingUnitCode?: string | null, proration: boolean, ratesCount: number, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null, nextPendingRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, code: string, name?: string | null, position: number, billingIntervalCycleCount?: number | null, rateOverride?: { __typename?: 'RateOverride', rateModel: RateCardRateModelEnum, billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null, minAmountCents: any, pricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }> } | null };
+export type GetContractAppliedRateCardForDetailsQuery = { __typename?: 'Query', contractAppliedRateCard?: { __typename?: 'ContractAppliedRateCard', id: string, units?: number | null, billingScope: ContractAppliedRateCardBillingScopeEnum, scheduledUnits?: number | null, scheduledUnitsEffectiveAt?: any | null, effectiveDate: any, ratePhasesCount: number, contract: { __typename?: 'Contract', id: string, name?: string | null, externalId: string, status: ContractStatusEnum, customer: { __typename?: 'Customer', id: string, applicableTimezone: TimezoneEnum }, plan?: { __typename?: 'CatalogPlan', id: string, name: string } | null }, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, billableMetric?: { __typename?: 'BillableMetric', id: string, aggregationType: AggregationTypeEnum, recurring: boolean } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, currency: CurrencyEnum, billingTiming: RateCardBillingTimingEnum, appliedPricingUnitCode?: string | null, proration: boolean, ratesCount: number, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null, nextPendingRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, code: string, name?: string | null, position: number, billingIntervalCycleCount?: number | null, rateOverride?: { __typename?: 'RateOverride', rateModel: RateCardRateModelEnum, billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null, minAmountCents: any, pricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }> } | null };
 
-export type PlanAppliedRateCardForDetailsFragment = { __typename?: 'PlanAppliedRateCard', id: string, units?: number | null, ratePhasesCount: number, catalogPlan: { __typename?: 'CatalogPlan', id: string, name: string, attachedToContracts: boolean }, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, billableMetric?: { __typename?: 'BillableMetric', id: string, aggregationType: AggregationTypeEnum, recurring: boolean } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, currency: CurrencyEnum, billingTiming: RateCardBillingTimingEnum, appliedPricingUnitCode?: string | null, proration: boolean, ratesCount: number, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null, nextPendingRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, code: string, name?: string | null, position: number, billingIntervalCycleCount?: number | null, rateOverride?: { __typename?: 'RateOverride', rateModel: RateCardRateModelEnum, billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null, minAmountCents: any, pricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }> };
+export type PlanAppliedRateCardForDetailsFragment = { __typename?: 'PlanAppliedRateCard', id: string, units?: number | null, billingScope: ContractAppliedRateCardBillingScopeEnum, ratePhasesCount: number, catalogPlan: { __typename?: 'CatalogPlan', id: string, name: string, attachedToContracts: boolean }, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, billableMetric?: { __typename?: 'BillableMetric', id: string, aggregationType: AggregationTypeEnum, recurring: boolean } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, currency: CurrencyEnum, billingTiming: RateCardBillingTimingEnum, appliedPricingUnitCode?: string | null, proration: boolean, ratesCount: number, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null, nextPendingRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, code: string, name?: string | null, position: number, billingIntervalCycleCount?: number | null, rateOverride?: { __typename?: 'RateOverride', rateModel: RateCardRateModelEnum, billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null, minAmountCents: any, pricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }> };
 
 export type GetPlanAppliedRateCardForDetailsQueryVariables = Exact<{
   appliedRateCardId: Scalars['ID']['input'];
 }>;
 
 
-export type GetPlanAppliedRateCardForDetailsQuery = { __typename?: 'Query', planAppliedRateCard?: { __typename?: 'PlanAppliedRateCard', id: string, units?: number | null, ratePhasesCount: number, catalogPlan: { __typename?: 'CatalogPlan', id: string, name: string, attachedToContracts: boolean }, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, billableMetric?: { __typename?: 'BillableMetric', id: string, aggregationType: AggregationTypeEnum, recurring: boolean } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, currency: CurrencyEnum, billingTiming: RateCardBillingTimingEnum, appliedPricingUnitCode?: string | null, proration: boolean, ratesCount: number, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null, nextPendingRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, code: string, name?: string | null, position: number, billingIntervalCycleCount?: number | null, rateOverride?: { __typename?: 'RateOverride', rateModel: RateCardRateModelEnum, billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null, minAmountCents: any, pricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }> } | null };
+export type GetPlanAppliedRateCardForDetailsQuery = { __typename?: 'Query', planAppliedRateCard?: { __typename?: 'PlanAppliedRateCard', id: string, units?: number | null, billingScope: ContractAppliedRateCardBillingScopeEnum, ratePhasesCount: number, catalogPlan: { __typename?: 'CatalogPlan', id: string, name: string, attachedToContracts: boolean }, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, code: string, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null, code: string } | null, billableMetric?: { __typename?: 'BillableMetric', id: string, aggregationType: AggregationTypeEnum, recurring: boolean } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, currency: CurrencyEnum, billingTiming: RateCardBillingTimingEnum, appliedPricingUnitCode?: string | null, proration: boolean, ratesCount: number, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null, nextPendingRate?: { __typename?: 'RateCardRate', id: string, effectiveFrom: any, rateModel: RateCardRateModelEnum, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum, minAmountCents: any, appliedPricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, code: string, name?: string | null, position: number, billingIntervalCycleCount?: number | null, rateOverride?: { __typename?: 'RateOverride', rateModel: RateCardRateModelEnum, billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null, minAmountCents: any, pricingUnitConversionRate?: number | null, rateProperties: { __typename?: 'RateProperties', amount?: string | null, rate?: string | null, packageSize?: any | null, pricingGroupKeys?: Array<string> | null, freeUnits?: any | null, fixedAmount?: string | null, freeUnitsPerEvents?: any | null, freeUnitsPerTotalAggregation?: string | null, perTransactionMinAmount?: string | null, perTransactionMaxAmount?: string | null, customProperties?: any | null, graduatedRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, volumeRanges?: Array<{ __typename?: 'RateTier', perUnitAmount: string, toValue?: string | null, flatAmount: string }> | null, graduatedPercentageRanges?: Array<{ __typename?: 'RatePercentageTier', rate: string, toValue?: string | null, flatAmount: string }> | null } } | null }> } | null };
 
 export type CachedPlanAppliedRateCardDetailsQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -14997,7 +16158,7 @@ export type UpdateContractAppliedRateCardMutationVariables = Exact<{
 }>;
 
 
-export type UpdateContractAppliedRateCardMutation = { __typename?: 'Mutation', updateContractAppliedRateCard?: { __typename?: 'ContractAppliedRateCard', id: string, units?: number | null } | null };
+export type UpdateContractAppliedRateCardMutation = { __typename?: 'Mutation', updateContractAppliedRateCard?: { __typename?: 'ContractAppliedRateCard', id: string, units?: number | null, scheduledUnits?: number | null, scheduledUnitsEffectiveAt?: any | null } | null };
 
 export type DestroyPlanAppliedRateCardMutationVariables = Exact<{
   input: DestroyPlanAppliedRateCardInput;
@@ -15237,14 +16398,14 @@ export type GetAppliedCouponsForCouponDetailsQueryVariables = Exact<{
 
 export type GetAppliedCouponsForCouponDetailsQuery = { __typename?: 'Query', appliedCoupons: { __typename?: 'AppliedCouponCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'AppliedCoupon', id: string, status: AppliedCouponStatusEnum, createdAt: any, terminatedAt?: any | null, amountCurrency?: CurrencyEnum | null, amountCents?: any | null, amountCentsRemaining?: any | null, percentageRate?: number | null, frequency: CouponFrequency, frequencyDuration?: number | null, frequencyDurationRemaining?: number | null, coupon: { __typename?: 'Coupon', id: string, name: string, code: string }, customer: { __typename?: 'Customer', id: string, name?: string | null, displayName: string, externalId: string } }> } };
 
-export type CouponDetailsForOverviewFragment = { __typename?: 'Coupon', name: string, code: string, couponType: CouponTypeEnum, amountCurrency?: CurrencyEnum | null, status: CouponStatusEnum, frequency: CouponFrequency, reusable: boolean, expirationAt?: any | null, amountCents?: any | null, percentageRate?: number | null, billableMetrics?: Array<{ __typename?: 'BillableMetric', id: string, name: string }> | null, plans?: Array<{ __typename?: 'Plan', id: string, name: string }> | null };
+export type CouponDetailsForOverviewFragment = { __typename?: 'Coupon', name: string, code: string, couponType: CouponTypeEnum, amountCurrency?: CurrencyEnum | null, status: CouponStatusEnum, frequency: CouponFrequency, reusable: boolean, expirationAt?: any | null, amountCents?: any | null, percentageRate?: number | null, feeTypes: Array<CouponLimitationFeeTypesEnum>, billableMetrics?: Array<{ __typename?: 'BillableMetric', id: string, name: string }> | null, plans?: Array<{ __typename?: 'Plan', id: string, name: string }> | null };
 
 export type GetCouponForDetailsOverviewQueryVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
 
 
-export type GetCouponForDetailsOverviewQuery = { __typename?: 'Query', coupon?: { __typename?: 'Coupon', id: string, name: string, code: string, couponType: CouponTypeEnum, amountCurrency?: CurrencyEnum | null, status: CouponStatusEnum, frequency: CouponFrequency, reusable: boolean, expirationAt?: any | null, amountCents?: any | null, percentageRate?: number | null, billableMetrics?: Array<{ __typename?: 'BillableMetric', id: string, name: string }> | null, plans?: Array<{ __typename?: 'Plan', id: string, name: string }> | null } | null };
+export type GetCouponForDetailsOverviewQuery = { __typename?: 'Query', coupon?: { __typename?: 'Coupon', id: string, name: string, code: string, couponType: CouponTypeEnum, amountCurrency?: CurrencyEnum | null, status: CouponStatusEnum, frequency: CouponFrequency, reusable: boolean, expirationAt?: any | null, amountCents?: any | null, percentageRate?: number | null, feeTypes: Array<CouponLimitationFeeTypesEnum>, billableMetrics?: Array<{ __typename?: 'BillableMetric', id: string, name: string }> | null, plans?: Array<{ __typename?: 'Plan', id: string, name: string }> | null } | null };
 
 export type DeleteCouponFragment = { __typename?: 'Coupon', id: string, name: string, appliedCouponsCount: number };
 
@@ -15277,6 +16438,7 @@ export type CreditNoteDetailsActivityLogsQuery = { __typename?: 'Query', activit
 export type CustomerForCreditNoteDetailsExternalSyncFragment = { __typename?: 'Customer', anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
     | { __typename?: 'AnrokCustomer' }
     | { __typename?: 'AvalaraCustomer' }
+    | { __typename?: 'FonoaCustomer' }
     | { __typename?: 'HubspotCustomer' }
     | { __typename?: 'NetsuiteCustomer' }
     | { __typename?: 'QuickbooksCustomer', id: string, integrationId?: string | null }
@@ -15289,9 +16451,10 @@ export type GetCreditNoteForDetailsExternalSyncQueryVariables = Exact<{
 }>;
 
 
-export type GetCreditNoteForDetailsExternalSyncQuery = { __typename?: 'Query', creditNote?: { __typename?: 'CreditNote', id: string, taxProviderId?: string | null, taxProviderSyncable: boolean, externalIntegrationId?: string | null, customer: { __typename?: 'Customer', anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
+export type GetCreditNoteForDetailsExternalSyncQuery = { __typename?: 'Query', creditNote?: { __typename?: 'CreditNote', id: string, taxProviderId?: string | null, taxProviderSyncable: boolean, externalIntegrationId?: string | null, externalIntegrationResourceType?: CreditNoteExternalIntegrationResourceTypeEnum | null, customer: { __typename?: 'Customer', anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
         | { __typename?: 'AnrokCustomer' }
         | { __typename?: 'AvalaraCustomer' }
+        | { __typename?: 'FonoaCustomer' }
         | { __typename?: 'HubspotCustomer' }
         | { __typename?: 'NetsuiteCustomer' }
         | { __typename?: 'QuickbooksCustomer', id: string, integrationId?: string | null }
@@ -15309,6 +16472,7 @@ export type GetIntegrationsListForCreditNoteDetailsExternalSyncQuery = { __typen
       | { __typename: 'AnrokIntegration', id: string }
       | { __typename: 'AvalaraIntegration', id: string, accountId?: string | null, companyId?: string | null }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename: 'NetsuiteIntegration', id: string, accountId?: string | null, name: string }
       | { __typename?: 'OktaIntegration' }
@@ -15358,6 +16522,7 @@ export type GetAccountingIntegrationsForExternalAppsAccordionQuery = { __typenam
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename: 'NetsuiteIntegration', id: string, code: string, name: string }
       | { __typename?: 'OktaIntegration' }
@@ -15384,6 +16549,7 @@ export type GetCrmIntegrationsForExternalAppsAccordionQuery = { __typename?: 'Qu
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename: 'HubspotIntegration', id: string, code: string, name: string, defaultTargetedObject: HubspotTargetedObjectsEnum }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -15404,6 +16570,7 @@ export type PaymentProvidersListForCustomerCreateEditExternalAppsAccordionQuery 
       | { __typename: 'GocardlessProvider', id: string, name: string, code: string }
       | { __typename: 'MoneyhashProvider', id: string, name: string, code: string }
       | { __typename: 'StripeProvider', id: string, name: string, code: string }
+      | { __typename: 'WhopProvider', id: string, name: string, code: string }
     > } | null };
 
 export type QuickbooksCustomerItemFragment = { __typename?: 'IntegrationItem', id: string, externalId: string, externalName?: string | null };
@@ -15449,6 +16616,7 @@ export type SetCustomerIntegrationConnectionAsDefaultMutationVariables = Exact<{
 export type SetCustomerIntegrationConnectionAsDefaultMutation = { __typename?: 'Mutation', setIntegrationCustomerAsDefault?:
     | { __typename?: 'AnrokCustomer', id: string, isDefault: boolean }
     | { __typename?: 'AvalaraCustomer', id: string, isDefault: boolean }
+    | { __typename?: 'FonoaCustomer' }
     | { __typename?: 'HubspotCustomer', id: string, isDefault: boolean }
     | { __typename?: 'NetsuiteCustomer', id: string, isDefault: boolean }
     | { __typename?: 'QuickbooksCustomer', id: string, isDefault: boolean }
@@ -15467,6 +16635,7 @@ export type GetTaxIntegrationsForExternalAppsAccordionQuery = { __typename?: 'Qu
       | { __typename: 'AnrokIntegration', id: string, code: string, name: string }
       | { __typename: 'AvalaraIntegration', id: string, code: string, name: string }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -15587,7 +16756,7 @@ export type GetCouponForCustomerQueryVariables = Exact<{
 }>;
 
 
-export type GetCouponForCustomerQuery = { __typename?: 'Query', coupons: { __typename?: 'CouponCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number }, collection: Array<{ __typename?: 'Coupon', id: string, name: string, amountCurrency?: CurrencyEnum | null, amountCents?: any | null, couponType: CouponTypeEnum, percentageRate?: number | null, frequency: CouponFrequency, frequencyDuration?: number | null, plans?: Array<{ __typename?: 'Plan', id: string, name: string }> | null, billableMetrics?: Array<{ __typename?: 'BillableMetric', id: string, name: string }> | null }> } };
+export type GetCouponForCustomerQuery = { __typename?: 'Query', coupons: { __typename?: 'CouponCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number }, collection: Array<{ __typename?: 'Coupon', id: string, name: string, amountCurrency?: CurrencyEnum | null, amountCents?: any | null, couponType: CouponTypeEnum, percentageRate?: number | null, frequency: CouponFrequency, frequencyDuration?: number | null, feeTypes: Array<CouponLimitationFeeTypesEnum>, plans?: Array<{ __typename?: 'Plan', id: string, name: string }> | null, billableMetrics?: Array<{ __typename?: 'BillableMetric', id: string, name: string }> | null }> } };
 
 export type AddCouponMutationVariables = Exact<{
   input: CreateAppliedCouponInput;
@@ -15667,6 +16836,7 @@ export type GetCustomerInvoicesQuery = { __typename?: 'Query', customerInvoices:
 export type CustomerMainInfosFragment = { __typename?: 'Customer', id: string, customerType?: CustomerTypeEnum | null, name?: string | null, firstname?: string | null, lastname?: string | null, externalId: string, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, phone?: string | null, email?: string | null, currency?: CurrencyEnum | null, addressLine1?: string | null, addressLine2?: string | null, state?: string | null, country?: CountryCode | null, city?: string | null, url?: string | null, x402AgentAddress?: string | null, zipcode?: string | null, paymentProvider?: ProviderTypeEnum | null, timezone?: TimezoneEnum | null, paymentProviderCode?: string | null, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
     | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null }
     | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null }
+    | { __typename?: 'FonoaCustomer' }
     | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, targetedObject?: HubspotTargetedObjectsEnum | null }
     | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null }
     | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null }
@@ -15812,6 +16982,7 @@ export type IntegrationsListForCustomerMainInfosQuery = { __typename?: 'Query', 
       | { __typename: 'AnrokIntegration', id: string, name: string, apiKey: any, externalAccountId?: string | null }
       | { __typename: 'AvalaraIntegration', id: string, name: string, accountId?: string | null }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename: 'HubspotIntegration', id: string, name: string, portalId?: string | null }
       | { __typename: 'NetsuiteIntegration', id: string, name: string, accountId?: string | null }
       | { __typename?: 'OktaIntegration' }
@@ -15849,6 +17020,7 @@ export type CreateCustomerIntegrationConnectionMutationVariables = Exact<{
 export type CreateCustomerIntegrationConnectionMutation = { __typename?: 'Mutation', createIntegrationCustomer?:
     | { __typename: 'AnrokCustomer' }
     | { __typename: 'AvalaraCustomer' }
+    | { __typename: 'FonoaCustomer' }
     | { __typename: 'HubspotCustomer' }
     | { __typename: 'NetsuiteCustomer' }
     | { __typename: 'QuickbooksCustomer' }
@@ -15864,6 +17036,7 @@ export type UpdateCustomerIntegrationConnectionMutationVariables = Exact<{
 export type UpdateCustomerIntegrationConnectionMutation = { __typename?: 'Mutation', updateIntegrationCustomer?:
     | { __typename: 'AnrokCustomer' }
     | { __typename: 'AvalaraCustomer' }
+    | { __typename: 'FonoaCustomer' }
     | { __typename: 'HubspotCustomer' }
     | { __typename: 'NetsuiteCustomer' }
     | { __typename: 'QuickbooksCustomer' }
@@ -15992,6 +17165,7 @@ export type ActivityLogDetailsFragment = { __typename?: 'ActivityLog', activityT
     | { __typename?: 'CatalogPlan', id: string }
     | { __typename?: 'Contract', id: string }
     | { __typename?: 'ContractAppliedRateCard', id: string, contract: { __typename?: 'Contract', id: string } }
+    | { __typename?: 'ContractWallet', id: string }
     | { __typename?: 'Coupon', id: string }
     | { __typename?: 'CreditNote', id: string, customer: { __typename?: 'Customer', id: string }, invoice?: { __typename?: 'Invoice', id: string } | null }
     | { __typename?: 'Customer', id: string }
@@ -16003,6 +17177,7 @@ export type ActivityLogDetailsFragment = { __typename?: 'ActivityLog', activityT
     | { __typename?: 'PaymentRequest', id: string }
     | { __typename?: 'Plan', id: string }
     | { __typename?: 'PlanAppliedRateCard', id: string, catalogPlan: { __typename?: 'CatalogPlan', id: string } }
+    | { __typename?: 'PlanWallet', id: string }
     | { __typename?: 'Product', id: string }
     | { __typename?: 'ProductCategory', id: string }
     | { __typename?: 'ProductFilter', id: string }
@@ -16011,6 +17186,7 @@ export type ActivityLogDetailsFragment = { __typename?: 'ActivityLog', activityT
     | { __typename?: 'RateCardRate', id: string }
     | { __typename?: 'Subscription', id: string }
     | { __typename?: 'Wallet', id: string, walletCustomer?: { __typename?: 'Customer', id: string } | null }
+    | { __typename?: 'WalletCreditAllocation', id: string }
    | null };
 
 export type GetSingleActivityLogQueryVariables = Exact<{
@@ -16024,6 +17200,7 @@ export type GetSingleActivityLogQuery = { __typename?: 'Query', activityLog?: { 
       | { __typename?: 'CatalogPlan', id: string }
       | { __typename?: 'Contract', id: string }
       | { __typename?: 'ContractAppliedRateCard', id: string, contract: { __typename?: 'Contract', id: string } }
+      | { __typename?: 'ContractWallet', id: string }
       | { __typename?: 'Coupon', id: string }
       | { __typename?: 'CreditNote', id: string, customer: { __typename?: 'Customer', id: string }, invoice?: { __typename?: 'Invoice', id: string } | null }
       | { __typename?: 'Customer', id: string }
@@ -16035,6 +17212,7 @@ export type GetSingleActivityLogQuery = { __typename?: 'Query', activityLog?: { 
       | { __typename?: 'PaymentRequest', id: string }
       | { __typename?: 'Plan', id: string }
       | { __typename?: 'PlanAppliedRateCard', id: string, catalogPlan: { __typename?: 'CatalogPlan', id: string } }
+      | { __typename?: 'PlanWallet', id: string }
       | { __typename?: 'Product', id: string }
       | { __typename?: 'ProductCategory', id: string }
       | { __typename?: 'ProductFilter', id: string }
@@ -16043,6 +17221,7 @@ export type GetSingleActivityLogQuery = { __typename?: 'Query', activityLog?: { 
       | { __typename?: 'RateCardRate', id: string }
       | { __typename?: 'Subscription', id: string }
       | { __typename?: 'Wallet', id: string, walletCustomer?: { __typename?: 'Customer', id: string } | null }
+      | { __typename?: 'WalletCreditAllocation', id: string }
      | null } | null };
 
 export type GetCustomerIdForActivityLogDetailsQueryVariables = Exact<{
@@ -16412,6 +17591,7 @@ export type PaymentForPaymentsListFragment = { __typename?: 'Payment', amountCen
     | { __typename?: 'GocardlessProvider', name: string }
     | { __typename?: 'MoneyhashProvider', name: string }
     | { __typename?: 'StripeProvider', name: string }
+    | { __typename?: 'WhopProvider', name: string }
    | null, customer: { __typename?: 'Customer', id: string, name?: string | null, displayName: string, email?: string | null, applicableTimezone: TimezoneEnum, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, email?: string | null, einvoicing: boolean, emailSettings?: Array<BillingEntityEmailSettingsEnum> | null } }, paymentReceipt?: { __typename?: 'PaymentReceipt', id: string, number: string } | null };
 
 export type InvoiceForResendInvoiceForCollectionDialogFragment = { __typename?: 'Invoice', id: string, number: string, customer: { __typename?: 'Customer', id: string, externalId: string } };
@@ -16732,6 +17912,7 @@ export type GetProviderByCodeForAdyenQuery = { __typename?: 'Query', paymentProv
     | { __typename?: 'GocardlessProvider', id: string }
     | { __typename?: 'MoneyhashProvider', id: string }
     | { __typename?: 'StripeProvider', id: string }
+    | { __typename?: 'WhopProvider', id: string }
    | null };
 
 export type AddAdyenApiKeyMutationVariables = Exact<{
@@ -16801,6 +17982,7 @@ export type GetProviderByCodeForCashfreeQuery = { __typename?: 'Query', paymentP
     | { __typename?: 'GocardlessProvider', id: string }
     | { __typename?: 'MoneyhashProvider', id: string }
     | { __typename?: 'StripeProvider', id: string }
+    | { __typename?: 'WhopProvider', id: string }
    | null };
 
 export type AddCashfreeApiKeyMutationVariables = Exact<{
@@ -16831,6 +18013,7 @@ export type GetProviderByCodeForFlutterwaveQuery = { __typename?: 'Query', payme
     | { __typename?: 'GocardlessProvider', id: string }
     | { __typename?: 'MoneyhashProvider', id: string }
     | { __typename?: 'StripeProvider', id: string }
+    | { __typename?: 'WhopProvider', id: string }
    | null };
 
 export type AddFlutterwavePaymentProviderMutationVariables = Exact<{
@@ -16861,6 +18044,7 @@ export type GetProviderByCodeForGocardlessQuery = { __typename?: 'Query', paymen
     | { __typename?: 'GocardlessProvider', id: string }
     | { __typename?: 'MoneyhashProvider', id: string }
     | { __typename?: 'StripeProvider', id: string }
+    | { __typename?: 'WhopProvider', id: string }
    | null };
 
 export type UpdateGocardlessApiKeyMutationVariables = Exact<{
@@ -16900,6 +18084,7 @@ export type GetProviderByCodeForMoneyhashQuery = { __typename?: 'Query', payment
     | { __typename?: 'GocardlessProvider', id: string }
     | { __typename?: 'MoneyhashProvider', id: string }
     | { __typename?: 'StripeProvider', id: string }
+    | { __typename?: 'WhopProvider', id: string }
    | null };
 
 export type AddMoneyhashApiKeyMutationVariables = Exact<{
@@ -16978,6 +18163,7 @@ export type GetProviderByCodeForStripeQuery = { __typename?: 'Query', paymentPro
     | { __typename?: 'GocardlessProvider', id: string }
     | { __typename?: 'MoneyhashProvider', id: string }
     | { __typename?: 'StripeProvider', id: string }
+    | { __typename?: 'WhopProvider', id: string }
    | null };
 
 export type AddStripeApiKeyMutationVariables = Exact<{
@@ -16993,6 +18179,37 @@ export type UpdateStripeApiKeyMutationVariables = Exact<{
 
 
 export type UpdateStripeApiKeyMutation = { __typename?: 'Mutation', updateStripePaymentProvider?: { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, sellerProfile?: string | null, successRedirectUrl?: string | null } | null };
+
+export type AddWhopProviderDialogFragment = { __typename?: 'WhopProvider', id: string, name: string, code: string, apiKey?: any | null, accountId?: string | null, sandbox: boolean, successRedirectUrl?: string | null };
+
+export type GetProviderByCodeForWhopQueryVariables = Exact<{
+  code?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type GetProviderByCodeForWhopQuery = { __typename?: 'Query', paymentProvider?:
+    | { __typename?: 'AdyenProvider', id: string }
+    | { __typename?: 'CashfreeProvider', id: string }
+    | { __typename?: 'FlutterwaveProvider', id: string }
+    | { __typename?: 'GocardlessProvider', id: string }
+    | { __typename?: 'MoneyhashProvider', id: string }
+    | { __typename?: 'StripeProvider', id: string }
+    | { __typename?: 'WhopProvider', id: string }
+   | null };
+
+export type AddWhopPaymentProviderMutationVariables = Exact<{
+  input: AddWhopPaymentProviderInput;
+}>;
+
+
+export type AddWhopPaymentProviderMutation = { __typename?: 'Mutation', addWhopPaymentProvider?: { __typename?: 'WhopProvider', id: string, name: string, code: string, apiKey?: any | null, accountId?: string | null, sandbox: boolean, successRedirectUrl?: string | null } | null };
+
+export type UpdateWhopPaymentProviderMutationVariables = Exact<{
+  input: UpdateWhopPaymentProviderInput;
+}>;
+
+
+export type UpdateWhopPaymentProviderMutation = { __typename?: 'Mutation', updateWhopPaymentProvider?: { __typename?: 'WhopProvider', id: string, name: string, code: string, apiKey?: any | null, accountId?: string | null, sandbox: boolean, successRedirectUrl?: string | null } | null };
 
 export type AddX402ConnectionDialogFragment = { __typename?: 'X402ConnectionObject', id: string, name: string, code: string, networks: Array<string>, allowedOrigins: Array<string>, autoCreateCustomers: boolean, payoutAddresses: { __typename?: 'X402PayoutAddresses', evm?: string | null, svm?: string | null } };
 
@@ -17086,6 +18303,7 @@ export type GetAnrokIntegrationsSettingsQuery = { __typename?: 'Query', integrat
     | { __typename?: 'AnrokIntegration', id: string, name: string, code: string, apiKey: any, hasMappingsConfigured?: boolean | null, failedInvoicesCount?: number | null }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -17097,6 +18315,7 @@ export type GetAnrokIntegrationsSettingsQuery = { __typename?: 'Query', integrat
       | { __typename?: 'AnrokIntegration', id: string }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -17172,6 +18391,7 @@ export type GetAvalaraIntegrationSettingsQuery = { __typename?: 'Query', integra
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration', id: string, accountId?: string | null, code: string, companyCode: string, failedInvoicesCount?: number | null, hasMappingsConfigured?: boolean | null, licenseKey: any, name: string }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -17183,6 +18403,7 @@ export type GetAvalaraIntegrationSettingsQuery = { __typename?: 'Query', integra
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration', id: string }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -17280,6 +18501,7 @@ export type GetAgentStorefrontsForStripeDeletionQuery = { __typename?: 'Query', 
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -17287,6 +18509,15 @@ export type GetAgentStorefrontsForStripeDeletionQuery = { __typename?: 'Query', 
       | { __typename?: 'SalesforceIntegration' }
       | { __typename?: 'XeroIntegration' }
     > } | null };
+
+export type DeleteWhopIntegrationDialogFragment = { __typename?: 'WhopProvider', id: string, name: string };
+
+export type DeleteWhopIntegrationMutationVariables = Exact<{
+  input: DestroyPaymentProviderInput;
+}>;
+
+
+export type DeleteWhopIntegrationMutation = { __typename?: 'Mutation', destroyPaymentProvider?: { __typename?: 'DestroyPaymentProviderPayload', id?: string | null } | null };
 
 export type DeleteX402IntegrationDialogFragment = { __typename?: 'X402ConnectionObject', id: string, name: string };
 
@@ -17348,6 +18579,7 @@ export type GetNetsuiteIntegrationsSettingsQuery = { __typename?: 'Query', integ
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration', id: string, accountId?: string | null, clientId?: string | null, clientSecret?: any | null, code: string, hasMappingsConfigured?: boolean | null, name: string, scriptEndpointUrl: string, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null, tokenId?: string | null, tokenSecret?: any | null }
     | { __typename?: 'OktaIntegration' }
@@ -17359,6 +18591,7 @@ export type GetNetsuiteIntegrationsSettingsQuery = { __typename?: 'Query', integ
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration', id: string }
       | { __typename?: 'OktaIntegration' }
@@ -17416,6 +18649,7 @@ export type GetQuickbooksIntegrationsSettingsQuery = { __typename?: 'Query', int
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -17427,6 +18661,7 @@ export type GetQuickbooksIntegrationsSettingsQuery = { __typename?: 'Query', int
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -17446,6 +18681,8 @@ export type GocardlessForCreateAndEditSuccessRedirectUrlFragment = { __typename?
 export type StripeForCreateAndEditSuccessRedirectUrlFragment = { __typename?: 'StripeProvider', id: string, successRedirectUrl?: string | null };
 
 export type MoneyhashForCreateAndEditSuccessRedirectUrlFragment = { __typename?: 'MoneyhashProvider', id: string, flowId?: string | null, successRedirectUrl?: string | null };
+
+export type WhopForCreateAndEditSuccessRedirectUrlFragment = { __typename?: 'WhopProvider', id: string, successRedirectUrl?: string | null };
 
 export type UpdateAdyenPaymentProviderMutationVariables = Exact<{
   input: UpdateAdyenPaymentProviderInput;
@@ -17489,6 +18726,13 @@ export type UpdateMoneyhashPaymentProviderMutationVariables = Exact<{
 
 export type UpdateMoneyhashPaymentProviderMutation = { __typename?: 'Mutation', updateMoneyhashPaymentProvider?: { __typename?: 'MoneyhashProvider', id: string, flowId?: string | null } | null };
 
+export type UpdateWhopPaymentProviderSuccessRedirectUrlMutationVariables = Exact<{
+  input: UpdateWhopPaymentProviderInput;
+}>;
+
+
+export type UpdateWhopPaymentProviderSuccessRedirectUrlMutation = { __typename?: 'Mutation', updateWhopPaymentProvider?: { __typename?: 'WhopProvider', id: string, successRedirectUrl?: string | null } | null };
+
 export type XeroIntegrationItemsFragment = { __typename?: 'XeroIntegration', id: string };
 
 export type GetXeroIntegrationCollectionMappingsQueryVariables = Exact<{
@@ -17518,11 +18762,23 @@ export type GetBillableMetricsForXeroItemsListQueryVariables = Exact<{
 
 export type GetBillableMetricsForXeroItemsListQuery = { __typename?: 'Query', billableMetrics: { __typename?: 'BillableMetricCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'BillableMetric', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null, mappableId: string }> | null }> } };
 
+export type GetTaxesForXeroItemsListQueryVariables = Exact<{
+  page?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
+  integrationId: Scalars['ID']['input'];
+}>;
+
+
+export type GetTaxesForXeroItemsListQuery = { __typename?: 'Query', taxes: { __typename?: 'TaxCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'Tax', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null, mappableId: string }> | null }> } };
+
 export type XeroIntegrationItemsListAddonsFragment = { __typename?: 'AddOn', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null, mappableId: string }> | null };
 
 export type XeroIntegrationItemsListBillableMetricsFragment = { __typename?: 'BillableMetric', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null, mappableId: string }> | null };
 
 export type XeroIntegrationItemsListDefaultFragment = { __typename?: 'CollectionMapping', id: string, mappingType: MappingTypeEnum, externalId?: string | null, externalAccountCode?: string | null, externalName?: string | null, billingEntityId?: string | null };
+
+export type XeroIntegrationItemsListTaxesFragment = { __typename?: 'Tax', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null, mappableId: string }> | null };
 
 export type XeroIntegrationSettingsFragment = { __typename?: 'XeroIntegration', id: string, code: string, connectionId: string, hasMappingsConfigured?: boolean | null, name: string, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null };
 
@@ -17538,6 +18794,7 @@ export type GetXeroIntegrationsSettingsQuery = { __typename?: 'Query', integrati
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -17549,6 +18806,7 @@ export type GetXeroIntegrationsSettingsQuery = { __typename?: 'Query', integrati
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -17570,6 +18828,7 @@ export type GetStripeProvidersForAgentStorefrontQuery = { __typename?: 'Query', 
       | { __typename?: 'GocardlessProvider' }
       | { __typename?: 'MoneyhashProvider' }
       | { __typename?: 'StripeProvider', id: string, name: string, code: string }
+      | { __typename?: 'WhopProvider' }
     > } | null };
 
 export type GetWalletRefreshForAgentStorefrontQueryVariables = Exact<{ [key: string]: never; }>;
@@ -17619,6 +18878,20 @@ export type UpdateAgentStorefrontSoldPlansMutationVariables = Exact<{
 
 
 export type UpdateAgentStorefrontSoldPlansMutation = { __typename?: 'Mutation', updateAgentStorefrontIntegration?: { __typename?: 'AgentStorefrontIntegration', id: string, plans: Array<{ __typename?: 'AgentStorefrontPlan', planCode: string, minimumTopupCents?: any | null, maximumTopupCents?: any | null, freeCreditsCents?: any | null, plan?: { __typename?: 'Plan', id: string, name: string, code: string, invoiceDisplayName?: string | null, amountCurrency: CurrencyEnum } | null }> } | null };
+
+export type CreateNangoConnectSessionMutationVariables = Exact<{
+  input: CreateNangoConnectSessionInput;
+}>;
+
+
+export type CreateNangoConnectSessionMutation = { __typename?: 'Mutation', createNangoConnectSession?: { __typename?: 'NangoConnectSession', token: string, providerConfigKey: string } | null };
+
+export type CreateNangoReconnectSessionMutationVariables = Exact<{
+  input: CreateNangoReconnectSessionInput;
+}>;
+
+
+export type CreateNangoReconnectSessionMutation = { __typename?: 'Mutation', createNangoReconnectSession?: { __typename?: 'NangoConnectSession', token: string, providerConfigKey: string } | null };
 
 export type DeleteCustomSectionFragment = { __typename?: 'InvoiceCustomSection', id: string };
 
@@ -18030,6 +19303,7 @@ export type CreateSubscriptionMutationVariables = Exact<{
 export type CreateSubscriptionMutation = { __typename?: 'Mutation', createSubscription?: { __typename?: 'Subscription', id: string, status?: StatusTypeEnum | null, cancellationReason?: CancellationReasonEnum | null, startedAt?: any | null, subscriptionAt?: any | null, endingAt?: any | null, name?: string | null, purchaseOrderNumber?: string | null, externalId: string, paymentMethodType?: PaymentMethodTypeEnum | null, consolidateInvoice: boolean, skipInvoiceCustomSections?: boolean | null, paymentTerm?: { __typename?: 'PaymentTerm', termType: PaymentTermTypeEnum, days?: number | null, dayOfMonth?: number | null, monthOffset?: number | null } | null, activationRules: Array<{ __typename?: 'SubscriptionActivationRule', id: string, type: ActivationRuleTypeEnum, timeoutHours?: number | null, status: ActivationRuleStatusEnum, expiresAt?: any | null }>, connections: Array<{ __typename?: 'ConnectionRouting', category: ConnectionCategoryEnum, behavior: ConnectionResolvedBehaviorEnum, code?: string | null }>, paymentMethod?: { __typename?: 'PaymentMethod', id: string } | null, selectedInvoiceCustomSections?: Array<{ __typename?: 'InvoiceCustomSection', id: string, name: string }> | null, customer: { __typename?: 'Customer', id: string, activeSubscriptionsCount: number, customerType?: CustomerTypeEnum | null, name?: string | null, displayName: string, firstname?: string | null, lastname?: string | null, externalId: string, hasActiveWallet: boolean, currency?: CurrencyEnum | null, hasCreditNotes: boolean, applicableTimezone: TimezoneEnum, hasOverdueInvoices: boolean, accountType: CustomerAccountTypeEnum, addressLine1?: string | null, addressLine2?: string | null, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, email?: string | null, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, url?: string | null, x402AgentAddress?: string | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, creditNotesBalances: Array<{ __typename?: 'CustomerCreditNotesBalance', currency: CurrencyEnum, billingEntityId: string, amountCents: any, creditsAvailableCount: number }>, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
         | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
         | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
+        | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
         | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, targetedObject?: HubspotTargetedObjectsEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
         | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
         | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -18045,6 +19319,7 @@ export type UpdateSubscriptionMutationVariables = Exact<{
 export type UpdateSubscriptionMutation = { __typename?: 'Mutation', updateSubscription?: { __typename?: 'Subscription', id: string, status?: StatusTypeEnum | null, cancellationReason?: CancellationReasonEnum | null, startedAt?: any | null, subscriptionAt?: any | null, endingAt?: any | null, name?: string | null, purchaseOrderNumber?: string | null, externalId: string, paymentMethodType?: PaymentMethodTypeEnum | null, consolidateInvoice: boolean, skipInvoiceCustomSections?: boolean | null, paymentTerm?: { __typename?: 'PaymentTerm', termType: PaymentTermTypeEnum, days?: number | null, dayOfMonth?: number | null, monthOffset?: number | null } | null, activationRules: Array<{ __typename?: 'SubscriptionActivationRule', id: string, type: ActivationRuleTypeEnum, timeoutHours?: number | null, status: ActivationRuleStatusEnum, expiresAt?: any | null }>, connections: Array<{ __typename?: 'ConnectionRouting', category: ConnectionCategoryEnum, behavior: ConnectionResolvedBehaviorEnum, code?: string | null }>, paymentMethod?: { __typename?: 'PaymentMethod', id: string } | null, selectedInvoiceCustomSections?: Array<{ __typename?: 'InvoiceCustomSection', id: string, name: string }> | null, customer: { __typename?: 'Customer', id: string, activeSubscriptionsCount: number, customerType?: CustomerTypeEnum | null, name?: string | null, displayName: string, firstname?: string | null, lastname?: string | null, externalId: string, hasActiveWallet: boolean, currency?: CurrencyEnum | null, hasCreditNotes: boolean, applicableTimezone: TimezoneEnum, hasOverdueInvoices: boolean, accountType: CustomerAccountTypeEnum, addressLine1?: string | null, addressLine2?: string | null, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, email?: string | null, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, url?: string | null, x402AgentAddress?: string | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, creditNotesBalances: Array<{ __typename?: 'CustomerCreditNotesBalance', currency: CurrencyEnum, billingEntityId: string, amountCents: any, creditsAvailableCount: number }>, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
         | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
         | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
+        | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
         | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, targetedObject?: HubspotTargetedObjectsEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
         | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
         | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -18076,6 +19351,7 @@ export type CustomerIntegrationConnectionsQueryVariables = Exact<{
 export type CustomerIntegrationConnectionsQuery = { __typename?: 'Query', customer?: { __typename?: 'Customer', id: string, integrationCustomers: Array<
       | { __typename: 'AnrokCustomer', id: string, code?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
       | { __typename: 'AvalaraCustomer', id: string, code?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
+      | { __typename: 'FonoaCustomer', id: string, code?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
       | { __typename: 'HubspotCustomer', id: string, code?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
       | { __typename: 'NetsuiteCustomer', id: string, code?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
       | { __typename: 'QuickbooksCustomer', id: string, code?: string | null, integrationCode?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean }
@@ -18284,14 +19560,14 @@ export type PlansForCouponsFragment = { __typename?: 'Plan', id: string, name: s
 
 export type BillableMetricsForCouponsFragment = { __typename?: 'BillableMetric', id: string, name: string, code: string };
 
-export type EditCouponFragment = { __typename?: 'Coupon', id: string, amountCents?: any | null, amountCurrency?: CurrencyEnum | null, appliedCouponsCount: number, code: string, couponType: CouponTypeEnum, description?: string | null, expiration: CouponExpiration, expirationAt?: any | null, frequency: CouponFrequency, frequencyDuration?: number | null, limitedBillableMetrics: boolean, limitedPlans: boolean, name: string, percentageRate?: number | null, reusable: boolean, plans?: Array<{ __typename?: 'Plan', id: string, name: string, code: string }> | null, billableMetrics?: Array<{ __typename?: 'BillableMetric', id: string, name: string, code: string }> | null };
+export type EditCouponFragment = { __typename?: 'Coupon', id: string, amountCents?: any | null, amountCurrency?: CurrencyEnum | null, appliedCouponsCount: number, code: string, couponType: CouponTypeEnum, description?: string | null, expiration: CouponExpiration, expirationAt?: any | null, frequency: CouponFrequency, frequencyDuration?: number | null, feeTypes: Array<CouponLimitationFeeTypesEnum>, limitedBillableMetrics: boolean, limitedFeeTypes: boolean, limitedPlans: boolean, name: string, percentageRate?: number | null, reusable: boolean, plans?: Array<{ __typename?: 'Plan', id: string, name: string, code: string }> | null, billableMetrics?: Array<{ __typename?: 'BillableMetric', id: string, name: string, code: string }> | null };
 
 export type GetSingleCouponQueryVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
 
 
-export type GetSingleCouponQuery = { __typename?: 'Query', coupon?: { __typename?: 'Coupon', id: string, amountCents?: any | null, amountCurrency?: CurrencyEnum | null, appliedCouponsCount: number, code: string, couponType: CouponTypeEnum, description?: string | null, expiration: CouponExpiration, expirationAt?: any | null, frequency: CouponFrequency, frequencyDuration?: number | null, limitedBillableMetrics: boolean, limitedPlans: boolean, name: string, percentageRate?: number | null, reusable: boolean, plans?: Array<{ __typename?: 'Plan', id: string, name: string, code: string }> | null, billableMetrics?: Array<{ __typename?: 'BillableMetric', id: string, name: string, code: string }> | null } | null };
+export type GetSingleCouponQuery = { __typename?: 'Query', coupon?: { __typename?: 'Coupon', id: string, amountCents?: any | null, amountCurrency?: CurrencyEnum | null, appliedCouponsCount: number, code: string, couponType: CouponTypeEnum, description?: string | null, expiration: CouponExpiration, expirationAt?: any | null, frequency: CouponFrequency, frequencyDuration?: number | null, feeTypes: Array<CouponLimitationFeeTypesEnum>, limitedBillableMetrics: boolean, limitedFeeTypes: boolean, limitedPlans: boolean, name: string, percentageRate?: number | null, reusable: boolean, plans?: Array<{ __typename?: 'Plan', id: string, name: string, code: string }> | null, billableMetrics?: Array<{ __typename?: 'BillableMetric', id: string, name: string, code: string }> | null } | null };
 
 export type CreateCouponMutationVariables = Exact<{
   input: CreateCouponInput;
@@ -18310,6 +19586,7 @@ export type UpdateCouponMutation = { __typename?: 'Mutation', updateCoupon?: { _
 export type CustomerForExternalAppsAccordionFragment = { __typename?: 'Customer', id: string, customerType?: CustomerTypeEnum | null, currency?: CurrencyEnum | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
     | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
     | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
+    | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
     | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null, targetedObject?: HubspotTargetedObjectsEnum | null }
     | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
     | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -18320,6 +19597,7 @@ export type CustomerForExternalAppsAccordionFragment = { __typename?: 'Customer'
 export type AddCustomerDrawerFragment = { __typename?: 'Customer', id: string, addressLine1?: string | null, addressLine2?: string | null, applicableTimezone: TimezoneEnum, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, currency?: CurrencyEnum | null, email?: string | null, externalId: string, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, customerType?: CustomerTypeEnum | null, name?: string | null, firstname?: string | null, lastname?: string | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, accountType: CustomerAccountTypeEnum, url?: string | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
     | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
     | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
+    | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
     | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null, targetedObject?: HubspotTargetedObjectsEnum | null }
     | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
     | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -18335,6 +19613,7 @@ export type CreateCustomerMutationVariables = Exact<{
 export type CreateCustomerMutation = { __typename?: 'Mutation', createCustomer?: { __typename?: 'Customer', id: string, addressLine1?: string | null, addressLine2?: string | null, applicableTimezone: TimezoneEnum, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, currency?: CurrencyEnum | null, email?: string | null, externalId: string, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, customerType?: CustomerTypeEnum | null, name?: string | null, firstname?: string | null, lastname?: string | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, accountType: CustomerAccountTypeEnum, url?: string | null, displayName: string, createdAt: any, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
       | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
+      | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, targetedObject?: HubspotTargetedObjectsEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
       | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -18350,6 +19629,7 @@ export type UpdateCustomerMutationVariables = Exact<{
 export type UpdateCustomerMutation = { __typename?: 'Mutation', updateCustomer?: { __typename?: 'Customer', id: string, addressLine1?: string | null, addressLine2?: string | null, applicableTimezone: TimezoneEnum, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, currency?: CurrencyEnum | null, email?: string | null, externalId: string, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, customerType?: CustomerTypeEnum | null, name?: string | null, firstname?: string | null, lastname?: string | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, accountType: CustomerAccountTypeEnum, url?: string | null, displayName: string, createdAt: any, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
       | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
+      | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, targetedObject?: HubspotTargetedObjectsEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
       | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -18365,6 +19645,7 @@ export type GetSingleCustomerQueryVariables = Exact<{
 export type GetSingleCustomerQuery = { __typename?: 'Query', customer?: { __typename?: 'Customer', id: string, addressLine1?: string | null, addressLine2?: string | null, applicableTimezone: TimezoneEnum, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, currency?: CurrencyEnum | null, email?: string | null, externalId: string, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, customerType?: CustomerTypeEnum | null, name?: string | null, firstname?: string | null, lastname?: string | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, accountType: CustomerAccountTypeEnum, url?: string | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
       | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
+      | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null, targetedObject?: HubspotTargetedObjectsEnum | null }
       | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
       | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -18391,6 +19672,7 @@ export type CreateDunningCampaignPaymentProviderQuery = { __typename?: 'Query', 
       | { __typename: 'GocardlessProvider' }
       | { __typename: 'MoneyhashProvider' }
       | { __typename: 'StripeProvider' }
+      | { __typename: 'WhopProvider' }
     > } | null };
 
 export type CreateDunningCampaignMutationVariables = Exact<{
@@ -18497,6 +19779,7 @@ export type GetTaxProviderPresenceQuery = { __typename?: 'Query', integrations?:
       | { __typename?: 'AnrokIntegration', id: string }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -18776,6 +20059,7 @@ export type CreateCreditNotesDataExportMutation = { __typename?: 'Mutation', cre
 export type CustomerDetailsFragment = { __typename?: 'Customer', id: string, customerType?: CustomerTypeEnum | null, name?: string | null, displayName: string, firstname?: string | null, lastname?: string | null, externalId: string, hasActiveWallet: boolean, currency?: CurrencyEnum | null, hasCreditNotes: boolean, applicableTimezone: TimezoneEnum, hasOverdueInvoices: boolean, accountType: CustomerAccountTypeEnum, addressLine1?: string | null, addressLine2?: string | null, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, email?: string | null, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, url?: string | null, x402AgentAddress?: string | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, creditNotesBalances: Array<{ __typename?: 'CustomerCreditNotesBalance', currency: CurrencyEnum, billingEntityId: string, amountCents: any, creditsAvailableCount: number }>, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
     | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
     | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
+    | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
     | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, targetedObject?: HubspotTargetedObjectsEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
     | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
     | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -18791,6 +20075,7 @@ export type GetCustomerQueryVariables = Exact<{
 export type GetCustomerQuery = { __typename?: 'Query', customer?: { __typename?: 'Customer', id: string, customerType?: CustomerTypeEnum | null, name?: string | null, displayName: string, firstname?: string | null, lastname?: string | null, externalId: string, hasActiveWallet: boolean, currency?: CurrencyEnum | null, hasCreditNotes: boolean, applicableTimezone: TimezoneEnum, hasOverdueInvoices: boolean, accountType: CustomerAccountTypeEnum, addressLine1?: string | null, addressLine2?: string | null, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, email?: string | null, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, url?: string | null, x402AgentAddress?: string | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, creditNotesBalances: Array<{ __typename?: 'CustomerCreditNotesBalance', currency: CurrencyEnum, billingEntityId: string, amountCents: any, creditsAvailableCount: number }>, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
       | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
+      | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, targetedObject?: HubspotTargetedObjectsEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
       | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
       | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationType?: IntegrationTypeEnum | null, integrationCode?: string | null, code?: string | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -18812,6 +20097,7 @@ export type FeeAppliedTaxesForInvoiceDetailsFragment = { __typename?: 'Fee', app
 export type CustomerForInvoiceDetailsFragment = { __typename?: 'Customer', id: string, name?: string | null, paymentProvider?: ProviderTypeEnum | null, deletedAt?: any | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
     | { __typename?: 'AnrokCustomer' }
     | { __typename?: 'AvalaraCustomer' }
+    | { __typename?: 'FonoaCustomer' }
     | { __typename?: 'HubspotCustomer' }
     | { __typename?: 'NetsuiteCustomer' }
     | { __typename?: 'QuickbooksCustomer', id: string, integrationId?: string | null }
@@ -18831,7 +20117,7 @@ export type GetInvoiceProductCatalogContractsQueryVariables = Exact<{
 }>;
 
 
-export type GetInvoiceProductCatalogContractsQuery = { __typename?: 'Query', invoice?: { __typename?: 'Invoice', id: string, productCatalogContracts?: Array<{ __typename?: 'InvoiceProductCatalogContract', contract: { __typename?: 'Contract', id: string, name?: string | null, externalId: string, plan?: { __typename?: 'CatalogPlan', id: string, name: string, invoiceDisplayName?: string | null } | null }, productCatalogSections: Array<{ __typename?: 'InvoiceProductCatalogSection', productCategory?: { __typename?: 'ProductCategory', id: string, code: string, name: string, invoiceDisplayName?: string | null } | null, products: Array<{ __typename?: 'InvoiceProductCatalogProductGroup', amountCents: any, feesCount: number, product: { __typename?: 'Product', id: string, code: string, name: string, invoiceDisplayName?: string | null, productType: ProductTypeEnum }, filters: Array<{ __typename?: 'InvoiceProductCatalogFilterGroup', amountCents: any, feesCount: number, productFilter: { __typename?: 'ProductFilter', id: string, code: string, name: string, invoiceDisplayName?: string | null } }> }> }> }> | null } | null };
+export type GetInvoiceProductCatalogContractsQuery = { __typename?: 'Query', invoice?: { __typename?: 'Invoice', id: string, invoiceType: InvoiceTypeEnum, productCatalogContracts?: Array<{ __typename?: 'InvoiceProductCatalogContract', contract: { __typename?: 'Contract', id: string, name?: string | null, externalId: string, plan?: { __typename?: 'CatalogPlan', id: string, name: string, invoiceDisplayName?: string | null } | null }, productCatalogSections: Array<{ __typename?: 'InvoiceProductCatalogSection', productCategory?: { __typename?: 'ProductCategory', id: string, code: string, name: string, invoiceDisplayName?: string | null } | null, products: Array<{ __typename?: 'InvoiceProductCatalogProductGroup', amountCents: any, feesCount: number, product: { __typename?: 'Product', id: string, code: string, name: string, invoiceDisplayName?: string | null, productType: ProductTypeEnum }, filters: Array<{ __typename?: 'InvoiceProductCatalogFilterGroup', amountCents: any, feesCount: number, productFilter: { __typename?: 'ProductFilter', id: string, code: string, name: string, invoiceDisplayName?: string | null } }> }> }> }> | null } | null };
 
 export type GetInvoiceFeesQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -18848,6 +20134,7 @@ export type GetInvoiceCustomerQueryVariables = Exact<{
 export type GetInvoiceCustomerQuery = { __typename?: 'Query', customer?: { __typename?: 'Customer', id: string, name?: string | null, paymentProvider?: ProviderTypeEnum | null, deletedAt?: any | null, applicableTimezone: TimezoneEnum, accountType: CustomerAccountTypeEnum, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null } | null, integrationCustomers: Array<
       | { __typename?: 'AnrokCustomer' }
       | { __typename?: 'AvalaraCustomer' }
+      | { __typename?: 'FonoaCustomer' }
       | { __typename?: 'HubspotCustomer' }
       | { __typename?: 'NetsuiteCustomer' }
       | { __typename?: 'QuickbooksCustomer', id: string, integrationId?: string | null }
@@ -18879,6 +20166,7 @@ export type IntegrationsListForCustomerInvoiceDetailsQuery = { __typename?: 'Que
       | { __typename?: 'AnrokIntegration' }
       | { __typename: 'AvalaraIntegration', id: string, accountId?: string | null, companyId?: string | null }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename: 'HubspotIntegration', id: string, portalId?: string | null, invoicesObjectTypeId?: string | null }
       | { __typename: 'NetsuiteIntegration', id: string, accountId?: string | null, name: string }
       | { __typename?: 'OktaIntegration' }
@@ -18987,6 +20275,7 @@ export type CreatePaymentRequestMutation = { __typename?: 'Mutation', createPaym
 export type CustomerItemFragment = { __typename?: 'Customer', id: string, name?: string | null, displayName: string, firstname?: string | null, lastname?: string | null, externalId: string, createdAt: any, addressLine1?: string | null, addressLine2?: string | null, applicableTimezone: TimezoneEnum, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, currency?: CurrencyEnum | null, email?: string | null, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, customerType?: CustomerTypeEnum | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, accountType: CustomerAccountTypeEnum, url?: string | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
     | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
     | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
+    | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
     | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null, targetedObject?: HubspotTargetedObjectsEnum | null }
     | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
     | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -19018,6 +20307,7 @@ export type CustomersQueryVariables = Exact<{
 export type CustomersQuery = { __typename?: 'Query', customers: { __typename?: 'CustomerCollection', metadata: { __typename?: 'InvoiceCollectionMetadata', currentPage: number, totalPages: number, totalCount: number, totalCountCapped: boolean, hasNextPage: boolean }, collection: Array<{ __typename?: 'Customer', activeSubscriptionsCount?: number, activeContractsCount?: number, id: string, name?: string | null, displayName: string, firstname?: string | null, lastname?: string | null, externalId: string, createdAt: any, addressLine1?: string | null, addressLine2?: string | null, applicableTimezone: TimezoneEnum, canEditAttributes: boolean, city?: string | null, country?: CountryCode | null, currency?: CurrencyEnum | null, email?: string | null, externalSalesforceId?: string | null, legalName?: string | null, legalNumber?: string | null, taxIdentificationNumber?: string | null, customerType?: CustomerTypeEnum | null, phone?: string | null, state?: string | null, timezone?: TimezoneEnum | null, zipcode?: string | null, accountType: CustomerAccountTypeEnum, url?: string | null, paymentProvider?: ProviderTypeEnum | null, paymentProviderCode?: string | null, shippingAddress?: { __typename?: 'CustomerAddress', addressLine1?: string | null, addressLine2?: string | null, city?: string | null, country?: CountryCode | null, state?: string | null, zipcode?: string | null } | null, metadata?: Array<{ __typename?: 'CustomerMetadata', id: string, key: string, value: string, displayInInvoice: boolean }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, euTaxManagement: boolean }, paymentProviderCustomers: Array<{ __typename?: 'ProviderCustomer', id: string, code?: string | null, isDefault: boolean, providerCustomerId?: string | null, providerPaymentMethods?: Array<ProviderPaymentMethodsEnum> | null, syncWithProvider?: boolean | null }>, integrationCustomers: Array<
         | { __typename: 'AnrokCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
         | { __typename: 'AvalaraCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
+        | { __typename: 'FonoaCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
         | { __typename: 'HubspotCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null, targetedObject?: HubspotTargetedObjectsEnum | null }
         | { __typename: 'NetsuiteCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, subsidiaryId?: string | null, syncWithProvider?: boolean | null }
         | { __typename: 'QuickbooksCustomer', id: string, integrationId?: string | null, externalCustomerId?: string | null, integrationCode?: string | null, code?: string | null, integrationType?: IntegrationTypeEnum | null, isDefault: boolean, syncWithProvider?: boolean | null }
@@ -19143,7 +20433,15 @@ export type GetPaymentDetailsQueryVariables = Exact<{
 }>;
 
 
-export type GetPaymentDetailsQuery = { __typename?: 'Query', payment?: { __typename?: 'Payment', id: string, amountCents: any, amountCurrency: CurrencyEnum, createdAt: any, updatedAt?: any | null, reference?: string | null, paymentType: PaymentTypeEnum, paymentProviderType?: ProviderTypeEnum | null, payablePaymentStatus?: PayablePaymentStatusEnum | null, providerPaymentId?: string | null, customer: { __typename?: 'Customer', deletedAt?: any | null, id: string, name?: string | null, email?: string | null, displayName: string, applicableTimezone: TimezoneEnum, billingEntity: { __typename?: 'BillingEntity', id: string, name: string, email?: string | null, einvoicing: boolean, emailSettings?: Array<BillingEntityEmailSettingsEnum> | null, logoUrl?: string | null } }, payable:
+export type GetPaymentDetailsQuery = { __typename?: 'Query', payment?: { __typename?: 'Payment', id: string, amountCents: any, amountCurrency: CurrencyEnum, createdAt: any, updatedAt?: any | null, reference?: string | null, paymentType: PaymentTypeEnum, paymentProviderType?: ProviderTypeEnum | null, payablePaymentStatus?: PayablePaymentStatusEnum | null, providerPaymentId?: string | null, paymentProvider?:
+      | { __typename?: 'AdyenProvider' }
+      | { __typename?: 'CashfreeProvider' }
+      | { __typename?: 'FlutterwaveProvider' }
+      | { __typename?: 'GocardlessProvider' }
+      | { __typename?: 'MoneyhashProvider' }
+      | { __typename?: 'StripeProvider' }
+      | { __typename?: 'WhopProvider', id: string, accountId?: string | null, sandbox: boolean }
+     | null, customer: { __typename?: 'Customer', deletedAt?: any | null, id: string, name?: string | null, email?: string | null, displayName: string, applicableTimezone: TimezoneEnum, billingEntity: { __typename?: 'BillingEntity', id: string, name: string, email?: string | null, einvoicing: boolean, emailSettings?: Array<BillingEntityEmailSettingsEnum> | null, logoUrl?: string | null } }, payable:
       | { __typename?: 'Invoice', id: string, payableType: string, status: InvoiceStatusTypeEnum, paymentStatus: InvoicePaymentStatusTypeEnum, number: string, totalAmountCents: any, totalDueAmountCents: any, issuingDate: any, currency?: CurrencyEnum | null, paymentOverdue: boolean, totalPaidAmountCents: any, paymentDisputeLostAt?: any | null }
       | { __typename?: 'PaymentRequest', id: string, payableType: string, invoices: Array<{ __typename?: 'Invoice', id: string, status: InvoiceStatusTypeEnum, paymentStatus: InvoicePaymentStatusTypeEnum, number: string, totalAmountCents: any, totalDueAmountCents: any, issuingDate: any, currency?: CurrencyEnum | null, paymentOverdue: boolean, totalPaidAmountCents: any, paymentDisputeLostAt?: any | null }> }
     , paymentReceipt?: { __typename?: 'PaymentReceipt', id: string, xmlUrl?: string | null, number: string } | null, x402Settlement?: { __typename?: 'X402Settlement', id: string, kind: X402SettlementKindEnum, status: X402SettlementStatusEnum, network: string, asset: X402AssetEnum, payerAddress: string, payeeAddress: string, settledAmountCents: any, creditAmount?: string | null } | null } | null };
@@ -19168,6 +20466,7 @@ export type GetPaymentsListQuery = { __typename?: 'Query', payments: { __typenam
         | { __typename?: 'GocardlessProvider', name: string }
         | { __typename?: 'MoneyhashProvider', name: string }
         | { __typename?: 'StripeProvider', name: string }
+        | { __typename?: 'WhopProvider', name: string }
        | null, customer: { __typename?: 'Customer', id: string, name?: string | null, displayName: string, email?: string | null, applicableTimezone: TimezoneEnum, billingEntity: { __typename?: 'BillingEntity', id: string, code: string, name: string, email?: string | null, einvoicing: boolean, emailSettings?: Array<BillingEntityEmailSettingsEnum> | null } }, paymentReceipt?: { __typename?: 'PaymentReceipt', id: string, number: string } | null }> } };
 
 export type GetPlanForDetailsQueryVariables = Exact<{
@@ -19252,7 +20551,7 @@ export type AdminOrganizationQueryVariables = Exact<{
 }>;
 
 
-export type AdminOrganizationQuery = { __typename?: 'Query', adminOrganization?: { __typename?: 'AdminOrganization', id: string, name: string, email?: string | null, createdAt: any, premiumIntegrations: Array<string>, featureFlags: Array<string>, environment: OrganizationEnvironmentEnum, productionOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null, sandboxOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null } | null };
+export type AdminOrganizationQuery = { __typename?: 'Query', adminOrganization?: { __typename?: 'AdminOrganization', id: string, name: string, email?: string | null, createdAt: any, premiumIntegrations: Array<string>, featureFlags: Array<string>, environment: OrganizationEnvironmentEnum, activationStatus: OrganizationActivationStatusEnum, deactivationReason?: AdminDeactivationReasonEnum | null, deactivationNote?: string | null, deactivatedAt?: any | null, deactivatedByEmail?: string | null, productionOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null, sandboxOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null, deletionRequest?: { __typename?: 'AdminOrganizationDeletionRequest', id: string, status: AdminOrganizationDeletionRequestStatusEnum, requestedAt: any, purgeAt: any, purgedAt?: any | null, failedAt?: any | null, lastError?: any | null } | null } | null };
 
 export type AdminToggleFeatureMutationVariables = Exact<{
   input: AdminToggleFeatureInput;
@@ -19270,6 +20569,15 @@ export type AdminOrganizationsQueryVariables = Exact<{
 
 export type AdminOrganizationsQuery = { __typename?: 'Query', adminOrganizations: { __typename?: 'AdminOrganizationCollection', collection: Array<{ __typename?: 'AdminOrganization', id: string, name: string, email?: string | null, createdAt: any, premiumIntegrations: Array<string>, featureFlags: Array<string> }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalCount: number, totalPages: number } } };
 
+export type AdminOrganizationActivationFragment = { __typename?: 'AdminOrganization', id: string, activationStatus: OrganizationActivationStatusEnum, deactivationReason?: AdminDeactivationReasonEnum | null, deactivationNote?: string | null, deactivatedAt?: any | null, deactivatedByEmail?: string | null };
+
+export type AdminDeactivateOrganizationMutationVariables = Exact<{
+  input: AdminDeactivateOrganizationInput;
+}>;
+
+
+export type AdminDeactivateOrganizationMutation = { __typename?: 'Mutation', adminDeactivateOrganization?: { __typename?: 'AdminOrganization', id: string, activationStatus: OrganizationActivationStatusEnum, deactivationReason?: AdminDeactivationReasonEnum | null, deactivationNote?: string | null, deactivatedAt?: any | null, deactivatedByEmail?: string | null } | null };
+
 export type GetAdminOrganizationsForLinkSandboxQueryVariables = Exact<{
   searchTerm?: InputMaybe<Scalars['String']['input']>;
   page?: InputMaybe<Scalars['Int']['input']>;
@@ -19285,6 +20593,27 @@ export type AdminLinkSandboxOrganizationMutationVariables = Exact<{
 
 
 export type AdminLinkSandboxOrganizationMutation = { __typename?: 'Mutation', adminLinkSandboxOrganization?: { __typename?: 'AdminLinkSandboxOrganizationPayload', organization: { __typename?: 'AdminOrganization', id: string, environment: OrganizationEnvironmentEnum, sandboxOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null }, sandboxOrganization: { __typename?: 'AdminOrganization', id: string, environment: OrganizationEnvironmentEnum, productionOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null } } | null };
+
+export type AdminReactivateOrganizationMutationVariables = Exact<{
+  input: AdminReactivateOrganizationInput;
+}>;
+
+
+export type AdminReactivateOrganizationMutation = { __typename?: 'Mutation', adminReactivateOrganization?: { __typename?: 'AdminOrganization', id: string, activationStatus: OrganizationActivationStatusEnum, deactivationReason?: AdminDeactivationReasonEnum | null, deactivationNote?: string | null, deactivatedAt?: any | null, deactivatedByEmail?: string | null } | null };
+
+export type AdminRequestOrganizationDeletionMutationVariables = Exact<{
+  input: AdminRequestOrganizationDeletionInput;
+}>;
+
+
+export type AdminRequestOrganizationDeletionMutation = { __typename?: 'Mutation', adminRequestOrganizationDeletion?: { __typename?: 'AdminOrganization', id: string } | null };
+
+export type AdminRetryOrganizationDeletionMutationVariables = Exact<{
+  input: AdminRetryOrganizationDeletionInput;
+}>;
+
+
+export type AdminRetryOrganizationDeletionMutation = { __typename?: 'Mutation', adminRetryOrganizationDeletion?: { __typename?: 'AdminOrganizationDeletionRequest', id: string, status: AdminOrganizationDeletionRequestStatusEnum } | null };
 
 export type GetAgentClaimPageQueryVariables = Exact<{
   storefrontId: Scalars['ID']['input'];
@@ -20176,9 +21505,10 @@ export type GetCreditNoteForDetailsQueryVariables = Exact<{
 }>;
 
 
-export type GetCreditNoteForDetailsQuery = { __typename?: 'Query', creditNote?: { __typename?: 'CreditNote', id: string, number: string, canBeVoided: boolean, totalAmountCents: any, creditAmountCents: any, refundAmountCents: any, offsetAmountCents: any, currency: CurrencyEnum, integrationSyncable: boolean, taxProviderSyncable: boolean, externalIntegrationId?: string | null, taxProviderId?: string | null, xmlUrl?: string | null, refundStatus?: CreditNoteRefundStatusEnum | null, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, name: string, email?: string | null, einvoicing: boolean, emailSettings?: Array<BillingEntityEmailSettingsEnum> | null, logoUrl?: string | null }, customer: { __typename?: 'Customer', id: string, email?: string | null, anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
+export type GetCreditNoteForDetailsQuery = { __typename?: 'Query', creditNote?: { __typename?: 'CreditNote', id: string, number: string, canBeVoided: boolean, totalAmountCents: any, creditAmountCents: any, refundAmountCents: any, offsetAmountCents: any, currency: CurrencyEnum, integrationSyncable: boolean, taxProviderSyncable: boolean, externalIntegrationId?: string | null, externalIntegrationResourceType?: CreditNoteExternalIntegrationResourceTypeEnum | null, taxProviderId?: string | null, xmlUrl?: string | null, refundStatus?: CreditNoteRefundStatusEnum | null, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null, billingEntity: { __typename?: 'BillingEntity', id: string, name: string, email?: string | null, einvoicing: boolean, emailSettings?: Array<BillingEntityEmailSettingsEnum> | null, logoUrl?: string | null }, customer: { __typename?: 'Customer', id: string, email?: string | null, anrokCustomer?: { __typename?: 'AnrokCustomer', id: string, integrationId?: string | null, externalAccountId?: string | null } | null, avalaraCustomer?: { __typename?: 'AvalaraCustomer', id: string, integrationId?: string | null } | null, netsuiteCustomer?: { __typename?: 'NetsuiteCustomer', id: string, integrationId?: string | null } | null, xeroCustomer?: { __typename?: 'XeroCustomer', id: string, integrationId?: string | null } | null, integrationCustomers: Array<
         | { __typename?: 'AnrokCustomer' }
         | { __typename?: 'AvalaraCustomer' }
+        | { __typename?: 'FonoaCustomer' }
         | { __typename?: 'HubspotCustomer' }
         | { __typename?: 'NetsuiteCustomer' }
         | { __typename?: 'QuickbooksCustomer', id: string, integrationId?: string | null }
@@ -20559,6 +21889,7 @@ export type UpdateQuoteMutation = { __typename?: 'Mutation', updateQuote?: { __t
 export type GetRealtimeUsageBillableMetricQueryVariables = Exact<{
   billableMetricCode: Scalars['String']['input'];
   dimensionKeys?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -20573,6 +21904,7 @@ export type GetRealtimeUsageDimensionsQueryVariables = Exact<{
   dimensionKeys?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
   page?: InputMaybe<Scalars['Int']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -20587,6 +21919,7 @@ export type RealtimeUsageBarChartReportFragment = { __typename?: 'RealtimeUsageB
 export type GetRealtimeUsageBillableMetricsQueryVariables = Exact<{
   page?: InputMaybe<Scalars['Int']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -20597,6 +21930,7 @@ export type GetRealtimeUsageBillableMetricsQueryVariables = Exact<{
 export type GetRealtimeUsageBillableMetricsQuery = { __typename?: 'Query', realtimeUsageBillableMetrics: { __typename?: 'RealtimeUsageBillableMetricCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'RealtimeUsageBillableMetric', billableMetricId: string, billableMetricCode: string, billableMetricName: string, units: number, aggregationType: AggregationTypeEnum, timeGranularity: RealtimeUsageTimeGranularityEnum, timezone: TimezoneEnum, dimensions: Array<{ __typename?: 'RealtimeUsageDimension', key: string, name?: string | null, other: boolean }>, points: Array<{ __typename?: 'RealtimeUsagePoint', time: any, breakdown: Array<{ __typename?: 'RealtimeUsagePointBreakdown', dimensionKey: string, units: number }> }> }> } };
 
 export type GetRealtimeUsageEventsQueryVariables = Exact<{
+  externalContractId?: InputMaybe<Scalars['String']['input']>;
   externalCustomerId?: InputMaybe<Scalars['String']['input']>;
   externalSubscriptionId?: InputMaybe<Scalars['String']['input']>;
   fromDatetime?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
@@ -20622,6 +21956,7 @@ export type GetAdyenIntegrationsDetailsQuery = { __typename?: 'Query', paymentPr
     | { __typename?: 'GocardlessProvider' }
     | { __typename?: 'MoneyhashProvider' }
     | { __typename?: 'StripeProvider' }
+    | { __typename?: 'WhopProvider' }
    | null, paymentProviders?: { __typename?: 'PaymentProviderCollection', collection: Array<
       | { __typename?: 'AdyenProvider', id: string }
       | { __typename?: 'CashfreeProvider' }
@@ -20629,6 +21964,7 @@ export type GetAdyenIntegrationsDetailsQuery = { __typename?: 'Query', paymentPr
       | { __typename?: 'GocardlessProvider' }
       | { __typename?: 'MoneyhashProvider' }
       | { __typename?: 'StripeProvider' }
+      | { __typename?: 'WhopProvider' }
     > } | null };
 
 export type AdyenIntegrationsFragment = { __typename?: 'AdyenProvider', id: string, name: string, code: string };
@@ -20646,6 +21982,7 @@ export type GetAdyenIntegrationsListQuery = { __typename?: 'Query', paymentProvi
       | { __typename?: 'GocardlessProvider' }
       | { __typename?: 'MoneyhashProvider' }
       | { __typename?: 'StripeProvider' }
+      | { __typename?: 'WhopProvider' }
     > } | null };
 
 export type AgentStorefrontIntegrationDetailsFragment = { __typename?: 'AgentStorefrontIntegration', id: string, name: string, code: string, paymentProviderCode: string, resourceEndpoint?: string | null, resourceInstructions?: string | null, agentUrl: string, authDocumentUrl: string, billingDocumentUrl: string, claimUrl: string, hasAgentsWithStripeCustomer: boolean, hasEnrolledAgents: boolean, paymentProvider?: { __typename?: 'StripeProvider', id: string, name: string } | null, plans: Array<{ __typename?: 'AgentStorefrontPlan', planCode: string, minimumTopupCents?: any | null, maximumTopupCents?: any | null, freeCreditsCents?: any | null, plan?: { __typename?: 'Plan', id: string, name: string, code: string, invoiceDisplayName?: string | null, amountCurrency: CurrencyEnum } | null }> };
@@ -20660,6 +21997,7 @@ export type GetAgentStorefrontIntegrationDetailsQuery = { __typename?: 'Query', 
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -20679,6 +22017,7 @@ export type GetAgentStorefrontIntegrationsListQuery = { __typename?: 'Query', in
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -20701,6 +22040,7 @@ export type GetAnrokIntegrationsDetailsQuery = { __typename?: 'Query', integrati
     | { __typename?: 'AnrokIntegration', id: string, name: string, code: string, apiKey: any }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -20712,6 +22052,7 @@ export type GetAnrokIntegrationsDetailsQuery = { __typename?: 'Query', integrati
       | { __typename?: 'AnrokIntegration', id: string }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -20733,6 +22074,7 @@ export type GetAnrokIntegrationsListQuery = { __typename?: 'Query', integrations
       | { __typename?: 'AnrokIntegration', id: string, name: string, code: string, apiKey: any }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -20755,6 +22097,7 @@ export type GetAvalaraIntegrationsDetailsQuery = { __typename?: 'Query', integra
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration', id: string, name: string, accountId?: string | null, code: string, companyCode: string, licenseKey: any }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -20766,6 +22109,7 @@ export type GetAvalaraIntegrationsDetailsQuery = { __typename?: 'Query', integra
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration', id: string }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -20787,6 +22131,7 @@ export type GetAvalaraIntegrationsListQuery = { __typename?: 'Query', integratio
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration', id: string, name: string, code: string, accountId?: string | null, companyCode: string, licenseKey: any }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -20886,6 +22231,7 @@ export type GetCashfreeIntegrationsDetailsQuery = { __typename?: 'Query', paymen
     | { __typename?: 'GocardlessProvider' }
     | { __typename?: 'MoneyhashProvider' }
     | { __typename?: 'StripeProvider' }
+    | { __typename?: 'WhopProvider' }
    | null, paymentProviders?: { __typename?: 'PaymentProviderCollection', collection: Array<
       | { __typename?: 'AdyenProvider' }
       | { __typename?: 'CashfreeProvider', id: string }
@@ -20893,6 +22239,7 @@ export type GetCashfreeIntegrationsDetailsQuery = { __typename?: 'Query', paymen
       | { __typename?: 'GocardlessProvider' }
       | { __typename?: 'MoneyhashProvider' }
       | { __typename?: 'StripeProvider' }
+      | { __typename?: 'WhopProvider' }
     > } | null };
 
 export type CashfreeIntegrationsFragment = { __typename?: 'CashfreeProvider', id: string, name: string, code: string };
@@ -20910,6 +22257,7 @@ export type GetCashfreeIntegrationsListQuery = { __typename?: 'Query', paymentPr
       | { __typename?: 'GocardlessProvider' }
       | { __typename?: 'MoneyhashProvider' }
       | { __typename?: 'StripeProvider' }
+      | { __typename?: 'WhopProvider' }
     > } | null };
 
 export type DunningCampaignItemFragment = { __typename?: 'DunningCampaign', id: string, name: string, code: string, appliedToOrganization: boolean };
@@ -20954,6 +22302,7 @@ export type FlutterwaveIntegrationDetailsQuery = { __typename?: 'Query', payment
     | { __typename?: 'GocardlessProvider' }
     | { __typename?: 'MoneyhashProvider' }
     | { __typename?: 'StripeProvider' }
+    | { __typename?: 'WhopProvider' }
    | null, paymentProviders?: { __typename?: 'PaymentProviderCollection', collection: Array<
       | { __typename?: 'AdyenProvider' }
       | { __typename?: 'CashfreeProvider' }
@@ -20961,6 +22310,7 @@ export type FlutterwaveIntegrationDetailsQuery = { __typename?: 'Query', payment
       | { __typename?: 'GocardlessProvider' }
       | { __typename?: 'MoneyhashProvider' }
       | { __typename?: 'StripeProvider' }
+      | { __typename?: 'WhopProvider' }
     > } | null };
 
 export type FlutterwaveIntegrationsFragment = { __typename?: 'FlutterwaveProvider', id: string, name: string, code: string };
@@ -20978,6 +22328,7 @@ export type GetFlutterwaveIntegrationsListQuery = { __typename?: 'Query', paymen
       | { __typename?: 'GocardlessProvider' }
       | { __typename?: 'MoneyhashProvider' }
       | { __typename?: 'StripeProvider' }
+      | { __typename?: 'WhopProvider' }
     > } | null };
 
 export type GocardlessIntegrationDetailsFragment = { __typename?: 'GocardlessProvider', id: string, code: string, name: string, successRedirectUrl?: string | null, webhookSecret?: string | null };
@@ -20996,6 +22347,7 @@ export type GetGocardlessIntegrationsDetailsQuery = { __typename?: 'Query', paym
     | { __typename?: 'GocardlessProvider', id: string, code: string, name: string, successRedirectUrl?: string | null, webhookSecret?: string | null }
     | { __typename?: 'MoneyhashProvider' }
     | { __typename?: 'StripeProvider' }
+    | { __typename?: 'WhopProvider' }
    | null, paymentProviders?: { __typename?: 'PaymentProviderCollection', collection: Array<
       | { __typename?: 'AdyenProvider' }
       | { __typename?: 'CashfreeProvider' }
@@ -21003,6 +22355,7 @@ export type GetGocardlessIntegrationsDetailsQuery = { __typename?: 'Query', paym
       | { __typename?: 'GocardlessProvider', id: string }
       | { __typename?: 'MoneyhashProvider' }
       | { __typename?: 'StripeProvider' }
+      | { __typename?: 'WhopProvider' }
     > } | null };
 
 export type GocardlessIntegrationOauthCallbackFragment = { __typename?: 'GocardlessProvider', id: string, name: string, code: string };
@@ -21029,6 +22382,7 @@ export type GetGocardlessIntegrationsListQuery = { __typename?: 'Query', payment
       | { __typename?: 'GocardlessProvider', id: string, name: string, code: string }
       | { __typename?: 'MoneyhashProvider' }
       | { __typename?: 'StripeProvider' }
+      | { __typename?: 'WhopProvider' }
     > } | null };
 
 export type HubspotIntegrationDetailsFragment = { __typename?: 'HubspotIntegration', id: string, name: string, code: string, defaultTargetedObject: HubspotTargetedObjectsEnum, syncInvoices?: boolean | null, syncSubscriptions?: boolean | null };
@@ -21045,6 +22399,7 @@ export type GetHubspotIntegrationsDetailsQuery = { __typename?: 'Query', integra
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration', id: string, name: string, code: string, defaultTargetedObject: HubspotTargetedObjectsEnum, syncInvoices?: boolean | null, syncSubscriptions?: boolean | null }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -21056,6 +22411,7 @@ export type GetHubspotIntegrationsDetailsQuery = { __typename?: 'Query', integra
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration', id: string }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -21077,6 +22433,7 @@ export type GetHubspotIntegrationsListQuery = { __typename?: 'Query', integratio
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration', id: string, name: string, code: string, defaultTargetedObject: HubspotTargetedObjectsEnum, syncInvoices?: boolean | null, syncSubscriptions?: boolean | null }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -21098,11 +22455,13 @@ export type IntegrationsSettingQuery = { __typename?: 'Query', x402Connections?:
       | { __typename?: 'GocardlessProvider', id: string }
       | { __typename?: 'MoneyhashProvider', id: string }
       | { __typename?: 'StripeProvider', id: string }
+      | { __typename?: 'WhopProvider', id: string }
     > } | null, integrations?: { __typename?: 'IntegrationCollection', collection: Array<
       | { __typename?: 'AgentStorefrontIntegration', id: string }
       | { __typename?: 'AnrokIntegration', id: string }
       | { __typename?: 'AvalaraIntegration', id: string }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration', id: string }
       | { __typename?: 'NetsuiteIntegration', id: string }
       | { __typename?: 'OktaIntegration' }
@@ -21171,6 +22530,7 @@ export type GetMoneyhashIntegrationsDetailsQuery = { __typename?: 'Query', payme
     | { __typename?: 'GocardlessProvider' }
     | { __typename?: 'MoneyhashProvider', id: string, apiKey?: any | null, code: string, flowId?: string | null, name: string, successRedirectUrl?: string | null }
     | { __typename?: 'StripeProvider' }
+    | { __typename?: 'WhopProvider' }
    | null, paymentProviders?: { __typename?: 'PaymentProviderCollection', collection: Array<
       | { __typename?: 'AdyenProvider' }
       | { __typename?: 'CashfreeProvider' }
@@ -21178,6 +22538,7 @@ export type GetMoneyhashIntegrationsDetailsQuery = { __typename?: 'Query', payme
       | { __typename?: 'GocardlessProvider' }
       | { __typename?: 'MoneyhashProvider', id: string }
       | { __typename?: 'StripeProvider' }
+      | { __typename?: 'WhopProvider' }
     > } | null };
 
 export type MoneyhashIntegrationsFragment = { __typename?: 'MoneyhashProvider', id: string, name: string, code: string };
@@ -21195,6 +22556,7 @@ export type GetMoneyhashIntegrationsListQuery = { __typename?: 'Query', paymentP
       | { __typename?: 'GocardlessProvider' }
       | { __typename?: 'MoneyhashProvider', id: string, name: string, code: string, apiKey?: any | null, flowId?: string | null }
       | { __typename?: 'StripeProvider' }
+      | { __typename?: 'WhopProvider' }
     > } | null };
 
 export type NetsuiteIntegrationDetailsFragment = { __typename?: 'NetsuiteIntegration', id: string, name: string, accountId?: string | null, clientId?: string | null, clientSecret?: any | null, code: string, scriptEndpointUrl: string, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null, tokenId?: string | null, tokenSecret?: any | null };
@@ -21211,6 +22573,7 @@ export type GetNetsuiteIntegrationsDetailsQuery = { __typename?: 'Query', integr
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration', id: string, name: string, accountId?: string | null, clientId?: string | null, clientSecret?: any | null, code: string, scriptEndpointUrl: string, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null, tokenId?: string | null, tokenSecret?: any | null }
     | { __typename?: 'OktaIntegration' }
@@ -21222,6 +22585,7 @@ export type GetNetsuiteIntegrationsDetailsQuery = { __typename?: 'Query', integr
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration', id: string }
       | { __typename?: 'OktaIntegration' }
@@ -21243,6 +22607,7 @@ export type GetNetsuiteIntegrationsListQuery = { __typename?: 'Query', integrati
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration', id: string, name: string, code: string, accountId?: string | null, clientId?: string | null, clientSecret?: any | null, scriptEndpointUrl: string, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null, tokenId?: string | null, tokenSecret?: any | null }
       | { __typename?: 'OktaIntegration' }
@@ -21270,7 +22635,7 @@ export type UpdateOrganizationSlugMutationVariables = Exact<{
 
 export type UpdateOrganizationSlugMutation = { __typename?: 'Mutation', updateOrganization?: { __typename?: 'CurrentOrganization', id: string, slug: string } | null };
 
-export type QuickbooksIntegrationDetailsFragment = { __typename?: 'QuickbooksIntegration', id: string, name: string, connectionId: string, sandbox: boolean, code: string, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null };
+export type QuickbooksIntegrationDetailsFragment = { __typename?: 'QuickbooksIntegration', id: string, name: string, code: string, connectionId: string, sandbox: boolean, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null };
 
 export type GetQuickbooksIntegrationsDetailsQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -21284,10 +22649,11 @@ export type GetQuickbooksIntegrationsDetailsQuery = { __typename?: 'Query', inte
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
-    | { __typename?: 'QuickbooksIntegration', id: string, name: string, connectionId: string, sandbox: boolean, code: string, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null }
+    | { __typename?: 'QuickbooksIntegration', id: string, name: string, code: string, connectionId: string, sandbox: boolean, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null }
     | { __typename?: 'SalesforceIntegration' }
     | { __typename?: 'XeroIntegration' }
    | null, integrations?: { __typename?: 'IntegrationCollection', collection: Array<
@@ -21295,6 +22661,7 @@ export type GetQuickbooksIntegrationsDetailsQuery = { __typename?: 'Query', inte
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -21323,6 +22690,7 @@ export type GetQuickbooksIntegrationsListQuery = { __typename?: 'Query', integra
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -21345,6 +22713,7 @@ export type GetSalesforceIntegrationsDetailsQuery = { __typename?: 'Query', inte
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -21356,6 +22725,7 @@ export type GetSalesforceIntegrationsDetailsQuery = { __typename?: 'Query', inte
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -21377,6 +22747,7 @@ export type GetSalesforceIntegrationsListQuery = { __typename?: 'Query', integra
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -21401,6 +22772,7 @@ export type GetStripeIntegrationsDetailsQuery = { __typename?: 'Query', paymentP
     | { __typename?: 'GocardlessProvider' }
     | { __typename?: 'MoneyhashProvider' }
     | { __typename?: 'StripeProvider', id: string, code: string, name: string, secretKey?: any | null, successRedirectUrl?: string | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, sellerProfile?: string | null }
+    | { __typename?: 'WhopProvider' }
    | null, paymentProviders?: { __typename?: 'PaymentProviderCollection', collection: Array<
       | { __typename?: 'AdyenProvider' }
       | { __typename?: 'CashfreeProvider' }
@@ -21408,6 +22780,7 @@ export type GetStripeIntegrationsDetailsQuery = { __typename?: 'Query', paymentP
       | { __typename?: 'GocardlessProvider' }
       | { __typename?: 'MoneyhashProvider' }
       | { __typename?: 'StripeProvider', id: string }
+      | { __typename?: 'WhopProvider' }
     > } | null };
 
 export type StripeIntegrationsFragment = { __typename?: 'StripeProvider', id: string, name: string, code: string };
@@ -21425,6 +22798,7 @@ export type GetStripeIntegrationsListQuery = { __typename?: 'Query', paymentProv
       | { __typename?: 'GocardlessProvider' }
       | { __typename?: 'MoneyhashProvider' }
       | { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, sellerProfile?: string | null }
+      | { __typename?: 'WhopProvider' }
     > } | null };
 
 export type TaxItemForTaxSettingsFragment = { __typename?: 'Tax', id: string, code: string, name: string, rate: number, autoGenerated: boolean, customersCount: number };
@@ -21436,6 +22810,51 @@ export type GetTaxesSettingsInformationsQueryVariables = Exact<{
 
 
 export type GetTaxesSettingsInformationsQuery = { __typename?: 'Query', taxes: { __typename?: 'TaxCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'Tax', id: string, code: string, name: string, rate: number, autoGenerated: boolean, customersCount: number }> } };
+
+export type WhopIntegrationDetailsFragment = { __typename?: 'WhopProvider', id: string, name: string, code: string, apiKey?: any | null, accountId?: string | null, sandbox: boolean, successRedirectUrl?: string | null };
+
+export type WhopIntegrationDetailsQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  type?: InputMaybe<ProviderTypeEnum>;
+}>;
+
+
+export type WhopIntegrationDetailsQuery = { __typename?: 'Query', paymentProvider?:
+    | { __typename?: 'AdyenProvider' }
+    | { __typename?: 'CashfreeProvider' }
+    | { __typename?: 'FlutterwaveProvider' }
+    | { __typename?: 'GocardlessProvider' }
+    | { __typename?: 'MoneyhashProvider' }
+    | { __typename?: 'StripeProvider' }
+    | { __typename?: 'WhopProvider', id: string, name: string, code: string, apiKey?: any | null, accountId?: string | null, sandbox: boolean, successRedirectUrl?: string | null }
+   | null, paymentProviders?: { __typename?: 'PaymentProviderCollection', collection: Array<
+      | { __typename?: 'AdyenProvider' }
+      | { __typename?: 'CashfreeProvider' }
+      | { __typename?: 'FlutterwaveProvider' }
+      | { __typename?: 'GocardlessProvider' }
+      | { __typename?: 'MoneyhashProvider' }
+      | { __typename?: 'StripeProvider' }
+      | { __typename?: 'WhopProvider', id: string }
+    > } | null };
+
+export type WhopIntegrationsFragment = { __typename?: 'WhopProvider', id: string, name: string, code: string, apiKey?: any | null, accountId?: string | null, sandbox: boolean, successRedirectUrl?: string | null };
+
+export type GetWhopIntegrationsListQueryVariables = Exact<{
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  type?: InputMaybe<ProviderTypeEnum>;
+}>;
+
+
+export type GetWhopIntegrationsListQuery = { __typename?: 'Query', paymentProviders?: { __typename?: 'PaymentProviderCollection', collection: Array<
+      | { __typename?: 'AdyenProvider' }
+      | { __typename?: 'CashfreeProvider' }
+      | { __typename?: 'FlutterwaveProvider' }
+      | { __typename?: 'GocardlessProvider' }
+      | { __typename?: 'MoneyhashProvider' }
+      | { __typename?: 'StripeProvider' }
+      | { __typename?: 'WhopProvider', id: string, name: string, code: string, apiKey?: any | null, accountId?: string | null, sandbox: boolean, successRedirectUrl?: string | null }
+    > } | null };
 
 export type X402IntegrationDetailsFragment = { __typename?: 'X402ConnectionObject', id: string, name: string, code: string, asset: X402AssetEnum, cdpApiKeyId?: any | null, cdpApiKeySecret?: any | null, networks: Array<string>, allowedOrigins: Array<string>, autoCreateCustomers: boolean, payoutAddresses: { __typename?: 'X402PayoutAddresses', evm?: string | null, svm?: string | null } };
 
@@ -21454,7 +22873,7 @@ export type GetX402IntegrationsListQueryVariables = Exact<{
 
 export type GetX402IntegrationsListQuery = { __typename?: 'Query', x402Connections: { __typename?: 'X402ConnectionObjectCollection', collection: Array<{ __typename?: 'X402ConnectionObject', id: string, name: string, code: string, networks: Array<string>, allowedOrigins: Array<string>, autoCreateCustomers: boolean, payoutAddresses: { __typename?: 'X402PayoutAddresses', evm?: string | null, svm?: string | null } }> } };
 
-export type XeroIntegrationDetailsFragment = { __typename?: 'XeroIntegration', id: string, name: string, connectionId: string, code: string, hasMappingsConfigured?: boolean | null, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null };
+export type XeroIntegrationDetailsFragment = { __typename?: 'XeroIntegration', id: string, name: string, code: string, connectionId: string, hasMappingsConfigured?: boolean | null, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null };
 
 export type GetXeroIntegrationsDetailsQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -21468,17 +22887,19 @@ export type GetXeroIntegrationsDetailsQuery = { __typename?: 'Query', integratio
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
     | { __typename?: 'QuickbooksIntegration' }
     | { __typename?: 'SalesforceIntegration' }
-    | { __typename?: 'XeroIntegration', id: string, name: string, connectionId: string, code: string, hasMappingsConfigured?: boolean | null, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null }
+    | { __typename?: 'XeroIntegration', id: string, name: string, code: string, connectionId: string, hasMappingsConfigured?: boolean | null, syncCreditNotes?: boolean | null, syncInvoices?: boolean | null, syncPayments?: boolean | null }
    | null, integrations?: { __typename?: 'IntegrationCollection', collection: Array<
       | { __typename?: 'AgentStorefrontIntegration' }
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -21500,6 +22921,7 @@ export type GetXeroIntegrationsListQuery = { __typename?: 'Query', integrations?
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -21818,6 +23240,8 @@ export type QuickbooksMappingCacheFieldsFragment = { __typename?: 'Mapping', id:
 
 export type QuickbooksMappingParentIdFragment = { __typename?: 'Mapping', mappableId: string };
 
+export type TestTaxMappingsFragment = { __typename?: 'Tax', id: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, mappableId: string }> | null };
+
 export type XeroIntegrationMapItemDrawerFragment = { __typename?: 'IntegrationItem', id: string, externalId: string, externalName?: string | null, externalAccountCode?: string | null, itemType: IntegrationItemTypeEnum };
 
 export type XeroIntegrationMapItemDrawerCollectionMappingItemFragment = { __typename?: 'CollectionMapping', id: string, externalId?: string | null, externalName?: string | null, externalAccountCode?: string | null };
@@ -21905,6 +23329,7 @@ export type GetAuthIntegrationsQuery = { __typename?: 'Query', integrations?: { 
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration', id: string, domain: string, additionalDomains: Array<string>, clientId?: string | null, clientSecret?: any | null, tenantId: string, host?: string | null, name: string }
+      | { __typename?: 'FonoaIntegration' }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration', id: string, domain: string, clientId?: string | null, clientSecret?: any | null, organizationName: string, host?: string | null, name: string }
@@ -21925,6 +23350,7 @@ export type GetEntraIdIntegrationQuery = { __typename?: 'Query', integration?:
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration', id: string, clientId?: string | null, clientSecret?: any | null, code: string, tenantId: string, domain: string, additionalDomains: Array<string>, name: string, host?: string | null }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -21945,6 +23371,7 @@ export type GetOktaIntegrationQuery = { __typename?: 'Query', integration?:
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
+    | { __typename?: 'FonoaIntegration' }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration', id: string, clientId?: string | null, clientSecret?: any | null, code: string, organizationName: string, domain: string, name: string, host?: string | null }
@@ -22552,12 +23979,19 @@ export const ContractAppliedRateCardForDetailsFragmentDoc = gql`
     fragment ContractAppliedRateCardForDetails on ContractAppliedRateCard {
   id
   units
+  billingScope
+  scheduledUnits
+  scheduledUnitsEffectiveAt
   effectiveDate
   contract {
     id
     name
     externalId
     status
+    customer {
+      id
+      applicableTimezone
+    }
     plan {
       id
       name
@@ -22623,6 +24057,7 @@ export const PlanAppliedRateCardForDetailsFragmentDoc = gql`
     fragment PlanAppliedRateCardForDetails on PlanAppliedRateCard {
   id
   units
+  billingScope
   catalogPlan {
     id
     name
@@ -22721,6 +24156,7 @@ export const CouponDetailsForOverviewFragmentDoc = gql`
   amountCents
   amountCurrency
   percentageRate
+  feeTypes
   billableMetrics {
     id
     name
@@ -23508,11 +24944,17 @@ export const ActivityLogDetailsFragmentDoc = gql`
         id
       }
     }
+    ... on ContractWallet {
+      id
+    }
     ... on PlanAppliedRateCard {
       id
       catalogPlan {
         id
       }
+    }
+    ... on PlanWallet {
+      id
     }
     ... on RateCardRate {
       id
@@ -23564,6 +25006,9 @@ export const ActivityLogDetailsFragmentDoc = gql`
       walletCustomer: customer {
         id
       }
+    }
+    ... on WalletCreditAllocation {
+      id
     }
     ... on PaymentReceipt {
       id
@@ -23827,6 +25272,9 @@ export const PaymentForPaymentsListFragmentDoc = gql`
       name
     }
     ... on StripeProvider {
+      name
+    }
+    ... on WhopProvider {
       name
     }
   }
@@ -25112,6 +26560,17 @@ export const AddStripeProviderDialogFragmentDoc = gql`
   sellerProfile
 }
     `;
+export const AddWhopProviderDialogFragmentDoc = gql`
+    fragment AddWhopProviderDialog on WhopProvider {
+  id
+  name
+  code
+  apiKey
+  accountId
+  sandbox
+  successRedirectUrl
+}
+    `;
 export const AddX402ConnectionDialogFragmentDoc = gql`
     fragment AddX402ConnectionDialog on X402ConnectionObject {
   id
@@ -25294,6 +26753,12 @@ export const DeleteStripeIntegrationDialogFragmentDoc = gql`
   code
 }
     `;
+export const DeleteWhopIntegrationDialogFragmentDoc = gql`
+    fragment DeleteWhopIntegrationDialog on WhopProvider {
+  id
+  name
+}
+    `;
 export const DeleteX402IntegrationDialogFragmentDoc = gql`
     fragment DeleteX402IntegrationDialog on X402ConnectionObject {
   id
@@ -25452,6 +26917,12 @@ export const MoneyhashForCreateAndEditSuccessRedirectUrlFragmentDoc = gql`
   successRedirectUrl
 }
     `;
+export const WhopForCreateAndEditSuccessRedirectUrlFragmentDoc = gql`
+    fragment WhopForCreateAndEditSuccessRedirectUrl on WhopProvider {
+  id
+  successRedirectUrl
+}
+    `;
 export const XeroIntegrationItemsListAddonsFragmentDoc = gql`
     fragment XeroIntegrationItemsListAddons on AddOn {
   id
@@ -25492,6 +26963,22 @@ export const XeroIntegrationItemsListDefaultFragmentDoc = gql`
   externalAccountCode
   externalName
   billingEntityId
+}
+    `;
+export const XeroIntegrationItemsListTaxesFragmentDoc = gql`
+    fragment XeroIntegrationItemsListTaxes on Tax {
+  id
+  name
+  code
+  integrationMappings(integrationId: $integrationId) {
+    id
+    externalId
+    externalAccountCode
+    externalName
+    mappableType
+    billingEntityId
+    mappableId
+  }
 }
     `;
 export const XeroIntegrationSettingsFragmentDoc = gql`
@@ -26368,7 +27855,9 @@ export const EditCouponFragmentDoc = gql`
   expirationAt
   frequency
   frequencyDuration
+  feeTypes
   limitedBillableMetrics
+  limitedFeeTypes
   limitedPlans
   name
   percentageRate
@@ -26977,6 +28466,17 @@ export const CustomerForExternalAppsAccordionFragmentDoc = gql`
       syncWithProvider
     }
     ... on AvalaraCustomer {
+      __typename
+      id
+      integrationId
+      externalCustomerId
+      integrationCode
+      code
+      integrationType
+      isDefault
+      syncWithProvider
+    }
+    ... on FonoaCustomer {
       __typename
       id
       integrationId
@@ -27633,6 +29133,16 @@ export const SubscriptionForSubscriptionsListFragmentDoc = gql`
     externalId
     status
   }
+}
+    `;
+export const AdminOrganizationActivationFragmentDoc = gql`
+    fragment AdminOrganizationActivation on AdminOrganization {
+  id
+  activationStatus
+  deactivationReason
+  deactivationNote
+  deactivatedAt
+  deactivatedByEmail
 }
     `;
 export const CatalogPlanForTableColumnsFragmentDoc = gql`
@@ -29222,8 +30732,6 @@ export const QuickbooksIntegrationDetailsFragmentDoc = gql`
     fragment QuickbooksIntegrationDetails on QuickbooksIntegration {
   id
   name
-  connectionId
-  sandbox
   ...DeleteQuickbooksIntegrationDialog
   ...QuickbooksForCreateDialog
   ...QuickbooksIntegrationItems
@@ -29309,6 +30817,28 @@ export const TaxItemForTaxSettingsFragmentDoc = gql`
   ...DeleteTax
 }
     ${DeleteTaxFragmentDoc}`;
+export const WhopIntegrationDetailsFragmentDoc = gql`
+    fragment WhopIntegrationDetails on WhopProvider {
+  id
+  name
+  code
+  apiKey
+  accountId
+  sandbox
+  successRedirectUrl
+}
+    `;
+export const WhopIntegrationsFragmentDoc = gql`
+    fragment WhopIntegrations on WhopProvider {
+  id
+  name
+  code
+  apiKey
+  accountId
+  sandbox
+  successRedirectUrl
+}
+    `;
 export const X402IntegrationDetailsFragmentDoc = gql`
     fragment X402IntegrationDetails on X402ConnectionObject {
   id
@@ -29353,7 +30883,6 @@ export const XeroIntegrationDetailsFragmentDoc = gql`
     fragment XeroIntegrationDetails on XeroIntegration {
   id
   name
-  connectionId
   ...DeleteXeroIntegrationDialog
   ...XeroForCreateDialogDialog
   ...XeroIntegrationItems
@@ -29524,6 +31053,16 @@ export const QuickbooksMappingCacheFieldsFragmentDoc = gql`
 export const QuickbooksMappingParentIdFragmentDoc = gql`
     fragment QuickbooksMappingParentId on Mapping {
   mappableId
+}
+    `;
+export const TestTaxMappingsFragmentDoc = gql`
+    fragment TestTaxMappings on Tax {
+  id
+  integrationMappings {
+    id
+    externalId
+    mappableId
+  }
 }
     `;
 export const XeroIntegrationMapItemDrawerFragmentDoc = gql`
@@ -30004,6 +31543,62 @@ export type GetProductFiltersForFilterItemAppliedRateCardProductFilterQueryHookR
 export type GetProductFiltersForFilterItemAppliedRateCardProductFilterLazyQueryHookResult = ReturnType<typeof useGetProductFiltersForFilterItemAppliedRateCardProductFilterLazyQuery>;
 export type GetProductFiltersForFilterItemAppliedRateCardProductFilterSuspenseQueryHookResult = ReturnType<typeof useGetProductFiltersForFilterItemAppliedRateCardProductFilterSuspenseQuery>;
 export type GetProductFiltersForFilterItemAppliedRateCardProductFilterQueryResult = Apollo.QueryResult<GetProductFiltersForFilterItemAppliedRateCardProductFilterQuery, GetProductFiltersForFilterItemAppliedRateCardProductFilterQueryVariables>;
+export const GetContractsForFilterItemContractDocument = gql`
+    query getContractsForFilterItemContract($page: Int, $limit: Int, $searchTerm: String) {
+  contracts(page: $page, limit: $limit, searchTerm: $searchTerm) {
+    metadata {
+      currentPage
+      totalPages
+    }
+    collection {
+      id
+      externalId
+      customer {
+        id
+        displayName
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetContractsForFilterItemContractQuery__
+ *
+ * To run a query within a React component, call `useGetContractsForFilterItemContractQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetContractsForFilterItemContractQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetContractsForFilterItemContractQuery({
+ *   variables: {
+ *      page: // value for 'page'
+ *      limit: // value for 'limit'
+ *      searchTerm: // value for 'searchTerm'
+ *   },
+ * });
+ */
+export function useGetContractsForFilterItemContractQuery(baseOptions?: Apollo.QueryHookOptions<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>(GetContractsForFilterItemContractDocument, options);
+      }
+export function useGetContractsForFilterItemContractLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>(GetContractsForFilterItemContractDocument, options);
+        }
+// @ts-ignore
+export function useGetContractsForFilterItemContractSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>;
+export function useGetContractsForFilterItemContractSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractsForFilterItemContractQuery | undefined, GetContractsForFilterItemContractQueryVariables>;
+export function useGetContractsForFilterItemContractSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>(GetContractsForFilterItemContractDocument, options);
+        }
+export type GetContractsForFilterItemContractQueryHookResult = ReturnType<typeof useGetContractsForFilterItemContractQuery>;
+export type GetContractsForFilterItemContractLazyQueryHookResult = ReturnType<typeof useGetContractsForFilterItemContractLazyQuery>;
+export type GetContractsForFilterItemContractSuspenseQueryHookResult = ReturnType<typeof useGetContractsForFilterItemContractSuspenseQuery>;
+export type GetContractsForFilterItemContractQueryResult = Apollo.QueryResult<GetContractsForFilterItemContractQuery, GetContractsForFilterItemContractQueryVariables>;
 export const GetCatalogPlansForFiltersItemContractPlanDocument = gql`
     query getCatalogPlansForFiltersItemContractPlan($page: Int, $limit: Int, $searchTerm: String) {
   catalogPlans(page: $page, limit: $limit, searchTerm: $searchTerm) {
@@ -31821,6 +33416,8 @@ export const UpdateContractAppliedRateCardDocument = gql`
   updateContractAppliedRateCard(input: $input) {
     id
     units
+    scheduledUnits
+    scheduledUnitsEffectiveAt
   }
 }
     `;
@@ -33245,6 +34842,7 @@ export const GetCreditNoteForDetailsExternalSyncDocument = gql`
     taxProviderId
     taxProviderSyncable
     externalIntegrationId
+    externalIntegrationResourceType
     customer {
       ...CustomerForCreditNoteDetailsExternalSync
     }
@@ -33720,6 +35318,12 @@ export const PaymentProvidersListForCustomerCreateEditExternalAppsAccordionDocum
         code
       }
       ... on MoneyhashProvider {
+        __typename
+        id
+        name
+        code
+      }
+      ... on WhopProvider {
         __typename
         id
         name
@@ -34688,6 +36292,7 @@ export const GetCouponForCustomerDocument = gql`
       percentageRate
       frequency
       frequencyDuration
+      feeTypes
       plans {
         ...CouponPlansForCustomer
       }
@@ -39349,6 +40954,9 @@ export const GetProviderByCodeForAdyenDocument = gql`
     ... on FlutterwaveProvider {
       id
     }
+    ... on WhopProvider {
+      id
+    }
     ... on CashfreeProvider {
       id
     }
@@ -39657,6 +41265,9 @@ export const GetProviderByCodeForCashfreeDocument = gql`
     ... on FlutterwaveProvider {
       id
     }
+    ... on WhopProvider {
+      id
+    }
     ... on AdyenProvider {
       id
     }
@@ -39798,6 +41409,9 @@ export const GetProviderByCodeForFlutterwaveDocument = gql`
     ... on MoneyhashProvider {
       id
     }
+    ... on WhopProvider {
+      id
+    }
   }
 }
     `;
@@ -39915,6 +41529,9 @@ export const GetProviderByCodeForGocardlessDocument = gql`
       id
     }
     ... on FlutterwaveProvider {
+      id
+    }
+    ... on WhopProvider {
       id
     }
     ... on AdyenProvider {
@@ -40080,6 +41697,9 @@ export const GetProviderByCodeForMoneyhashDocument = gql`
       id
     }
     ... on FlutterwaveProvider {
+      id
+    }
+    ... on WhopProvider {
       id
     }
     ... on StripeProvider {
@@ -40409,6 +42029,9 @@ export const GetProviderByCodeForStripeDocument = gql`
     ... on FlutterwaveProvider {
       id
     }
+    ... on WhopProvider {
+      id
+    }
     ... on CashfreeProvider {
       id
     }
@@ -40529,6 +42152,137 @@ export function useUpdateStripeApiKeyMutation(baseOptions?: Apollo.MutationHookO
 export type UpdateStripeApiKeyMutationHookResult = ReturnType<typeof useUpdateStripeApiKeyMutation>;
 export type UpdateStripeApiKeyMutationResult = Apollo.MutationResult<UpdateStripeApiKeyMutation>;
 export type UpdateStripeApiKeyMutationOptions = Apollo.BaseMutationOptions<UpdateStripeApiKeyMutation, UpdateStripeApiKeyMutationVariables>;
+export const GetProviderByCodeForWhopDocument = gql`
+    query getProviderByCodeForWhop($code: String) {
+  paymentProvider(code: $code) {
+    ... on WhopProvider {
+      id
+    }
+    ... on FlutterwaveProvider {
+      id
+    }
+    ... on CashfreeProvider {
+      id
+    }
+    ... on GocardlessProvider {
+      id
+    }
+    ... on AdyenProvider {
+      id
+    }
+    ... on StripeProvider {
+      id
+    }
+    ... on MoneyhashProvider {
+      id
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetProviderByCodeForWhopQuery__
+ *
+ * To run a query within a React component, call `useGetProviderByCodeForWhopQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetProviderByCodeForWhopQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetProviderByCodeForWhopQuery({
+ *   variables: {
+ *      code: // value for 'code'
+ *   },
+ * });
+ */
+export function useGetProviderByCodeForWhopQuery(baseOptions?: Apollo.QueryHookOptions<GetProviderByCodeForWhopQuery, GetProviderByCodeForWhopQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetProviderByCodeForWhopQuery, GetProviderByCodeForWhopQueryVariables>(GetProviderByCodeForWhopDocument, options);
+      }
+export function useGetProviderByCodeForWhopLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetProviderByCodeForWhopQuery, GetProviderByCodeForWhopQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetProviderByCodeForWhopQuery, GetProviderByCodeForWhopQueryVariables>(GetProviderByCodeForWhopDocument, options);
+        }
+// @ts-ignore
+export function useGetProviderByCodeForWhopSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetProviderByCodeForWhopQuery, GetProviderByCodeForWhopQueryVariables>): Apollo.UseSuspenseQueryResult<GetProviderByCodeForWhopQuery, GetProviderByCodeForWhopQueryVariables>;
+export function useGetProviderByCodeForWhopSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetProviderByCodeForWhopQuery, GetProviderByCodeForWhopQueryVariables>): Apollo.UseSuspenseQueryResult<GetProviderByCodeForWhopQuery | undefined, GetProviderByCodeForWhopQueryVariables>;
+export function useGetProviderByCodeForWhopSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetProviderByCodeForWhopQuery, GetProviderByCodeForWhopQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetProviderByCodeForWhopQuery, GetProviderByCodeForWhopQueryVariables>(GetProviderByCodeForWhopDocument, options);
+        }
+export type GetProviderByCodeForWhopQueryHookResult = ReturnType<typeof useGetProviderByCodeForWhopQuery>;
+export type GetProviderByCodeForWhopLazyQueryHookResult = ReturnType<typeof useGetProviderByCodeForWhopLazyQuery>;
+export type GetProviderByCodeForWhopSuspenseQueryHookResult = ReturnType<typeof useGetProviderByCodeForWhopSuspenseQuery>;
+export type GetProviderByCodeForWhopQueryResult = Apollo.QueryResult<GetProviderByCodeForWhopQuery, GetProviderByCodeForWhopQueryVariables>;
+export const AddWhopPaymentProviderDocument = gql`
+    mutation addWhopPaymentProvider($input: AddWhopPaymentProviderInput!) {
+  addWhopPaymentProvider(input: $input) {
+    id
+    ...AddWhopProviderDialog
+  }
+}
+    ${AddWhopProviderDialogFragmentDoc}`;
+export type AddWhopPaymentProviderMutationFn = Apollo.MutationFunction<AddWhopPaymentProviderMutation, AddWhopPaymentProviderMutationVariables>;
+
+/**
+ * __useAddWhopPaymentProviderMutation__
+ *
+ * To run a mutation, you first call `useAddWhopPaymentProviderMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useAddWhopPaymentProviderMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [addWhopPaymentProviderMutation, { data, loading, error }] = useAddWhopPaymentProviderMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useAddWhopPaymentProviderMutation(baseOptions?: Apollo.MutationHookOptions<AddWhopPaymentProviderMutation, AddWhopPaymentProviderMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<AddWhopPaymentProviderMutation, AddWhopPaymentProviderMutationVariables>(AddWhopPaymentProviderDocument, options);
+      }
+export type AddWhopPaymentProviderMutationHookResult = ReturnType<typeof useAddWhopPaymentProviderMutation>;
+export type AddWhopPaymentProviderMutationResult = Apollo.MutationResult<AddWhopPaymentProviderMutation>;
+export type AddWhopPaymentProviderMutationOptions = Apollo.BaseMutationOptions<AddWhopPaymentProviderMutation, AddWhopPaymentProviderMutationVariables>;
+export const UpdateWhopPaymentProviderDocument = gql`
+    mutation updateWhopPaymentProvider($input: UpdateWhopPaymentProviderInput!) {
+  updateWhopPaymentProvider(input: $input) {
+    id
+    ...AddWhopProviderDialog
+  }
+}
+    ${AddWhopProviderDialogFragmentDoc}`;
+export type UpdateWhopPaymentProviderMutationFn = Apollo.MutationFunction<UpdateWhopPaymentProviderMutation, UpdateWhopPaymentProviderMutationVariables>;
+
+/**
+ * __useUpdateWhopPaymentProviderMutation__
+ *
+ * To run a mutation, you first call `useUpdateWhopPaymentProviderMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateWhopPaymentProviderMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateWhopPaymentProviderMutation, { data, loading, error }] = useUpdateWhopPaymentProviderMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateWhopPaymentProviderMutation(baseOptions?: Apollo.MutationHookOptions<UpdateWhopPaymentProviderMutation, UpdateWhopPaymentProviderMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateWhopPaymentProviderMutation, UpdateWhopPaymentProviderMutationVariables>(UpdateWhopPaymentProviderDocument, options);
+      }
+export type UpdateWhopPaymentProviderMutationHookResult = ReturnType<typeof useUpdateWhopPaymentProviderMutation>;
+export type UpdateWhopPaymentProviderMutationResult = Apollo.MutationResult<UpdateWhopPaymentProviderMutation>;
+export type UpdateWhopPaymentProviderMutationOptions = Apollo.BaseMutationOptions<UpdateWhopPaymentProviderMutation, UpdateWhopPaymentProviderMutationVariables>;
 export const CreateX402ConnectionDocument = gql`
     mutation createX402Connection($input: CreateX402ConnectionInput!) {
   createX402Connection(input: $input) {
@@ -41550,6 +43304,39 @@ export type GetAgentStorefrontsForStripeDeletionQueryHookResult = ReturnType<typ
 export type GetAgentStorefrontsForStripeDeletionLazyQueryHookResult = ReturnType<typeof useGetAgentStorefrontsForStripeDeletionLazyQuery>;
 export type GetAgentStorefrontsForStripeDeletionSuspenseQueryHookResult = ReturnType<typeof useGetAgentStorefrontsForStripeDeletionSuspenseQuery>;
 export type GetAgentStorefrontsForStripeDeletionQueryResult = Apollo.QueryResult<GetAgentStorefrontsForStripeDeletionQuery, GetAgentStorefrontsForStripeDeletionQueryVariables>;
+export const DeleteWhopIntegrationDocument = gql`
+    mutation deleteWhopIntegration($input: DestroyPaymentProviderInput!) {
+  destroyPaymentProvider(input: $input) {
+    id
+  }
+}
+    `;
+export type DeleteWhopIntegrationMutationFn = Apollo.MutationFunction<DeleteWhopIntegrationMutation, DeleteWhopIntegrationMutationVariables>;
+
+/**
+ * __useDeleteWhopIntegrationMutation__
+ *
+ * To run a mutation, you first call `useDeleteWhopIntegrationMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeleteWhopIntegrationMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deleteWhopIntegrationMutation, { data, loading, error }] = useDeleteWhopIntegrationMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useDeleteWhopIntegrationMutation(baseOptions?: Apollo.MutationHookOptions<DeleteWhopIntegrationMutation, DeleteWhopIntegrationMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DeleteWhopIntegrationMutation, DeleteWhopIntegrationMutationVariables>(DeleteWhopIntegrationDocument, options);
+      }
+export type DeleteWhopIntegrationMutationHookResult = ReturnType<typeof useDeleteWhopIntegrationMutation>;
+export type DeleteWhopIntegrationMutationResult = Apollo.MutationResult<DeleteWhopIntegrationMutation>;
+export type DeleteWhopIntegrationMutationOptions = Apollo.BaseMutationOptions<DeleteWhopIntegrationMutation, DeleteWhopIntegrationMutationVariables>;
 export const DeleteX402ConnectionDocument = gql`
     mutation deleteX402Connection($input: DestroyX402ConnectionInput!) {
   destroyX402Connection(input: $input) {
@@ -42213,6 +44000,40 @@ export function useUpdateMoneyhashPaymentProviderMutation(baseOptions?: Apollo.M
 export type UpdateMoneyhashPaymentProviderMutationHookResult = ReturnType<typeof useUpdateMoneyhashPaymentProviderMutation>;
 export type UpdateMoneyhashPaymentProviderMutationResult = Apollo.MutationResult<UpdateMoneyhashPaymentProviderMutation>;
 export type UpdateMoneyhashPaymentProviderMutationOptions = Apollo.BaseMutationOptions<UpdateMoneyhashPaymentProviderMutation, UpdateMoneyhashPaymentProviderMutationVariables>;
+export const UpdateWhopPaymentProviderSuccessRedirectUrlDocument = gql`
+    mutation updateWhopPaymentProviderSuccessRedirectUrl($input: UpdateWhopPaymentProviderInput!) {
+  updateWhopPaymentProvider(input: $input) {
+    id
+    successRedirectUrl
+  }
+}
+    `;
+export type UpdateWhopPaymentProviderSuccessRedirectUrlMutationFn = Apollo.MutationFunction<UpdateWhopPaymentProviderSuccessRedirectUrlMutation, UpdateWhopPaymentProviderSuccessRedirectUrlMutationVariables>;
+
+/**
+ * __useUpdateWhopPaymentProviderSuccessRedirectUrlMutation__
+ *
+ * To run a mutation, you first call `useUpdateWhopPaymentProviderSuccessRedirectUrlMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateWhopPaymentProviderSuccessRedirectUrlMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateWhopPaymentProviderSuccessRedirectUrlMutation, { data, loading, error }] = useUpdateWhopPaymentProviderSuccessRedirectUrlMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateWhopPaymentProviderSuccessRedirectUrlMutation(baseOptions?: Apollo.MutationHookOptions<UpdateWhopPaymentProviderSuccessRedirectUrlMutation, UpdateWhopPaymentProviderSuccessRedirectUrlMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateWhopPaymentProviderSuccessRedirectUrlMutation, UpdateWhopPaymentProviderSuccessRedirectUrlMutationVariables>(UpdateWhopPaymentProviderSuccessRedirectUrlDocument, options);
+      }
+export type UpdateWhopPaymentProviderSuccessRedirectUrlMutationHookResult = ReturnType<typeof useUpdateWhopPaymentProviderSuccessRedirectUrlMutation>;
+export type UpdateWhopPaymentProviderSuccessRedirectUrlMutationResult = Apollo.MutationResult<UpdateWhopPaymentProviderSuccessRedirectUrlMutation>;
+export type UpdateWhopPaymentProviderSuccessRedirectUrlMutationOptions = Apollo.BaseMutationOptions<UpdateWhopPaymentProviderSuccessRedirectUrlMutation, UpdateWhopPaymentProviderSuccessRedirectUrlMutationVariables>;
 export const GetXeroIntegrationCollectionMappingsDocument = gql`
     query getXeroIntegrationCollectionMappings($integrationId: ID!) {
   integrationCollectionMappings(integrationId: $integrationId) {
@@ -42367,6 +44188,60 @@ export type GetBillableMetricsForXeroItemsListQueryHookResult = ReturnType<typeo
 export type GetBillableMetricsForXeroItemsListLazyQueryHookResult = ReturnType<typeof useGetBillableMetricsForXeroItemsListLazyQuery>;
 export type GetBillableMetricsForXeroItemsListSuspenseQueryHookResult = ReturnType<typeof useGetBillableMetricsForXeroItemsListSuspenseQuery>;
 export type GetBillableMetricsForXeroItemsListQueryResult = Apollo.QueryResult<GetBillableMetricsForXeroItemsListQuery, GetBillableMetricsForXeroItemsListQueryVariables>;
+export const GetTaxesForXeroItemsListDocument = gql`
+    query getTaxesForXeroItemsList($page: Int, $limit: Int, $searchTerm: String, $integrationId: ID!) {
+  taxes(page: $page, limit: $limit, searchTerm: $searchTerm) {
+    metadata {
+      currentPage
+      totalPages
+      totalCount
+    }
+    collection {
+      id
+      ...XeroIntegrationItemsListTaxes
+    }
+  }
+}
+    ${XeroIntegrationItemsListTaxesFragmentDoc}`;
+
+/**
+ * __useGetTaxesForXeroItemsListQuery__
+ *
+ * To run a query within a React component, call `useGetTaxesForXeroItemsListQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetTaxesForXeroItemsListQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetTaxesForXeroItemsListQuery({
+ *   variables: {
+ *      page: // value for 'page'
+ *      limit: // value for 'limit'
+ *      searchTerm: // value for 'searchTerm'
+ *      integrationId: // value for 'integrationId'
+ *   },
+ * });
+ */
+export function useGetTaxesForXeroItemsListQuery(baseOptions: Apollo.QueryHookOptions<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables> & ({ variables: GetTaxesForXeroItemsListQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>(GetTaxesForXeroItemsListDocument, options);
+      }
+export function useGetTaxesForXeroItemsListLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>(GetTaxesForXeroItemsListDocument, options);
+        }
+// @ts-ignore
+export function useGetTaxesForXeroItemsListSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>): Apollo.UseSuspenseQueryResult<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>;
+export function useGetTaxesForXeroItemsListSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>): Apollo.UseSuspenseQueryResult<GetTaxesForXeroItemsListQuery | undefined, GetTaxesForXeroItemsListQueryVariables>;
+export function useGetTaxesForXeroItemsListSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>(GetTaxesForXeroItemsListDocument, options);
+        }
+export type GetTaxesForXeroItemsListQueryHookResult = ReturnType<typeof useGetTaxesForXeroItemsListQuery>;
+export type GetTaxesForXeroItemsListLazyQueryHookResult = ReturnType<typeof useGetTaxesForXeroItemsListLazyQuery>;
+export type GetTaxesForXeroItemsListSuspenseQueryHookResult = ReturnType<typeof useGetTaxesForXeroItemsListSuspenseQuery>;
+export type GetTaxesForXeroItemsListQueryResult = Apollo.QueryResult<GetTaxesForXeroItemsListQuery, GetTaxesForXeroItemsListQueryVariables>;
 export const GetXeroIntegrationsSettingsDocument = gql`
     query getXeroIntegrationsSettings($id: ID!, $limit: Int, $integrationsType: [IntegrationTypeEnum!]) {
   integration(id: $id) {
@@ -42707,6 +44582,74 @@ export function useUpdateAgentStorefrontSoldPlansMutation(baseOptions?: Apollo.M
 export type UpdateAgentStorefrontSoldPlansMutationHookResult = ReturnType<typeof useUpdateAgentStorefrontSoldPlansMutation>;
 export type UpdateAgentStorefrontSoldPlansMutationResult = Apollo.MutationResult<UpdateAgentStorefrontSoldPlansMutation>;
 export type UpdateAgentStorefrontSoldPlansMutationOptions = Apollo.BaseMutationOptions<UpdateAgentStorefrontSoldPlansMutation, UpdateAgentStorefrontSoldPlansMutationVariables>;
+export const CreateNangoConnectSessionDocument = gql`
+    mutation createNangoConnectSession($input: CreateNangoConnectSessionInput!) {
+  createNangoConnectSession(input: $input) {
+    token
+    providerConfigKey
+  }
+}
+    `;
+export type CreateNangoConnectSessionMutationFn = Apollo.MutationFunction<CreateNangoConnectSessionMutation, CreateNangoConnectSessionMutationVariables>;
+
+/**
+ * __useCreateNangoConnectSessionMutation__
+ *
+ * To run a mutation, you first call `useCreateNangoConnectSessionMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateNangoConnectSessionMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createNangoConnectSessionMutation, { data, loading, error }] = useCreateNangoConnectSessionMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateNangoConnectSessionMutation(baseOptions?: Apollo.MutationHookOptions<CreateNangoConnectSessionMutation, CreateNangoConnectSessionMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateNangoConnectSessionMutation, CreateNangoConnectSessionMutationVariables>(CreateNangoConnectSessionDocument, options);
+      }
+export type CreateNangoConnectSessionMutationHookResult = ReturnType<typeof useCreateNangoConnectSessionMutation>;
+export type CreateNangoConnectSessionMutationResult = Apollo.MutationResult<CreateNangoConnectSessionMutation>;
+export type CreateNangoConnectSessionMutationOptions = Apollo.BaseMutationOptions<CreateNangoConnectSessionMutation, CreateNangoConnectSessionMutationVariables>;
+export const CreateNangoReconnectSessionDocument = gql`
+    mutation createNangoReconnectSession($input: CreateNangoReconnectSessionInput!) {
+  createNangoReconnectSession(input: $input) {
+    token
+    providerConfigKey
+  }
+}
+    `;
+export type CreateNangoReconnectSessionMutationFn = Apollo.MutationFunction<CreateNangoReconnectSessionMutation, CreateNangoReconnectSessionMutationVariables>;
+
+/**
+ * __useCreateNangoReconnectSessionMutation__
+ *
+ * To run a mutation, you first call `useCreateNangoReconnectSessionMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateNangoReconnectSessionMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createNangoReconnectSessionMutation, { data, loading, error }] = useCreateNangoReconnectSessionMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateNangoReconnectSessionMutation(baseOptions?: Apollo.MutationHookOptions<CreateNangoReconnectSessionMutation, CreateNangoReconnectSessionMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateNangoReconnectSessionMutation, CreateNangoReconnectSessionMutationVariables>(CreateNangoReconnectSessionDocument, options);
+      }
+export type CreateNangoReconnectSessionMutationHookResult = ReturnType<typeof useCreateNangoReconnectSessionMutation>;
+export type CreateNangoReconnectSessionMutationResult = Apollo.MutationResult<CreateNangoReconnectSessionMutation>;
+export type CreateNangoReconnectSessionMutationOptions = Apollo.BaseMutationOptions<CreateNangoReconnectSessionMutation, CreateNangoReconnectSessionMutationVariables>;
 export const DeleteCustomSectionDocument = gql`
     mutation deleteCustomSection($input: DestroyInvoiceCustomSectionInput!) {
   destroyInvoiceCustomSection(input: $input) {
@@ -44920,6 +46863,14 @@ export const CustomerIntegrationConnectionsDocument = gql`
         isDefault
       }
       ... on AvalaraCustomer {
+        __typename
+        id
+        code
+        integrationCode
+        integrationType
+        isDefault
+      }
+      ... on FonoaCustomer {
         __typename
         id
         code
@@ -48480,6 +50431,7 @@ export const GetInvoiceProductCatalogContractsDocument = gql`
     query getInvoiceProductCatalogContracts($id: ID!) {
   invoice(id: $id) {
     id
+    invoiceType
     productCatalogContracts {
       ...InvoiceProductCatalogContract
     }
@@ -49801,6 +51753,13 @@ export const GetPaymentDetailsDocument = gql`
     paymentProviderType
     payablePaymentStatus
     providerPaymentId
+    paymentProvider {
+      ... on WhopProvider {
+        id
+        accountId
+        sandbox
+      }
+    }
     customer {
       deletedAt
       id
@@ -50371,9 +52330,19 @@ export const AdminOrganizationDocument = gql`
       id
       name
     }
+    deletionRequest {
+      id
+      status
+      requestedAt
+      purgeAt
+      purgedAt
+      failedAt
+      lastError
+    }
+    ...AdminOrganizationActivation
   }
 }
-    `;
+    ${AdminOrganizationActivationFragmentDoc}`;
 
 /**
  * __useAdminOrganizationQuery__
@@ -50500,6 +52469,40 @@ export type AdminOrganizationsQueryHookResult = ReturnType<typeof useAdminOrgani
 export type AdminOrganizationsLazyQueryHookResult = ReturnType<typeof useAdminOrganizationsLazyQuery>;
 export type AdminOrganizationsSuspenseQueryHookResult = ReturnType<typeof useAdminOrganizationsSuspenseQuery>;
 export type AdminOrganizationsQueryResult = Apollo.QueryResult<AdminOrganizationsQuery, AdminOrganizationsQueryVariables>;
+export const AdminDeactivateOrganizationDocument = gql`
+    mutation adminDeactivateOrganization($input: AdminDeactivateOrganizationInput!) {
+  adminDeactivateOrganization(input: $input) {
+    id
+    ...AdminOrganizationActivation
+  }
+}
+    ${AdminOrganizationActivationFragmentDoc}`;
+export type AdminDeactivateOrganizationMutationFn = Apollo.MutationFunction<AdminDeactivateOrganizationMutation, AdminDeactivateOrganizationMutationVariables>;
+
+/**
+ * __useAdminDeactivateOrganizationMutation__
+ *
+ * To run a mutation, you first call `useAdminDeactivateOrganizationMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useAdminDeactivateOrganizationMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [adminDeactivateOrganizationMutation, { data, loading, error }] = useAdminDeactivateOrganizationMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useAdminDeactivateOrganizationMutation(baseOptions?: Apollo.MutationHookOptions<AdminDeactivateOrganizationMutation, AdminDeactivateOrganizationMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<AdminDeactivateOrganizationMutation, AdminDeactivateOrganizationMutationVariables>(AdminDeactivateOrganizationDocument, options);
+      }
+export type AdminDeactivateOrganizationMutationHookResult = ReturnType<typeof useAdminDeactivateOrganizationMutation>;
+export type AdminDeactivateOrganizationMutationResult = Apollo.MutationResult<AdminDeactivateOrganizationMutation>;
+export type AdminDeactivateOrganizationMutationOptions = Apollo.BaseMutationOptions<AdminDeactivateOrganizationMutation, AdminDeactivateOrganizationMutationVariables>;
 export const GetAdminOrganizationsForLinkSandboxDocument = gql`
     query getAdminOrganizationsForLinkSandbox($searchTerm: String, $page: Int, $limit: Int) {
   adminOrganizations(searchTerm: $searchTerm, page: $page, limit: $limit) {
@@ -50596,6 +52599,107 @@ export function useAdminLinkSandboxOrganizationMutation(baseOptions?: Apollo.Mut
 export type AdminLinkSandboxOrganizationMutationHookResult = ReturnType<typeof useAdminLinkSandboxOrganizationMutation>;
 export type AdminLinkSandboxOrganizationMutationResult = Apollo.MutationResult<AdminLinkSandboxOrganizationMutation>;
 export type AdminLinkSandboxOrganizationMutationOptions = Apollo.BaseMutationOptions<AdminLinkSandboxOrganizationMutation, AdminLinkSandboxOrganizationMutationVariables>;
+export const AdminReactivateOrganizationDocument = gql`
+    mutation adminReactivateOrganization($input: AdminReactivateOrganizationInput!) {
+  adminReactivateOrganization(input: $input) {
+    id
+    ...AdminOrganizationActivation
+  }
+}
+    ${AdminOrganizationActivationFragmentDoc}`;
+export type AdminReactivateOrganizationMutationFn = Apollo.MutationFunction<AdminReactivateOrganizationMutation, AdminReactivateOrganizationMutationVariables>;
+
+/**
+ * __useAdminReactivateOrganizationMutation__
+ *
+ * To run a mutation, you first call `useAdminReactivateOrganizationMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useAdminReactivateOrganizationMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [adminReactivateOrganizationMutation, { data, loading, error }] = useAdminReactivateOrganizationMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useAdminReactivateOrganizationMutation(baseOptions?: Apollo.MutationHookOptions<AdminReactivateOrganizationMutation, AdminReactivateOrganizationMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<AdminReactivateOrganizationMutation, AdminReactivateOrganizationMutationVariables>(AdminReactivateOrganizationDocument, options);
+      }
+export type AdminReactivateOrganizationMutationHookResult = ReturnType<typeof useAdminReactivateOrganizationMutation>;
+export type AdminReactivateOrganizationMutationResult = Apollo.MutationResult<AdminReactivateOrganizationMutation>;
+export type AdminReactivateOrganizationMutationOptions = Apollo.BaseMutationOptions<AdminReactivateOrganizationMutation, AdminReactivateOrganizationMutationVariables>;
+export const AdminRequestOrganizationDeletionDocument = gql`
+    mutation adminRequestOrganizationDeletion($input: AdminRequestOrganizationDeletionInput!) {
+  adminRequestOrganizationDeletion(input: $input) {
+    id
+  }
+}
+    `;
+export type AdminRequestOrganizationDeletionMutationFn = Apollo.MutationFunction<AdminRequestOrganizationDeletionMutation, AdminRequestOrganizationDeletionMutationVariables>;
+
+/**
+ * __useAdminRequestOrganizationDeletionMutation__
+ *
+ * To run a mutation, you first call `useAdminRequestOrganizationDeletionMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useAdminRequestOrganizationDeletionMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [adminRequestOrganizationDeletionMutation, { data, loading, error }] = useAdminRequestOrganizationDeletionMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useAdminRequestOrganizationDeletionMutation(baseOptions?: Apollo.MutationHookOptions<AdminRequestOrganizationDeletionMutation, AdminRequestOrganizationDeletionMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<AdminRequestOrganizationDeletionMutation, AdminRequestOrganizationDeletionMutationVariables>(AdminRequestOrganizationDeletionDocument, options);
+      }
+export type AdminRequestOrganizationDeletionMutationHookResult = ReturnType<typeof useAdminRequestOrganizationDeletionMutation>;
+export type AdminRequestOrganizationDeletionMutationResult = Apollo.MutationResult<AdminRequestOrganizationDeletionMutation>;
+export type AdminRequestOrganizationDeletionMutationOptions = Apollo.BaseMutationOptions<AdminRequestOrganizationDeletionMutation, AdminRequestOrganizationDeletionMutationVariables>;
+export const AdminRetryOrganizationDeletionDocument = gql`
+    mutation adminRetryOrganizationDeletion($input: AdminRetryOrganizationDeletionInput!) {
+  adminRetryOrganizationDeletion(input: $input) {
+    id
+    status
+  }
+}
+    `;
+export type AdminRetryOrganizationDeletionMutationFn = Apollo.MutationFunction<AdminRetryOrganizationDeletionMutation, AdminRetryOrganizationDeletionMutationVariables>;
+
+/**
+ * __useAdminRetryOrganizationDeletionMutation__
+ *
+ * To run a mutation, you first call `useAdminRetryOrganizationDeletionMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useAdminRetryOrganizationDeletionMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [adminRetryOrganizationDeletionMutation, { data, loading, error }] = useAdminRetryOrganizationDeletionMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useAdminRetryOrganizationDeletionMutation(baseOptions?: Apollo.MutationHookOptions<AdminRetryOrganizationDeletionMutation, AdminRetryOrganizationDeletionMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<AdminRetryOrganizationDeletionMutation, AdminRetryOrganizationDeletionMutationVariables>(AdminRetryOrganizationDeletionDocument, options);
+      }
+export type AdminRetryOrganizationDeletionMutationHookResult = ReturnType<typeof useAdminRetryOrganizationDeletionMutation>;
+export type AdminRetryOrganizationDeletionMutationResult = Apollo.MutationResult<AdminRetryOrganizationDeletionMutation>;
+export type AdminRetryOrganizationDeletionMutationOptions = Apollo.BaseMutationOptions<AdminRetryOrganizationDeletionMutation, AdminRetryOrganizationDeletionMutationVariables>;
 export const GetAgentClaimPageDocument = gql`
     query getAgentClaimPage($storefrontId: ID!) {
   agentClaimPage(storefrontId: $storefrontId) {
@@ -54823,6 +56927,7 @@ export const GetCreditNoteForDetailsDocument = gql`
     integrationSyncable
     taxProviderSyncable
     externalIntegrationId
+    externalIntegrationResourceType
     taxProviderId
     xmlUrl
     refundStatus
@@ -56865,10 +58970,11 @@ export type UpdateQuoteMutationHookResult = ReturnType<typeof useUpdateQuoteMuta
 export type UpdateQuoteMutationResult = Apollo.MutationResult<UpdateQuoteMutation>;
 export type UpdateQuoteMutationOptions = Apollo.BaseMutationOptions<UpdateQuoteMutation, UpdateQuoteMutationVariables>;
 export const GetRealtimeUsageBillableMetricDocument = gql`
-    query getRealtimeUsageBillableMetric($billableMetricCode: String!, $dimensionKeys: [String!], $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
+    query getRealtimeUsageBillableMetric($billableMetricCode: String!, $dimensionKeys: [String!], $externalContractId: String, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
   realtimeUsageBillableMetric(
     billableMetricCode: $billableMetricCode
     dimensionKeys: $dimensionKeys
+    externalContractId: $externalContractId
     externalCustomerId: $externalCustomerId
     externalSubscriptionId: $externalSubscriptionId
     fromDatetime: $fromDatetime
@@ -56896,6 +59002,7 @@ export const GetRealtimeUsageBillableMetricDocument = gql`
  *   variables: {
  *      billableMetricCode: // value for 'billableMetricCode'
  *      dimensionKeys: // value for 'dimensionKeys'
+ *      externalContractId: // value for 'externalContractId'
  *      externalCustomerId: // value for 'externalCustomerId'
  *      externalSubscriptionId: // value for 'externalSubscriptionId'
  *      fromDatetime: // value for 'fromDatetime'
@@ -56923,12 +59030,13 @@ export type GetRealtimeUsageBillableMetricLazyQueryHookResult = ReturnType<typeo
 export type GetRealtimeUsageBillableMetricSuspenseQueryHookResult = ReturnType<typeof useGetRealtimeUsageBillableMetricSuspenseQuery>;
 export type GetRealtimeUsageBillableMetricQueryResult = Apollo.QueryResult<GetRealtimeUsageBillableMetricQuery, GetRealtimeUsageBillableMetricQueryVariables>;
 export const GetRealtimeUsageDimensionsDocument = gql`
-    query getRealtimeUsageDimensions($billableMetricCode: String!, $dimensionKeys: [String!], $page: Int, $limit: Int, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
+    query getRealtimeUsageDimensions($billableMetricCode: String!, $dimensionKeys: [String!], $page: Int, $limit: Int, $externalContractId: String, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
   realtimeUsageDimensions(
     billableMetricCode: $billableMetricCode
     dimensionKeys: $dimensionKeys
     page: $page
     limit: $limit
+    externalContractId: $externalContractId
     externalCustomerId: $externalCustomerId
     externalSubscriptionId: $externalSubscriptionId
     fromDatetime: $fromDatetime
@@ -56967,6 +59075,7 @@ export const GetRealtimeUsageDimensionsDocument = gql`
  *      dimensionKeys: // value for 'dimensionKeys'
  *      page: // value for 'page'
  *      limit: // value for 'limit'
+ *      externalContractId: // value for 'externalContractId'
  *      externalCustomerId: // value for 'externalCustomerId'
  *      externalSubscriptionId: // value for 'externalSubscriptionId'
  *      fromDatetime: // value for 'fromDatetime'
@@ -56994,10 +59103,11 @@ export type GetRealtimeUsageDimensionsLazyQueryHookResult = ReturnType<typeof us
 export type GetRealtimeUsageDimensionsSuspenseQueryHookResult = ReturnType<typeof useGetRealtimeUsageDimensionsSuspenseQuery>;
 export type GetRealtimeUsageDimensionsQueryResult = Apollo.QueryResult<GetRealtimeUsageDimensionsQuery, GetRealtimeUsageDimensionsQueryVariables>;
 export const GetRealtimeUsageBillableMetricsDocument = gql`
-    query getRealtimeUsageBillableMetrics($page: Int, $limit: Int, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
+    query getRealtimeUsageBillableMetrics($page: Int, $limit: Int, $externalContractId: String, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
   realtimeUsageBillableMetrics(
     page: $page
     limit: $limit
+    externalContractId: $externalContractId
     externalCustomerId: $externalCustomerId
     externalSubscriptionId: $externalSubscriptionId
     fromDatetime: $fromDatetime
@@ -57033,6 +59143,7 @@ export const GetRealtimeUsageBillableMetricsDocument = gql`
  *   variables: {
  *      page: // value for 'page'
  *      limit: // value for 'limit'
+ *      externalContractId: // value for 'externalContractId'
  *      externalCustomerId: // value for 'externalCustomerId'
  *      externalSubscriptionId: // value for 'externalSubscriptionId'
  *      fromDatetime: // value for 'fromDatetime'
@@ -57060,8 +59171,9 @@ export type GetRealtimeUsageBillableMetricsLazyQueryHookResult = ReturnType<type
 export type GetRealtimeUsageBillableMetricsSuspenseQueryHookResult = ReturnType<typeof useGetRealtimeUsageBillableMetricsSuspenseQuery>;
 export type GetRealtimeUsageBillableMetricsQueryResult = Apollo.QueryResult<GetRealtimeUsageBillableMetricsQuery, GetRealtimeUsageBillableMetricsQueryVariables>;
 export const GetRealtimeUsageEventsDocument = gql`
-    query getRealtimeUsageEvents($externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
+    query getRealtimeUsageEvents($externalContractId: String, $externalCustomerId: String, $externalSubscriptionId: String, $fromDatetime: ISO8601DateTime, $toDatetime: ISO8601DateTime) {
   realtimeUsageEvents(
+    externalContractId: $externalContractId
     externalCustomerId: $externalCustomerId
     externalSubscriptionId: $externalSubscriptionId
     fromDatetime: $fromDatetime
@@ -57090,6 +59202,7 @@ export const GetRealtimeUsageEventsDocument = gql`
  * @example
  * const { data, loading, error } = useGetRealtimeUsageEventsQuery({
  *   variables: {
+ *      externalContractId: // value for 'externalContractId'
  *      externalCustomerId: // value for 'externalCustomerId'
  *      externalSubscriptionId: // value for 'externalSubscriptionId'
  *      fromDatetime: // value for 'fromDatetime'
@@ -58575,6 +60688,9 @@ export const IntegrationsSettingDocument = gql`
       ... on FlutterwaveProvider {
         id
       }
+      ... on WhopProvider {
+        id
+      }
     }
   }
   integrations(limit: $limit) {
@@ -59656,6 +61772,112 @@ export type GetTaxesSettingsInformationsQueryHookResult = ReturnType<typeof useG
 export type GetTaxesSettingsInformationsLazyQueryHookResult = ReturnType<typeof useGetTaxesSettingsInformationsLazyQuery>;
 export type GetTaxesSettingsInformationsSuspenseQueryHookResult = ReturnType<typeof useGetTaxesSettingsInformationsSuspenseQuery>;
 export type GetTaxesSettingsInformationsQueryResult = Apollo.QueryResult<GetTaxesSettingsInformationsQuery, GetTaxesSettingsInformationsQueryVariables>;
+export const WhopIntegrationDetailsDocument = gql`
+    query whopIntegrationDetails($id: ID!, $limit: Int, $type: ProviderTypeEnum) {
+  paymentProvider(id: $id) {
+    ... on WhopProvider {
+      id
+      ...WhopIntegrationDetails
+    }
+  }
+  paymentProviders(limit: $limit, type: $type) {
+    collection {
+      ... on WhopProvider {
+        id
+      }
+    }
+  }
+}
+    ${WhopIntegrationDetailsFragmentDoc}`;
+
+/**
+ * __useWhopIntegrationDetailsQuery__
+ *
+ * To run a query within a React component, call `useWhopIntegrationDetailsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useWhopIntegrationDetailsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useWhopIntegrationDetailsQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *      limit: // value for 'limit'
+ *      type: // value for 'type'
+ *   },
+ * });
+ */
+export function useWhopIntegrationDetailsQuery(baseOptions: Apollo.QueryHookOptions<WhopIntegrationDetailsQuery, WhopIntegrationDetailsQueryVariables> & ({ variables: WhopIntegrationDetailsQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<WhopIntegrationDetailsQuery, WhopIntegrationDetailsQueryVariables>(WhopIntegrationDetailsDocument, options);
+      }
+export function useWhopIntegrationDetailsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<WhopIntegrationDetailsQuery, WhopIntegrationDetailsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<WhopIntegrationDetailsQuery, WhopIntegrationDetailsQueryVariables>(WhopIntegrationDetailsDocument, options);
+        }
+// @ts-ignore
+export function useWhopIntegrationDetailsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<WhopIntegrationDetailsQuery, WhopIntegrationDetailsQueryVariables>): Apollo.UseSuspenseQueryResult<WhopIntegrationDetailsQuery, WhopIntegrationDetailsQueryVariables>;
+export function useWhopIntegrationDetailsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<WhopIntegrationDetailsQuery, WhopIntegrationDetailsQueryVariables>): Apollo.UseSuspenseQueryResult<WhopIntegrationDetailsQuery | undefined, WhopIntegrationDetailsQueryVariables>;
+export function useWhopIntegrationDetailsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<WhopIntegrationDetailsQuery, WhopIntegrationDetailsQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<WhopIntegrationDetailsQuery, WhopIntegrationDetailsQueryVariables>(WhopIntegrationDetailsDocument, options);
+        }
+export type WhopIntegrationDetailsQueryHookResult = ReturnType<typeof useWhopIntegrationDetailsQuery>;
+export type WhopIntegrationDetailsLazyQueryHookResult = ReturnType<typeof useWhopIntegrationDetailsLazyQuery>;
+export type WhopIntegrationDetailsSuspenseQueryHookResult = ReturnType<typeof useWhopIntegrationDetailsSuspenseQuery>;
+export type WhopIntegrationDetailsQueryResult = Apollo.QueryResult<WhopIntegrationDetailsQuery, WhopIntegrationDetailsQueryVariables>;
+export const GetWhopIntegrationsListDocument = gql`
+    query getWhopIntegrationsList($limit: Int, $type: ProviderTypeEnum) {
+  paymentProviders(limit: $limit, type: $type) {
+    collection {
+      ... on WhopProvider {
+        id
+        ...WhopIntegrations
+        ...DeleteWhopIntegrationDialog
+      }
+    }
+  }
+}
+    ${WhopIntegrationsFragmentDoc}
+${DeleteWhopIntegrationDialogFragmentDoc}`;
+
+/**
+ * __useGetWhopIntegrationsListQuery__
+ *
+ * To run a query within a React component, call `useGetWhopIntegrationsListQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetWhopIntegrationsListQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetWhopIntegrationsListQuery({
+ *   variables: {
+ *      limit: // value for 'limit'
+ *      type: // value for 'type'
+ *   },
+ * });
+ */
+export function useGetWhopIntegrationsListQuery(baseOptions?: Apollo.QueryHookOptions<GetWhopIntegrationsListQuery, GetWhopIntegrationsListQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetWhopIntegrationsListQuery, GetWhopIntegrationsListQueryVariables>(GetWhopIntegrationsListDocument, options);
+      }
+export function useGetWhopIntegrationsListLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetWhopIntegrationsListQuery, GetWhopIntegrationsListQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetWhopIntegrationsListQuery, GetWhopIntegrationsListQueryVariables>(GetWhopIntegrationsListDocument, options);
+        }
+// @ts-ignore
+export function useGetWhopIntegrationsListSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetWhopIntegrationsListQuery, GetWhopIntegrationsListQueryVariables>): Apollo.UseSuspenseQueryResult<GetWhopIntegrationsListQuery, GetWhopIntegrationsListQueryVariables>;
+export function useGetWhopIntegrationsListSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetWhopIntegrationsListQuery, GetWhopIntegrationsListQueryVariables>): Apollo.UseSuspenseQueryResult<GetWhopIntegrationsListQuery | undefined, GetWhopIntegrationsListQueryVariables>;
+export function useGetWhopIntegrationsListSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetWhopIntegrationsListQuery, GetWhopIntegrationsListQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetWhopIntegrationsListQuery, GetWhopIntegrationsListQueryVariables>(GetWhopIntegrationsListDocument, options);
+        }
+export type GetWhopIntegrationsListQueryHookResult = ReturnType<typeof useGetWhopIntegrationsListQuery>;
+export type GetWhopIntegrationsListLazyQueryHookResult = ReturnType<typeof useGetWhopIntegrationsListLazyQuery>;
+export type GetWhopIntegrationsListSuspenseQueryHookResult = ReturnType<typeof useGetWhopIntegrationsListSuspenseQuery>;
+export type GetWhopIntegrationsListQueryResult = Apollo.QueryResult<GetWhopIntegrationsListQuery, GetWhopIntegrationsListQueryVariables>;
 export const GetX402IntegrationDetailsDocument = gql`
     query getX402IntegrationDetails($id: ID!, $limit: Int) {
   x402Connection(id: $id) {

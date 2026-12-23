@@ -17,6 +17,7 @@ gql`
   fragment PlanAppliedRateCardForDetails on PlanAppliedRateCard {
     id
     units
+    billingScope
     catalogPlan {
       id
       name

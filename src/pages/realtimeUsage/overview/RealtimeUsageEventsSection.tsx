@@ -15,12 +15,14 @@ import { formatPeriod, heldKeyOf } from '~/pages/realtimeUsage/common/utils'
 
 gql`
   query getRealtimeUsageEvents(
+    $externalContractId: String
     $externalCustomerId: String
     $externalSubscriptionId: String
     $fromDatetime: ISO8601DateTime
     $toDatetime: ISO8601DateTime
   ) {
     realtimeUsageEvents(
+      externalContractId: $externalContractId
       externalCustomerId: $externalCustomerId
       externalSubscriptionId: $externalSubscriptionId
       fromDatetime: $fromDatetime

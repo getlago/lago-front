@@ -58,7 +58,11 @@ const canOnlyRead = (permission: ApiKeysPermissionsEnum): boolean =>
   permission === ApiKeysPermissionsEnum.SecurityLog
 
 type PermissionAvailability =
-  'all' | 'withoutProductCatalog' | 'withProductCatalog' | 'withUsageGovernance'
+  | 'all'
+  | 'withoutProductCatalog'
+  | 'withProductCatalog'
+  | 'withUsageGovernance'
+  | 'withCatalogWallets'
 
 // With the product catalog: the `resource_name` of the v2 controllers, plus the v1 one of each
 // endpoint v2 keeps but does not serve yet; payment receipts authorize with `invoice`.
@@ -105,6 +109,10 @@ const PERMISSION_RESOURCES: Record<
   [ApiKeysPermissionsEnum.ContractRateCard]: {
     translationKey: 'text_17925800162109zo2h16ap37',
     availability: 'withProductCatalog',
+  },
+  [ApiKeysPermissionsEnum.ContractWallet]: {
+    translationKey: 'text_1797506503043lf2c5bsxpym',
+    availability: 'withCatalogWallets',
   },
   [ApiKeysPermissionsEnum.Coupon]: {
     translationKey: 'text_637ccf8133d2c9a7d11ce705',
@@ -174,6 +182,10 @@ const PERMISSION_RESOURCES: Record<
     translationKey: 'text_1792580016209ml8r6ycj2vu',
     availability: 'withProductCatalog',
   },
+  [ApiKeysPermissionsEnum.PlanWallet]: {
+    translationKey: 'text_1797506503043per2atq294e',
+    availability: 'withCatalogWallets',
+  },
   [ApiKeysPermissionsEnum.Product]: {
     translationKey: 'text_17831042398250iwa2xp8pba',
     availability: 'withProductCatalog',
@@ -223,15 +235,18 @@ const PERMISSION_RESOURCES: Record<
 const getAvailablePermissions = ({
   hasProductCatalog,
   hasUsageGovernance,
+  hasCatalogWallets,
 }: {
   hasProductCatalog: boolean
   hasUsageGovernance: boolean
+  hasCatalogWallets: boolean
 }): ApiKeysPermissionsEnum[] => {
   const hiddenAvailabilities: PermissionAvailability[] = []
 
   if (hasProductCatalog) hiddenAvailabilities.push('withoutProductCatalog')
   if (!hasProductCatalog) hiddenAvailabilities.push('withProductCatalog')
   if (!hasUsageGovernance) hiddenAvailabilities.push('withUsageGovernance')
+  if (!hasProductCatalog || !hasCatalogWallets) hiddenAvailabilities.push('withCatalogWallets')
 
   return (Object.keys(PERMISSION_RESOURCES) as ApiKeysPermissionsEnum[]).filter(
     (permission) => !hiddenAvailabilities.includes(PERMISSION_RESOURCES[permission].availability),
@@ -386,6 +401,7 @@ const ApiKeysForm = () => {
         getAvailablePermissions({
           hasProductCatalog: hasFeatureFlag(FeatureFlagEnum.ProductCatalog),
           hasUsageGovernance: isUsageGovernanceEnabled({ organization, hasFeatureFlag }),
+          hasCatalogWallets: hasFeatureFlag(FeatureFlagEnum.CatalogWallets),
         }),
         apiKey?.permissions || DEFAULT_PERMISSIONS,
       ),
