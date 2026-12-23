@@ -48,6 +48,8 @@ gql`
   ${DeleteWhopIntegrationDialogFragmentDoc}
 `
 
+const integrationGroup = IntegrationsTabsOptionsEnum.Lago
+
 const WhopIntegrations = () => {
   const navigate = useNavigate()
   const { translate } = useInternationalization()
@@ -63,15 +65,9 @@ const WhopIntegrations = () => {
     (provider): provider is WhopIntegrationsFragment & DeleteWhopIntegrationDialogFragment =>
       provider.__typename === 'WhopProvider',
   )
+  const integrationsPath = generatePath(INTEGRATIONS_ROUTE, { integrationGroup })
   const deleteDialogCallback =
-    connections && connections.length === 1
-      ? () =>
-          navigate(
-            generatePath(INTEGRATIONS_ROUTE, {
-              integrationGroup: IntegrationsTabsOptionsEnum.Lago,
-            }),
-          )
-      : undefined
+    connections && connections.length === 1 ? () => navigate(integrationsPath) : undefined
 
   const canCreateIntegration = hasPermissions(['organizationIntegrationsCreate'])
   const canEditIntegration = hasPermissions(['organizationIntegrationsUpdate'])
@@ -83,9 +79,7 @@ const WhopIntegrations = () => {
         breadcrumb={[
           {
             label: translate('text_62b1edddbf5f461ab9712750'),
-            path: generatePath(INTEGRATIONS_ROUTE, {
-              integrationGroup: IntegrationsTabsOptionsEnum.Lago,
-            }),
+            path: integrationsPath,
           },
         ]}
         entity={{
@@ -125,8 +119,8 @@ const WhopIntegrations = () => {
                 <IntegrationsPage.ListItem
                   key={`whop-connection-${index}`}
                   to={generatePath(WHOP_INTEGRATION_DETAILS_ROUTE, {
+                    integrationGroup,
                     integrationId: connection.id,
-                    integrationGroup: IntegrationsTabsOptionsEnum.Lago,
                   })}
                   label={connection.name}
                   subLabel={connection.code}
