@@ -92,7 +92,7 @@ const CatalogPlanWalletDetails = (): JSX.Element | null => {
     appliedRateCards: data?.planAppliedRateCards.collection ?? [],
   })
 
-  const isMismatch = !!data && !detailsData
+  const isMismatch = !!data && !error && !detailsData
 
   useNotFoundRedirect({
     error,

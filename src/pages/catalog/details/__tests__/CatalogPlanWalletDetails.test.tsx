@@ -1,3 +1,4 @@
+import { DefaultOptions } from '@apollo/client'
 import { MockedResponse } from '@apollo/client/testing'
 import { act, render as rtlRender, waitFor } from '@testing-library/react'
 import { ComponentProps } from 'react'
@@ -67,10 +68,12 @@ const QUERY_VARIABLES = { walletId: WALLET_ID, catalogPlanId: CATALOG_PLAN_ID, l
 const detailsQueryMock = ({
   planWallet = PLAN_WALLET,
   catalogPlan = CATALOG_PLAN,
+  errorCode,
   delay,
 }: {
   planWallet?: PlanWalletForDetailsFragment | null
   catalogPlan?: CatalogPlanForWalletDetailsFragment | null
+  errorCode?: string
   delay?: number
 } = {}): MockedResponse => ({
   request: { query: GetPlanWalletForDetailsDocument, variables: QUERY_VARIABLES },
@@ -81,6 +84,7 @@ const detailsQueryMock = ({
       catalogPlan,
       planAppliedRateCards: { __typename: 'PlanAppliedRateCardCollection', collection: [] },
     },
+    ...(errorCode && { errors: [{ message: 'Error', extensions: { code: errorCode } }] }),
   },
 })
 
@@ -89,13 +93,17 @@ const errorQueryMock = (code: string): MockedResponse => ({
   result: { errors: [{ message: 'Error', extensions: { code } }] },
 })
 
-const renderPage = async (mocks: MockedResponse[]): Promise<ReturnType<typeof rtlRender>> => {
+const renderPage = async (
+  mocks: MockedResponse[],
+  defaultOptions?: DefaultOptions,
+): Promise<ReturnType<typeof rtlRender>> => {
   const result = rtlRender(<CatalogPlanWalletDetails />, {
     wrapper: ({ children }) => (
       <AllTheProviders
         forceTypenames
         mocks={mocks}
         useParams={{ catalogPlanId: CATALOG_PLAN_ID, walletId: WALLET_ID }}
+        defaultOptions={defaultOptions}
       >
         {children}
       </AllTheProviders>
@@ -205,6 +213,25 @@ describe('CatalogPlanWalletDetails', () => {
         expect.objectContaining({ data: undefined, loading: false }),
       )
       expect(testMockNavigateFn).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('GIVEN the query returns partial data with an error other than not found', () => {
+    describe('WHEN it resolves under the app error policy', () => {
+      it('THEN should render the error view without redirecting', async () => {
+        const { container } = await renderPage(
+          [detailsQueryMock({ planWallet: null, errorCode: 'internal_error' })],
+          { watchQuery: { errorPolicy: 'all' } },
+        )
+
+        await waitFor(() => expect(getLastViewProps().hasError).toBe(true))
+        expect(getLastViewProps()).toEqual(
+          expect.objectContaining({ data: undefined, loading: false }),
+        )
+        expect(testMockNavigateFn).not.toHaveBeenCalled()
+        expect(addToast).not.toHaveBeenCalled()
+        expect(container).not.toBeEmptyDOMElement()
+      })
     })
   })
 })
