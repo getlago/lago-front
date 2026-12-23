@@ -30,8 +30,6 @@ export const WALLET_DETAILS_DELETE_TEST_ID = 'wallet-details-delete'
 export const WALLET_DETAILS_OVERVIEW_TAB_TEST_ID = 'wallet-details-overview-tab'
 export const WALLET_DETAILS_ACTIVITY_LOGS_TAB_TEST_ID = 'wallet-details-activity-logs-tab'
 
-const WALLET_BREADCRUMB_TRANSLATION_KEY = 'text_62d175066d2dbf1d50bc9384'
-
 type WalletDetailsViewProps = {
   owner: WalletOwner
   data: WalletDetailsData | undefined
@@ -142,7 +140,7 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
         breadcrumb={[
           { label: translate(config.rootLabelKey), path: config.rootPath },
           { label: parent.name, path: parentWalletsPath },
-          { label: translate(WALLET_BREADCRUMB_TRANSLATION_KEY) },
+          { label: translate('text_62d175066d2dbf1d50bc9384') },
         ]}
         entity={{ viewName: wallet.name || wallet.code, metadata: wallet.code }}
         actions={{ items: actionItems }}
@@ -207,7 +205,7 @@ export const WalletDetailsView = ({
         context={owner}
         loading={loading}
         hasError={hasError}
-        lastCrumbLabelKey={WALLET_BREADCRUMB_TRANSLATION_KEY}
+        lastCrumbLabelKey="text_62d175066d2dbf1d50bc9384"
       />
     )
   }

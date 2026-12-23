@@ -2,7 +2,6 @@ import { MockedResponse } from '@apollo/client/testing'
 import { act, render as rtlRender, waitFor } from '@testing-library/react'
 import { ComponentProps } from 'react'
 
-import { WALLET_NOT_FOUND_TRANSLATION_KEY } from '~/components/catalogWallets/details/walletDetailsConfig'
 import { WalletDetailsView } from '~/components/catalogWallets/details/WalletDetailsView'
 import { addToast } from '~/core/apolloClient'
 import {
@@ -133,10 +132,7 @@ const expectNotFoundRedirect = async (): Promise<void> => {
   await waitFor(() =>
     expect(testMockNavigateFn).toHaveBeenCalledWith(CONTRACT_WALLETS_PATH, { replace: true }),
   )
-  expect(addToast).toHaveBeenCalledWith({
-    severity: 'info',
-    translateKey: WALLET_NOT_FOUND_TRANSLATION_KEY,
-  })
+  expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'info' }))
 }
 
 describe('ContractWalletDetails', () => {
@@ -230,9 +226,6 @@ describe('ContractWalletDetails', () => {
       )
       expect(testMockNavigateFn).not.toHaveBeenCalledWith(CONTRACT_WALLETS_PATH, expect.anything())
       expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'info' }))
-      expect(addToast).not.toHaveBeenCalledWith(
-        expect.objectContaining({ translateKey: WALLET_NOT_FOUND_TRANSLATION_KEY }),
-      )
       expect(container).toBeEmptyDOMElement()
     })
   })

@@ -52,8 +52,6 @@ type WalletDetailsConfig = {
   buildWalletSectionPath: (params: WalletSectionPathParams) => string
 }
 
-export const WALLET_NOT_FOUND_TRANSLATION_KEY = 'text_1798024002955qtfbuqc0824'
-
 export const WALLET_DETAILS_CONFIG: Record<WalletOwner, WalletDetailsConfig> = {
   plan: {
     rootLabelKey: 'text_62442e40cea25600b0b6d85a',

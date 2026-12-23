@@ -2,10 +2,7 @@ import { gql } from '@apollo/client'
 import { useParams } from 'react-router'
 
 import { toPlanWalletDetailsData } from '~/components/catalogWallets/details/toWalletDetailsData'
-import {
-  WALLET_DETAILS_CONFIG,
-  WALLET_NOT_FOUND_TRANSLATION_KEY,
-} from '~/components/catalogWallets/details/walletDetailsConfig'
+import { WALLET_DETAILS_CONFIG } from '~/components/catalogWallets/details/walletDetailsConfig'
 import { WalletDetailsView } from '~/components/catalogWallets/details/WalletDetailsView'
 import { hasDefinedGQLError } from '~/core/apolloClient'
 import {
@@ -99,7 +96,7 @@ const CatalogPlanWalletDetails = (): JSX.Element | null => {
     loading,
     notFound: isMismatch,
     redirectTo: WALLET_DETAILS_CONFIG.plan.buildParentWalletsPath(catalogPlanId),
-    translateKey: WALLET_NOT_FOUND_TRANSLATION_KEY,
+    translateKey: 'text_1798024002955qtfbuqc0824',
   })
 
   if (isMismatch || hasDefinedGQLError('NotFound', error)) return null

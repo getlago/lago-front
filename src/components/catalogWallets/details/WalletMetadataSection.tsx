@@ -67,7 +67,6 @@ gql`
 export const WALLET_METADATA_ACTION_TEST_ID = 'wallet-metadata-action'
 
 const WALLET_METADATA_NAME = 'wallet-metadata'
-const WALLET_METADATA_SUCCESS_TOAST_KEY = 'text_17980240029572hmvuf5r85y'
 
 type WalletMetadataSectionProps = {
   owner: WalletOwner
@@ -153,7 +152,7 @@ export const WalletMetadataSection = ({
       save={save}
       subtitle={translate(metadataCopyKeys.subtitle)}
       emptyStateSubtitle={translate(metadataCopyKeys.emptyStateSubtitle)}
-      successToast={translate(WALLET_METADATA_SUCCESS_TOAST_KEY)}
+      successToast={translate('text_17980240029572hmvuf5r85y')}
       drawerDescription={translate(metadataCopyKeys.drawerDescription)}
     />
   )

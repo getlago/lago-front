@@ -2,10 +2,7 @@ import { gql } from '@apollo/client'
 import { useParams } from 'react-router'
 
 import { toContractWalletDetailsData } from '~/components/catalogWallets/details/toWalletDetailsData'
-import {
-  WALLET_DETAILS_CONFIG,
-  WALLET_NOT_FOUND_TRANSLATION_KEY,
-} from '~/components/catalogWallets/details/walletDetailsConfig'
+import { WALLET_DETAILS_CONFIG } from '~/components/catalogWallets/details/walletDetailsConfig'
 import { WalletDetailsView } from '~/components/catalogWallets/details/WalletDetailsView'
 import { hasDefinedGQLError } from '~/core/apolloClient'
 import { CONTRACTS_ROUTE } from '~/core/router'
@@ -76,7 +73,6 @@ gql`
 `
 
 const APPLIED_RATE_CARDS_LIMIT = 99999
-const CONTRACT_NOT_FOUND_TRANSLATION_KEY = 'text_1789723302114t5f7dka9914'
 
 const ContractWalletDetails = (): JSX.Element | null => {
   const { id = '', walletId = '' } = useParams()
@@ -104,9 +100,7 @@ const ContractWalletDetails = (): JSX.Element | null => {
     redirectTo: hasContract
       ? WALLET_DETAILS_CONFIG.contract.buildParentWalletsPath(id)
       : CONTRACTS_ROUTE,
-    translateKey: hasContract
-      ? WALLET_NOT_FOUND_TRANSLATION_KEY
-      : CONTRACT_NOT_FOUND_TRANSLATION_KEY,
+    translateKey: hasContract ? 'text_1798024002955qtfbuqc0824' : 'text_1789723302114t5f7dka9914',
   })
 
   if (isMismatch || hasDefinedGQLError('NotFound', error)) return null
