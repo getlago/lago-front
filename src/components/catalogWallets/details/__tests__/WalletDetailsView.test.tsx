@@ -386,6 +386,8 @@ describe('WalletDetailsView', () => {
     describe.each([
       ['missing', undefined],
       ['unknown', 'not-a-section'],
+      ['the reserved credit allocation section', WalletOverviewSectionsEnum.creditAllocation],
+      ['the reserved wallet alerts section', WalletOverviewSectionsEnum.walletAlerts],
     ])('WHEN it is %s', (_, section) => {
       it('THEN should render the overview section', async () => {
         jest.mocked(useParams).mockReturnValue({ section })

@@ -37,8 +37,13 @@ type WalletDetailsViewProps = {
   hasError: boolean
 }
 
+const RENDERED_SECTIONS = [
+  WalletOverviewSectionsEnum.walletOverview,
+  WalletOverviewSectionsEnum.metadata,
+]
+
 const isOverviewSection = (value: string | undefined): value is WalletOverviewSectionsEnum =>
-  Object.values(WalletOverviewSectionsEnum).some((section) => section === value)
+  RENDERED_SECTIONS.some((section) => section === value)
 
 const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Element => {
   const { section } = useParams()
