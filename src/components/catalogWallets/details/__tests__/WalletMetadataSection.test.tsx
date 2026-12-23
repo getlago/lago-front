@@ -152,6 +152,12 @@ describe('WalletMetadataSection', () => {
           expect(mockDrawerProps.description).toBe(OWNER_SETUP[owner].drawerDescription),
         )
       })
+
+      it('THEN renders the drawer rows as a table', async () => {
+        renderSection({ owner })
+
+        await waitFor(() => expect(mockDrawerProps.layout).toBe('table'))
+      })
     })
 
     describe('WHEN the user cannot edit', () => {

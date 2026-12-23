@@ -155,6 +155,7 @@ export const WalletMetadataSection = ({
       emptyStateSubtitle={translate(metadataCopyKeys.emptyStateSubtitle)}
       successToast={translate(WALLET_METADATA_SUCCESS_TOAST_KEY)}
       drawerDescription={translate(metadataCopyKeys.drawerDescription)}
+      drawerLayout="table"
     />
   )
 }
