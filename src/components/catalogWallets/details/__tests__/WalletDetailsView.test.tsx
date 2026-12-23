@@ -1,0 +1,588 @@
+import { render as rtlRender, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { ComponentProps } from 'react'
+import { useParams } from 'react-router'
+
+import { GENERIC_PLACEHOLDER_TEST_ID } from '~/components/designSystem/GenericPlaceholder'
+import { BREADCRUMB_NAV_TEST_ID } from '~/components/MainHeader/Breadcrumb'
+import { MainHeader } from '~/components/MainHeader/MainHeader'
+import {
+  ENTITY_SECTION_METADATA_TEST_ID,
+  ENTITY_SECTION_VIEW_NAME_TEST_ID,
+} from '~/components/MainHeader/mainHeaderTestIds'
+import { WalletOverviewSectionsEnum } from '~/core/constants/tabsOptions'
+import {
+  ContractStatusEnum,
+  ContractWalletForDetailsFragment,
+  CurrencyEnum,
+  PlanWalletForDetailsFragment,
+  WalletTaxApplicationEnum,
+} from '~/generated/graphql'
+import { AllTheProviders, testMockNavigateFn } from '~/test-utils'
+
+import { WalletDetailsData } from '../types'
+import { WalletActivityLogs } from '../WalletActivityLogs'
+import {
+  WALLET_DETAILS_ACTIONS_TEST_ID,
+  WALLET_DETAILS_ACTIVITY_LOGS_TAB_TEST_ID,
+  WALLET_DETAILS_DELETE_TEST_ID,
+  WALLET_DETAILS_EDIT_TEST_ID,
+  WALLET_DETAILS_OVERVIEW_TAB_TEST_ID,
+  WalletDetailsView,
+} from '../WalletDetailsView'
+import { WalletMetadataSection } from '../WalletMetadataSection'
+import { WalletOverviewNav } from '../WalletOverviewNav'
+import { WalletOverviewSection } from '../WalletOverviewSection'
+
+jest.setTimeout(15000)
+
+const mockOpenWalletDrawer = jest.fn()
+const mockOpenDeletePlanWalletDialog = jest.fn()
+const mockHasPermissions = jest.fn()
+let mockIsPremium = true
+
+const mockWalletOverviewSection = jest.fn<null, [ComponentProps<typeof WalletOverviewSection>]>(
+  () => null,
+)
+const mockWalletMetadataSection = jest.fn<null, [ComponentProps<typeof WalletMetadataSection>]>(
+  () => null,
+)
+const mockWalletOverviewNav = jest.fn<null, [ComponentProps<typeof WalletOverviewNav>]>(() => null)
+const mockWalletActivityLogs = jest.fn<null, [ComponentProps<typeof WalletActivityLogs>]>(
+  () => null,
+)
+
+jest.mock('../WalletOverviewSection', () => ({
+  WalletOverviewSection: (props: ComponentProps<typeof WalletOverviewSection>) =>
+    mockWalletOverviewSection(props),
+}))
+
+jest.mock('../WalletMetadataSection', () => ({
+  WalletMetadataSection: (props: ComponentProps<typeof WalletMetadataSection>) =>
+    mockWalletMetadataSection(props),
+}))
+
+jest.mock('../WalletOverviewNav', () => ({
+  WalletOverviewNav: (props: ComponentProps<typeof WalletOverviewNav>) =>
+    mockWalletOverviewNav(props),
+}))
+
+jest.mock('../WalletActivityLogs', () => ({
+  WalletActivityLogs: (props: ComponentProps<typeof WalletActivityLogs>) =>
+    mockWalletActivityLogs(props),
+}))
+
+jest.mock('~/components/catalogWallets/drawer/useWalletDrawer', () => ({
+  useWalletDrawer: () => ({ openDrawer: mockOpenWalletDrawer }),
+}))
+
+jest.mock('~/components/catalogWallets/useDeletePlanWalletDialog', () => ({
+  useDeletePlanWalletDialog: () => ({
+    openDeletePlanWalletDialog: mockOpenDeletePlanWalletDialog,
+  }),
+}))
+
+jest.mock('~/hooks/usePermissions', () => ({
+  usePermissions: () => ({ hasPermissions: mockHasPermissions }),
+}))
+
+jest.mock('~/hooks/useCurrentUser', () => ({
+  useCurrentUser: () => ({ isPremium: mockIsPremium }),
+}))
+
+jest.mock('~/hooks/core/useInternationalization', () => ({
+  useInternationalization: () => ({ translate: (key: string) => key }),
+}))
+
+const PLAN_ID = 'catalog-plan-1'
+const CONTRACT_ID = 'contract-1'
+const WALLET_ID = 'wallet-1'
+
+const PLAN_WALLETS_PATH = `/plan-pricing/${PLAN_ID}/overview/wallets`
+const CONTRACT_WALLETS_PATH = `/contracts/${CONTRACT_ID}/overview/wallets`
+
+const PLAN_WALLET: PlanWalletForDetailsFragment = {
+  id: WALLET_ID,
+  name: 'Prepaid credits',
+  code: 'prepaid_credits',
+  priority: 1,
+  currency: CurrencyEnum.Eur,
+  taxApplication: WalletTaxApplicationEnum.TaxOnPurchase,
+  topUpMinAmountCents: null,
+  topUpMaxAmountCents: null,
+  scope: [],
+  taxes: [],
+  metadata: [
+    { key: 'region', value: 'eu' },
+    { key: 'tier', value: 'gold' },
+  ],
+}
+
+const CONTRACT_WALLET: ContractWalletForDetailsFragment = {
+  id: WALLET_ID,
+  name: 'Contract credits',
+  code: 'contract_credits',
+  priority: 2,
+  currency: CurrencyEnum.Usd,
+  taxApplication: WalletTaxApplicationEnum.TaxOnConsumption,
+  topUpMinAmountCents: null,
+  topUpMaxAmountCents: null,
+  scope: [],
+  taxes: [],
+  metadata: null,
+  contract: {
+    id: CONTRACT_ID,
+    name: 'Acme contract',
+    externalId: 'acme_contract',
+    status: ContractStatusEnum.Pending,
+    plan: null,
+  },
+}
+
+const buildPlanData = (
+  overrides: { isLocked?: boolean; wallet?: Partial<PlanWalletForDetailsFragment> } = {},
+): WalletDetailsData => ({
+  owner: 'plan',
+  parent: { id: PLAN_ID, name: 'Enterprise plan', isLocked: overrides.isLocked ?? false },
+  wallet: { ...PLAN_WALLET, ...overrides.wallet },
+  appliedRateCards: [],
+})
+
+const buildContractData = (overrides: { isLocked?: boolean } = {}): WalletDetailsData => ({
+  owner: 'contract',
+  parent: { id: CONTRACT_ID, name: 'Acme contract', isLocked: overrides.isLocked ?? false },
+  wallet: CONTRACT_WALLET,
+  appliedRateCards: [],
+})
+
+type ViewProps = ComponentProps<typeof WalletDetailsView>
+
+const ViewWithHeader = (props: ViewProps): JSX.Element => (
+  <>
+    <MainHeader />
+    <WalletDetailsView {...props} />
+  </>
+)
+
+const getLoadedViewProps = (data: WalletDetailsData): ViewProps => ({
+  owner: data.owner,
+  data,
+  loading: false,
+  hasError: false,
+})
+
+const renderWithHeader = (props: ViewProps): ReturnType<typeof rtlRender> =>
+  rtlRender(<ViewWithHeader {...props} />, {
+    wrapper: ({ children }) => <AllTheProviders>{children}</AllTheProviders>,
+  })
+
+const renderView = (data: WalletDetailsData): ReturnType<typeof rtlRender> =>
+  renderWithHeader(getLoadedViewProps(data))
+
+const grantPermissions = (granted: string[]): void => {
+  mockHasPermissions.mockImplementation((permissions: string[]) =>
+    permissions.every((permission) => granted.includes(permission)),
+  )
+}
+
+const getBreadcrumbLinks = (): HTMLElement[] =>
+  within(screen.getAllByTestId(BREADCRUMB_NAV_TEST_ID)[0]).getAllByRole('link')
+
+const openActions = async (): Promise<void> => {
+  await userEvent.click((await screen.findAllByTestId(WALLET_DETAILS_ACTIONS_TEST_ID))[0])
+}
+
+const getLastProps = <T,>(mock: jest.Mock<null, [T]>): T => {
+  const lastCall = mock.mock.calls.at(-1)
+
+  if (!lastCall) throw new Error('component was never rendered')
+
+  return lastCall[0]
+}
+
+const waitForOverviewSection = async (): Promise<void> => {
+  await waitFor(() => expect(mockWalletOverviewSection).toHaveBeenCalled())
+}
+
+describe('WalletDetailsView', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    jest.mocked(useParams).mockReturnValue({})
+    grantPermissions(['plansUpdate', 'contractsUpdate', 'auditLogsView'])
+    mockIsPremium = true
+    window.history.pushState({}, '', '/')
+  })
+
+  describe('GIVEN no data', () => {
+    describe('WHEN the wallet is still loading', () => {
+      it('THEN should render neither the sections nor the error placeholder', async () => {
+        renderWithHeader({ owner: 'plan', data: undefined, loading: true, hasError: false })
+
+        await waitFor(() =>
+          expect(getBreadcrumbLinks().map((link) => link.getAttribute('href'))).toEqual([
+            '/plan-pricing',
+          ]),
+        )
+        expect(screen.queryByTestId(GENERIC_PLACEHOLDER_TEST_ID)).not.toBeInTheDocument()
+        expect(mockWalletOverviewSection).not.toHaveBeenCalled()
+        expect(mockWalletMetadataSection).not.toHaveBeenCalled()
+      })
+    })
+
+    describe.each([
+      { owner: 'plan' as const, rootPath: '/plan-pricing' },
+      { owner: 'contract' as const, rootPath: '/contracts' },
+    ])('WHEN the $owner wallet failed to load', ({ owner, rootPath }) => {
+      it('THEN should show the error placeholder under the root crumb', async () => {
+        renderWithHeader({ owner, data: undefined, loading: false, hasError: true })
+
+        expect(await screen.findByTestId(GENERIC_PLACEHOLDER_TEST_ID)).toBeInTheDocument()
+        expect(getBreadcrumbLinks().map((link) => link.getAttribute('href'))).toEqual([rootPath])
+        expect(mockWalletOverviewSection).not.toHaveBeenCalled()
+      })
+    })
+  })
+
+  describe('GIVEN a loaded wallet', () => {
+    describe.each([
+      {
+        owner: 'plan',
+        data: buildPlanData(),
+        rootPath: '/plan-pricing',
+        parentPath: PLAN_WALLETS_PATH,
+        parentName: 'Enterprise plan',
+        name: 'Prepaid credits',
+        code: 'prepaid_credits',
+      },
+      {
+        owner: 'contract',
+        data: buildContractData(),
+        rootPath: '/contracts',
+        parentPath: CONTRACT_WALLETS_PATH,
+        parentName: 'Acme contract',
+        name: 'Contract credits',
+        code: 'contract_credits',
+      },
+    ])(
+      'WHEN the wallet belongs to a $owner',
+      ({ data, rootPath, parentPath, parentName, name, code }) => {
+        it('THEN should link the root crumb and the parent crumb to the parent wallets section', async () => {
+          renderView(data)
+
+          await waitFor(() =>
+            expect(getBreadcrumbLinks().map((link) => link.getAttribute('href'))).toEqual([
+              rootPath,
+              parentPath,
+            ]),
+          )
+          expect(getBreadcrumbLinks()[1]).toHaveTextContent(parentName)
+        })
+
+        it('THEN should show the wallet name as title and its code as subtitle', async () => {
+          renderView(data)
+
+          await waitFor(() =>
+            expect(screen.getAllByTestId(ENTITY_SECTION_VIEW_NAME_TEST_ID)[0]).toHaveTextContent(
+              name,
+            ),
+          )
+          expect(screen.getAllByTestId(ENTITY_SECTION_METADATA_TEST_ID)[0]).toHaveTextContent(code)
+        })
+      },
+    )
+
+    describe('WHEN the wallet has no name', () => {
+      it('THEN should fall back to the code as title', async () => {
+        renderView(buildPlanData({ wallet: { name: null } }))
+
+        await waitFor(() =>
+          expect(screen.getAllByTestId(ENTITY_SECTION_VIEW_NAME_TEST_ID)[0]).toHaveTextContent(
+            'prepaid_credits',
+          ),
+        )
+      })
+    })
+
+    describe('WHEN the overview renders', () => {
+      it('THEN should pass the wallet, its applied rate cards and the metadata count down', async () => {
+        const data = buildPlanData()
+
+        renderView(data)
+        await waitForOverviewSection()
+
+        expect(getLastProps(mockWalletOverviewSection)).toEqual(
+          expect.objectContaining({ wallet: data.wallet, appliedRateCards: data.appliedRateCards }),
+        )
+        expect(getLastProps(mockWalletOverviewNav)).toEqual(
+          expect.objectContaining({
+            activeSection: WalletOverviewSectionsEnum.walletOverview,
+            metadataCount: 2,
+          }),
+        )
+      })
+
+      it('THEN should count no metadata when the wallet has none', async () => {
+        renderView(buildContractData())
+        await waitForOverviewSection()
+
+        expect(getLastProps(mockWalletOverviewNav).metadataCount).toBe(0)
+      })
+
+      it.each([
+        [
+          'plan',
+          buildPlanData(),
+          `/plan-pricing/${PLAN_ID}/wallets/${WALLET_ID}/overview`,
+          `/plan-pricing/${PLAN_ID}/wallets/${WALLET_ID}/overview/metadata`,
+        ],
+        [
+          'contract',
+          buildContractData(),
+          `/contracts/${CONTRACT_ID}/wallets/${WALLET_ID}/overview`,
+          `/contracts/${CONTRACT_ID}/wallets/${WALLET_ID}/overview/metadata`,
+        ],
+      ])('THEN should build the %s side nav paths', async (_, data, overviewPath, metadataPath) => {
+        renderView(data)
+        await waitForOverviewSection()
+
+        const { getSectionPath } = getLastProps(mockWalletOverviewNav)
+
+        expect(getSectionPath(WalletOverviewSectionsEnum.walletOverview)).toBe(overviewPath)
+        expect(getSectionPath(WalletOverviewSectionsEnum.metadata)).toBe(metadataPath)
+      })
+    })
+  })
+
+  describe('GIVEN the section route param', () => {
+    describe('WHEN it is metadata', () => {
+      it('THEN should render the metadata section instead of the overview', async () => {
+        jest.mocked(useParams).mockReturnValue({ section: WalletOverviewSectionsEnum.metadata })
+
+        renderView(buildPlanData())
+
+        await waitFor(() => expect(mockWalletMetadataSection).toHaveBeenCalled())
+        expect(mockWalletOverviewSection).not.toHaveBeenCalled()
+        expect(getLastProps(mockWalletMetadataSection)).toEqual({
+          owner: 'plan',
+          walletId: WALLET_ID,
+          metadata: PLAN_WALLET.metadata,
+          canEdit: true,
+        })
+        expect(getLastProps(mockWalletOverviewNav).activeSection).toBe(
+          WalletOverviewSectionsEnum.metadata,
+        )
+      })
+
+      it('THEN should pass an empty list when the wallet has no metadata', async () => {
+        jest.mocked(useParams).mockReturnValue({ section: WalletOverviewSectionsEnum.metadata })
+
+        renderView(buildContractData())
+
+        await waitFor(() => expect(mockWalletMetadataSection).toHaveBeenCalled())
+        expect(getLastProps(mockWalletMetadataSection).metadata).toEqual([])
+      })
+    })
+
+    describe.each([
+      ['missing', undefined],
+      ['unknown', 'not-a-section'],
+    ])('WHEN it is %s', (_, section) => {
+      it('THEN should render the overview section', async () => {
+        jest.mocked(useParams).mockReturnValue({ section })
+
+        renderView(buildPlanData())
+
+        await waitForOverviewSection()
+        expect(mockWalletMetadataSection).not.toHaveBeenCalled()
+        expect(getLastProps(mockWalletOverviewNav).activeSection).toBe(
+          WalletOverviewSectionsEnum.walletOverview,
+        )
+      })
+    })
+  })
+
+  describe('GIVEN the metadata section edit rights', () => {
+    it.each([
+      { owner: 'plan', granted: ['plansUpdate'], isLocked: false, canEdit: true },
+      { owner: 'plan', granted: ['plansUpdate'], isLocked: true, canEdit: true },
+      { owner: 'plan', granted: ['contractsUpdate'], isLocked: false, canEdit: false },
+      { owner: 'contract', granted: ['contractsUpdate'], isLocked: false, canEdit: true },
+      { owner: 'contract', granted: ['contractsUpdate'], isLocked: true, canEdit: false },
+      { owner: 'contract', granted: ['plansUpdate'], isLocked: false, canEdit: false },
+    ])(
+      'WHEN a $owner wallet is shown with $granted and a locked parent $isLocked THEN canEdit should be $canEdit',
+      async ({ owner, granted, isLocked, canEdit }) => {
+        jest.mocked(useParams).mockReturnValue({ section: WalletOverviewSectionsEnum.metadata })
+        grantPermissions(granted)
+
+        renderView(owner === 'plan' ? buildPlanData({ isLocked }) : buildContractData({ isLocked }))
+
+        await waitFor(() => expect(mockWalletMetadataSection).toHaveBeenCalled())
+        expect(getLastProps(mockWalletMetadataSection).canEdit).toBe(canEdit)
+      },
+    )
+  })
+
+  describe('GIVEN the activity logs tab', () => {
+    describe('WHEN the organization is premium and the member has auditLogsView', () => {
+      it('THEN should show the tab', async () => {
+        mockIsPremium = true
+        grantPermissions(['auditLogsView'])
+
+        renderView(buildPlanData())
+
+        expect(await screen.findByTestId(WALLET_DETAILS_OVERVIEW_TAB_TEST_ID)).toBeVisible()
+        expect(screen.getByTestId(WALLET_DETAILS_ACTIVITY_LOGS_TAB_TEST_ID)).toBeVisible()
+      })
+    })
+
+    describe.each([
+      {
+        owner: 'plan',
+        data: buildPlanData(),
+        path: `/plan-pricing/${PLAN_ID}/wallets/${WALLET_ID}/activity-logs`,
+      },
+      {
+        owner: 'contract',
+        data: buildContractData(),
+        path: `/contracts/${CONTRACT_ID}/wallets/${WALLET_ID}/activity-logs`,
+      },
+    ])('WHEN the URL is the $owner wallet activity logs tab', ({ owner, data, path }) => {
+      it('THEN should render the activity logs of this wallet instead of the overview', async () => {
+        window.history.pushState({}, '', path)
+
+        renderView(data)
+
+        await waitFor(() =>
+          expect(mockWalletActivityLogs).toHaveBeenCalledWith({ owner, walletId: WALLET_ID }),
+        )
+        expect(mockWalletOverviewSection).not.toHaveBeenCalled()
+      })
+    })
+
+    it.each([
+      { isPremium: false, granted: ['auditLogsView'] },
+      { isPremium: true, granted: [] },
+    ])(
+      'WHEN premium is $isPremium with $granted THEN should hide the tab',
+      async ({ isPremium, granted }) => {
+        mockIsPremium = isPremium
+        grantPermissions(granted)
+
+        renderView(buildPlanData())
+
+        expect(await screen.findByTestId(WALLET_DETAILS_OVERVIEW_TAB_TEST_ID)).toBeVisible()
+        expect(
+          screen.queryByTestId(WALLET_DETAILS_ACTIVITY_LOGS_TAB_TEST_ID),
+        ).not.toBeInTheDocument()
+      },
+    )
+  })
+
+  describe('GIVEN a plan wallet and a member with plansUpdate', () => {
+    beforeEach(() => {
+      grantPermissions(['plansUpdate'])
+    })
+
+    describe('WHEN "Edit wallet" is used from the actions', () => {
+      it('THEN should open the plan wallet drawer in edit mode with the code lock of the plan', async () => {
+        const data = buildPlanData({ isLocked: true })
+
+        renderView(data)
+        await openActions()
+        await userEvent.click(screen.getByTestId(WALLET_DETAILS_EDIT_TEST_ID))
+
+        expect(mockOpenWalletDrawer).toHaveBeenCalledWith({
+          owner: 'plan',
+          planId: PLAN_ID,
+          currency: CurrencyEnum.Eur,
+          isCodeLocked: true,
+          wallet: data.wallet,
+        })
+      })
+    })
+
+    describe('WHEN the overview edit button is used', () => {
+      it('THEN should open the same drawer', async () => {
+        const data = buildPlanData()
+
+        renderView(data)
+        await waitForOverviewSection()
+
+        getLastProps(mockWalletOverviewSection).onEdit?.()
+
+        expect(mockOpenWalletDrawer).toHaveBeenCalledWith({
+          owner: 'plan',
+          planId: PLAN_ID,
+          currency: CurrencyEnum.Eur,
+          isCodeLocked: false,
+          wallet: data.wallet,
+        })
+      })
+    })
+
+    describe('WHEN "Delete wallet" is used and the deletion succeeds', () => {
+      it('THEN should open the delete dialog then go back to the plan wallets section', async () => {
+        renderView(buildPlanData())
+        await openActions()
+        await userEvent.click(screen.getByTestId(WALLET_DETAILS_DELETE_TEST_ID))
+
+        expect(mockOpenDeletePlanWalletDialog).toHaveBeenCalledWith(WALLET_ID, expect.any(Function))
+        expect(testMockNavigateFn).not.toHaveBeenCalled()
+
+        mockOpenDeletePlanWalletDialog.mock.calls[0][1]()
+
+        expect(testMockNavigateFn).toHaveBeenCalledWith(PLAN_WALLETS_PATH)
+      })
+    })
+
+    describe('WHEN the wallet is refetched with new values', () => {
+      // The header only re-pushes its actions when the snapshot key moves, so a key missing the
+      // wallet would reopen the drawer with the values from before the edit.
+      it('THEN "Edit wallet" should open the drawer with the new values', async () => {
+        const { rerender } = renderView(buildPlanData())
+
+        await openActions()
+        await userEvent.click(screen.getByTestId(WALLET_DETAILS_EDIT_TEST_ID))
+
+        const refetchedData = buildPlanData({ wallet: { priority: 9, scope: [] } })
+
+        rerender(<ViewWithHeader {...getLoadedViewProps(refetchedData)} />)
+
+        await openActions()
+        await userEvent.click(screen.getByTestId(WALLET_DETAILS_EDIT_TEST_ID))
+
+        expect(mockOpenWalletDrawer).toHaveBeenLastCalledWith(
+          expect.objectContaining({ wallet: expect.objectContaining({ priority: 9 }) }),
+        )
+      })
+    })
+  })
+
+  describe('GIVEN a plan wallet and a member without plansUpdate', () => {
+    it('THEN should offer no actions and no overview edit button', async () => {
+      grantPermissions(['contractsUpdate'])
+
+      renderView(buildPlanData())
+      await waitForOverviewSection()
+
+      expect(screen.queryByTestId(WALLET_DETAILS_ACTIONS_TEST_ID)).not.toBeInTheDocument()
+      expect(getLastProps(mockWalletOverviewSection).onEdit).toBeUndefined()
+    })
+  })
+
+  describe('GIVEN a contract wallet', () => {
+    it.each([
+      ['an unlocked contract', false],
+      ['a locked contract', true],
+    ])('WHEN shown for %s THEN should never offer actions', async (_, isLocked) => {
+      grantPermissions(['plansUpdate', 'contractsUpdate'])
+
+      renderView(buildContractData({ isLocked }))
+      await waitForOverviewSection()
+
+      expect(screen.queryByTestId(WALLET_DETAILS_ACTIONS_TEST_ID)).not.toBeInTheDocument()
+      expect(getLastProps(mockWalletOverviewSection).onEdit).toBeUndefined()
+    })
+  })
+})

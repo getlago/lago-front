@@ -122,6 +122,14 @@ const waitForRows = async (): Promise<void> => {
   await waitFor(() => expect(screen.getByText('Wallet A')).toBeInTheDocument())
 }
 
+const WALLET_DETAILS_PATHS = [
+  '/plan-pricing/plan-1/wallets/wallet-a',
+  '/plan-pricing/plan-1/wallets/wallet-b',
+]
+
+const getRowLinkHrefs = (): Array<string | null> =>
+  screen.getAllByRole('link').map((link) => link.getAttribute('href'))
+
 describe('CatalogPlanWalletsSection', () => {
   beforeEach(() => {
     jest.clearAllMocks()
@@ -146,6 +154,15 @@ describe('CatalogPlanWalletsSection', () => {
         expect(screen.getAllByText('wallet_b')).toHaveLength(2)
         expect(screen.getByTestId(CATALOG_PLAN_WALLETS_ADD_WALLET_TEST_ID)).toBeEnabled()
         expect(screen.getAllByTestId(OPEN_ACTION_BUTTON_TEST_ID)).toHaveLength(2)
+      })
+    })
+
+    describe('WHEN the list resolves', () => {
+      it('THEN should link each row to its wallet details page', async () => {
+        renderSection([buildListMock(walletsFixture)])
+        await waitForRows()
+
+        expect(getRowLinkHrefs()).toEqual(expect.arrayContaining(WALLET_DETAILS_PATHS))
       })
     })
 
@@ -281,6 +298,13 @@ describe('CatalogPlanWalletsSection', () => {
           screen.queryByTestId(CATALOG_PLAN_WALLETS_ADD_WALLET_TEST_ID),
         ).not.toBeInTheDocument()
         expect(screen.queryAllByTestId(OPEN_ACTION_BUTTON_TEST_ID)).toHaveLength(0)
+      })
+
+      it('THEN should still link each row to its wallet details page', async () => {
+        renderSection([buildListMock(walletsFixture)])
+        await waitForRows()
+
+        expect(getRowLinkHrefs()).toEqual(expect.arrayContaining(WALLET_DETAILS_PATHS))
       })
     })
   })

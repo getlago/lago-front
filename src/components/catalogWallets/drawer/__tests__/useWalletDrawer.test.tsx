@@ -21,7 +21,7 @@ import {
   WalletScopeTypeEnum,
   WalletTaxApplicationEnum,
 } from '~/generated/graphql'
-import { AllTheProviders } from '~/test-utils'
+import { AllTheProviders, testMockNavigateFn } from '~/test-utils'
 
 import { WALLET_SCOPE_ADD_TEST_ID, WALLET_SCOPE_CLEAR_ALL_TEST_ID } from '../../WalletScopeFields'
 import {
@@ -85,6 +85,7 @@ jest.mock('~/components/form/MultipleComboBox/MultipleComboBox', () => ({
 }))
 
 const PLAN_ID = 'plan-1'
+const NEW_WALLET_DETAILS_PATH = `/plan-pricing/${PLAN_ID}/wallets/new-wallet`
 
 const EXISTING_WALLET: PlanWalletForWalletDrawerFragment = {
   id: 'wallet-1',
@@ -384,6 +385,18 @@ describe('useWalletDrawer', () => {
           silentErrorDetails: SILENT_ERROR_DETAILS,
         })
       })
+
+      it('THEN should navigate to the new wallet details page', async () => {
+        await openFilledCreateDrawer([createMock(() => undefined)])
+
+        expect(testMockNavigateFn).not.toHaveBeenCalled()
+
+        await submit()
+
+        await waitFor(() => expect(mockClose).toHaveBeenCalledTimes(1))
+        expect(testMockNavigateFn).toHaveBeenCalledTimes(1)
+        expect(testMockNavigateFn).toHaveBeenCalledWith(NEW_WALLET_DETAILS_PATH)
+      })
     })
 
     describe('WHEN the user types a priority', () => {
@@ -425,6 +438,7 @@ describe('useWalletDrawer', () => {
         await waitFor(() => expect(getNameInput()).toHaveValue(''))
         expect(getCodeInput()).toHaveValue('')
         expect(mockClose).not.toHaveBeenCalled()
+        expect(testMockNavigateFn).not.toHaveBeenCalled()
       })
     })
 
@@ -444,6 +458,7 @@ describe('useWalletDrawer', () => {
 
           await waitFor(() => expect(getInput()).toBeInvalid())
           expect(mockClose).not.toHaveBeenCalled()
+          expect(testMockNavigateFn).not.toHaveBeenCalled()
           expect(addToast).not.toHaveBeenCalledWith(
             expect.objectContaining({ severity: 'success' }),
           )
@@ -514,6 +529,7 @@ describe('useWalletDrawer', () => {
 
         await waitFor(() => expect(mockClose).toHaveBeenCalledTimes(1))
         expect(capturedInput).toEqual(expect.objectContaining({ code: 'main_wallet' }))
+        expect(testMockNavigateFn).not.toHaveBeenCalled()
       })
     })
 
