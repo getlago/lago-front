@@ -231,5 +231,38 @@ describe('MainHeaderConfigure', () => {
         )
       })
     })
+
+    describe('WHEN only the text inside the metadata node changes', () => {
+      it('THEN should push the new node to context', () => {
+        const ReadMetadataSpy: FC<{ onMetadata: (metadata: unknown) => void }> = ({
+          onMetadata,
+        }) => {
+          const { config } = useMainHeaderReader()
+
+          onMetadata(config?.entity?.metadata)
+
+          return null
+        }
+
+        let capturedMetadata: unknown = null
+
+        const { rerender } = render(
+          <MainHeaderProvider>
+            <MainHeaderConfigure entity={{ viewName: 'Plan', metadata: <span>old_code</span> }} />
+            <ReadMetadataSpy onMetadata={(m) => (capturedMetadata = m)} />
+          </MainHeaderProvider>,
+        )
+
+        rerender(
+          <MainHeaderProvider>
+            <MainHeaderConfigure entity={{ viewName: 'Plan', metadata: <span>new_code</span> }} />
+            <ReadMetadataSpy onMetadata={(m) => (capturedMetadata = m)} />
+          </MainHeaderProvider>,
+        )
+
+        // Editing a plan code in place kept the old code in the header until a reload.
+        expect(capturedMetadata).toEqual(<span>new_code</span>)
+      })
+    })
   })
 })
