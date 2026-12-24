@@ -1,4 +1,3 @@
-import { LazyQueryExecFunction } from '@apollo/client'
 import { useEffect } from 'react'
 
 import { MappableTypeEnum } from '~/generated/graphql'
@@ -6,8 +5,7 @@ import { useDebouncedSearch } from '~/hooks/useDebouncedSearch'
 
 import { SelectedItemTypeEnum, useIntegrationItemsListSelection } from './useIntegrationItemsListSelection'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type LazyQuery = LazyQueryExecFunction<any, any>
+type LazyQuery = NonNullable<Parameters<typeof useDebouncedSearch>[0]>
 
 type UseTaxIntegrationItemsListFetchParams = Pick<
   ReturnType<typeof useIntegrationItemsListSelection>,

@@ -5,9 +5,7 @@ import { isDefaultMappingInMappableContext } from './isDefaultMappingInMappableC
 import type { MappableIntegrationMapItemDrawerData } from './types'
 
 type TaxIntegrationTitleAndDescriptionKeys = {
-  /** Translation key of the integration name, such as "Anrok" */
   integrationType: string
-  /** Translation keys of the descriptions, each given the integration name */
   fallbackItemDescription: string
   billableMetricDescription: string
 }
