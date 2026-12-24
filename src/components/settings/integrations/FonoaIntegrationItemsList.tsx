@@ -1,0 +1,359 @@
+import { gql } from '@apollo/client'
+import { useEffect } from 'react'
+
+import { Button } from '~/components/designSystem/Button'
+import { Popper } from '~/components/designSystem/Popper'
+import { Typography } from '~/components/designSystem/Typography'
+import { SearchInput } from '~/components/SearchInput'
+import { DEFAULT_PAGE_SIZE } from '~/core/constants/pagination'
+import {
+  FonoaIntegrationItemsListAddonsFragmentDoc,
+  FonoaIntegrationItemsListBillableMetricsFragmentDoc,
+  FonoaIntegrationItemsListDefaultFragmentDoc,
+  FonoaIntegrationItemsListProductsFragmentDoc,
+  MappableTypeEnum,
+  useGetAddOnsForFonoaItemsListLazyQuery,
+  useGetBillableMetricsForFonoaItemsListLazyQuery,
+  useGetFonoaIntegrationCollectionMappingsLazyQuery,
+  useGetProductsForFonoaItemsListLazyQuery,
+} from '~/generated/graphql'
+import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useDebouncedSearch } from '~/hooks/useDebouncedSearch'
+import { useFonoaIntegrationMapItemDrawer } from '~/pages/settings/integrations/FonoaIntegrationMapItemDrawer'
+import { MenuPopper } from '~/styles'
+
+import FonoaIntegrationItemsListAddons from './FonoaIntegrationItemsListAddons'
+import FonoaIntegrationItemsListBillableMetrics from './FonoaIntegrationItemsListBillableMetrics'
+import FonoaIntegrationItemsListDefault from './FonoaIntegrationItemsListDefault'
+import FonoaIntegrationItemsListProducts from './FonoaIntegrationItemsListProducts'
+import {
+  SelectedItemTypeEnum,
+  SelectedItemTypeEnumTranslation,
+  useIntegrationItemsListSelection,
+} from './useIntegrationItemsListSelection'
+
+gql`
+  fragment FonoaIntegrationItems on FonoaIntegration {
+    id # integrationId received in props
+  }
+
+  query getFonoaIntegrationCollectionMappings($integrationId: ID!) {
+    integrationCollectionMappings(integrationId: $integrationId) {
+      collection {
+        id
+        ...FonoaIntegrationItemsListDefault
+      }
+    }
+  }
+
+  query getAddOnsForFonoaItemsList(
+    $page: Int
+    $limit: Int
+    $searchTerm: String
+    # integrationId used in item list fragment
+    $integrationId: ID!
+  ) {
+    addOns(page: $page, limit: $limit, searchTerm: $searchTerm) {
+      metadata {
+        currentPage
+        totalPages
+        totalCount
+      }
+      collection {
+        id
+        ...FonoaIntegrationItemsListAddons
+      }
+    }
+  }
+
+  query getBillableMetricsForFonoaItemsList(
+    $page: Int
+    $limit: Int
+    $searchTerm: String
+    # integrationId used in item list fragment
+    $integrationId: ID!
+  ) {
+    billableMetrics(page: $page, limit: $limit, searchTerm: $searchTerm) {
+      metadata {
+        currentPage
+        totalPages
+        totalCount
+      }
+      collection {
+        id
+        ...FonoaIntegrationItemsListBillableMetrics
+      }
+    }
+  }
+
+  query getProductsForFonoaItemsList(
+    $page: Int
+    $limit: Int
+    $searchTerm: String
+    # integrationId used in item list fragment
+    $integrationId: ID!
+  ) {
+    products(page: $page, limit: $limit, searchTerm: $searchTerm) {
+      metadata {
+        currentPage
+        totalPages
+        totalCount
+      }
+      collection {
+        id
+        ...FonoaIntegrationItemsListProducts
+      }
+    }
+  }
+
+  ${FonoaIntegrationItemsListDefaultFragmentDoc}
+  ${FonoaIntegrationItemsListAddonsFragmentDoc}
+  ${FonoaIntegrationItemsListBillableMetricsFragmentDoc}
+  ${FonoaIntegrationItemsListProductsFragmentDoc}
+`
+
+const FonoaIntegrationItemsList = ({ integrationId }: { integrationId: string }) => {
+  const { translate } = useInternationalization()
+  const { openDrawer: openIntegrationMapItemDrawer } = useFonoaIntegrationMapItemDrawer()
+  const { selectedItemType, setSelectedItemType, canViewProducts, canViewLegacyMappingTypes } =
+    useIntegrationItemsListSelection()
+
+  const [
+    getDefaultItems,
+    {
+      data: collectionMappingData,
+      loading: collectionMappingLoading,
+      error: collectionMappingError,
+    },
+  ] = useGetFonoaIntegrationCollectionMappingsLazyQuery({
+    notifyOnNetworkStatusChange: true,
+    variables: {
+      integrationId,
+    },
+  })
+
+  const [
+    getAddonList,
+    {
+      data: addonData,
+      loading: addonLoading,
+      error: addonError,
+      variables: addonVariables,
+      fetchMore: fetchMoreAddons,
+    },
+  ] = useGetAddOnsForFonoaItemsListLazyQuery({
+    notifyOnNetworkStatusChange: true,
+    variables: {
+      limit: DEFAULT_PAGE_SIZE,
+      integrationId,
+    },
+  })
+
+  const [
+    getBillableMetricsList,
+    {
+      data: billableMetricsData,
+      loading: billableMetricsLoading,
+      error: billableMetricsError,
+      variables: billableMetricsVariables,
+      fetchMore: fetchMoreBillableMetrics,
+    },
+  ] = useGetBillableMetricsForFonoaItemsListLazyQuery({
+    notifyOnNetworkStatusChange: true,
+    variables: {
+      limit: DEFAULT_PAGE_SIZE,
+      integrationId,
+    },
+  })
+
+  const [
+    getProductsList,
+    {
+      data: productsData,
+      loading: productsLoading,
+      error: productsError,
+      variables: productsVariables,
+      fetchMore: fetchMoreProducts,
+    },
+  ] = useGetProductsForFonoaItemsListLazyQuery({
+    notifyOnNetworkStatusChange: true,
+    variables: {
+      limit: DEFAULT_PAGE_SIZE,
+      integrationId,
+    },
+  })
+
+  const { debouncedSearch: debouncedSearchAddons, isLoading: isLoadingAddons } = useDebouncedSearch(
+    getAddonList,
+    addonLoading,
+    { fetchOnMount: false },
+  )
+
+  const { debouncedSearch: debouncedSearchBillableMetrics, isLoading: isLoadingBillableMetrics } =
+    useDebouncedSearch(getBillableMetricsList, billableMetricsLoading, { fetchOnMount: false })
+  const { debouncedSearch: debouncedSearchProducts, isLoading: isLoadingProducts } =
+    useDebouncedSearch(getProductsList, productsLoading, { fetchOnMount: false })
+
+  useEffect(() => {
+    if (!integrationId) return
+
+    if (selectedItemType === SelectedItemTypeEnum.Default) {
+      getDefaultItems()
+    } else if (selectedItemType === MappableTypeEnum.AddOn && canViewLegacyMappingTypes) {
+      getAddonList()
+    } else if (selectedItemType === MappableTypeEnum.BillableMetric && canViewLegacyMappingTypes) {
+      getBillableMetricsList()
+    } else if (selectedItemType === MappableTypeEnum.Product && canViewProducts) {
+      getProductsList()
+    }
+  }, [
+    integrationId,
+    selectedItemType,
+    canViewLegacyMappingTypes,
+    canViewProducts,
+    getAddonList,
+    getDefaultItems,
+    getBillableMetricsList,
+    getProductsList,
+  ])
+
+  return (
+    <>
+      <div className="flex h-nav items-center justify-between px-12 shadow-b">
+        <div className="flex items-center gap-3">
+          <Typography variant="body" color="grey600">
+            {translate('text_6630e3210c13c500cd398e95')}
+          </Typography>
+          <Popper
+            PopperProps={{ placement: 'bottom-end' }}
+            opener={
+              <Button endIcon="chevron-down" variant="secondary">
+                {translate(SelectedItemTypeEnumTranslation[selectedItemType])}
+              </Button>
+            }
+          >
+            {({ closePopper }) => (
+              <MenuPopper>
+                <Button
+                  variant="quaternary"
+                  fullWidth
+                  align="left"
+                  onClick={() => {
+                    setSelectedItemType(SelectedItemTypeEnum.Default)
+                    closePopper()
+                  }}
+                >
+                  {translate('text_65281f686a80b400c8e2f6d1')}
+                </Button>
+                {canViewLegacyMappingTypes && (
+                  <>
+                    <Button
+                      variant="quaternary"
+                      align="left"
+                      fullWidth
+                      onClick={() => {
+                        setSelectedItemType(MappableTypeEnum.AddOn)
+                        closePopper()
+                      }}
+                    >
+                      {translate('text_629728388c4d2300e2d3801a')}
+                    </Button>
+                    <Button
+                      variant="quaternary"
+                      align="left"
+                      fullWidth
+                      onClick={() => {
+                        setSelectedItemType(MappableTypeEnum.BillableMetric)
+                        closePopper()
+                      }}
+                    >
+                      {translate('text_623b497ad05b960101be3438')}
+                    </Button>
+                  </>
+                )}
+                {canViewProducts && (
+                  <Button
+                    variant="quaternary"
+                    align="left"
+                    fullWidth
+                    onClick={() => {
+                      setSelectedItemType(MappableTypeEnum.Product)
+                      closePopper()
+                    }}
+                  >
+                    {translate('text_17831042398250iwa2xp8pba')}
+                  </Button>
+                )}
+              </MenuPopper>
+            )}
+          </Popper>
+        </div>
+
+        {selectedItemType === MappableTypeEnum.AddOn && canViewLegacyMappingTypes && (
+          <SearchInput
+            onChange={debouncedSearchAddons}
+            placeholder={translate('text_63bee4e10e2d53912bfe4db8')}
+          />
+        )}
+        {selectedItemType === MappableTypeEnum.BillableMetric && canViewLegacyMappingTypes && (
+          <SearchInput
+            onChange={debouncedSearchBillableMetrics}
+            placeholder={translate('text_63ba9ee977a67c9693f50aea')}
+          />
+        )}
+        {selectedItemType === MappableTypeEnum.Product && canViewProducts && (
+          <SearchInput
+            onChange={debouncedSearchProducts}
+            placeholder={translate('text_1783980718114714izppxdwq')}
+          />
+        )}
+      </div>
+
+      {selectedItemType === SelectedItemTypeEnum.Default && (
+        <FonoaIntegrationItemsListDefault
+          defaultItems={collectionMappingData?.integrationCollectionMappings?.collection}
+          integrationId={integrationId}
+          isLoading={collectionMappingLoading}
+          hasError={!!collectionMappingError}
+          openIntegrationMapItemDrawer={openIntegrationMapItemDrawer}
+          canViewLegacyMappings={canViewLegacyMappingTypes}
+        />
+      )}
+      {selectedItemType === MappableTypeEnum.AddOn && canViewLegacyMappingTypes && (
+        <FonoaIntegrationItemsListAddons
+          data={addonData}
+          fetchMoreAddons={fetchMoreAddons}
+          integrationId={integrationId}
+          isLoading={isLoadingAddons}
+          hasError={!!addonError}
+          openIntegrationMapItemDrawer={openIntegrationMapItemDrawer}
+          searchTerm={addonVariables?.searchTerm}
+        />
+      )}
+      {selectedItemType === MappableTypeEnum.BillableMetric && canViewLegacyMappingTypes && (
+        <FonoaIntegrationItemsListBillableMetrics
+          data={billableMetricsData}
+          fetchMoreBillableMetrics={fetchMoreBillableMetrics}
+          integrationId={integrationId}
+          isLoading={isLoadingBillableMetrics}
+          hasError={!!billableMetricsError}
+          openIntegrationMapItemDrawer={openIntegrationMapItemDrawer}
+          searchTerm={billableMetricsVariables?.searchTerm}
+        />
+      )}
+      {selectedItemType === MappableTypeEnum.Product && canViewProducts && (
+        <FonoaIntegrationItemsListProducts
+          data={productsData}
+          fetchMoreProducts={fetchMoreProducts}
+          integrationId={integrationId}
+          isLoading={isLoadingProducts}
+          hasError={!!productsError}
+          openIntegrationMapItemDrawer={openIntegrationMapItemDrawer}
+          searchTerm={productsVariables?.searchTerm}
+        />
+      )}
+    </>
+  )
+}
+
+export default FonoaIntegrationItemsList

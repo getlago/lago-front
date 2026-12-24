@@ -1137,4 +1137,63 @@ describe('handleIntegrationMappingCreateUpdateDelete', () => {
       expect(result).toEqual({ success: true })
     })
   })
+
+  describe('GIVEN a Fonoa tax code imported without a label', () => {
+    const unnamedTaxCode = { externalId: 'TC-2', externalName: '' }
+    const mappableMapping: ItemMappingForMappable = {
+      itemId: null,
+      itemExternalId: null,
+      itemExternalName: undefined,
+      itemExternalCode: undefined,
+      lagoMappableId: 'mappable-123',
+      lagoMappableName: 'Test Mappable',
+    }
+
+    beforeEach(() => {
+      mockGetParametersFromProvider.mockReturnValue({ success: true, parameters: unnamedTaxCode })
+    })
+
+    describe('WHEN it replaces an existing mapping', () => {
+      it('THEN should update the mapping instead of deleting it', async () => {
+        mockUpdateMapping.mockResolvedValue({})
+
+        await handleIntegrationMappingCreateUpdateDelete(
+          { selectedElementValue: 'TC-2' },
+          { ...mappableMapping, itemId: 'mapping-123', itemExternalId: 'TC-1' },
+          MappableTypeEnum.BillableMetric,
+          mockIntegrationId,
+          mockFunctions,
+          mockBillingEntity,
+          IntegrationTypeEnum.Fonoa,
+        )
+
+        expect(mockDeleteMapping).not.toHaveBeenCalled()
+        expect(mockUpdateMapping).toHaveBeenCalledWith({
+          variables: {
+            input: expect.objectContaining({ id: 'mapping-123', externalId: 'TC-2' }),
+          },
+        })
+      })
+    })
+
+    describe('WHEN it is picked for an unmapped item', () => {
+      it('THEN should create the mapping', async () => {
+        mockCreateMapping.mockResolvedValue({})
+
+        await handleIntegrationMappingCreateUpdateDelete(
+          { selectedElementValue: 'TC-2' },
+          { ...mappableMapping, itemId: null, itemExternalId: null },
+          MappableTypeEnum.BillableMetric,
+          mockIntegrationId,
+          mockFunctions,
+          mockBillingEntity,
+          IntegrationTypeEnum.Fonoa,
+        )
+
+        expect(mockCreateMapping).toHaveBeenCalledWith({
+          variables: { input: expect.objectContaining({ externalId: 'TC-2' }) },
+        })
+      })
+    })
+  })
 })

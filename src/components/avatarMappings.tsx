@@ -6,6 +6,7 @@ import Anrok from '~/public/images/anrok.svg'
 import Avalara from '~/public/images/avalara.svg'
 import Cashfree from '~/public/images/cashfree.svg'
 import Flutterwave from '~/public/images/flutterwave.svg'
+import Fonoa from '~/public/images/fonoa.svg'
 import GoCardless from '~/public/images/gocardless.svg'
 import Hubspot from '~/public/images/hubspot.svg'
 import Moneyhash from '~/public/images/moneyhash.svg'
@@ -32,6 +33,7 @@ export const integrationAvatarMapping: Partial<Record<IntegrationTypeEnum, React
   [IntegrationTypeEnum.Quickbooks]: <Quickbooks />,
   [IntegrationTypeEnum.Anrok]: <Anrok />,
   [IntegrationTypeEnum.Avalara]: <Avalara />,
+  [IntegrationTypeEnum.Fonoa]: <Fonoa />,
   [IntegrationTypeEnum.Hubspot]: <Hubspot />,
   [IntegrationTypeEnum.Salesforce]: <Salesforce />,
 }
