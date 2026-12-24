@@ -307,5 +307,6 @@
   "text_1796323200000x7k2m9p4q1": "Editar esta conexión puede afectar a tu configuración actual. Comprueba que siga funcionando después de guardar los cambios.",
   "text_1797258953772wb9gwsztrf8": "Limitar el cupón a tipos de tarifas específicos",
   "text_179725895377279xm8o9vbyo": "Añadir una limitación por tipo de tarifa",
-  "text_1797258953773aguzzdk5xe6": "Buscar y seleccionar un tipo de tarifa"
+  "text_1797258953773aguzzdk5xe6": "Buscar y seleccionar un tipo de tarifa",
+  "text_1798038530872th51n011bp6": "No puedes eliminar este objeto porque está vinculado a un plan o contrato."
 }

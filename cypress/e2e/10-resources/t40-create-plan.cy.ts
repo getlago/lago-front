@@ -8,21 +8,60 @@ import {
   VOLUME_CHARGE_TABLE_ADD_TIER_TEST_ID,
 } from '~/components/plans/chargeTestIds'
 import { SEARCH_BILLABLE_METRIC_IN_USAGE_CHARGE_DRAWER_INPUT_CLASSNAME } from '~/core/constants/form'
+import { AggregationTypeEnum } from '~/generated/graphql'
 
-import { planWithChargesName } from '../../support/reusableConstants'
+import { type E2eOrg, getSharedOrg, seedBillableMetric } from '../../support/seed'
 
-// Helper: select a metered billable metric in the usage charge drawer.
-// Waits for the dropdown to be open (onEntered auto-opens it), then clicks the matching option.
-const selectMeteredBillableMetric = (bmNameFragment: string) => {
-  // Wait for dropdown options to load
+const runId = Math.round(Math.random() * 100000)
+const planWithChargesName = `a plan with charges ${runId}`
+const BM = {
+  count: `create plan count ${runId}`,
+  uniqueCount: `create plan uniq count ${runId}`,
+  max: `create plan max ${runId}`,
+  sum: `create plan sum ${runId}`,
+  filtered: `create plan filtered ${runId}`,
+}
+
+// The usage charge drawer auto-opens its billable metric combo box; search narrows it to one metric.
+const selectMeteredBillableMetric = (bmName: string) => {
   cy.get('[data-option-index]', { timeout: 30000 }).should('exist')
-  // Find the option containing the BM name and click it
-  cy.contains('[role="option"]', bmNameFragment).click({ force: true })
+  cy.get(`.${SEARCH_BILLABLE_METRIC_IN_USAGE_CHARGE_DRAWER_INPUT_CLASSNAME} input`)
+    .first()
+    .type(bmName)
+  cy.contains('[role="option"]', bmName, { timeout: 15000 }).click({ force: true })
 }
 
 describe('Create plan', () => {
+  let org: E2eOrg
+
+  before(() => {
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
+      seedBillableMetric(org, { name: BM.count })
+      seedBillableMetric(org, {
+        name: BM.uniqueCount,
+        aggregationType: AggregationTypeEnum.UniqueCountAgg,
+        fieldName: 'whatever',
+      })
+      seedBillableMetric(org, {
+        name: BM.max,
+        aggregationType: AggregationTypeEnum.MaxAgg,
+        fieldName: 'whatever',
+      })
+      seedBillableMetric(org, {
+        name: BM.sum,
+        aggregationType: AggregationTypeEnum.SumAgg,
+        fieldName: 'whatever',
+      })
+      seedBillableMetric(org, {
+        name: BM.filtered,
+        filters: [{ key: 'region', values: ['us', 'eu'] }],
+      })
+    })
+  })
+
   beforeEach(() => {
-    cy.login().visitApp('/plans')
+    cy.useOrg(org).visitApp('/plans')
   })
 
   it('should be able to create a minimal plan', () => {
@@ -85,7 +124,7 @@ describe('Create plan', () => {
     // Standard charge
     cy.get('[data-test="add-usage-charge"]').scrollIntoView()
     cy.get('[data-test="add-usage-charge"]').click()
-    selectMeteredBillableMetric('bm count')
+    selectMeteredBillableMetric(BM.count)
     cy.get('input[name="properties.amount"]').type('5000')
     cy.get('[data-test="usage-charge-drawer-save"]').should('not.be.disabled').click()
     cy.get('[data-test="base-drawer-paper"]', { timeout: 10000 }).should('not.exist')
@@ -94,7 +133,7 @@ describe('Create plan', () => {
     // Graduated charge
     cy.get('[data-test="add-usage-charge"]').scrollIntoView()
     cy.get('[data-test="add-usage-charge"]').click()
-    selectMeteredBillableMetric('bm uniq count')
+    selectMeteredBillableMetric(BM.uniqueCount)
     cy.get('[data-test="charge-model-wrapper"] input[name="chargeModel"]').click({ force: true })
     cy.get('[data-test="graduated"]').click({ force: true })
     cy.get(`[data-test="${GRADUATED_CHARGE_TABLE_ADD_TIER_TEST_ID}"]`).click({ force: true })
@@ -108,7 +147,7 @@ describe('Create plan', () => {
     // Package charge
     cy.get('[data-test="add-usage-charge"]').scrollIntoView()
     cy.get('[data-test="add-usage-charge"]').click()
-    selectMeteredBillableMetric('bm max')
+    selectMeteredBillableMetric(BM.max)
     cy.get('[data-test="charge-model-wrapper"] input[name="chargeModel"]').click({ force: true })
     cy.get('[data-test="package"]').click({ force: true })
     cy.get('input[name="properties.amount"]').type('100')
@@ -120,7 +159,7 @@ describe('Create plan', () => {
     // Percentage charge
     cy.get('[data-test="add-usage-charge"]').scrollIntoView()
     cy.get('[data-test="add-usage-charge"]').click()
-    selectMeteredBillableMetric('bm sum')
+    selectMeteredBillableMetric(BM.sum)
     cy.get('[data-test="charge-model-wrapper"] input[name="chargeModel"]').click({ force: true })
     cy.get('[data-test="percentage"]').click({ force: true })
     cy.get('input[name="properties.rate"]').type('1')
@@ -131,7 +170,7 @@ describe('Create plan', () => {
     // Volume charge
     cy.get('[data-test="add-usage-charge"]').scrollIntoView()
     cy.get('[data-test="add-usage-charge"]').click()
-    selectMeteredBillableMetric('bm filtered')
+    selectMeteredBillableMetric(BM.filtered)
     cy.get('[data-test="charge-model-wrapper"] input[name="chargeModel"]').click({ force: true })
     cy.get('[data-test="volume"]').click({ force: true })
     cy.get(`[data-test="${VOLUME_CHARGE_TABLE_ADD_TIER_TEST_ID}"]`).click({ force: true })
@@ -161,7 +200,7 @@ describe('Create plan', () => {
     // graduated-percentage model.
     cy.get('[data-test="add-usage-charge"]').scrollIntoView()
     cy.get('[data-test="add-usage-charge"]').click()
-    selectMeteredBillableMetric('bm count')
+    selectMeteredBillableMetric(BM.count)
     cy.get('[data-test="charge-model-wrapper"] input[name="chargeModel"]').click({ force: true })
     cy.get('[data-test="graduated_percentage"]').click({ force: true })
 
@@ -206,7 +245,7 @@ describe('Create plan', () => {
     // Add percentage charge
     cy.get('[data-test="add-usage-charge"]').scrollIntoView()
     cy.get('[data-test="add-usage-charge"]').click()
-    selectMeteredBillableMetric('bm count')
+    selectMeteredBillableMetric(BM.count)
     cy.get('[data-test="charge-model-wrapper"] input[name="chargeModel"]').click({ force: true })
     cy.get('[data-test="percentage"]').click({ force: true })
     cy.get('input[name="properties.rate"]').type('1')
@@ -238,12 +277,7 @@ describe('Create plan', () => {
     // Add usage charge — select the BM with filters
     cy.get('[data-test="add-usage-charge"]').scrollIntoView()
     cy.get('[data-test="add-usage-charge"]').click()
-    // Wait for dropdown to open, then search for filtered BM
-    cy.get('[data-option-index="0"]', { timeout: 30000 }).should('exist')
-    cy.get(`.${SEARCH_BILLABLE_METRIC_IN_USAGE_CHARGE_DRAWER_INPUT_CLASSNAME} input`)
-      .first()
-      .type('filtered')
-    cy.get('[data-option-index="0"]', { timeout: 15000 }).click({ force: true })
+    selectMeteredBillableMetric(BM.filtered)
     cy.get('input[name="properties.amount"]').type('500')
 
     // The BM has filters — add a charge filter

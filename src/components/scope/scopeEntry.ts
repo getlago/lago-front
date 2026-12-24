@@ -1,7 +1,8 @@
 export type ScopeEntryFormValues = {
   type?: string
   productCode?: string
-  productFilterCode?: string
+  productFilterCodes: string[]
+  feeTypes: string[]
   withProductFilters: boolean
   isFilterAdded?: boolean
 }
@@ -9,7 +10,8 @@ export type ScopeEntryFormValues = {
 export const EMPTY_SCOPE_ENTRY: ScopeEntryFormValues = {
   type: '',
   productCode: '',
-  productFilterCode: '',
+  productFilterCodes: [],
+  feeTypes: [],
   withProductFilters: false,
   isFilterAdded: false,
 }

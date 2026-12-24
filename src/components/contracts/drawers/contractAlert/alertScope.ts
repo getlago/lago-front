@@ -35,6 +35,7 @@ const addFilter = (
 export const deriveContractScopeOptions = (
   appliedRateCards: AppliedRateCardForScope[],
   ownScope?: AlertScope,
+  productTypes: ProductTypeEnum[] = [ProductTypeEnum.Metered],
 ): ContractScopeOptions => {
   const products: ProductForComboboxData[] = []
   const filtersByProduct: Record<string, ScopeFilter[]> = {}
@@ -44,7 +45,7 @@ export const deriveContractScopeOptions = (
   }
 
   appliedRateCards.forEach(({ product, rateCard }) => {
-    if (product.productType !== ProductTypeEnum.Metered) return
+    if (!productTypes.includes(product.productType)) return
 
     addProduct(product)
     if (rateCard.productFilter) addFilter(filtersByProduct, product.code, rateCard.productFilter)

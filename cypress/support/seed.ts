@@ -1,6 +1,15 @@
 import { type DocumentNode, print } from 'graphql'
 
 import {
+  AggregationTypeEnum,
+  CreateAddOnDocument,
+  type CreateAddOnInput,
+  type CreateAddOnMutation,
+  type CreateAddOnMutationVariables,
+  CreateBillableMetricDocument,
+  type CreateBillableMetricInput,
+  type CreateBillableMetricMutation,
+  type CreateBillableMetricMutationVariables,
   CreateCustomerDocument,
   type CreateCustomerInput,
   type CreateCustomerMutation,
@@ -9,6 +18,9 @@ import {
   type CreatePlanInput,
   type CreatePlanMutation,
   type CreatePlanMutationVariables,
+  CreateTaxDocument,
+  type CreateTaxMutation,
+  type CreateTaxMutationVariables,
   CurrencyEnum,
   GetCurrentUserInfosDocument,
   type GetCurrentUserInfosQuery,
@@ -17,6 +29,7 @@ import {
   SignupDocument,
   type SignupMutation,
   type SignupMutationVariables,
+  type TaxCreateInput,
 } from '~/generated/graphql'
 
 export type E2eOrg = {
@@ -62,7 +75,7 @@ const orgHeaders = (org: E2eOrg): Record<string, string> => ({
   'x-lago-organization': org.organizationId,
 })
 
-// One org per spec: a spec owns all of its data, so specs can run in parallel.
+// For a spec that changes org-wide settings or needs a user of its own.
 export const createOrg = (
   organizationName = `E2E org ${uniqueSuffix()}`,
 ): Cypress.Chainable<E2eOrg> => {
@@ -95,6 +108,14 @@ export const createOrg = (
     })
   })
 }
+
+// One org for every spec of a run: each spec seeds uniquely named records and reads only those.
+export const getSharedOrg = (): Cypress.Chainable<E2eOrg> =>
+  cy.task<E2eOrg | null>('getSharedOrg', undefined, { log: false }).then((cachedOrg) => {
+    if (cachedOrg) return cy.wrap(cachedOrg, { log: false })
+
+    return createOrg().then((org) => cy.task('setSharedOrg', org, { log: false }).then(() => org))
+  })
 
 export const seedCustomer = (
   org: E2eOrg,
@@ -138,5 +159,72 @@ export const seedPlan = (
     if (!createPlan) throw new Error('createPlan returned no plan')
 
     return createPlan
+  })
+}
+
+export const seedTax = (
+  org: E2eOrg,
+  input: Partial<TaxCreateInput> = {},
+): Cypress.Chainable<NonNullable<CreateTaxMutation['createTax']>> => {
+  const suffix = uniqueSuffix()
+
+  return graphqlRequest<CreateTaxMutation, CreateTaxMutationVariables>(
+    CreateTaxDocument,
+    { input: { name: `Tax ${suffix}`, code: `tax_${suffix}`, rate: 10, ...input } },
+    orgHeaders(org),
+  ).then(({ createTax }) => {
+    if (!createTax) throw new Error('createTax returned no tax')
+
+    return createTax
+  })
+}
+
+export const seedBillableMetric = (
+  org: E2eOrg,
+  input: Partial<CreateBillableMetricInput> = {},
+): Cypress.Chainable<NonNullable<CreateBillableMetricMutation['createBillableMetric']>> => {
+  const suffix = uniqueSuffix()
+
+  return graphqlRequest<CreateBillableMetricMutation, CreateBillableMetricMutationVariables>(
+    CreateBillableMetricDocument,
+    {
+      input: {
+        name: `Billable metric ${suffix}`,
+        code: `bm_${suffix}`,
+        description: '',
+        aggregationType: AggregationTypeEnum.CountAgg,
+        ...input,
+      },
+    },
+    orgHeaders(org),
+  ).then(({ createBillableMetric }) => {
+    if (!createBillableMetric) throw new Error('createBillableMetric returned no billable metric')
+
+    return createBillableMetric
+  })
+}
+
+export const seedAddOn = (
+  org: E2eOrg,
+  input: Partial<CreateAddOnInput> = {},
+): Cypress.Chainable<NonNullable<CreateAddOnMutation['createAddOn']>> => {
+  const suffix = uniqueSuffix()
+
+  return graphqlRequest<CreateAddOnMutation, CreateAddOnMutationVariables>(
+    CreateAddOnDocument,
+    {
+      input: {
+        name: `Add-on ${suffix}`,
+        code: `addon_${suffix}`,
+        amountCents: '1000',
+        amountCurrency: CurrencyEnum.Usd,
+        ...input,
+      },
+    },
+    orgHeaders(org),
+  ).then(({ createAddOn }) => {
+    if (!createAddOn) throw new Error('createAddOn returned no add-on')
+
+    return createAddOn
   })
 }

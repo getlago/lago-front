@@ -169,6 +169,10 @@ export const CONTRACT_ALERT_DETAILS_ROUTE = '/contracts/:id/alerts/:alertId'
 export const CONTRACT_RATE_CARD_DETAILS_ROUTE = '/contracts/:id/rate-cards/:appliedRateCardId'
 export const CONTRACT_RATE_CARD_DETAILS_TAB_ROUTE =
   '/contracts/:id/rate-cards/:appliedRateCardId/:tab'
+export const CONTRACT_WALLET_DETAILS_ROUTE = '/contracts/:id/wallets/:walletId'
+export const CONTRACT_WALLET_DETAILS_TAB_ROUTE = '/contracts/:id/wallets/:walletId/:tab'
+export const CONTRACT_WALLET_DETAILS_SECTION_ROUTE =
+  '/contracts/:id/wallets/:walletId/overview/:section'
 export const CONTRACT_RATE_CARD_PHASE_DETAILS_ROUTE =
   '/contracts/:id/rate-cards/:appliedRateCardId/phases/:phaseId'
 export const CONTRACT_RATE_CARD_PHASE_DETAILS_TAB_ROUTE =

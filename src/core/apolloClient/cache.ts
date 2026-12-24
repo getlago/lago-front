@@ -43,6 +43,7 @@ export const queryFieldPolicies: Record<string, FieldPolicy> = {
   orders: createSinglePageFieldPolicy(),
   payments: createSinglePageFieldPolicy(),
   planAppliedRateCards: createSinglePageFieldPolicy(),
+  planWallets: createSinglePageFieldPolicy(),
   plans: createSinglePageFieldPolicy(),
   pricingUnits: createSinglePageFieldPolicy(),
   productCategories: createSinglePageFieldPolicy(),

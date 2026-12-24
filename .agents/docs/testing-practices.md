@@ -295,26 +295,29 @@ describe('MyComponent', () => {
   set the same way. A negative offset is where an end-of-day or month-end date slips to the next
   day. Setting the `TZ` env var does nothing here: `Settings.defaultZone` overrides it
 
-### One org per Cypress spec
+### Cypress specs own their data
 
 Specs run in parallel shards, in any order. A spec that reads a customer, plan or coupon
-another spec created, or logs in as the shared `userEmail`, breaks the moment the two land
-in different shards or run in a different order. So every spec creates its own org and its
-own prerequisites through the API, and uses the UI only for the flow it tests:
+another spec created, or logs in as a user another spec signed up, breaks the moment the two land
+in different shards or run in a different order. So every spec seeds its own prerequisites
+through the API, and uses the UI only for the flow it tests:
 
 ```ts
-import { createOrg, type E2eOrg, seedCustomer, seedPlan } from '../../support/seed'
+import { type E2eOrg, getSharedOrg, seedCustomer, seedPlan } from '../../support/seed'
 
-const customerName = `Coupon customer ${randomId}`
+const planName = `Coupon plan ${randomId}`
 
 describe('Coupons', () => {
   let org: E2eOrg
+  let customerId: string
 
   before(() => {
-    createOrg().then((createdOrg) => {
-      org = createdOrg
-      seedPlan(org)
-      seedCustomer(org, { name: customerName })
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
+      seedPlan(org, { name: planName })
+      seedCustomer(org).then(({ id }) => {
+        customerId = id
+      })
     })
   })
 
@@ -323,21 +326,29 @@ describe('Coupons', () => {
   })
 
   it('applies a coupon', () => {
-    cy.visitApp('/customers')
+    cy.visitApp(`/customer/${customerId}`)
     // ...
   })
 })
 ```
 
-- `createOrg()` signs up a new user and org through `registerUser`. `cy.useOrg(org)` sets the
-  slug and premium flag, and `cy.visitApp()` then boots the app already logged in, without
-  the login form.
+- `getSharedOrg()` returns one org for every spec of a `cypress run` (cached by a task in the
+  config process). `cy.useOrg(org)` sets the slug and premium flag, and `cy.visitApp()` then
+  boots the app already logged in, without the login form.
+- CI (`.github/workflows/cypress.yml`) splits every spec under `cypress/e2e` across matrix
+  shards with `cypress-split`. Each shard is its own `cypress run` against its own Docker
+  stack, so it signs up its own shared org, and a new spec runs without being listed anywhere.
+- In the shared org, name every seeded record uniquely and reach it by name or id: pick
+  options with `cy.contains('[data-option-index]', name)`, open a customer with
+  `/customer/${id}`, never `[data-option-index="0"]` or a list row by position.
+- `createOrg()` signs up a separate user and org through `registerUser`. Use it only when the
+  spec changes org-wide settings (billing entity taxes or payment term), asserts an empty
+  org, or needs users of its own (multi-org flows). The API throttles `registerUser` to 20
+  per IP every 10 minutes, so keep these few.
 - The `seed*` helpers send the app's own generated mutations (`CreatePlanDocument`, …) with
   their generated variable types, so a schema change fails the type check rather than the
   run. A spec that needs a resource with no helper yet adds one next to the others, the same
   way.
-- Inside its own org a spec knows exactly what exists, so picking `[data-option-index="0"]`
-  is deterministic. In the shared org it depends on what other specs created before it.
 - Create through the UI only the resource the spec is about. The spec that tests creating
   that resource covers the form, and the e2e coverage gate (`scripts/e2e-coverage.js`)
   fails a PR whose specs stop covering a file the baseline covered.

@@ -10,18 +10,23 @@ on:
         required: true
         default: "main"
 
+env:
+  SHARD_COUNT: 3
+
 jobs:
-  cypress-run:
+  build-images:
     # Only the subset of Renovate PRs renovate.json actually auto-merges
     # (labeled "automerge") skips e2e — majors and non-trusted minors still
     # need it. The manual workflow_dispatch trigger stays available to force
     # a run on any PR.
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.draft == false && !contains(github.event.pull_request.labels.*.name, 'automerge'))
-    name: Run Test E2E
+    name: Build E2E images
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: read
+    outputs:
+      coverage: ${{ steps.coverage.outputs.enabled }}
     steps:
       - name: Check out Git repository
         uses: actions/checkout@v7.0.1
@@ -62,7 +67,7 @@ jobs:
         with:
           context: ./
           tags: getlago/front:ci
-          load: true
+          outputs: type=docker,dest=${{ runner.temp }}/e2e-images/front.tar
           build-args: |
             E2E_COVERAGE=${{ steps.coverage.outputs.enabled }}
           cache-from: type=gha,scope=front
@@ -73,14 +78,50 @@ jobs:
         with:
           context: ./api
           tags: getlago/api:ci
-          load: true
+          outputs: type=docker,dest=${{ runner.temp }}/e2e-images/api.tar
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
+
+      # The layers are already gzipped: compressing them again only costs time.
+      - name: Upload images
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: e2e-images
+          path: ${{ runner.temp }}/e2e-images
+          compression-level: 0
+          retention-days: 1
+
+  cypress-run:
+    needs: build-images
+    name: Run Test E2E (shard ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Download images
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: e2e-images
+          path: ${{ runner.temp }}/e2e-images
+
+      - name: Load images
+        run: |
+          docker load --input "$RUNNER_TEMP/e2e-images/front.tar"
+          docker load --input "$RUNNER_TEMP/e2e-images/api.tar"
 
       - name: Generate API RSA Key
         run: |
           echo "LAGO_RSA_PRIVATE_KEY=\"`openssl genrsa 2048 | base64`\"" >> .env
 
+      # Each shard runs its own stack: own database, and own Redis for the API's signup
+      # throttle (`Auth::AttemptsThrottle`), which counts per IP.
       - name: Launch APP + API
         env:
           LAGO_LICENSE: ${{ secrets.LAGO_LICENSE }}
@@ -112,10 +153,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
-      - name: Test the e2e coverage gate
-        if: steps.coverage.outputs.enabled == 'true'
-        run: node --test scripts/e2e-coverage.test.js
-
       - name: Populate db
         run: docker compose -f ./ci/docker-compose.ci.yml --env-file ./.env exec api bundle exec rails db:seed
 
@@ -131,8 +168,13 @@ jobs:
         if: steps.cypress-cache.outputs.cache-hit != 'true'
         run: pnpm cypress install
 
+      # No `spec` input: cypress-split splits the config's spec pattern, and `--spec` would
+      # override its choice.
       - name: Cypress run
         uses: cypress-io/github-action@v7.4.11
+        env:
+          SPLIT: ${{ env.SHARD_COUNT }}
+          SPLIT_INDEX1: ${{ matrix.shard }}
         with:
           browser: chrome
           install: false
@@ -140,23 +182,12 @@ jobs:
           config-file: ./cypress/cypress.config.js
           config: baseUrl=http://localhost,viewportHeight=800,viewportWidth=1280,video=true
           working-directory: ./
-          spec: |
-            cypress/e2e/00-auth/*
-            cypress/e2e/10-resources/*
-            cypress/e2e/t10-*
-            cypress/e2e/t20-*
-            cypress/e2e/t30-*
-            cypress/e2e/t50-*
-
-      - name: Check e2e coverage against the baseline
-        if: steps.coverage.outputs.enabled == 'true'
-        run: node scripts/e2e-coverage.js check cypress/coverage-baseline.json coverage-e2e/coverage.json
 
       - name: Upload e2e coverage
         uses: actions/upload-artifact@v7.0.2
-        if: always() && steps.coverage.outputs.enabled == 'true'
+        if: always() && needs.build-images.outputs.coverage == 'true'
         with:
-          name: e2e-coverage
+          name: e2e-coverage-shard-${{ matrix.shard }}
           path: coverage-e2e
           if-no-files-found: ignore
 
@@ -164,7 +195,7 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: cypress-screenshots
+          name: cypress-screenshots-shard-${{ matrix.shard }}
           path: cypress/screenshots
           if-no-files-found: ignore
 
@@ -172,6 +203,65 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: cypress-videos
+          name: cypress-videos-shard-${{ matrix.shard }}
           path: cypress/videos
           if-no-files-found: ignore
+
+  # Branch protection requires a check named "Run Test E2E": this job carries that name
+  # for the whole matrix, and gates the coverage merged across the shards.
+  e2e-result:
+    needs: [build-images, cypress-run]
+    if: always() && needs.build-images.result != 'skipped'
+    name: Run Test E2E
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check the shards passed
+        env:
+          BUILD_RESULT: ${{ needs.build-images.result }}
+          RUN_RESULT: ${{ needs.cypress-run.result }}
+        run: |
+          echo "Build: $BUILD_RESULT, shards: $RUN_RESULT"
+          [ "$BUILD_RESULT" = "success" ] && [ "$RUN_RESULT" = "success" ]
+
+      - name: Check out Git repository
+        if: needs.build-images.outputs.coverage == 'true'
+        uses: actions/checkout@v7.0.1
+
+      - name: Install pnpm
+        if: needs.build-images.outputs.coverage == 'true'
+        uses: pnpm/action-setup@v6.1.1
+
+      - name: Set up Node.js
+        if: needs.build-images.outputs.coverage == 'true'
+        uses: actions/setup-node@v6.5.0
+        with:
+          node-version-file: package.json
+          cache: "pnpm"
+          cache-dependency-path: ./pnpm-lock.yaml
+
+      - name: Install dependencies
+        if: needs.build-images.outputs.coverage == 'true'
+        run: pnpm install
+
+      - name: Test the e2e coverage gate
+        if: needs.build-images.outputs.coverage == 'true'
+        run: node --test scripts/e2e-coverage.test.js
+
+      - name: Download e2e coverage
+        if: needs.build-images.outputs.coverage == 'true'
+        uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: e2e-coverage-shard-*
+          path: coverage-e2e
+
+      # A missing shard file would read as a coverage drop: name the real cause instead.
+      - name: Check e2e coverage against the baseline
+        if: needs.build-images.outputs.coverage == 'true'
+        run: |
+          mapfile -t files < <(find coverage-e2e -name coverage.json | sort)
+          if [ "${#files[@]}" -ne "$SHARD_COUNT" ]; then
+            echo "::error::Expected $SHARD_COUNT shard coverage files, found ${#files[@]}"; exit 1
+          fi
+          node scripts/e2e-coverage.js check cypress/coverage-baseline.json "${files[@]}"

@@ -3,21 +3,25 @@ import {
   ENTITY_SECTION_VIEW_NAME_TEST_ID,
 } from '~/components/MainHeader/mainHeaderTestIds'
 
-import { createOrg, type E2eOrg, seedCustomer, seedPlan } from '../../support/seed'
+import { type E2eOrg, getSharedOrg, seedCustomer, seedPlan } from '../../support/seed'
 
 const randomId = Math.round(Math.random() * 10000)
 const couponName = `Coupon ${randomId}`
 const couponCode = `coupon_${randomId}`
 const customerName = `Coupon customer ${randomId}`
+const planName = `Coupon plan ${randomId}`
 
 describe('Coupons', () => {
   let org: E2eOrg
+  let customerId: string
 
   before(() => {
-    createOrg().then((createdOrg) => {
-      org = createdOrg
-      seedPlan(org)
-      seedCustomer(org, { name: customerName })
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
+      seedPlan(org, { name: planName })
+      seedCustomer(org, { name: customerName }).then(({ id }) => {
+        customerId = id
+      })
     })
   })
 
@@ -36,7 +40,7 @@ describe('Coupons', () => {
     cy.get('[data-test="checkbox-hasPlanOrBillableMetricLimit"]').click()
     cy.get('[data-test="add-plan-limit"]').click()
     cy.get('input[name="selectedPlan"]').click()
-    cy.get('[data-option-index="0"]').click()
+    cy.contains('[data-option-index]', planName).click()
     cy.get('[data-test="submit-add-plan-to-coupon-dialog"]').click()
 
     // Submit form
@@ -57,7 +61,7 @@ describe('Coupons', () => {
     cy.get('[data-test="limited-plan-0"]').should('not.exist')
     cy.get('[data-test="add-plan-limit"]').click()
     cy.get('input[name="selectedPlan"]').click()
-    cy.get('[data-option-index="0"]').click()
+    cy.contains('[data-option-index]', planName).click()
     cy.get('[data-test="submit-add-plan-to-coupon-dialog"]').click()
     cy.get('input[name="amountCents"]').type('1')
 
@@ -66,14 +70,13 @@ describe('Coupons', () => {
   })
 
   it('should be able to apply the coupon to a customer', () => {
-    cy.visitApp('/customers')
-    cy.get('[data-test="table-customers-list"] tr', { timeout: 10000 })
-      .contains(customerName)
-      .click()
-    cy.get(`[data-test="${ACTIONS_BLOCK_TEST_ID}"] [data-test="customer-actions"]`).click()
+    cy.visitApp(`/customer/${customerId}`)
+    cy.get(`[data-test="${ACTIONS_BLOCK_TEST_ID}"] [data-test="customer-actions"]`, {
+      timeout: 10000,
+    }).click()
     cy.get('[data-test="apply-coupon-action"]').click()
     // The dialog auto-opens the coupon dropdown on entry, so select directly
-    cy.get('[data-option-index="0"]').click({ force: true })
+    cy.contains('[data-option-index]', couponName).click({ force: true })
     cy.get(`[data-test="plan-limitation-section"]`).should('exist')
 
     cy.get('[data-test="submit"]')
@@ -89,14 +92,13 @@ describe('Coupons', () => {
   })
 
   it('should not be able to apply the same coupon to a customer multiple time', () => {
-    cy.visitApp('/customers')
-    cy.get('[data-test="table-customers-list"] tr', { timeout: 10000 })
-      .contains(customerName)
-      .click()
-    cy.get(`[data-test="${ACTIONS_BLOCK_TEST_ID}"] [data-test="customer-actions"]`).click()
+    cy.visitApp(`/customer/${customerId}`)
+    cy.get(`[data-test="${ACTIONS_BLOCK_TEST_ID}"] [data-test="customer-actions"]`, {
+      timeout: 10000,
+    }).click()
     cy.get('[data-test="apply-coupon-action"]').click()
     // The dialog auto-opens the coupon dropdown on entry, so select directly
-    cy.get('[data-option-index="0"]').click({ force: true })
+    cy.contains('[data-option-index]', couponName).click({ force: true })
     cy.get('[data-test="submit"]').click()
     cy.get(`[data-test="alert-type-danger"]`).should('exist', 1)
   })

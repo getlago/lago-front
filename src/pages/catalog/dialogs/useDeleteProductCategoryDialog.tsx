@@ -10,6 +10,8 @@ import {
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
+import { CATALOG_DELETE_ERROR_CONTEXT, notifyCatalogDeleteError } from './catalogDeleteErrors'
+
 gql`
   fragment ProductCategoryForDeleteProductCategoryDialog on ProductCategory {
     id
@@ -33,7 +35,9 @@ export const useDeleteProductCategoryDialog = () => {
   const { translate } = useInternationalization()
   const client = useApolloClient()
 
-  const [deleteProductCategory] = useDeleteProductCategoryMutation()
+  const [deleteProductCategory] = useDeleteProductCategoryMutation({
+    context: CATALOG_DELETE_ERROR_CONTEXT,
+  })
 
   const openDeleteProductCategoryDialog = ({
     productCategory,
@@ -47,13 +51,15 @@ export const useDeleteProductCategoryDialog = () => {
       colorVariant: 'danger',
       actionText: translate('text_1783627031283vpb5h6gacvj'),
       onAction: async () => {
-        const { data } = await deleteProductCategory({
+        const { data, errors } = await deleteProductCategory({
           variables: {
             input: {
               id: productCategory.id,
             },
           },
         })
+
+        if (notifyCatalogDeleteError(errors)) return
 
         const destroyedId = data?.destroyProductCategory?.id
 

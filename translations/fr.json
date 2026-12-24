@@ -307,5 +307,6 @@
   "text_1796323200000x7k2m9p4q1": "La modification de cette connexion peut affecter votre configuration existante. Vérifiez qu’elle fonctionne toujours après avoir enregistré vos modifications.",
   "text_1797258953772wb9gwsztrf8": "Limiter le coupon à certains types de frais",
   "text_179725895377279xm8o9vbyo": "Ajouter une limitation par type de frais",
-  "text_1797258953773aguzzdk5xe6": "Rechercher et sélectionner un type de frais"
+  "text_1797258953773aguzzdk5xe6": "Rechercher et sélectionner un type de frais",
+  "text_1798038530872th51n011bp6": "Vous ne pouvez pas supprimer cet objet, car il est lié à un plan ou à un contrat."
 }

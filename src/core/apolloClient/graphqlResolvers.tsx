@@ -5,6 +5,7 @@ export const typeDefs = gql`
     internal_error
     unauthorized
     forbidden
+    contract_not_live
     organization_inactive
     organization_pending_deletion
     deletion_request_not_failed
@@ -55,6 +56,7 @@ export const typeDefs = gql`
 
     # Validation errors
     alert_already_exists
+    attached_to_plan_or_subscription
     coupon_is_not_reusable
     is_succeeded
     currencies_does_not_match
@@ -77,6 +79,8 @@ export const typeDefs = gql`
     payment_provider_not_found
     plan_not_usage_only
     plan_overlapping
+    plan_locked
+    currency_does_not_match
     wallet_refresh_unavailable
     product_already_priced
     product_filter_already_priced
@@ -100,6 +104,8 @@ export const typeDefs = gql`
     # Object not found
     missing_payment_provider_customer
     plan_not_found
+    product_not_found
+    product_filter_not_found
 
     # Self-serve signup errors
     self_serve_disabled

@@ -44,7 +44,8 @@ const mapScopeFromApi = ({
     return {
       type: PRODUCT_SCOPE_TYPE,
       productCode: entry.product.code,
-      productFilterCode: productFilter.code,
+      productFilterCodes: [productFilter.code],
+      feeTypes: [],
       withProductFilters: false,
     }
   }
@@ -52,7 +53,8 @@ const mapScopeFromApi = ({
   return {
     type: PRODUCT_SCOPE_TYPE,
     productCode: entry.product.code,
-    productFilterCode: '',
+    productFilterCodes: [],
+    feeTypes: [],
     withProductFilters: !!entry.withProductFilters,
   }
 }
@@ -99,12 +101,12 @@ const mapThresholdsToApi = (
 const mapScopeToApi = (scope: ScopeEntryFormValues | null): ContractAlertScopeInput[] => {
   if (!scope?.productCode) return []
 
-  if (scope.productFilterCode) {
+  if (scope.productFilterCodes.length) {
     return [
       {
         type: ContractAlertScopeTypeEnum.Contract,
         productCode: scope.productCode,
-        productFilterCodes: [scope.productFilterCode],
+        productFilterCodes: scope.productFilterCodes,
       },
     ]
   }

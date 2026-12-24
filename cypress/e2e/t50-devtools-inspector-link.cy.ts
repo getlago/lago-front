@@ -3,7 +3,7 @@ import {
   DEVTOOLS_TAB_WEBHOOKS_TEST_ID,
 } from '~/components/developers/utils/dataTestConstants'
 
-import { userEmail, userPassword } from '../support/reusableConstants'
+import { type E2eOrg, getSharedOrg } from '../support/seed'
 
 // The devtools address a copied inspector link carries, as `?devtool-tab=` holds it.
 const devtoolsAddress = '/devtool/webhooks'
@@ -22,16 +22,22 @@ const expectPanelOpenOnWebhooks = (): void => {
 }
 
 describe('Devtools inspector link', () => {
-  it('should open the devtools panel on the linked tab from a copied inspector link', () => {
-    cy.login()
+  let org: E2eOrg
 
-    cy.visitApp(inspectorLinkPath)
+  before(() => {
+    getSharedOrg().then((sharedOrg) => {
+      org = sharedOrg
+    })
+  })
+
+  it('should open the devtools panel on the linked tab from a copied inspector link', () => {
+    cy.useOrg(org).visitApp(inspectorLinkPath)
 
     expectPanelOpenOnWebhooks()
   })
 
   it('should reopen the devtools panel after the link is opened while logged out', () => {
-    cy.login()
+    cy.login(org.email, org.password)
     cy.logout()
 
     // Slug-less path on purpose: logged out, the auth guard fires before the org slug
@@ -41,8 +47,8 @@ describe('Devtools inspector link', () => {
     cy.visit(inspectorLinkPath)
     cy.url().should('include', '/login')
 
-    cy.get('input[name="email"]').type(userEmail)
-    cy.get('input[name="password"]').type(userPassword)
+    cy.get('input[name="email"]').type(org.email)
+    cy.get('input[name="password"]').type(org.password)
     cy.get('[data-test="submit"]').click()
 
     expectPanelOpenOnWebhooks()

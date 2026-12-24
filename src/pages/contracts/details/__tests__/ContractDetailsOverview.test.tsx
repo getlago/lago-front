@@ -107,8 +107,11 @@ describe('ContractDetailsOverview', () => {
     })
 
     describe('WHEN the section is not an overview section', () => {
-      it('THEN should fall back to the contract overview section', () => {
-        mockSection = 'unknown'
+      it.each([
+        ['an unknown section', 'unknown'],
+        ['the wallets section, not rendered yet', 'wallets'],
+      ])('THEN should fall back to the contract overview section for %s', (_, section) => {
+        mockSection = section
 
         renderOverview([buildCountMock(jest.fn())])
 

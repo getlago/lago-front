@@ -7,7 +7,6 @@ import { NEVER_SLUG_PREFIXES } from '~/core/router/slugPrefixes'
 import { SIGNUP_SUBMIT_BUTTON_TEST_ID } from '~/pages/auth/signUpTestIds'
 
 import { collectAppCoverage } from './coverage'
-import { userEmail, userPassword } from './reusableConstants'
 import { type E2eOrg, getApiUrl } from './seed'
 
 /**
@@ -22,6 +21,9 @@ const PUBLIC_PATHS = [...NEVER_SLUG_PREFIXES, '/sign-up', '/password-reset', '/f
  * depending on the user's permissions.
  */
 const POST_AUTH_URL_RE = /\/[^/]+\/(customers|analytics)/
+
+// localforage's default database, where `cachePersistor.ts` stores the Apollo cache.
+const PERSISTED_APOLLO_CACHE_DB_NAME = 'localforage'
 
 /**
  * Module-scoped premium flag for the logged-in org, read by `cy.getIsPremium()`
@@ -102,7 +104,7 @@ const captureOrgSlugFromUrl = (): void => {
     })
 }
 
-Cypress.Commands.add('login', (email = userEmail, password = userPassword) => {
+Cypress.Commands.add('login', (email: string, password: string) => {
   cy.visit('/login')
   cy.get('input[name="email"]').type(email)
   cy.get('input[name="password"]').type(password)
@@ -212,6 +214,9 @@ Cypress.Commands.add('visitApp', (path: string) => {
   return cy.visit(`/${capturedOrgSlug}${normalized}`, {
     onBeforeLoad: (win) => {
       if (orgSessionToken && !win.localStorage.getItem(AUTH_TOKEN_LS_KEY)) {
+        // Test isolation keeps IndexedDB, so the previous test's persisted Apollo cache would
+        // restore with stale records. A real login starts without it.
+        win.indexedDB.deleteDatabase(PERSISTED_APOLLO_CACHE_DB_NAME)
         win.localStorage.setItem(AUTH_TOKEN_LS_KEY, orgSessionToken)
       }
     },

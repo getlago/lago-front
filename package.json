@@ -85,6 +85,8 @@
     "class-variance-authority": "catalog:",
     "cssnano": "9.9.0",
     "cypress": "16.5.1",
+    "cypress-on-fix": "1.1.0",
+    "cypress-split": "1.25.4",
     "cypress-vite": "1.10.2",
     "dotenv": "18.0.10",
     "eslint": "catalog:",
@@ -122,7 +124,7 @@
   "dependencies": {
     "@apollo/client": "3.14.1",
     "@ebay/nice-modal-react": "1.2.13",
-    "@fragaria/address-formatter": "7.1.2",
+    "@fragaria/address-formatter": "7.2.0",
     "@llm-ui/code": "0.13.3",
     "@llm-ui/markdown": "0.13.3",
     "@llm-ui/react": "0.13.3",

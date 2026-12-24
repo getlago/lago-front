@@ -14,7 +14,8 @@ const MANDATORY_ERROR = expect.any(String)
 const PRODUCT_SCOPE = {
   type: 'product',
   productCode: 'P',
-  productFilterCode: '',
+  productFilterCodes: [],
+  feeTypes: [],
   withProductFilters: false,
 }
 
@@ -101,14 +102,14 @@ describe('buildContractAlertSchema', () => {
       it('THEN should flag the filter as mandatory', () => {
         expect(
           getIssues(buildValues({ scope: { ...PRODUCT_SCOPE, isFilterAdded: true } })),
-        ).toEqual([{ path: ['scope', 'productFilterCode'], message: MANDATORY_ERROR }])
+        ).toEqual([{ path: ['scope', 'productFilterCodes'], message: MANDATORY_ERROR }])
       })
 
       it('THEN should pass once a filter is picked', () => {
         expect(
           getIssues(
             buildValues({
-              scope: { ...PRODUCT_SCOPE, isFilterAdded: true, productFilterCode: 'F' },
+              scope: { ...PRODUCT_SCOPE, isFilterAdded: true, productFilterCodes: ['F'] },
             }),
           ),
         ).toEqual([])
@@ -125,7 +126,7 @@ describe('buildContractAlertSchema', () => {
           null,
           true,
         ],
-        ['product and filter', { ...PRODUCT_SCOPE, productFilterCode: 'F' }, 'P', 'F', false],
+        ['product and filter', { ...PRODUCT_SCOPE, productFilterCodes: ['F'] }, 'P', 'F', false],
       ])('THEN should flag the product for %s', (_, scope, productCode, productFilterCode, wpf) => {
         const key = toScopeKey({
           alertType: ContractAlertTypeEnum.UsageUnits,
