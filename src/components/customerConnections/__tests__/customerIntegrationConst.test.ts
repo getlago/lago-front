@@ -1,4 +1,4 @@
-import { IntegrationTypeEnum, ProviderTypeEnum } from '~/generated/graphql'
+import { IntegrationTypeEnum } from '~/generated/graphql'
 
 import { getIntegrationCustomerCapabilities } from '../customerIntegrationConst'
 
@@ -43,14 +43,11 @@ describe('getIntegrationCustomerCapabilities', () => {
     })
   })
 
-  describe('GIVEN a payment provider type or no type', () => {
+  describe('GIVEN no type', () => {
     describe('WHEN reading its capabilities', () => {
-      it.each([ProviderTypeEnum.Stripe, null, undefined])(
-        'THEN should return the defaults for %s',
-        (type) => {
-          expect(getIntegrationCustomerCapabilities(type)).toEqual(DEFAULT_CAPABILITIES)
-        },
-      )
+      it.each([null, undefined])('THEN should return the defaults for %s', (type) => {
+        expect(getIntegrationCustomerCapabilities(type)).toEqual(DEFAULT_CAPABILITIES)
+      })
     })
   })
 })

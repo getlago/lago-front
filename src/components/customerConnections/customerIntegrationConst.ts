@@ -38,9 +38,8 @@ const DEFAULT_INTEGRATION_CUSTOMER_CAPABILITIES: IntegrationCustomerCapabilities
   editable: true,
 }
 
-// Keyed by string so that a payment provider type can be looked up too (it gets the defaults)
 const INTEGRATION_CUSTOMER_CAPABILITIES: Partial<
-  Record<string, Partial<IntegrationCustomerCapabilities>>
+  Record<IntegrationTypeEnum, Partial<IntegrationCustomerCapabilities>>
 > = {
   [IntegrationTypeEnum.Anrok]: { syncsOnFirstInvoice: true },
   // Fonoa has no customer record: a link only records that the customer uses Fonoa for taxes
@@ -48,7 +47,7 @@ const INTEGRATION_CUSTOMER_CAPABILITIES: Partial<
 }
 
 export const getIntegrationCustomerCapabilities = (
-  integrationType?: string | null,
+  integrationType?: IntegrationTypeEnum | null,
 ): IntegrationCustomerCapabilities => ({
   ...DEFAULT_INTEGRATION_CUSTOMER_CAPABILITIES,
   ...(integrationType ? INTEGRATION_CUSTOMER_CAPABILITIES[integrationType] : undefined),
