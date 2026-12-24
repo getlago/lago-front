@@ -16,7 +16,7 @@ gql`
 type UseOnConversationProps = {
   conversationId: string | undefined
   onChunk: (chunk: string) => void
-  onDone: () => void
+  onDone: (hasError: boolean) => void
 }
 
 export const useOnConversation = ({ conversationId, onChunk, onDone }: UseOnConversationProps) => {
@@ -35,8 +35,11 @@ export const useOnConversation = ({ conversationId, onChunk, onDone }: UseOnConv
       const event = data.data?.aiConversationStreamed
 
       if (!event) return
-      if (event.chunk) onChunk(event.chunk)
-      if (event.done) onDone()
+
+      const hasError = event.done && !!event.chunk
+
+      if (event.chunk && !hasError) onChunk(event.chunk)
+      if (event.done) onDone(hasError)
     },
     onError: (error) => {
       if (hasDefinedGQLError('OrganizationInactive', error)) refetchCurrentUserInfos()

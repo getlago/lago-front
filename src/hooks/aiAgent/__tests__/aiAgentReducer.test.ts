@@ -103,6 +103,44 @@ describe('chatReducer', () => {
       })
       expect(state.isStreaming).toBe(false)
       expect(state.isLoading).toBe(false)
+      expect(state.hasError).toBe(false)
+    })
+
+    it('preserves a partial answer and flags a failed stream as done', () => {
+      const streaming = chatReducer(pendingExchangeState('exchange-1'), {
+        type: ChatActionType.STREAMING,
+        messageId: 'exchange-1',
+        chunk: 'partial',
+      })
+
+      const state = chatReducer(streaming, {
+        type: ChatActionType.DONE,
+        messageId: 'exchange-1',
+        hasError: true,
+      })
+
+      expect(state.messages[1]).toMatchObject({
+        message: 'partial',
+        status: ChatStatus.done,
+      })
+      expect(state.isStreaming).toBe(false)
+      expect(state.isLoading).toBe(false)
+      expect(state.hasError).toBe(true)
+    })
+
+    it('keeps an empty failed answer available for the renderer to omit', () => {
+      const state = chatReducer(pendingExchangeState('exchange-1'), {
+        type: ChatActionType.DONE,
+        messageId: 'exchange-1',
+        hasError: true,
+      })
+
+      expect(state.messages[1]).toMatchObject({
+        message: '',
+        status: ChatStatus.done,
+      })
+      expect(state.isLoading).toBe(false)
+      expect(state.hasError).toBe(true)
     })
   })
 
