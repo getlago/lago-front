@@ -16,7 +16,7 @@ configure({ testIdAttribute: 'data-test' })
 
 jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({
-    translate: (key: string) => key,
+    translate: (key: string) => jest.requireActual('../../../../translations/base.json')[key],
   }),
 }))
 
@@ -198,6 +198,27 @@ describe('ProviderSelectionSection', () => {
         render(<Harness category={category} options={options} />)
 
         expect(screen.getByTestId(PROVIDER_SELECTION_TITLE_TEST_ID)).toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN a category without any connection to pick', () => {
+    describe('WHEN the combobox opens', () => {
+      it.each([
+        ['tax', ConnectionCategory.Tax, 'No tax connection available. Create one and try again.'],
+        [
+          'payment',
+          ConnectionCategory.Payment,
+          'Please connect your external tools in the Settings → Integration section',
+        ],
+      ])('THEN should show the %s empty text', async (_, category, expectedText) => {
+        render(<Harness category={category} options={[]} />)
+
+        const input = screen.getByRole('combobox') as HTMLInputElement
+
+        input.focus()
+
+        expect(await screen.findByText(expectedText, {}, { timeout: 5000 })).toBeInTheDocument()
       })
     })
   })

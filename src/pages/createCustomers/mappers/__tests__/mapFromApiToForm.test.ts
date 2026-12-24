@@ -585,26 +585,18 @@ describe('mapFromApiToForm', () => {
         ])
       })
 
-      it('THEN should leave out a Fonoa connection, which the form does not manage', () => {
+      it('THEN should map a Fonoa connection to the tax category without sync', () => {
         const result = mapFromApiToForm(
           buildCustomer({
             integrationCustomers: [
               {
                 __typename: 'FonoaCustomer',
                 id: 'fonoa-1',
+                code: 'fonoa_1',
                 isDefault: true,
                 integrationCode: 'fonoa_1',
                 integrationType: IntegrationTypeEnum.Fonoa,
-                externalCustomerId: 'fonoa-789',
-              },
-              {
-                __typename: 'AvalaraCustomer',
-                id: 'avalara-1',
-                isDefault: false,
-                integrationCode: 'avalara_1',
-                integrationType: IntegrationTypeEnum.Avalara,
-                externalCustomerId: 'avalara-456',
-                syncWithProvider: false,
+                externalCustomerId: null,
               },
             ],
           }),
@@ -613,12 +605,13 @@ describe('mapFromApiToForm', () => {
 
         expect(result.integrationCustomers).toEqual([
           {
-            id: 'avalara-1',
+            id: 'fonoa-1',
+            code: 'fonoa_1',
             category: ConnectionCategory.Tax,
-            isDefault: false,
-            providerCode: 'avalara_1',
-            providerType: IntegrationTypeEnum.Avalara,
-            externalCustomerId: 'avalara-456',
+            isDefault: true,
+            providerCode: 'fonoa_1',
+            providerType: IntegrationTypeEnum.Fonoa,
+            externalCustomerId: '',
             syncWithProvider: false,
           },
         ])

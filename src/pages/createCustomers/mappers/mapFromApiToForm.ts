@@ -1,5 +1,4 @@
 import {
-  getIntegrationCustomerCapabilities,
   INTEGRATION_TYPE_TO_CATEGORY,
   MANUAL_CONNECTION_CODE,
 } from '~/components/customerConnections/customerIntegrationConst'
@@ -101,10 +100,6 @@ const mapIntegrationCustomers = (
   customer: AddCustomerDrawerFragment | undefined,
 ): FormIntegrationConnections => {
   return (customer?.integrationCustomers ?? []).flatMap((integrationCustomer) => {
-    if (!getIntegrationCustomerCapabilities(integrationCustomer.integrationType).editable) {
-      return []
-    }
-
     const category = integrationCustomer.integrationType
       ? INTEGRATION_TYPE_TO_CATEGORY[integrationCustomer.integrationType]
       : undefined

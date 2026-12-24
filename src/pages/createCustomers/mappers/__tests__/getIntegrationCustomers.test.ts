@@ -18,6 +18,32 @@ describe('getIntegrationCustomers', () => {
     })
   })
 
+  describe('GIVEN a Fonoa connection', () => {
+    describe('WHEN it carries a code, an external customer id and sync', () => {
+      it('THEN should send only its id, integration code and integration type', () => {
+        const result = getIntegrationCustomers([
+          {
+            id: 'fonoa-1',
+            category: ConnectionCategory.Tax,
+            code: 'custom_code',
+            providerCode: 'fonoa_1',
+            providerType: IntegrationTypeEnum.Fonoa,
+            externalCustomerId: 'fonoa-123',
+            syncWithProvider: true,
+          },
+        ])
+
+        expect(result).toEqual([
+          {
+            id: 'fonoa-1',
+            integrationCode: 'fonoa_1',
+            integrationType: IntegrationTypeEnum.Fonoa,
+          },
+        ])
+      })
+    })
+  })
+
   describe('GIVEN an integration connection without a resolved provider', () => {
     describe('WHEN the provider code is missing', () => {
       it('THEN should drop the connection', () => {

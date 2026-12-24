@@ -29,22 +29,29 @@ export const INTEGRATION_TYPE_TO_CATEGORY: Partial<
 type IntegrationCustomerCapabilities = {
   providerCustomer: boolean
   syncsOnFirstInvoice: boolean
-  editable: boolean
+  connectionCode: boolean
 }
 
 const DEFAULT_INTEGRATION_CUSTOMER_CAPABILITIES: IntegrationCustomerCapabilities = {
   providerCustomer: true,
   syncsOnFirstInvoice: false,
-  editable: true,
+  connectionCode: true,
 }
 
 const INTEGRATION_CUSTOMER_CAPABILITIES: Partial<
   Record<IntegrationTypeEnum, Partial<IntegrationCustomerCapabilities>>
 > = {
   [IntegrationTypeEnum.Anrok]: { syncsOnFirstInvoice: true },
-  // Fonoa has no customer record: a link only records that the customer uses Fonoa for taxes
-  [IntegrationTypeEnum.Fonoa]: { providerCustomer: false, editable: false },
+  // Fonoa has no customer record: a link only records that the customer uses Fonoa for taxes.
+  // The API sets its code to the integration code and ignores a code input.
+  [IntegrationTypeEnum.Fonoa]: { providerCustomer: false, connectionCode: false },
 }
+
+const INTEGRATION_TYPES: ReadonlySet<string> = new Set(Object.values(IntegrationTypeEnum))
+
+/** Narrows a provider type that can also be a payment provider type */
+export const isIntegrationType = (type?: string | null): type is IntegrationTypeEnum =>
+  !!type && INTEGRATION_TYPES.has(type)
 
 export const getIntegrationCustomerCapabilities = (
   integrationType?: IntegrationTypeEnum | null,
@@ -54,13 +61,15 @@ export const getIntegrationCustomerCapabilities = (
 })
 
 /**
- * Payment providers with no provider-customer mapping: they neither accept an
- * existing provider customer id nor sync one back, so the id is always empty
- * for them and every surface dealing with it has to skip them.
+ * Providers and integrations with no provider-customer mapping (no customer id, no sync):
+ * every surface dealing with that id has to skip them.
  */
-export const PROVIDERS_WITHOUT_CUSTOMER_MAPPING: ReadonlySet<ProviderTypeEnum> = new Set([
+export const PROVIDERS_WITHOUT_CUSTOMER_MAPPING: ReadonlySet<string> = new Set<string>([
   ProviderTypeEnum.Cashfree,
   ProviderTypeEnum.Flutterwave,
+  ...Object.values(IntegrationTypeEnum).filter(
+    (integrationType) => !getIntegrationCustomerCapabilities(integrationType).providerCustomer,
+  ),
 ])
 
 export const integrationTypeToTypename: Partial<Record<IntegrationTypeEnum, string>> = {
@@ -71,6 +80,7 @@ export const integrationTypeToTypename: Partial<Record<IntegrationTypeEnum, stri
   // Tax integrations
   [IntegrationTypeEnum.Anrok]: 'AnrokIntegration',
   [IntegrationTypeEnum.Avalara]: 'AvalaraIntegration',
+  [IntegrationTypeEnum.Fonoa]: 'FonoaIntegration',
   // CRM integrations
   [IntegrationTypeEnum.Hubspot]: 'HubspotIntegration',
   [IntegrationTypeEnum.Salesforce]: 'SalesforceIntegration',

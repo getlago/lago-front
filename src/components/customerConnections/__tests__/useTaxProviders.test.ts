@@ -354,6 +354,37 @@ describe('useTaxProviders', () => {
       expect(avalaraIntegration.code).toBe('AVALARA_MAIN')
       expect(avalaraIntegration.name).toBe('Avalara Main Account')
     })
+
+    it('should properly handle FonoaIntegration fragment fields', async () => {
+      const { result } = await prepare({
+        mockData: {
+          integrations: {
+            collection: [
+              {
+                __typename: 'FonoaIntegration',
+                id: 'fonoa-1',
+                code: 'FONOA_MAIN',
+                name: 'Fonoa Main Account',
+              },
+            ],
+          },
+        },
+      })
+
+      await act(() => wait(0))
+
+      const fonoaIntegration = result.current.taxProviders?.integrations?.collection?.[0]
+
+      if (!fonoaIntegration || !('id' in fonoaIntegration)) {
+        throw new Error('Fonoa integration not found in the result')
+      }
+
+      expect(fonoaIntegration.__typename).toBe('FonoaIntegration')
+      expect(fonoaIntegration.id).toBe('fonoa-1')
+      expect(fonoaIntegration.code).toBe('FONOA_MAIN')
+      expect(fonoaIntegration.name).toBe('Fonoa Main Account')
+      expect(result.current.getTaxProviderFromCode('FONOA_MAIN')).toBe('fonoa')
+    })
   })
 
   describe('getTaxProviderFromCode', () => {
