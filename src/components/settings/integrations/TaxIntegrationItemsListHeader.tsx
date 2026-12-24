@@ -6,12 +6,12 @@ import { MappableTypeEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { MenuPopper } from '~/styles'
 
-import { TaxIntegrationItemsListSearch } from './useTaxIntegrationItemsListFetch'
 import {
   SelectedItemTypeEnum,
   SelectedItemTypeEnumTranslation,
   useIntegrationItemsListSelection,
 } from './useIntegrationItemsListSelection'
+import { TaxIntegrationItemsListSearch } from './useTaxIntegrationItemsListFetch'
 
 type TaxIntegrationItemsListHeaderProps = ReturnType<typeof useIntegrationItemsListSelection> &
   Pick<

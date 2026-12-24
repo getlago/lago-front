@@ -3,7 +3,10 @@ import { useEffect } from 'react'
 import { MappableTypeEnum } from '~/generated/graphql'
 import { useDebouncedSearch } from '~/hooks/useDebouncedSearch'
 
-import { SelectedItemTypeEnum, useIntegrationItemsListSelection } from './useIntegrationItemsListSelection'
+import {
+  SelectedItemTypeEnum,
+  useIntegrationItemsListSelection,
+} from './useIntegrationItemsListSelection'
 
 type LazyQuery = NonNullable<Parameters<typeof useDebouncedSearch>[0]>
 
