@@ -1,11 +1,5 @@
 import { gql } from '@apollo/client'
-import Stack from '@mui/material/Stack'
-import { useEffect } from 'react'
 
-import { Button } from '~/components/designSystem/Button'
-import { Popper } from '~/components/designSystem/Popper'
-import { Typography } from '~/components/designSystem/Typography'
-import { SearchInput } from '~/components/SearchInput'
 import { DEFAULT_PAGE_SIZE } from '~/core/constants/pagination'
 import {
   AnrokIntegrationItemsListAddonsFragmentDoc,
@@ -18,20 +12,18 @@ import {
   useGetBillableMetricsForAnrokItemsListLazyQuery,
   useGetProductsForAnrokItemsListLazyQuery,
 } from '~/generated/graphql'
-import { useInternationalization } from '~/hooks/core/useInternationalization'
-import { useDebouncedSearch } from '~/hooks/useDebouncedSearch'
 import { useAnrokIntegrationMapItemDrawer } from '~/pages/settings/integrations/AnrokIntegrationMapItemDrawer'
-import { MenuPopper } from '~/styles'
 
 import AnrokIntegrationItemsListAddons from './AnrokIntegrationItemsListAddons'
 import AnrokIntegrationItemsListBillableMetrics from './AnrokIntegrationItemsListBillableMetrics'
 import AnrokIntegrationItemsListDefault from './AnrokIntegrationItemsListDefault'
 import AnrokIntegrationItemsListProducts from './AnrokIntegrationItemsListProducts'
+import TaxIntegrationItemsListHeader from './TaxIntegrationItemsListHeader'
 import {
   SelectedItemTypeEnum,
-  SelectedItemTypeEnumTranslation,
   useIntegrationItemsListSelection,
 } from './useIntegrationItemsListSelection'
+import { useTaxIntegrationItemsListFetch } from './useTaxIntegrationItemsListFetch'
 
 gql`
   fragment AnrokIntegrationItems on AnrokIntegration {
@@ -114,10 +106,9 @@ gql`
 `
 
 const AnrokIntegrationItemsList = ({ integrationId }: { integrationId: string }) => {
-  const { translate } = useInternationalization()
   const { openDrawer: openIntegrationMapItemDrawer } = useAnrokIntegrationMapItemDrawer()
-  const { selectedItemType, setSelectedItemType, canViewProducts, canViewLegacyMappingTypes } =
-    useIntegrationItemsListSelection()
+  const selection = useIntegrationItemsListSelection()
+  const { selectedItemType, canViewProducts, canViewLegacyMappingTypes } = selection
 
   const [
     getDefaultItems,
@@ -184,132 +175,21 @@ const AnrokIntegrationItemsList = ({ integrationId }: { integrationId: string })
     },
   })
 
-  const { debouncedSearch: debouncedSearchAddons, isLoading: isLoadingAddons } = useDebouncedSearch(
+  const search = useTaxIntegrationItemsListFetch({
+    integrationId,
+    ...selection,
+    getDefaultItems,
     getAddonList,
     addonLoading,
-    { fetchOnMount: false },
-  )
-
-  const { debouncedSearch: debouncedSearchBillableMetrics, isLoading: isLoadingBillableMetrics } =
-    useDebouncedSearch(getBillableMetricsList, billableMetricsLoading, { fetchOnMount: false })
-  const { debouncedSearch: debouncedSearchProducts, isLoading: isLoadingProducts } =
-    useDebouncedSearch(getProductsList, productsLoading, { fetchOnMount: false })
-
-  // handeling data fetching
-  useEffect(() => {
-    if (!integrationId) return
-
-    if (selectedItemType === SelectedItemTypeEnum.Default) {
-      getDefaultItems()
-    } else if (selectedItemType === MappableTypeEnum.AddOn && canViewLegacyMappingTypes) {
-      getAddonList()
-    } else if (selectedItemType === MappableTypeEnum.BillableMetric && canViewLegacyMappingTypes) {
-      getBillableMetricsList()
-    } else if (selectedItemType === MappableTypeEnum.Product && canViewProducts) {
-      getProductsList()
-    }
-  }, [
-    integrationId,
-    selectedItemType,
-    canViewLegacyMappingTypes,
-    canViewProducts,
-    getAddonList,
-    getDefaultItems,
     getBillableMetricsList,
+    billableMetricsLoading,
     getProductsList,
-  ])
+    productsLoading,
+  })
 
   return (
     <>
-      <div className="flex h-nav items-center justify-between px-12 shadow-b">
-        <Stack direction="row" gap={3} alignItems="center">
-          <Typography variant="body" color="grey600">
-            {translate('text_6630e3210c13c500cd398e95')}
-          </Typography>
-          <Popper
-            PopperProps={{ placement: 'bottom-end' }}
-            opener={
-              <Button endIcon="chevron-down" variant="secondary">
-                {translate(SelectedItemTypeEnumTranslation[selectedItemType])}
-              </Button>
-            }
-          >
-            {({ closePopper }) => (
-              <MenuPopper>
-                <Button
-                  variant="quaternary"
-                  fullWidth
-                  align="left"
-                  onClick={() => {
-                    setSelectedItemType(SelectedItemTypeEnum.Default)
-                    closePopper()
-                  }}
-                >
-                  {translate('text_65281f686a80b400c8e2f6d1')}
-                </Button>
-                {canViewLegacyMappingTypes && (
-                  <>
-                    <Button
-                      variant="quaternary"
-                      align="left"
-                      fullWidth
-                      onClick={() => {
-                        setSelectedItemType(MappableTypeEnum.AddOn)
-                        closePopper()
-                      }}
-                    >
-                      {translate('text_629728388c4d2300e2d3801a')}
-                    </Button>
-                    <Button
-                      variant="quaternary"
-                      align="left"
-                      fullWidth
-                      onClick={() => {
-                        setSelectedItemType(MappableTypeEnum.BillableMetric)
-                        closePopper()
-                      }}
-                    >
-                      {translate('text_623b497ad05b960101be3438')}
-                    </Button>
-                  </>
-                )}
-                {canViewProducts && (
-                  <Button
-                    variant="quaternary"
-                    align="left"
-                    fullWidth
-                    onClick={() => {
-                      setSelectedItemType(MappableTypeEnum.Product)
-                      closePopper()
-                    }}
-                  >
-                    {translate('text_17831042398250iwa2xp8pba')}
-                  </Button>
-                )}
-              </MenuPopper>
-            )}
-          </Popper>
-        </Stack>
-
-        {selectedItemType === MappableTypeEnum.AddOn && canViewLegacyMappingTypes && (
-          <SearchInput
-            onChange={debouncedSearchAddons}
-            placeholder={translate('text_63bee4e10e2d53912bfe4db8')}
-          />
-        )}
-        {selectedItemType === MappableTypeEnum.BillableMetric && canViewLegacyMappingTypes && (
-          <SearchInput
-            onChange={debouncedSearchBillableMetrics}
-            placeholder={translate('text_63ba9ee977a67c9693f50aea')}
-          />
-        )}
-        {selectedItemType === MappableTypeEnum.Product && canViewProducts && (
-          <SearchInput
-            onChange={debouncedSearchProducts}
-            placeholder={translate('text_1783980718114714izppxdwq')}
-          />
-        )}
-      </div>
+      <TaxIntegrationItemsListHeader {...selection} {...search} />
 
       {selectedItemType === SelectedItemTypeEnum.Default && (
         <AnrokIntegrationItemsListDefault
@@ -326,7 +206,7 @@ const AnrokIntegrationItemsList = ({ integrationId }: { integrationId: string })
           data={addonData}
           fetchMoreAddons={fetchMoreAddons}
           integrationId={integrationId}
-          isLoading={isLoadingAddons}
+          isLoading={search.isLoadingAddons}
           hasError={!!addonError}
           openIntegrationMapItemDrawer={openIntegrationMapItemDrawer}
           searchTerm={addonVariables?.searchTerm}
@@ -337,7 +217,7 @@ const AnrokIntegrationItemsList = ({ integrationId }: { integrationId: string })
           data={billableMetricsData}
           fetchMoreBillableMetrics={fetchMoreBillableMetrics}
           integrationId={integrationId}
-          isLoading={isLoadingBillableMetrics}
+          isLoading={search.isLoadingBillableMetrics}
           hasError={!!billableMetricsError}
           openIntegrationMapItemDrawer={openIntegrationMapItemDrawer}
           searchTerm={billableMetricsVariables?.searchTerm}
@@ -348,7 +228,7 @@ const AnrokIntegrationItemsList = ({ integrationId }: { integrationId: string })
           data={productsData}
           fetchMoreProducts={fetchMoreProducts}
           integrationId={integrationId}
-          isLoading={isLoadingProducts}
+          isLoading={search.isLoadingProducts}
           hasError={!!productsError}
           openIntegrationMapItemDrawer={openIntegrationMapItemDrawer}
           searchTerm={productsVariables?.searchTerm}
