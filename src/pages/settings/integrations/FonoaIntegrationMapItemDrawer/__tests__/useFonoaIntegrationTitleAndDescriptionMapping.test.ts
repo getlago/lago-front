@@ -55,7 +55,7 @@ describe('useFonoaIntegrationTitleAndDescriptionMapping', () => {
       [
         MappingTypeEnum.FallbackItem,
         'text_6630e51df0a194013daea61f',
-        'text_1797889460615kjy2yamdr2r',
+        `text_1797889460615kjy2yamdr2r(${FONOA})`,
       ],
       [
         MappingTypeEnum.MinimumCommitment,
@@ -80,7 +80,7 @@ describe('useFonoaIntegrationTitleAndDescriptionMapping', () => {
       [
         MappableTypeEnum.BillableMetric,
         `text_6668821d94e4da4dfd8b3824(API calls,${FONOA})`,
-        'text_17978894606155cb2ht7zabb',
+        `text_17978894606155cb2ht7zabb(${FONOA})`,
       ],
       [
         MappableTypeEnum.Product,
