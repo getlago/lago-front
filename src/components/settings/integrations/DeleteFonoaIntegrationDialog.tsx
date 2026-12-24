@@ -66,7 +66,7 @@ export const useDeleteFonoaIntegrationDialog = () => {
     provider,
     callback,
   }: OpenDeleteFonoaIntegrationDialogData) => {
-    centralizedDialog.open({
+    void centralizedDialog.open({
       title: translate('text_658461066530343fe1808cd7', { name: provider.name }),
       description: translate('text_1797889460615ikvsm7obqqu'),
       actionText: translate('text_645d071272418a14c1c76a81'),

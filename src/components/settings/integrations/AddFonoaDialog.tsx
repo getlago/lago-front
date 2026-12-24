@@ -265,7 +265,7 @@ export const useAddFonoaDialog = () => {
       form.setFieldValue('environment', FonoaEnvironmentEnum.Test)
     }
 
-    formDialogOpeningDialog
+    void formDialogOpeningDialog
       .open({
         title: translate(
           isEdition ? 'text_658461066530343fe1808cd9' : 'text_17978894606153t754oibhqe',

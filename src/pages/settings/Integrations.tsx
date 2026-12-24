@@ -517,7 +517,7 @@ const Integrations = () => {
                         }
                         onClick={() => {
                           if (!hasAccessToFonoaPremiumIntegration) {
-                            openPremiumWarningDialog({
+                            void openPremiumWarningDialog({
                               title: translate('text_661ff6e56ef7e1b7c542b1ea'),
                               description: translate('text_661ff6e56ef7e1b7c542b1f6'),
                               mailtoSubject: translate('text_179788946061580sik4k3491'),
