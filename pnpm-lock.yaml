@@ -300,8 +300,8 @@ importers:
         specifier: 6.20.2
         version: 6.20.2(@emotion/react@11.14.0(@types/react@18.3.33)(react@18.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@18.3.33)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.33)(react@18.3.1)(supports-color@8.1.1))(@mui/material@5.18.0(@emotion/react@11.14.0(@types/react@18.3.33)(react@18.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@18.3.33)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.33)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.33)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@mui/system@5.18.0(@emotion/react@11.14.0(@types/react@18.3.33)(react@18.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@18.3.33)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.33)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.33)(react@18.3.1))(@types/react@18.3.33)(dayjs@1.11.23)(luxon@3.7.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@nangohq/frontend':
-        specifier: 0.72.8
-        version: 0.72.8(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+        specifier: 0.72.10
+        version: 0.72.10(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       '@rails/actioncable':
         specifier: 8.1.401
         version: 8.1.401
@@ -3092,11 +3092,11 @@ packages:
       moment-jalaali:
         optional: true
 
-  '@nangohq/frontend@0.72.8':
-    resolution: {integrity: sha512-GcJFSfUQDRar+j3uprjNFU0CBcKyqEr0c2u0pHGMWhTFyLb+n+CL862Io0sG1NvqIUJC6f24oMGIaBQtuO37fg==}
+  '@nangohq/frontend@0.72.10':
+    resolution: {integrity: sha512-zSSw6wVtIJs4cCZRzNn6oid2lS0r5WzoJphwhs62zb6JN08RykiFOu2wYh5utdbo3lF4EHSvv3RL4jK+EXYahA==}
 
-  '@nangohq/types@0.72.8':
-    resolution: {integrity: sha512-7HZWTTCZ2PqYF3PJjvzTFQ4r/KLAElV0O4Nu2uD2KXS5u+tLVsUm1YLvx6YZzFADjaDWf76PWk6z46N+IHYiow==}
+  '@nangohq/types@0.72.10':
+    resolution: {integrity: sha512-KdGzYgigXVsDaB/rUycgVJ84AN1cQwtdT1oaJHdKc8UrmGGQyd52OAzWgWJXmk7hDViVpgy83KljyB63jfuGGA==}
 
   '@napi-rs/wasm-runtime@1.2.3':
     resolution: {integrity: sha512-UMduMbqO5s5zF2NkNacMT/yK5Y5QiKvWr2+50bzIIxFDwVJ2h49b+oyjaCGPhJxd2/gC2x39EHv/gHVuu36x2Q==}
@@ -5030,8 +5030,8 @@ packages:
     resolution: {integrity: sha512-RE3mdQ7P3FRSe7eqCWoeQ/Z9QXrtniSjp1wUjt5nRC3WIpz5rSCve6o3fsZ2aCpJtrZjSZgjwXAoTO5k4tEI0w==}
     engines: {node: '>=4'}
 
-  axios@1.20.0:
-    resolution: {integrity: sha512-r8aOh8j9cGKpgQAqpzrUHnSIc6a59Y3Xf/cv8sy1DrHCkZHzQGEuoq1tARk6qSyDdtQGSDgpb9kFlruzPvrgwg==}
+  axios@1.22.0:
+    resolution: {integrity: sha512-lVasoE0YvI6ep7jo1dAsukB7lV6VO7uqQZv03ylIc4g7Y2Vamnl0Fim+EBPgp24gUPgqbDXRAMvynAW4KK119g==}
 
   axobject-query@4.1.0:
     resolution: {integrity: sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ==}
@@ -8116,10 +8116,6 @@ packages:
 
   proxy-from-env@1.0.0:
     resolution: {integrity: sha512-F2JHgJQ1iqwnHDcQjVBsq3n/uoaFL+iPW/eAeL7kVxy/2RrWaN4WroKjjvbsoRtv0ftelNyC01bjRhn/bhcf4A==}
-
-  proxy-from-env@2.1.0:
-    resolution: {integrity: sha512-cJ+oHTW1VAEa8cJslgmUZrc+sjRKgAKl3Zyse6+PV38hZe/V6Z14TbCuXcan9F9ghlz4QrFr2c92TNF82UkYHA==}
-    engines: {node: '>=10'}
 
   pump@3.0.2:
     resolution: {integrity: sha512-tUPXtzlGM8FE3P0ZL6DVs/3P58k9nk8/jZeQCurTJylQA8qFYzHFfhBJkuqyE0FifOsQ0uKWekiZ5g8wtr28cw==}
@@ -11991,16 +11987,16 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
 
-  '@nangohq/frontend@0.72.8(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
+  '@nangohq/frontend@0.72.10(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
-      '@nangohq/types': 0.72.8(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      '@nangohq/types': 0.72.10(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
     transitivePeerDependencies:
       - debug
       - supports-color
 
-  '@nangohq/types@0.72.8(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
+  '@nangohq/types@0.72.10(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
-      axios: 1.20.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      axios: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       json-schema: 0.4.0
       type-fest: 4.41.0
       zod: 4.6.7
@@ -13697,12 +13693,11 @@ snapshots:
 
   axe-core@4.10.2: {}
 
-  axios@1.20.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1):
+  axios@1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
       follow-redirects: 1.16.2(debug@4.4.3(supports-color@8.1.1))
       form-data: 4.0.6
       https-proxy-agent: 5.0.1(supports-color@8.1.1)
-      proxy-from-env: 2.1.0
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -17666,8 +17661,6 @@ snapshots:
       prosemirror-transform: 1.12.2
 
   proxy-from-env@1.0.0: {}
-
-  proxy-from-env@2.1.0: {}
 
   pump@3.0.2:
     dependencies:
