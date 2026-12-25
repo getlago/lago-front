@@ -83,7 +83,7 @@
     "babel-jest": "catalog:",
     "baseline-browser-mapping": "2.11.44",
     "class-variance-authority": "catalog:",
-    "cssnano": "9.9.0",
+    "cssnano": "10.2.0",
     "cypress": "16.5.1",
     "cypress-on-fix": "1.1.0",
     "cypress-split": "1.25.4",
