@@ -157,7 +157,7 @@ export const useAddWhopDialog = () => {
         navigate(
           generatePath(WHOP_INTEGRATION_DETAILS_ROUTE, {
             integrationId: data.addWhopPaymentProvider.id,
-            integrationGroup: IntegrationsTabsOptionsEnum.Community,
+            integrationGroup: IntegrationsTabsOptionsEnum.Lago,
           }),
         )
       }

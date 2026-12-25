@@ -299,6 +299,7 @@ const Integrations = () => {
   const lagoTabSnapshotKey = JSON.stringify([
     isLagoTabLoading,
     isPremium,
+    canCreateIntegration,
     isProductCatalogEnabled,
     isX402Enabled,
     hasX402Integration,
@@ -791,6 +792,37 @@ const Integrations = () => {
                         }}
                         fullWidth
                       />
+                      <Selector
+                        data-test={INTEGRATIONS_WHOP_TEST_ID}
+                        title={translate('text_17969379157672lqjahn6hwg')}
+                        subtitle={translate('text_634ea0ecc6147de10ddb6631')}
+                        icon={
+                          <Avatar size="big" variant="connector-full" className="bg-white">
+                            <Whop />
+                          </Avatar>
+                        }
+                        endContent={getEndContent({
+                          showConnectedBadge: hasWhopIntegration,
+                        })}
+                        hoverActions={getHoverActions(
+                          hasWhopIntegration,
+                          generatePath(WHOP_INTEGRATION_ROUTE, {
+                            integrationGroup: IntegrationsTabsOptionsEnum.Lago,
+                          }),
+                        )}
+                        onClick={() => {
+                          if (hasWhopIntegration) {
+                            navigate(
+                              generatePath(WHOP_INTEGRATION_ROUTE, {
+                                integrationGroup: IntegrationsTabsOptionsEnum.Lago,
+                              }),
+                            )
+                          } else if (canCreateIntegration) {
+                            openAddWhopDialog()
+                          }
+                        }}
+                        fullWidth
+                      />
                       {!isProductCatalogEnabled && (
                         <Selector
                           fullWidth
@@ -1033,37 +1065,6 @@ const Integrations = () => {
                           fullWidth
                         />
                       )}
-                      <Selector
-                        data-test={INTEGRATIONS_WHOP_TEST_ID}
-                        title={translate('text_17969379157672lqjahn6hwg')}
-                        subtitle={translate('text_634ea0ecc6147de10ddb6631')}
-                        icon={
-                          <Avatar size="big" variant="connector-full" className="bg-white">
-                            <Whop />
-                          </Avatar>
-                        }
-                        endContent={getEndContent({
-                          showConnectedBadge: hasWhopIntegration,
-                        })}
-                        hoverActions={getHoverActions(
-                          hasWhopIntegration,
-                          generatePath(WHOP_INTEGRATION_ROUTE, {
-                            integrationGroup: IntegrationsTabsOptionsEnum.Community,
-                          }),
-                        )}
-                        onClick={() => {
-                          if (hasWhopIntegration) {
-                            navigate(
-                              generatePath(WHOP_INTEGRATION_ROUTE, {
-                                integrationGroup: IntegrationsTabsOptionsEnum.Community,
-                              }),
-                            )
-                          } else if (canCreateIntegration) {
-                            openAddWhopDialog()
-                          }
-                        }}
-                        fullWidth
-                      />
                     </SettingsListItem>
                   )}
                 </SettingsListWrapper>

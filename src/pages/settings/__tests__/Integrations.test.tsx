@@ -984,11 +984,12 @@ describe('Integrations', () => {
     })
   })
 
-  describe('GIVEN the Whop card on the community tab', () => {
-    const prepareCommunityTab = async (
+  describe('GIVEN the Whop card on the Lago tab', () => {
+    const prepareWhopTab = async (
       paymentProviders: NonNullable<
         IntegrationsSettingQuery['paymentProviders']
       >['collection'] = [],
+      path = '/settings/integrations/lago',
     ): Promise<void> => {
       mockIntegrationsSetting = {
         loading: false,
@@ -1001,14 +1002,22 @@ describe('Integrations', () => {
         },
       }
 
-      await prepare({ path: '/settings/integrations/community' })
+      await prepare({ path })
     }
+
+    describe('WHEN the community tab is open', () => {
+      it('THEN should not list it', async () => {
+        await prepareWhopTab([], '/settings/integrations/community')
+
+        expect(screen.queryByTestId(INTEGRATIONS_WHOP_TEST_ID)).not.toBeInTheDocument()
+      })
+    })
 
     describe('WHEN the organization is a sandbox', () => {
       it('THEN should still list it, since Whop has a sandbox', async () => {
         mockIsSandbox = true
 
-        await prepareCommunityTab()
+        await prepareWhopTab()
 
         expect(screen.getByTestId(INTEGRATIONS_WHOP_TEST_ID)).toBeInTheDocument()
       })
@@ -1018,7 +1027,7 @@ describe('Integrations', () => {
       it('THEN should open the add dialog on click', async () => {
         const user = userEvent.setup()
 
-        await prepareCommunityTab()
+        await prepareWhopTab()
 
         await user.click(screen.getByTestId(INTEGRATIONS_WHOP_TEST_ID))
 
@@ -1037,7 +1046,7 @@ describe('Integrations', () => {
 
         const user = userEvent.setup()
 
-        await prepareCommunityTab()
+        await prepareWhopTab()
 
         await user.click(screen.getByTestId(INTEGRATIONS_WHOP_TEST_ID))
 
@@ -1045,18 +1054,45 @@ describe('Integrations', () => {
       })
     })
 
+    describe('WHEN the create permission arrives after the first render', () => {
+      afterEach(() => {
+        mockCanCreateIntegration = true
+      })
+
+      it('THEN should open the add dialog on click', async () => {
+        mockCanCreateIntegration = false
+        mockIntegrationsSetting = {
+          loading: false,
+          data: {
+            paymentProviders: { __typename: 'PaymentProviderCollection', collection: [] },
+            integrations: { __typename: 'IntegrationCollection', collection: [] },
+          },
+        }
+        window.history.pushState({}, '', '/settings/integrations/lago')
+
+        const user = userEvent.setup()
+        const { rerender } = customRender(<Integrations />, { mocks: emptyIntegrationsMock() })
+
+        mockCanCreateIntegration = true
+        await act(async () => rerender(<Integrations />))
+        await user.click(screen.getByTestId(INTEGRATIONS_WHOP_TEST_ID))
+
+        expect(mockOpenAddWhopDialog).toHaveBeenCalledTimes(1)
+      })
+    })
+
     describe('WHEN a Whop connection exists', () => {
       it('THEN should navigate to the Whop connections on click', async () => {
         const user = userEvent.setup()
 
-        await prepareCommunityTab([{ __typename: 'WhopProvider', id: 'whop-123' }])
+        await prepareWhopTab([{ __typename: 'WhopProvider', id: 'whop-123' }])
 
         await user.click(screen.getByTestId(INTEGRATIONS_WHOP_TEST_ID))
 
         expect(mockOpenAddWhopDialog).not.toHaveBeenCalled()
         expect(testMockNavigateFn).toHaveBeenCalledWith(
           generatePath(WHOP_INTEGRATION_ROUTE, {
-            integrationGroup: IntegrationsTabsOptionsEnum.Community,
+            integrationGroup: IntegrationsTabsOptionsEnum.Lago,
           }),
         )
       })
