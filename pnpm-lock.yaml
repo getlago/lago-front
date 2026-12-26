@@ -423,8 +423,8 @@ importers:
         specifier: 16.15.0
         version: 16.15.0
       html-react-parser:
-        specifier: 6.1.12
-        version: 6.1.12(@types/react@18.3.33)(react@18.3.1)
+        specifier: 6.1.13
+        version: 6.1.13(@types/react@18.3.33)(react@18.3.1)
       lago-configs:
         specifier: workspace:*
         version: link:packages/configs
@@ -6518,8 +6518,8 @@ packages:
     engines: {node: '>=12'}
     hasBin: true
 
-  html-react-parser@6.1.12:
-    resolution: {integrity: sha512-fmOAhmIK7OvPJA2IQ6/BX0j3nzI1vB0oRYFH+u99vWr4zY0UHiRtBVWmma03D2TJ3kxD8FXbGTXYes7SHSfU3w==}
+  html-react-parser@6.1.13:
+    resolution: {integrity: sha512-xCqdCGNllwmftUSbWwFOQVnZPa0b1pWJdypK/xqoGdnIyQ0RCQ+7TI+MkY7fQle7WMeuQFXQeVJfwVRdzbgqmA==}
     peerDependencies:
       '@types/react': 0.14 || 15 || 16 || 17 || 18 || 19
       react: 0.14 || 15 || 16 || 17 || 18 || 19
@@ -15615,7 +15615,7 @@ snapshots:
       relateurl: 0.2.7
       terser: 5.51.3
 
-  html-react-parser@6.1.12(@types/react@18.3.33)(react@18.3.1):
+  html-react-parser@6.1.13(@types/react@18.3.33)(react@18.3.1):
     dependencies:
       domhandler: 6.0.1
       html-dom-parser: 8.1.0
