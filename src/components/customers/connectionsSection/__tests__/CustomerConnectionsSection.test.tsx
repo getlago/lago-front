@@ -22,7 +22,11 @@ import {
 } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
-import { CONNECTION_DETAILS_EDIT_TEST_ID, PAYMENT_METHODS_LIST_TEST_ID } from '../constants'
+import {
+  CONNECTION_DETAILS_EDIT_TEST_ID,
+  CONNECTION_DETAILS_PANEL_TEST_ID,
+  PAYMENT_METHODS_LIST_TEST_ID,
+} from '../constants'
 import { CustomerConnectionsSection } from '../CustomerConnectionsSection'
 
 const mockOpenCreate = jest.fn()
@@ -355,6 +359,52 @@ describe('CustomerConnectionsSection', () => {
 
         expect(screen.queryByTestId(PAYMENT_METHODS_LIST_TEST_ID)).not.toBeInTheDocument()
         expect(screen.getByTestId(CONNECTION_DETAILS_EDIT_TEST_ID)).toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN a Fonoa tax row is selected', () => {
+      const fonoaCustomer = {
+        ...customer,
+        integrationCustomers: [
+          {
+            __typename: 'FonoaCustomer',
+            id: 'fc-1',
+            integrationId: 'int-fonoa',
+            code: 'fonoa_link_1',
+            integrationCode: 'fonoa-1',
+            integrationType: IntegrationTypeEnum.Fonoa,
+            externalCustomerId: 'fonoa_cus_1',
+            isDefault: true,
+          },
+        ],
+      } as unknown as CustomerDetailsFragment
+
+      it('THEN should offer no Edit action in the details panel', async () => {
+        const user = userEvent.setup()
+
+        render(<CustomerConnectionsSection customer={fonoaCustomer} />)
+
+        await user.click(
+          within(screen.getByTestId(getCustomerConnectionRowTestId('tax-fonoa-1'))).getAllByRole(
+            'button',
+          )[0],
+        )
+
+        expect(screen.getByTestId(CONNECTION_DETAILS_PANEL_TEST_ID)).toHaveTextContent('fonoa-1')
+        expect(screen.queryByTestId(CONNECTION_DETAILS_EDIT_TEST_ID)).not.toBeInTheDocument()
+      })
+
+      it('THEN should offer Delete but no Edit in its row menu', async () => {
+        const user = userEvent.setup()
+
+        render(<CustomerConnectionsSection customer={fonoaCustomer} />)
+
+        await user.click(screen.getByTestId(getCustomerConnectionMenuTestId('tax-fonoa-1')))
+
+        expect(
+          await screen.findByRole('button', { name: /delete connection/i }),
+        ).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /edit connection/i })).not.toBeInTheDocument()
       })
     })
 

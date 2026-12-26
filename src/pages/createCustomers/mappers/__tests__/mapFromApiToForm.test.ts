@@ -585,6 +585,45 @@ describe('mapFromApiToForm', () => {
         ])
       })
 
+      it('THEN should leave out a Fonoa connection, which the form does not manage', () => {
+        const result = mapFromApiToForm(
+          buildCustomer({
+            integrationCustomers: [
+              {
+                __typename: 'FonoaCustomer',
+                id: 'fonoa-1',
+                isDefault: true,
+                integrationCode: 'fonoa_1',
+                integrationType: IntegrationTypeEnum.Fonoa,
+                externalCustomerId: 'fonoa-789',
+              },
+              {
+                __typename: 'AvalaraCustomer',
+                id: 'avalara-1',
+                isDefault: false,
+                integrationCode: 'avalara_1',
+                integrationType: IntegrationTypeEnum.Avalara,
+                externalCustomerId: 'avalara-456',
+                syncWithProvider: false,
+              },
+            ],
+          }),
+          mockDefaultBillingEntity,
+        )
+
+        expect(result.integrationCustomers).toEqual([
+          {
+            id: 'avalara-1',
+            category: ConnectionCategory.Tax,
+            isDefault: false,
+            providerCode: 'avalara_1',
+            providerType: IntegrationTypeEnum.Avalara,
+            externalCustomerId: 'avalara-456',
+            syncWithProvider: false,
+          },
+        ])
+      })
+
       it('THEN should map a NetSuite connection to the accounting category with its subsidiaryId', () => {
         const result = mapFromApiToForm(
           buildCustomer({

@@ -21,9 +21,37 @@ export const INTEGRATION_TYPE_TO_CATEGORY: Partial<
   [IntegrationTypeEnum.Quickbooks]: ConnectionCategory.Accounting,
   [IntegrationTypeEnum.Anrok]: ConnectionCategory.Tax,
   [IntegrationTypeEnum.Avalara]: ConnectionCategory.Tax,
+  [IntegrationTypeEnum.Fonoa]: ConnectionCategory.Tax,
   [IntegrationTypeEnum.Hubspot]: ConnectionCategory.Crm,
   [IntegrationTypeEnum.Salesforce]: ConnectionCategory.Crm,
 }
+
+type IntegrationCustomerCapabilities = {
+  providerCustomer: boolean
+  syncsOnFirstInvoice: boolean
+  editable: boolean
+}
+
+const DEFAULT_INTEGRATION_CUSTOMER_CAPABILITIES: IntegrationCustomerCapabilities = {
+  providerCustomer: true,
+  syncsOnFirstInvoice: false,
+  editable: true,
+}
+
+const INTEGRATION_CUSTOMER_CAPABILITIES: Partial<
+  Record<IntegrationTypeEnum, Partial<IntegrationCustomerCapabilities>>
+> = {
+  [IntegrationTypeEnum.Anrok]: { syncsOnFirstInvoice: true },
+  // Fonoa has no customer record: a link only records that the customer uses Fonoa for taxes
+  [IntegrationTypeEnum.Fonoa]: { providerCustomer: false, editable: false },
+}
+
+export const getIntegrationCustomerCapabilities = (
+  integrationType?: IntegrationTypeEnum | null,
+): IntegrationCustomerCapabilities => ({
+  ...DEFAULT_INTEGRATION_CUSTOMER_CAPABILITIES,
+  ...(integrationType ? INTEGRATION_CUSTOMER_CAPABILITIES[integrationType] : undefined),
+})
 
 /**
  * Payment providers with no provider-customer mapping: they neither accept an

@@ -233,6 +233,34 @@ describe('CustomerConnectionsList', () => {
     })
   })
 
+  describe('GIVEN an edit handler and a row that is not editable', () => {
+    describe('WHEN the menus are opened', () => {
+      it('THEN should render the Edit entry only for the editable rows', async () => {
+        const isEditable = (row: CustomerConnectionRow) => row.id !== 'accounting-1'
+
+        render(
+          <CustomerConnectionsList
+            rows={ROWS}
+            onEdit={jest.fn()}
+            isEditable={isEditable}
+            onDelete={jest.fn()}
+          />,
+        )
+
+        await userEvent.click(screen.getByTestId(getCustomerConnectionMenuTestId('accounting-1')))
+        await waitFor(() => {
+          expect(screen.getByRole('button', { name: /delete connection/i })).toBeVisible()
+        })
+
+        expect(screen.queryByRole('button', { name: /edit connection/i })).not.toBeInTheDocument()
+
+        await userEvent.click(screen.getByTestId(getCustomerConnectionMenuTestId('payment-1')))
+
+        expect(await screen.findByRole('button', { name: /edit connection/i })).toBeVisible()
+      })
+    })
+  })
+
   describe('GIVEN the default flow', () => {
     const DEFAULT_ROWS: CustomerConnectionRow[] = [
       { ...ROWS[0], connectionId: 'pc-1', isDefault: true },
