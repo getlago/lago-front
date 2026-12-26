@@ -13,6 +13,7 @@ import { PageSectionTitle } from '~/components/layouts/Section'
 import { PaymentMethodsList } from '~/components/paymentMethodsList/PaymentMethodList'
 import { CustomerDetailsFragment, ProviderPaymentMethodsEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { usePermissions } from '~/hooks/usePermissions'
 
 const INELIGIBLE_PAYMENT_METHODS: ProviderPaymentMethodsEnum[] = [
   ProviderPaymentMethodsEnum.CustomerBalance,
@@ -36,6 +37,8 @@ export const PaymentConnectionPaymentMethods = ({
 }: PaymentConnectionPaymentMethodsProps) => {
   const { translate } = useInternationalization()
   const { openAddPaymentMethodDialog } = useAddPaymentMethodDialog()
+  const { hasPermissions } = usePermissions()
+  const canCreatePaymentMethod = hasPermissions(['paymentMethodsCreate'])
 
   const providerConnection = getProviderPaymentConnection(customer)
 
@@ -54,16 +57,20 @@ export const PaymentConnectionPaymentMethods = ({
         className="mb-4"
         title={translate('text_64aeb7b998c4322918c84204')}
         subtitle={translate('text_1785242578759leeeogzr3we')}
-        action={{
-          title: translate('text_1761914802986ww4ima0w9w9'),
-          onClick: () =>
-            openAddPaymentMethodDialog({
-              customerId: customer.id,
-              linkedPaymentProvider,
-            }),
-          isDisabled: hasOnlyIneligiblePaymentMethods,
-          dataTest: ADD_PAYMENT_METHOD_TEST_ID,
-        }}
+        action={
+          canCreatePaymentMethod
+            ? {
+                title: translate('text_1761914802986ww4ima0w9w9'),
+                onClick: () =>
+                  openAddPaymentMethodDialog({
+                    customerId: customer.id,
+                    linkedPaymentProvider,
+                  }),
+                isDisabled: hasOnlyIneligiblePaymentMethods,
+                dataTest: ADD_PAYMENT_METHOD_TEST_ID,
+              }
+            : undefined
+        }
       />
 
       {hasOnlyIneligiblePaymentMethods && (

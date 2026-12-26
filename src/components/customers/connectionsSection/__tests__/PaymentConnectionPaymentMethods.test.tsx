@@ -14,6 +14,13 @@ import {
 import { PaymentConnectionPaymentMethods } from '../PaymentConnectionPaymentMethods'
 
 const mockOpenAddPaymentMethodDialog = jest.fn()
+const mockHasPermissions = jest.fn()
+
+jest.mock('~/hooks/usePermissions', () => ({
+  usePermissions: () => ({
+    hasPermissions: mockHasPermissions,
+  }),
+}))
 
 jest.mock('~/components/customers/useAddPaymentMethodDialog', () => ({
   useAddPaymentMethodDialog: () => ({
@@ -71,6 +78,27 @@ const buildManualOnlyCustomer = (): CustomerDetailsFragment =>
 describe('PaymentConnectionPaymentMethods', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockHasPermissions.mockImplementation(() => true)
+  })
+
+  describe('GIVEN the user lacks the payment_methods:create permission', () => {
+    describe('WHEN the block renders', () => {
+      it('THEN should hide the add action', () => {
+        mockHasPermissions.mockImplementation((permissions: string[]) => {
+          return permissions[0] !== 'paymentMethodsCreate'
+        })
+
+        render(
+          <PaymentConnectionPaymentMethods
+            customer={buildCustomer([ProviderPaymentMethodsEnum.Card])}
+            linkedPaymentProvider={LINKED_PROVIDER}
+          />,
+        )
+
+        expect(screen.queryByTestId(ADD_PAYMENT_METHOD_TEST_ID)).not.toBeInTheDocument()
+        expect(screen.getByTestId('mock-payment-methods-list')).toBeInTheDocument()
+      })
+    })
   })
 
   describe('GIVEN a connection with eligible payment methods', () => {
