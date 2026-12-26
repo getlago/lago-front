@@ -48,10 +48,10 @@
     "t3:open": "scripts/lago-worktree.sh t3-open"
   },
   "devDependencies": {
-    "@babel/core": "8.1.7",
+    "@babel/core": "8.1.9",
     "@babel/preset-env": "8.1.5",
     "@babel/preset-react": "8.1.5",
-    "@babel/preset-typescript": "8.1.5",
+    "@babel/preset-typescript": "8.1.8",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
     "@eslint/compat": "1.4.1",
