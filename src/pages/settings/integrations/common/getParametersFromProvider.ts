@@ -179,6 +179,7 @@ export const getParametersFromProvider = <FormValues>(
       }
     }
 
+    case IntegrationTypeEnum.Fonoa:
     case IntegrationTypeEnum.Quickbooks: {
       if (
         !('selectedElementValue' in inputValues) ||
@@ -190,7 +191,7 @@ export const getParametersFromProvider = <FormValues>(
         }
       }
 
-      // QuickBooks items and accounts carry no account code
+      // QuickBooks items and accounts, and Fonoa tax codes, carry no account code
       const { externalId, externalName } = extractOptionValue(inputValues.selectedElementValue)
 
       return {
