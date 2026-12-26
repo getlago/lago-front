@@ -16306,6 +16306,52 @@ export type DeleteBillableMetricMutationVariables = Exact<{
 
 export type DeleteBillableMetricMutation = { __typename?: 'Mutation', destroyBillableMetric?: { __typename?: 'DestroyBillableMetricPayload', id?: string | null } | null };
 
+export type WalletActivityLogsQueryVariables = Exact<{
+  page?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  resourceTypes?: InputMaybe<Array<ResourceTypeEnum> | ResourceTypeEnum>;
+  resourceIds?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
+}>;
+
+
+export type WalletActivityLogsQuery = { __typename?: 'Query', activityLogs?: { __typename?: 'ActivityLogCollection', collection: Array<{ __typename?: 'ActivityLog', activityId: string, activityType: ActivityTypeEnum, activityObject?: any | null, loggedAt: any, externalCustomerId?: string | null, externalSubscriptionId?: string | null }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } | null };
+
+export type PlanWalletMetadataForSectionFragment = { __typename?: 'PlanWallet', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
+
+export type ContractWalletMetadataForSectionFragment = { __typename?: 'ContractWallet', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
+
+export type GetPlanWalletMetadataForEditionQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type GetPlanWalletMetadataForEditionQuery = { __typename?: 'Query', planWallet?: { __typename?: 'PlanWallet', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
+
+export type GetContractWalletMetadataForEditionQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type GetContractWalletMetadataForEditionQuery = { __typename?: 'Query', contractWallet?: { __typename?: 'ContractWallet', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
+
+export type UpdatePlanWalletMetadataMutationVariables = Exact<{
+  input: UpdatePlanWalletInput;
+}>;
+
+
+export type UpdatePlanWalletMetadataMutation = { __typename?: 'Mutation', updatePlanWallet?: { __typename?: 'PlanWallet', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
+
+export type UpdateContractWalletMetadataMutationVariables = Exact<{
+  input: UpdateContractWalletInput;
+}>;
+
+
+export type UpdateContractWalletMetadataMutation = { __typename?: 'Mutation', updateContractWallet?: { __typename?: 'ContractWallet', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
+
+export type PlanWalletForDetailsOverviewFragment = { __typename?: 'PlanWallet', id: string, name?: string | null, code: string, priority: number, currency: CurrencyEnum, taxApplication: WalletTaxApplicationEnum, topUpMinAmountCents?: any | null, topUpMaxAmountCents?: any | null, taxes: Array<{ __typename?: 'Tax', id: string, name: string, rate: number }>, scope: Array<{ __typename?: 'WalletScope', type: WalletScopeTypeEnum, feeTypes?: Array<WalletScopeFeeTypeEnum> | null, productCode?: string | null, productFilterCodes?: Array<string> | null, withProductFilters?: boolean | null }> };
+
+export type ContractWalletForDetailsOverviewFragment = { __typename?: 'ContractWallet', id: string, name?: string | null, code: string, priority: number, currency: CurrencyEnum, taxApplication: WalletTaxApplicationEnum, topUpMinAmountCents?: any | null, topUpMaxAmountCents?: any | null, taxes: Array<{ __typename?: 'Tax', id: string, name: string, rate: number }>, scope: Array<{ __typename?: 'WalletScope', type: WalletScopeTypeEnum, feeTypes?: Array<WalletScopeFeeTypeEnum> | null, productCode?: string | null, productFilterCodes?: Array<string> | null, withProductFilters?: boolean | null }> };
+
 export type PlanWalletForWalletDrawerFragment = { __typename?: 'PlanWallet', id: string, name?: string | null, code: string, priority: number, taxApplication: WalletTaxApplicationEnum, topUpMinAmountCents?: any | null, topUpMaxAmountCents?: any | null, scope: Array<{ __typename?: 'WalletScope', type: WalletScopeTypeEnum, feeTypes?: Array<WalletScopeFeeTypeEnum> | null, productCode?: string | null, productFilterCodes?: Array<string> | null, withProductFilters?: boolean | null }>, taxes: Array<{ __typename?: 'Tax', id: string, code: string, name: string, rate: number }> };
 
 export type GetPlanWalletDrawerScopeOptionsQueryVariables = Exact<{
@@ -20968,6 +21014,19 @@ export type GetPlanAppliedRateCardsForRateCardsSectionQueryVariables = Exact<{
 
 export type GetPlanAppliedRateCardsForRateCardsSectionQuery = { __typename?: 'Query', planAppliedRateCards: { __typename?: 'PlanAppliedRateCardCollection', collection: Array<{ __typename?: 'PlanAppliedRateCard', id: string, ratePhasesCount: number, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null } }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } };
 
+export type PlanWalletForDetailsFragment = { __typename?: 'PlanWallet', id: string, name?: string | null, code: string, priority: number, taxApplication: WalletTaxApplicationEnum, topUpMinAmountCents?: any | null, topUpMaxAmountCents?: any | null, currency: CurrencyEnum, scope: Array<{ __typename?: 'WalletScope', type: WalletScopeTypeEnum, feeTypes?: Array<WalletScopeFeeTypeEnum> | null, productCode?: string | null, productFilterCodes?: Array<string> | null, withProductFilters?: boolean | null }>, taxes: Array<{ __typename?: 'Tax', id: string, code: string, name: string, rate: number }>, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
+
+export type CatalogPlanForWalletDetailsFragment = { __typename?: 'CatalogPlan', id: string, name: string, attachedToContracts: boolean };
+
+export type GetPlanWalletForDetailsQueryVariables = Exact<{
+  walletId: Scalars['ID']['input'];
+  catalogPlanId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+export type GetPlanWalletForDetailsQuery = { __typename?: 'Query', planWallet?: { __typename?: 'PlanWallet', id: string, name?: string | null, code: string, priority: number, taxApplication: WalletTaxApplicationEnum, topUpMinAmountCents?: any | null, topUpMaxAmountCents?: any | null, currency: CurrencyEnum, scope: Array<{ __typename?: 'WalletScope', type: WalletScopeTypeEnum, feeTypes?: Array<WalletScopeFeeTypeEnum> | null, productCode?: string | null, productFilterCodes?: Array<string> | null, withProductFilters?: boolean | null }>, taxes: Array<{ __typename?: 'Tax', id: string, code: string, name: string, rate: number }>, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null, catalogPlan?: { __typename?: 'CatalogPlan', id: string, name: string, attachedToContracts: boolean } | null, planAppliedRateCards: { __typename?: 'PlanAppliedRateCardCollection', collection: Array<{ __typename?: 'PlanAppliedRateCard', id: string, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, rateCard: { __typename?: 'RateCard', id: string, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null } }> } };
+
 export type PlanWalletForWalletsSectionFragment = { __typename?: 'PlanWallet', id: string, name?: string | null, code: string, priority: number, taxApplication: WalletTaxApplicationEnum, topUpMinAmountCents?: any | null, topUpMaxAmountCents?: any | null, scope: Array<{ __typename?: 'WalletScope', type: WalletScopeTypeEnum, feeTypes?: Array<WalletScopeFeeTypeEnum> | null, productCode?: string | null, productFilterCodes?: Array<string> | null, withProductFilters?: boolean | null }>, taxes: Array<{ __typename?: 'Tax', id: string, code: string, name: string, rate: number }> };
 
 export type GetPlanWalletsForWalletsSectionQueryVariables = Exact<{
@@ -21503,6 +21562,17 @@ export type GetContractUsagesQueryVariables = Exact<{
 
 
 export type GetContractUsagesQuery = { __typename?: 'Query', contractUsages: { __typename?: 'RateCardUsageCollection', collection: Array<{ __typename?: 'RateCardUsage', invoiceDisplayName: string, units: number, amountCents: any, productCode: string, productName: string, productFilterCode?: string | null, productType: ProductTypeEnum, fromDatetime: any, toDatetime: any, id: string }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } };
+
+export type ContractWalletForDetailsFragment = { __typename?: 'ContractWallet', id: string, name?: string | null, code: string, priority: number, currency: CurrencyEnum, taxApplication: WalletTaxApplicationEnum, topUpMinAmountCents?: any | null, topUpMaxAmountCents?: any | null, contract: { __typename?: 'Contract', id: string, name?: string | null, externalId: string, status: ContractStatusEnum, plan?: { __typename?: 'CatalogPlan', id: string, name: string } | null }, taxes: Array<{ __typename?: 'Tax', id: string, name: string, rate: number }>, scope: Array<{ __typename?: 'WalletScope', type: WalletScopeTypeEnum, feeTypes?: Array<WalletScopeFeeTypeEnum> | null, productCode?: string | null, productFilterCodes?: Array<string> | null, withProductFilters?: boolean | null }>, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
+
+export type GetContractWalletForDetailsQueryVariables = Exact<{
+  walletId: Scalars['ID']['input'];
+  contractId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+export type GetContractWalletForDetailsQuery = { __typename?: 'Query', contractWallet?: { __typename?: 'ContractWallet', id: string, name?: string | null, code: string, priority: number, currency: CurrencyEnum, taxApplication: WalletTaxApplicationEnum, topUpMinAmountCents?: any | null, topUpMaxAmountCents?: any | null, contract: { __typename?: 'Contract', id: string, name?: string | null, externalId: string, status: ContractStatusEnum, plan?: { __typename?: 'CatalogPlan', id: string, name: string } | null }, taxes: Array<{ __typename?: 'Tax', id: string, name: string, rate: number }>, scope: Array<{ __typename?: 'WalletScope', type: WalletScopeTypeEnum, feeTypes?: Array<WalletScopeFeeTypeEnum> | null, productCode?: string | null, productFilterCodes?: Array<string> | null, withProductFilters?: boolean | null }>, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null, contract?: { __typename?: 'Contract', id: string } | null, contractAppliedRateCards: { __typename?: 'ContractAppliedRateCardCollection', collection: Array<{ __typename?: 'ContractAppliedRateCard', id: string, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, rateCard: { __typename?: 'RateCard', id: string, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null } }> } };
 
 export type GetContractUsageCategoriesQueryVariables = Exact<{
   contractId: Scalars['ID']['input'];
@@ -29443,6 +29513,56 @@ export const PlanWalletForWalletDrawerFragmentDoc = gql`
   }
 }
     ${TaxForTaxesSelectorSectionFragmentDoc}`;
+export const PlanWalletForDetailsOverviewFragmentDoc = gql`
+    fragment PlanWalletForDetailsOverview on PlanWallet {
+  id
+  name
+  code
+  priority
+  currency
+  taxApplication
+  topUpMinAmountCents
+  topUpMaxAmountCents
+  taxes {
+    id
+    name
+    rate
+  }
+  scope {
+    type
+    feeTypes
+    productCode
+    productFilterCodes
+    withProductFilters
+  }
+}
+    `;
+export const PlanWalletMetadataForSectionFragmentDoc = gql`
+    fragment PlanWalletMetadataForSection on PlanWallet {
+  id
+  metadata {
+    key
+    value
+  }
+}
+    `;
+export const PlanWalletForDetailsFragmentDoc = gql`
+    fragment PlanWalletForDetails on PlanWallet {
+  id
+  ...PlanWalletForWalletDrawer
+  ...PlanWalletForDetailsOverview
+  ...PlanWalletMetadataForSection
+}
+    ${PlanWalletForWalletDrawerFragmentDoc}
+${PlanWalletForDetailsOverviewFragmentDoc}
+${PlanWalletMetadataForSectionFragmentDoc}`;
+export const CatalogPlanForWalletDetailsFragmentDoc = gql`
+    fragment CatalogPlanForWalletDetails on CatalogPlan {
+  id
+  name
+  attachedToContracts
+}
+    `;
 export const PlanWalletForWalletsSectionFragmentDoc = gql`
     fragment PlanWalletForWalletsSection on PlanWallet {
   id
@@ -29944,6 +30064,57 @@ export const ContractForContractDetailsOverviewFragmentDoc = gql`
   ...ContractForContractDrawer
 }
     ${ContractForContractDrawerFragmentDoc}`;
+export const ContractWalletForDetailsOverviewFragmentDoc = gql`
+    fragment ContractWalletForDetailsOverview on ContractWallet {
+  id
+  name
+  code
+  priority
+  currency
+  taxApplication
+  topUpMinAmountCents
+  topUpMaxAmountCents
+  taxes {
+    id
+    name
+    rate
+  }
+  scope {
+    type
+    feeTypes
+    productCode
+    productFilterCodes
+    withProductFilters
+  }
+}
+    `;
+export const ContractWalletMetadataForSectionFragmentDoc = gql`
+    fragment ContractWalletMetadataForSection on ContractWallet {
+  id
+  metadata {
+    key
+    value
+  }
+}
+    `;
+export const ContractWalletForDetailsFragmentDoc = gql`
+    fragment ContractWalletForDetails on ContractWallet {
+  id
+  ...ContractWalletForDetailsOverview
+  ...ContractWalletMetadataForSection
+  contract {
+    id
+    name
+    externalId
+    status
+    plan {
+      id
+      name
+    }
+  }
+}
+    ${ContractWalletForDetailsOverviewFragmentDoc}
+${ContractWalletMetadataForSectionFragmentDoc}`;
 export const SelectableBillableMetricForCouponsFragmentDoc = gql`
     fragment SelectableBillableMetricForCoupons on SelectableBillableMetric {
   id
@@ -34201,6 +34372,220 @@ export function useDeleteBillableMetricMutation(baseOptions?: Apollo.MutationHoo
 export type DeleteBillableMetricMutationHookResult = ReturnType<typeof useDeleteBillableMetricMutation>;
 export type DeleteBillableMetricMutationResult = Apollo.MutationResult<DeleteBillableMetricMutation>;
 export type DeleteBillableMetricMutationOptions = Apollo.BaseMutationOptions<DeleteBillableMetricMutation, DeleteBillableMetricMutationVariables>;
+export const WalletActivityLogsDocument = gql`
+    query WalletActivityLogs($page: Int, $limit: Int, $resourceTypes: [ResourceTypeEnum!], $resourceIds: [String!]) {
+  activityLogs(
+    page: $page
+    limit: $limit
+    resourceTypes: $resourceTypes
+    resourceIds: $resourceIds
+  ) {
+    collection {
+      ...ActivityLogsTableData
+    }
+    metadata {
+      currentPage
+      totalPages
+      totalCount
+    }
+  }
+}
+    ${ActivityLogsTableDataFragmentDoc}`;
+
+/**
+ * __useWalletActivityLogsQuery__
+ *
+ * To run a query within a React component, call `useWalletActivityLogsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useWalletActivityLogsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useWalletActivityLogsQuery({
+ *   variables: {
+ *      page: // value for 'page'
+ *      limit: // value for 'limit'
+ *      resourceTypes: // value for 'resourceTypes'
+ *      resourceIds: // value for 'resourceIds'
+ *   },
+ * });
+ */
+export function useWalletActivityLogsQuery(baseOptions?: Apollo.QueryHookOptions<WalletActivityLogsQuery, WalletActivityLogsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<WalletActivityLogsQuery, WalletActivityLogsQueryVariables>(WalletActivityLogsDocument, options);
+      }
+export function useWalletActivityLogsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<WalletActivityLogsQuery, WalletActivityLogsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<WalletActivityLogsQuery, WalletActivityLogsQueryVariables>(WalletActivityLogsDocument, options);
+        }
+// @ts-ignore
+export function useWalletActivityLogsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<WalletActivityLogsQuery, WalletActivityLogsQueryVariables>): Apollo.UseSuspenseQueryResult<WalletActivityLogsQuery, WalletActivityLogsQueryVariables>;
+export function useWalletActivityLogsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<WalletActivityLogsQuery, WalletActivityLogsQueryVariables>): Apollo.UseSuspenseQueryResult<WalletActivityLogsQuery | undefined, WalletActivityLogsQueryVariables>;
+export function useWalletActivityLogsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<WalletActivityLogsQuery, WalletActivityLogsQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<WalletActivityLogsQuery, WalletActivityLogsQueryVariables>(WalletActivityLogsDocument, options);
+        }
+export type WalletActivityLogsQueryHookResult = ReturnType<typeof useWalletActivityLogsQuery>;
+export type WalletActivityLogsLazyQueryHookResult = ReturnType<typeof useWalletActivityLogsLazyQuery>;
+export type WalletActivityLogsSuspenseQueryHookResult = ReturnType<typeof useWalletActivityLogsSuspenseQuery>;
+export type WalletActivityLogsQueryResult = Apollo.QueryResult<WalletActivityLogsQuery, WalletActivityLogsQueryVariables>;
+export const GetPlanWalletMetadataForEditionDocument = gql`
+    query getPlanWalletMetadataForEdition($id: ID!) {
+  planWallet(id: $id) {
+    id
+    ...PlanWalletMetadataForSection
+  }
+}
+    ${PlanWalletMetadataForSectionFragmentDoc}`;
+
+/**
+ * __useGetPlanWalletMetadataForEditionQuery__
+ *
+ * To run a query within a React component, call `useGetPlanWalletMetadataForEditionQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPlanWalletMetadataForEditionQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetPlanWalletMetadataForEditionQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useGetPlanWalletMetadataForEditionQuery(baseOptions: Apollo.QueryHookOptions<GetPlanWalletMetadataForEditionQuery, GetPlanWalletMetadataForEditionQueryVariables> & ({ variables: GetPlanWalletMetadataForEditionQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetPlanWalletMetadataForEditionQuery, GetPlanWalletMetadataForEditionQueryVariables>(GetPlanWalletMetadataForEditionDocument, options);
+      }
+export function useGetPlanWalletMetadataForEditionLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetPlanWalletMetadataForEditionQuery, GetPlanWalletMetadataForEditionQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetPlanWalletMetadataForEditionQuery, GetPlanWalletMetadataForEditionQueryVariables>(GetPlanWalletMetadataForEditionDocument, options);
+        }
+// @ts-ignore
+export function useGetPlanWalletMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetPlanWalletMetadataForEditionQuery, GetPlanWalletMetadataForEditionQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletMetadataForEditionQuery, GetPlanWalletMetadataForEditionQueryVariables>;
+export function useGetPlanWalletMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletMetadataForEditionQuery, GetPlanWalletMetadataForEditionQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletMetadataForEditionQuery | undefined, GetPlanWalletMetadataForEditionQueryVariables>;
+export function useGetPlanWalletMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletMetadataForEditionQuery, GetPlanWalletMetadataForEditionQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetPlanWalletMetadataForEditionQuery, GetPlanWalletMetadataForEditionQueryVariables>(GetPlanWalletMetadataForEditionDocument, options);
+        }
+export type GetPlanWalletMetadataForEditionQueryHookResult = ReturnType<typeof useGetPlanWalletMetadataForEditionQuery>;
+export type GetPlanWalletMetadataForEditionLazyQueryHookResult = ReturnType<typeof useGetPlanWalletMetadataForEditionLazyQuery>;
+export type GetPlanWalletMetadataForEditionSuspenseQueryHookResult = ReturnType<typeof useGetPlanWalletMetadataForEditionSuspenseQuery>;
+export type GetPlanWalletMetadataForEditionQueryResult = Apollo.QueryResult<GetPlanWalletMetadataForEditionQuery, GetPlanWalletMetadataForEditionQueryVariables>;
+export const GetContractWalletMetadataForEditionDocument = gql`
+    query getContractWalletMetadataForEdition($id: ID!) {
+  contractWallet(id: $id) {
+    id
+    ...ContractWalletMetadataForSection
+  }
+}
+    ${ContractWalletMetadataForSectionFragmentDoc}`;
+
+/**
+ * __useGetContractWalletMetadataForEditionQuery__
+ *
+ * To run a query within a React component, call `useGetContractWalletMetadataForEditionQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetContractWalletMetadataForEditionQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetContractWalletMetadataForEditionQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useGetContractWalletMetadataForEditionQuery(baseOptions: Apollo.QueryHookOptions<GetContractWalletMetadataForEditionQuery, GetContractWalletMetadataForEditionQueryVariables> & ({ variables: GetContractWalletMetadataForEditionQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetContractWalletMetadataForEditionQuery, GetContractWalletMetadataForEditionQueryVariables>(GetContractWalletMetadataForEditionDocument, options);
+      }
+export function useGetContractWalletMetadataForEditionLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetContractWalletMetadataForEditionQuery, GetContractWalletMetadataForEditionQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetContractWalletMetadataForEditionQuery, GetContractWalletMetadataForEditionQueryVariables>(GetContractWalletMetadataForEditionDocument, options);
+        }
+// @ts-ignore
+export function useGetContractWalletMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetContractWalletMetadataForEditionQuery, GetContractWalletMetadataForEditionQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletMetadataForEditionQuery, GetContractWalletMetadataForEditionQueryVariables>;
+export function useGetContractWalletMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletMetadataForEditionQuery, GetContractWalletMetadataForEditionQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletMetadataForEditionQuery | undefined, GetContractWalletMetadataForEditionQueryVariables>;
+export function useGetContractWalletMetadataForEditionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletMetadataForEditionQuery, GetContractWalletMetadataForEditionQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetContractWalletMetadataForEditionQuery, GetContractWalletMetadataForEditionQueryVariables>(GetContractWalletMetadataForEditionDocument, options);
+        }
+export type GetContractWalletMetadataForEditionQueryHookResult = ReturnType<typeof useGetContractWalletMetadataForEditionQuery>;
+export type GetContractWalletMetadataForEditionLazyQueryHookResult = ReturnType<typeof useGetContractWalletMetadataForEditionLazyQuery>;
+export type GetContractWalletMetadataForEditionSuspenseQueryHookResult = ReturnType<typeof useGetContractWalletMetadataForEditionSuspenseQuery>;
+export type GetContractWalletMetadataForEditionQueryResult = Apollo.QueryResult<GetContractWalletMetadataForEditionQuery, GetContractWalletMetadataForEditionQueryVariables>;
+export const UpdatePlanWalletMetadataDocument = gql`
+    mutation updatePlanWalletMetadata($input: UpdatePlanWalletInput!) {
+  updatePlanWallet(input: $input) {
+    id
+    ...PlanWalletMetadataForSection
+  }
+}
+    ${PlanWalletMetadataForSectionFragmentDoc}`;
+export type UpdatePlanWalletMetadataMutationFn = Apollo.MutationFunction<UpdatePlanWalletMetadataMutation, UpdatePlanWalletMetadataMutationVariables>;
+
+/**
+ * __useUpdatePlanWalletMetadataMutation__
+ *
+ * To run a mutation, you first call `useUpdatePlanWalletMetadataMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdatePlanWalletMetadataMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updatePlanWalletMetadataMutation, { data, loading, error }] = useUpdatePlanWalletMetadataMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdatePlanWalletMetadataMutation(baseOptions?: Apollo.MutationHookOptions<UpdatePlanWalletMetadataMutation, UpdatePlanWalletMetadataMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdatePlanWalletMetadataMutation, UpdatePlanWalletMetadataMutationVariables>(UpdatePlanWalletMetadataDocument, options);
+      }
+export type UpdatePlanWalletMetadataMutationHookResult = ReturnType<typeof useUpdatePlanWalletMetadataMutation>;
+export type UpdatePlanWalletMetadataMutationResult = Apollo.MutationResult<UpdatePlanWalletMetadataMutation>;
+export type UpdatePlanWalletMetadataMutationOptions = Apollo.BaseMutationOptions<UpdatePlanWalletMetadataMutation, UpdatePlanWalletMetadataMutationVariables>;
+export const UpdateContractWalletMetadataDocument = gql`
+    mutation updateContractWalletMetadata($input: UpdateContractWalletInput!) {
+  updateContractWallet(input: $input) {
+    id
+    ...ContractWalletMetadataForSection
+  }
+}
+    ${ContractWalletMetadataForSectionFragmentDoc}`;
+export type UpdateContractWalletMetadataMutationFn = Apollo.MutationFunction<UpdateContractWalletMetadataMutation, UpdateContractWalletMetadataMutationVariables>;
+
+/**
+ * __useUpdateContractWalletMetadataMutation__
+ *
+ * To run a mutation, you first call `useUpdateContractWalletMetadataMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateContractWalletMetadataMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateContractWalletMetadataMutation, { data, loading, error }] = useUpdateContractWalletMetadataMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateContractWalletMetadataMutation(baseOptions?: Apollo.MutationHookOptions<UpdateContractWalletMetadataMutation, UpdateContractWalletMetadataMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateContractWalletMetadataMutation, UpdateContractWalletMetadataMutationVariables>(UpdateContractWalletMetadataDocument, options);
+      }
+export type UpdateContractWalletMetadataMutationHookResult = ReturnType<typeof useUpdateContractWalletMetadataMutation>;
+export type UpdateContractWalletMetadataMutationResult = Apollo.MutationResult<UpdateContractWalletMetadataMutation>;
+export type UpdateContractWalletMetadataMutationOptions = Apollo.BaseMutationOptions<UpdateContractWalletMetadataMutation, UpdateContractWalletMetadataMutationVariables>;
 export const GetPlanWalletDrawerScopeOptionsDocument = gql`
     query getPlanWalletDrawerScopeOptions($planId: ID!, $limit: Int) {
   planAppliedRateCards(planId: $planId, limit: $limit) {
@@ -54526,6 +54911,84 @@ export type GetPlanAppliedRateCardsForRateCardsSectionQueryHookResult = ReturnTy
 export type GetPlanAppliedRateCardsForRateCardsSectionLazyQueryHookResult = ReturnType<typeof useGetPlanAppliedRateCardsForRateCardsSectionLazyQuery>;
 export type GetPlanAppliedRateCardsForRateCardsSectionSuspenseQueryHookResult = ReturnType<typeof useGetPlanAppliedRateCardsForRateCardsSectionSuspenseQuery>;
 export type GetPlanAppliedRateCardsForRateCardsSectionQueryResult = Apollo.QueryResult<GetPlanAppliedRateCardsForRateCardsSectionQuery, GetPlanAppliedRateCardsForRateCardsSectionQueryVariables>;
+export const GetPlanWalletForDetailsDocument = gql`
+    query getPlanWalletForDetails($walletId: ID!, $catalogPlanId: ID!, $limit: Int) {
+  planWallet(id: $walletId) {
+    id
+    ...PlanWalletForDetails
+  }
+  catalogPlan(id: $catalogPlanId) {
+    id
+    ...CatalogPlanForWalletDetails
+  }
+  planAppliedRateCards(planId: $catalogPlanId, limit: $limit) {
+    collection {
+      id
+      product {
+        id
+        name
+        code
+        invoiceDisplayName
+        productType
+        productCategory {
+          id
+          name
+          code
+          invoiceDisplayName
+        }
+      }
+      rateCard {
+        id
+        productFilter {
+          id
+          name
+          code
+          invoiceDisplayName
+        }
+      }
+    }
+  }
+}
+    ${PlanWalletForDetailsFragmentDoc}
+${CatalogPlanForWalletDetailsFragmentDoc}`;
+
+/**
+ * __useGetPlanWalletForDetailsQuery__
+ *
+ * To run a query within a React component, call `useGetPlanWalletForDetailsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPlanWalletForDetailsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetPlanWalletForDetailsQuery({
+ *   variables: {
+ *      walletId: // value for 'walletId'
+ *      catalogPlanId: // value for 'catalogPlanId'
+ *      limit: // value for 'limit'
+ *   },
+ * });
+ */
+export function useGetPlanWalletForDetailsQuery(baseOptions: Apollo.QueryHookOptions<GetPlanWalletForDetailsQuery, GetPlanWalletForDetailsQueryVariables> & ({ variables: GetPlanWalletForDetailsQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetPlanWalletForDetailsQuery, GetPlanWalletForDetailsQueryVariables>(GetPlanWalletForDetailsDocument, options);
+      }
+export function useGetPlanWalletForDetailsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetPlanWalletForDetailsQuery, GetPlanWalletForDetailsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetPlanWalletForDetailsQuery, GetPlanWalletForDetailsQueryVariables>(GetPlanWalletForDetailsDocument, options);
+        }
+// @ts-ignore
+export function useGetPlanWalletForDetailsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetPlanWalletForDetailsQuery, GetPlanWalletForDetailsQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletForDetailsQuery, GetPlanWalletForDetailsQueryVariables>;
+export function useGetPlanWalletForDetailsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletForDetailsQuery, GetPlanWalletForDetailsQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletForDetailsQuery | undefined, GetPlanWalletForDetailsQueryVariables>;
+export function useGetPlanWalletForDetailsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletForDetailsQuery, GetPlanWalletForDetailsQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetPlanWalletForDetailsQuery, GetPlanWalletForDetailsQueryVariables>(GetPlanWalletForDetailsDocument, options);
+        }
+export type GetPlanWalletForDetailsQueryHookResult = ReturnType<typeof useGetPlanWalletForDetailsQuery>;
+export type GetPlanWalletForDetailsLazyQueryHookResult = ReturnType<typeof useGetPlanWalletForDetailsLazyQuery>;
+export type GetPlanWalletForDetailsSuspenseQueryHookResult = ReturnType<typeof useGetPlanWalletForDetailsSuspenseQuery>;
+export type GetPlanWalletForDetailsQueryResult = Apollo.QueryResult<GetPlanWalletForDetailsQuery, GetPlanWalletForDetailsQueryVariables>;
 export const GetPlanWalletsForWalletsSectionDocument = gql`
     query getPlanWalletsForWalletsSection($planId: ID!, $page: Int, $limit: Int, $searchTerm: String) {
   planWallets(
@@ -56980,6 +57443,82 @@ export type GetContractUsagesQueryHookResult = ReturnType<typeof useGetContractU
 export type GetContractUsagesLazyQueryHookResult = ReturnType<typeof useGetContractUsagesLazyQuery>;
 export type GetContractUsagesSuspenseQueryHookResult = ReturnType<typeof useGetContractUsagesSuspenseQuery>;
 export type GetContractUsagesQueryResult = Apollo.QueryResult<GetContractUsagesQuery, GetContractUsagesQueryVariables>;
+export const GetContractWalletForDetailsDocument = gql`
+    query getContractWalletForDetails($walletId: ID!, $contractId: ID!, $limit: Int) {
+  contractWallet(id: $walletId) {
+    id
+    ...ContractWalletForDetails
+  }
+  contract(id: $contractId) {
+    id
+  }
+  contractAppliedRateCards(contractId: $contractId, limit: $limit) {
+    collection {
+      id
+      product {
+        id
+        name
+        code
+        invoiceDisplayName
+        productType
+        productCategory {
+          id
+          name
+          code
+          invoiceDisplayName
+        }
+      }
+      rateCard {
+        id
+        productFilter {
+          id
+          name
+          code
+          invoiceDisplayName
+        }
+      }
+    }
+  }
+}
+    ${ContractWalletForDetailsFragmentDoc}`;
+
+/**
+ * __useGetContractWalletForDetailsQuery__
+ *
+ * To run a query within a React component, call `useGetContractWalletForDetailsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetContractWalletForDetailsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetContractWalletForDetailsQuery({
+ *   variables: {
+ *      walletId: // value for 'walletId'
+ *      contractId: // value for 'contractId'
+ *      limit: // value for 'limit'
+ *   },
+ * });
+ */
+export function useGetContractWalletForDetailsQuery(baseOptions: Apollo.QueryHookOptions<GetContractWalletForDetailsQuery, GetContractWalletForDetailsQueryVariables> & ({ variables: GetContractWalletForDetailsQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetContractWalletForDetailsQuery, GetContractWalletForDetailsQueryVariables>(GetContractWalletForDetailsDocument, options);
+      }
+export function useGetContractWalletForDetailsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetContractWalletForDetailsQuery, GetContractWalletForDetailsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetContractWalletForDetailsQuery, GetContractWalletForDetailsQueryVariables>(GetContractWalletForDetailsDocument, options);
+        }
+// @ts-ignore
+export function useGetContractWalletForDetailsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetContractWalletForDetailsQuery, GetContractWalletForDetailsQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletForDetailsQuery, GetContractWalletForDetailsQueryVariables>;
+export function useGetContractWalletForDetailsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletForDetailsQuery, GetContractWalletForDetailsQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletForDetailsQuery | undefined, GetContractWalletForDetailsQueryVariables>;
+export function useGetContractWalletForDetailsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletForDetailsQuery, GetContractWalletForDetailsQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetContractWalletForDetailsQuery, GetContractWalletForDetailsQueryVariables>(GetContractWalletForDetailsDocument, options);
+        }
+export type GetContractWalletForDetailsQueryHookResult = ReturnType<typeof useGetContractWalletForDetailsQuery>;
+export type GetContractWalletForDetailsLazyQueryHookResult = ReturnType<typeof useGetContractWalletForDetailsLazyQuery>;
+export type GetContractWalletForDetailsSuspenseQueryHookResult = ReturnType<typeof useGetContractWalletForDetailsSuspenseQuery>;
+export type GetContractWalletForDetailsQueryResult = Apollo.QueryResult<GetContractWalletForDetailsQuery, GetContractWalletForDetailsQueryVariables>;
 export const GetContractUsageCategoriesDocument = gql`
     query getContractUsageCategories($contractId: ID!) {
   contract(id: $contractId) {
