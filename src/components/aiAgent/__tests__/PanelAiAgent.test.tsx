@@ -92,7 +92,10 @@ jest.mock('~/components/aiAgent/hooks/useOnConversation', () => ({
   },
 }))
 
-type UseOnConversationProps = { onChunk: (chunk: string) => void; onDone: () => void }
+type UseOnConversationProps = {
+  onChunk: (chunk: string) => void
+  onDone: (hasError: boolean) => void
+}
 
 const lastOnConversationProps = () =>
   mockUseOnConversation.mock.calls.at(-1)?.[0] as UseOnConversationProps
@@ -151,9 +154,19 @@ describe('PanelAiAgent', () => {
       it('THEN should mark the last assistant message as done', () => {
         render(<PanelAiAgent hasAccessToAiAgent />)
 
-        lastOnConversationProps().onDone()
+        lastOnConversationProps().onDone(false)
 
-        expect(mockSetChatDone).toHaveBeenCalledWith('assistant-1')
+        expect(mockSetChatDone).toHaveBeenCalledWith('assistant-1', false)
+      })
+    })
+
+    describe('WHEN the stream completes with an error', () => {
+      it('THEN should mark the last assistant message as failed', () => {
+        render(<PanelAiAgent hasAccessToAiAgent />)
+
+        lastOnConversationProps().onDone(true)
+
+        expect(mockSetChatDone).toHaveBeenCalledWith('assistant-1', true)
       })
     })
   })
