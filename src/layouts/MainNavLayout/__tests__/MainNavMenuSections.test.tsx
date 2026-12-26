@@ -1,13 +1,9 @@
 import { screen, within } from '@testing-library/react'
+import { matchPath } from 'react-router'
 
 import {
   ADD_ONS_ROUTE,
   ANALYTIC_ROUTE,
-  CATALOG_PLAN_DETAILS_ROUTE,
-  CATALOG_PLAN_DETAILS_SECTION_ROUTE,
-  CONTRACT_DETAILS_ROUTE,
-  CONTRACT_DETAILS_SECTION_ROUTE,
-  CONTRACT_DETAILS_TAB_ROUTE,
   CONTRACTS_ROUTE,
   COUPONS_ROUTE,
   CUSTOMERS_LIST_ROUTE,
@@ -133,12 +129,6 @@ describe('MainNavMenuSections', () => {
       expect(getContractsTab()).toEqual(
         expect.objectContaining({
           icon: 'contract',
-          match: [
-            CONTRACTS_ROUTE,
-            CONTRACT_DETAILS_ROUTE,
-            CONTRACT_DETAILS_TAB_ROUTE,
-            CONTRACT_DETAILS_SECTION_ROUTE,
-          ],
           canBeClickedOnActive: true,
         }),
       )
@@ -295,20 +285,45 @@ describe('MainNavMenuSections', () => {
     })
   })
 
-  describe('Plans nav entry match array', () => {
-    it('matches the plans list route and both catalog-plan details routes', () => {
-      render(<MainNavMenuSections {...defaultProps} />)
+  describe('GIVEN the Plans and Contracts nav entries', () => {
+    const getTab = (link: string): NavTab | undefined =>
+      mockVerticalMenuProps.mock.calls
+        .flatMap(([props]: [{ tabs: NavTab[] }]) => props.tabs)
+        .find((tab) => tab.link === link)
 
-      const allTabs = mockVerticalMenuProps.mock.calls.flatMap(
-        ([props]: [{ tabs: NavTab[] }]) => props.tabs,
-      )
-      const plansTab = allTabs.find((tab) => tab.link === PLAN_PRICING_ROUTE)
+    const isActiveOn = (tab: NavTab | undefined, pathname: string): boolean =>
+      !!tab?.match?.some((path) => !!matchPath(path, pathname))
 
-      expect(plansTab?.match).toEqual([
-        PLAN_PRICING_ROUTE,
-        CATALOG_PLAN_DETAILS_ROUTE,
-        CATALOG_PLAN_DETAILS_SECTION_ROUTE,
-      ])
+    describe('WHEN the current page is nested under the entry route', () => {
+      it.each([
+        [PLAN_PRICING_ROUTE, '/plan-pricing'],
+        [PLAN_PRICING_ROUTE, '/plan-pricing/plan-1/overview'],
+        [PLAN_PRICING_ROUTE, '/plan-pricing/plan-1/overview/wallets'],
+        [PLAN_PRICING_ROUTE, '/plan-pricing/plan-1/wallets/wallet-1/overview/metadata'],
+        [PLAN_PRICING_ROUTE, '/plan-pricing/plan-1/rate-cards/arc-1/phases/phase-1/overview'],
+        [CONTRACTS_ROUTE, '/contracts'],
+        [CONTRACTS_ROUTE, '/contracts/contract-1/overview'],
+        [CONTRACTS_ROUTE, '/contracts/contract-1/alerts/alert-1'],
+        [CONTRACTS_ROUTE, '/contracts/contract-1/wallets/wallet-1/activity-logs'],
+        [CONTRACTS_ROUTE, '/contracts/contract-1/rate-cards/arc-1/phases/phase-1'],
+      ])('THEN the %s entry is active on %s', (link, pathname) => {
+        render(<MainNavMenuSections {...defaultProps} />)
+
+        expect(isActiveOn(getTab(link), pathname)).toBe(true)
+      })
+    })
+
+    describe('WHEN the entry route only appears later in the path or as a word prefix', () => {
+      it.each([
+        [PLAN_PRICING_ROUTE, '/contracts/plan-pricing'],
+        [PLAN_PRICING_ROUTE, '/plan-pricing-archive'],
+        [CONTRACTS_ROUTE, '/plan-pricing/contracts'],
+        [CONTRACTS_ROUTE, '/contracts-archive'],
+      ])('THEN the %s entry is not active on %s', (link, pathname) => {
+        render(<MainNavMenuSections {...defaultProps} />)
+
+        expect(isActiveOn(getTab(link), pathname)).toBe(false)
+      })
     })
   })
 
