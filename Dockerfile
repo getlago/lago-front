@@ -65,13 +65,18 @@ RUN --mount=type=secret,id=sentry_auth_token,env=SENTRY_AUTH_TOKEN \
     if [ "$E2E_COVERAGE" = "true" ]; then export NODE_OPTIONS="--max-old-space-size=8192"; fi; \
     pnpm build
 
+# The e2e workflow builds the bundle on the runner and passes it with
+# `--build-context dist=./dist`, which replaces this stage.
+FROM scratch AS dist
+COPY --from=build /app/dist /
+
 
 # --- runtime stage: hardened Wolfi nginx -------------------------------------
 FROM ${RUNTIME_IMAGE}
 
 WORKDIR /usr/share/nginx/html
 
-COPY --from=build /app/dist .
+COPY --from=dist / .
 COPY ./nginx/nginx.main.staging.conf /etc/nginx/nginx.conf
 COPY ./nginx/nginx.staging.conf /etc/nginx/conf.d/default.conf
 COPY ./nginx/gzip.conf /etc/nginx/conf.d/gzip.conf

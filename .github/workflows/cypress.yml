@@ -9,24 +9,32 @@ on:
         description: Api Branch
         required: true
         default: "main"
+      coverage:
+        description: Instrument for e2e coverage
+        required: true
+        default: "true"
 
 env:
   SHARD_COUNT: 3
 
 jobs:
-  build-images:
+  cypress-run:
     # Only the subset of Renovate PRs renovate.json actually auto-merges
-    # (labeled "automerge") skips e2e — majors and non-trusted minors still
+    # (labeled "automerge") skips e2e: majors and non-trusted minors still
     # need it. The manual workflow_dispatch trigger stays available to force
     # a run on any PR.
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.draft == false && !contains(github.event.pull_request.labels.*.name, 'automerge'))
-    name: Build E2E images
+    name: Run Test E2E (shard ${{ matrix.shard }})
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: read
     outputs:
       coverage: ${{ steps.coverage.outputs.enabled }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - name: Check out Git repository
         uses: actions/checkout@v7.0.1
@@ -40,9 +48,10 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPOSITORY: ${{ github.repository }}
+          COVERAGE_INPUT: ${{ github.event.inputs.coverage }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "enabled=$COVERAGE_INPUT" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           files=$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename')
@@ -50,94 +59,6 @@ jobs:
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Checkout API Git repository
-        uses: actions/checkout@v7.0.1
-        with:
-          repository: getlago/lago-api
-          ref: ${{ github.event.inputs.api_branch }}
-          path: api
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4.4.1
-
-      - name: Build Front local image
-        uses: docker/build-push-action@v7.4.0
-        with:
-          context: ./
-          tags: getlago/front:ci
-          outputs: type=docker,dest=${{ runner.temp }}/e2e-images/front.tar
-          build-args: |
-            E2E_COVERAGE=${{ steps.coverage.outputs.enabled }}
-          cache-from: type=gha,scope=front
-          cache-to: type=gha,mode=max,scope=front
-
-      - name: Build API local image
-        uses: docker/build-push-action@v7.4.0
-        with:
-          context: ./api
-          tags: getlago/api:ci
-          outputs: type=docker,dest=${{ runner.temp }}/e2e-images/api.tar
-          cache-from: type=gha,scope=api
-          cache-to: type=gha,mode=max,scope=api
-
-      # The layers are already gzipped: compressing them again only costs time.
-      - name: Upload images
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: e2e-images
-          path: ${{ runner.temp }}/e2e-images
-          compression-level: 0
-          retention-days: 1
-
-  cypress-run:
-    needs: build-images
-    name: Run Test E2E (shard ${{ matrix.shard }})
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3]
-    steps:
-      - name: Check out Git repository
-        uses: actions/checkout@v7.0.1
-
-      - name: Download images
-        uses: actions/download-artifact@v8.0.2
-        with:
-          name: e2e-images
-          path: ${{ runner.temp }}/e2e-images
-
-      - name: Load images
-        run: |
-          docker load --input "$RUNNER_TEMP/e2e-images/front.tar"
-          docker load --input "$RUNNER_TEMP/e2e-images/api.tar"
-
-      - name: Generate API RSA Key
-        run: |
-          echo "LAGO_RSA_PRIVATE_KEY=\"`openssl genrsa 2048 | base64`\"" >> .env
-
-      # Each shard runs its own stack: own database, and own Redis for the API's signup
-      # throttle (`Auth::AttemptsThrottle`), which counts per IP.
-      - name: Launch APP + API
-        env:
-          LAGO_LICENSE: ${{ secrets.LAGO_LICENSE }}
-        run: |
-          docker compose -f ./ci/docker-compose.ci.yml --env-file ./.env up -d db redis api front
-
-      - name: Check nginx hides its version
-        run: |
-          for _ in $(seq 1 30); do curl -sf -o /dev/null http://localhost/ && break; sleep 2; done
-          server=$(curl -sI http://localhost/ | grep -i '^server:' | tr -d '\r')
-          echo "Header: ${server:-<missing>}"
-          if [ -z "$server" ] || grep -qi 'nginx/' <<<"$server"; then
-            echo "::error::Server header discloses the nginx version"; exit 1
-          fi
-          if curl -s http://localhost/.probe | grep -qi 'nginx/'; then
-            echo "::error::Error page discloses the nginx version"; exit 1
           fi
 
       - name: Install pnpm
@@ -153,8 +74,47 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
-      - name: Populate db
-        run: docker compose -f ./ci/docker-compose.ci.yml --env-file ./.env exec api bundle exec rails db:seed
+      # Builds while the API image builds and boots; "Wait for front bundle" joins it.
+      - name: Start front bundle build
+        env:
+          E2E_COVERAGE: ${{ steps.coverage.outputs.enabled }}
+        run: |
+          if [ "$E2E_COVERAGE" = "true" ]; then export NODE_OPTIONS="--max-old-space-size=8192"; fi
+          (pnpm build > "$RUNNER_TEMP/bundle.log" 2>&1; echo $? > "$RUNNER_TEMP/bundle.exit") &
+
+      - name: Checkout API Git repository
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: getlago/lago-api
+          ref: ${{ github.event.inputs.api_branch }}
+          path: api
+
+      # The runner is discarded after the job: removing the builder only costs time.
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+        with:
+          cleanup: false
+
+      - name: Build API image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: ./api
+          tags: getlago/api:ci
+          load: true
+          cache-from: type=gha,scope=api
+          cache-to: ${{ matrix.shard == 1 && 'type=gha,mode=max,scope=api' || '' }}
+
+      - name: Generate API RSA Key
+        run: |
+          echo "LAGO_RSA_PRIVATE_KEY=\"`openssl genrsa 2048 | base64`\"" >> .env
+
+      # Each shard runs its own stack: own database, and own Redis for the API's signup
+      # throttle (`Auth::AttemptsThrottle`), which counts per IP.
+      - name: Launch API
+        env:
+          LAGO_LICENSE: ${{ secrets.LAGO_LICENSE }}
+        run: |
+          docker compose -f ./ci/docker-compose.ci.yml --env-file ./.env up -d db redis api
 
       - name: Cache Cypress binary
         uses: actions/cache@v6.1.0
@@ -167,6 +127,34 @@ jobs:
       - name: Cypress install
         if: steps.cypress-cache.outputs.cache-hit != 'true'
         run: pnpm cypress install
+
+      - name: Wait for front bundle
+        run: |
+          while [ ! -f "$RUNNER_TEMP/bundle.exit" ]; do sleep 1; done
+          cat "$RUNNER_TEMP/bundle.log"
+          exit "$(cat "$RUNNER_TEMP/bundle.exit")"
+
+      - name: Build front image
+        run: docker buildx build --load --build-context dist=./dist -t getlago/front:ci .
+
+      - name: Launch front
+        run: |
+          docker compose -f ./ci/docker-compose.ci.yml --env-file ./.env up -d front
+
+      - name: Check nginx hides its version
+        run: |
+          for _ in $(seq 1 30); do curl -sf -o /dev/null http://localhost/ && break; sleep 2; done
+          server=$(curl -sI http://localhost/ | grep -i '^server:' | tr -d '\r')
+          echo "Header: ${server:-<missing>}"
+          if [ -z "$server" ] || grep -qi 'nginx/' <<<"$server"; then
+            echo "::error::Server header discloses the nginx version"; exit 1
+          fi
+          if curl -s http://localhost/.probe | grep -qi 'nginx/'; then
+            echo "::error::Error page discloses the nginx version"; exit 1
+          fi
+
+      - name: Populate db
+        run: docker compose -f ./ci/docker-compose.ci.yml --env-file ./.env exec api bundle exec rails db:seed
 
       # No `spec` input: cypress-split splits the config's spec pattern, and `--spec` would
       # override its choice.
@@ -185,7 +173,7 @@ jobs:
 
       - name: Upload e2e coverage
         uses: actions/upload-artifact@v7.0.2
-        if: always() && needs.build-images.outputs.coverage == 'true'
+        if: always() && steps.coverage.outputs.enabled == 'true'
         with:
           name: e2e-coverage-shard-${{ matrix.shard }}
           path: coverage-e2e
@@ -210,8 +198,8 @@ jobs:
   # Branch protection requires a check named "Run Test E2E": this job carries that name
   # for the whole matrix, and gates the coverage merged across the shards.
   e2e-result:
-    needs: [build-images, cypress-run]
-    if: always() && needs.build-images.result != 'skipped'
+    needs: cypress-run
+    if: always() && needs.cypress-run.result != 'skipped'
     name: Run Test E2E
     runs-on: ubuntu-latest
     permissions:
@@ -219,22 +207,21 @@ jobs:
     steps:
       - name: Check the shards passed
         env:
-          BUILD_RESULT: ${{ needs.build-images.result }}
           RUN_RESULT: ${{ needs.cypress-run.result }}
         run: |
-          echo "Build: $BUILD_RESULT, shards: $RUN_RESULT"
-          [ "$BUILD_RESULT" = "success" ] && [ "$RUN_RESULT" = "success" ]
+          echo "Shards: $RUN_RESULT"
+          [ "$RUN_RESULT" = "success" ]
 
       - name: Check out Git repository
-        if: needs.build-images.outputs.coverage == 'true'
+        if: needs.cypress-run.outputs.coverage == 'true'
         uses: actions/checkout@v7.0.1
 
       - name: Install pnpm
-        if: needs.build-images.outputs.coverage == 'true'
+        if: needs.cypress-run.outputs.coverage == 'true'
         uses: pnpm/action-setup@v6.1.1
 
       - name: Set up Node.js
-        if: needs.build-images.outputs.coverage == 'true'
+        if: needs.cypress-run.outputs.coverage == 'true'
         uses: actions/setup-node@v6.5.0
         with:
           node-version-file: package.json
@@ -242,15 +229,15 @@ jobs:
           cache-dependency-path: ./pnpm-lock.yaml
 
       - name: Install dependencies
-        if: needs.build-images.outputs.coverage == 'true'
+        if: needs.cypress-run.outputs.coverage == 'true'
         run: pnpm install
 
       - name: Test the e2e coverage gate
-        if: needs.build-images.outputs.coverage == 'true'
+        if: needs.cypress-run.outputs.coverage == 'true'
         run: node --test scripts/e2e-coverage.test.js
 
       - name: Download e2e coverage
-        if: needs.build-images.outputs.coverage == 'true'
+        if: needs.cypress-run.outputs.coverage == 'true'
         uses: actions/download-artifact@v8.0.2
         with:
           pattern: e2e-coverage-shard-*
@@ -258,7 +245,7 @@ jobs:
 
       # A missing shard file would read as a coverage drop: name the real cause instead.
       - name: Check e2e coverage against the baseline
-        if: needs.build-images.outputs.coverage == 'true'
+        if: needs.cypress-run.outputs.coverage == 'true'
         run: |
           mapfile -t files < <(find coverage-e2e -name coverage.json | sort)
           if [ "${#files[@]}" -ne "$SHARD_COUNT" ]; then
