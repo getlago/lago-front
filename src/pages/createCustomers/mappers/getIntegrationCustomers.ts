@@ -1,3 +1,4 @@
+import { getIntegrationCustomerCapabilities } from '~/components/customerConnections/customerIntegrationConst'
 import { IntegrationCustomerInput } from '~/generated/graphql'
 
 import { CreateCustomerDefaultValues } from '../formInitialization/validationSchema'
@@ -17,14 +18,20 @@ export const getIntegrationCustomers = (
       return []
     }
 
+    const capabilities = getIntegrationCustomerCapabilities(integrationCustomer.providerType)
+
     return [
       {
         id: integrationCustomer.id,
-        code: integrationCustomer.code || null,
+        ...(capabilities.connectionCode ? { code: integrationCustomer.code || null } : {}),
         integrationCode: integrationCustomer.providerCode,
         integrationType: integrationCustomer.providerType,
-        syncWithProvider: integrationCustomer.syncWithProvider,
-        externalCustomerId: integrationCustomer.externalCustomerId,
+        ...(capabilities.providerCustomer
+          ? {
+              syncWithProvider: integrationCustomer.syncWithProvider,
+              externalCustomerId: integrationCustomer.externalCustomerId,
+            }
+          : {}),
         ...(integrationCustomer.subsidiaryId
           ? { subsidiaryId: integrationCustomer.subsidiaryId }
           : {}),

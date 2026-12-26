@@ -16728,7 +16728,7 @@ export type GetTaxIntegrationsForExternalAppsAccordionQuery = { __typename?: 'Qu
       | { __typename: 'AnrokIntegration', id: string, code: string, name: string }
       | { __typename: 'AvalaraIntegration', id: string, code: string, name: string }
       | { __typename?: 'EntraIdIntegration' }
-      | { __typename?: 'FonoaIntegration' }
+      | { __typename: 'FonoaIntegration', id: string, code: string, name: string }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -36289,6 +36289,12 @@ export const GetTaxIntegrationsForExternalAppsAccordionDocument = gql`
         name
       }
       ... on AvalaraIntegration {
+        __typename
+        id
+        code
+        name
+      }
+      ... on FonoaIntegration {
         __typename
         id
         code

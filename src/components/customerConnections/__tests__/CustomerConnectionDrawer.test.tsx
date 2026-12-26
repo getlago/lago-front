@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { createRef } from 'react'
 
 import { applyExistingCodeError } from '~/core/form/existingCodeError'
-import { FeatureFlagEnum } from '~/generated/graphql'
+import { FeatureFlagEnum, IntegrationTypeEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
 import {
@@ -371,6 +371,69 @@ describe('CustomerConnectionDrawer', () => {
       })
     })
   })
+  describe('GIVEN a Fonoa tax connection', () => {
+    const FONOA_VALUES: Partial<ConnectionFormValues> = {
+      providerCode: 'fonoa-1',
+      providerType: IntegrationTypeEnum.Fonoa,
+      externalCustomerId: '',
+      syncWithProvider: false,
+    }
+
+    describe('WHEN the drawer content renders with the multi-connection flag on', () => {
+      it('THEN should not display the code input', () => {
+        const { ref } = renderDrawer()
+
+        act(() => ref.current?.openDrawer(ConnectionCategory.Tax, FONOA_VALUES))
+
+        render(<>{getLastOpenArgs().children}</>)
+
+        expect(screen.queryByTestId(CONNECTION_CODE_FIELD_TEST_ID)).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN Fonoa is picked after the drawer opened on Anrok', () => {
+      it('THEN should hide the code input', () => {
+        const { ref, formRef } = renderDrawer()
+
+        act(() =>
+          ref.current?.openDrawer(ConnectionCategory.Tax, {
+            ...FONOA_VALUES,
+            providerCode: 'anrok-1',
+            providerType: IntegrationTypeEnum.Anrok,
+          }),
+        )
+
+        render(<>{getLastOpenArgs().children}</>)
+
+        expect(screen.getByTestId(CONNECTION_CODE_FIELD_TEST_ID)).toBeInTheDocument()
+
+        act(() => formRef.current?.setFieldValue('providerType', IntegrationTypeEnum.Fonoa))
+
+        expect(screen.queryByTestId(CONNECTION_CODE_FIELD_TEST_ID)).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the form is submitted without an external customer id or sync', () => {
+      it('THEN should persist through onSave and close the drawer', async () => {
+        const onSave = jest.fn().mockResolvedValue(true)
+        const { ref } = renderDrawer({ onSave })
+
+        act(() => ref.current?.openDrawer(ConnectionCategory.Tax, FONOA_VALUES))
+
+        await act(async () => {
+          await getLastOpenArgs().form.submit()
+        })
+
+        expect(onSave).toHaveBeenCalledWith(
+          ConnectionCategory.Tax,
+          expect.objectContaining({ providerCode: 'fonoa-1' }),
+          expect.anything(),
+        )
+        expect(mockClose).toHaveBeenCalledTimes(1)
+      })
+    })
+  })
+
   describe('GIVEN the multi-connection feature flag gates the code field', () => {
     describe('WHEN the drawer renders', () => {
       it('THEN should read the gate from the multi-connection flag', () => {

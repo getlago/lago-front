@@ -22,6 +22,12 @@ gql`
           code
           name
         }
+        ... on FonoaIntegration {
+          __typename
+          id
+          code
+          name
+        }
       }
     }
   }
