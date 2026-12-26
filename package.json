@@ -114,7 +114,7 @@
     "tailwind-merge": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "typescript-eslint": "8.74.0",
+    "typescript-eslint": "8.76.0",
     "vite": "catalog:",
     "vite-plugin-html": "3.2.2",
     "vite-plugin-istanbul": "9.0.1",
