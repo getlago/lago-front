@@ -26,6 +26,8 @@ gql`
       name
       externalId
       status
+      endedAt
+      terminatedAt
       plan {
         id
         name

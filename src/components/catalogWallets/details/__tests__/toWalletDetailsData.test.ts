@@ -102,6 +102,7 @@ describe('toContractWalletDetailsData', () => {
         parent: { id: CONTRACT_ID, name: 'Acme contract', isLocked: false },
         wallet,
         appliedRateCards: APPLIED_RATE_CARDS,
+        isTopUpOpen: true,
       })
     })
 
@@ -133,6 +134,35 @@ describe('toContractWalletDetailsData', () => {
           appliedRateCards: APPLIED_RATE_CARDS,
         })?.parent.isLocked,
       ).toBe(isLocked)
+    })
+
+    it.each([
+      ['active without end dates', true, { status: ContractStatusEnum.Active }],
+      [
+        'active with a future end date',
+        true,
+        { status: ContractStatusEnum.Active, endedAt: '2999-01-01T00:00:00Z' },
+      ],
+      ['terminated', false, { status: ContractStatusEnum.Terminated }],
+      ['pending', false, { status: ContractStatusEnum.Pending }],
+      [
+        'active with a past end date',
+        false,
+        { status: ContractStatusEnum.Active, endedAt: '2000-01-01T00:00:00Z' },
+      ],
+      [
+        'active with a past termination date',
+        false,
+        { status: ContractStatusEnum.Active, terminatedAt: '2000-01-01T00:00:00Z' },
+      ],
+    ])('WHEN the contract is %s THEN isTopUpOpen is %s', (_, isTopUpOpen, contract) => {
+      expect(
+        toContractWalletDetailsData({
+          wallet: buildContractWallet({ contract }),
+          contractId: CONTRACT_ID,
+          appliedRateCards: APPLIED_RATE_CARDS,
+        }),
+      ).toEqual(expect.objectContaining({ owner: 'contract', isTopUpOpen }))
     })
   })
 })

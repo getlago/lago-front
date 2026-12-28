@@ -86,30 +86,34 @@ export const mapFromFormToCreateContractInput = (
   { contractId, currency }: { contractId: string; currency: CurrencyEnum },
 ): CreateContractWalletInput => ({ contractId, ...mapFromFormToCreateFields(values, currency) })
 
-export const mapFromFormToUpdateInput = (
+type UpdateWalletFields = Omit<
+  UpdateContractWalletInput,
+  'id' | 'code' | 'currency' | 'taxApplication'
+>
+
+const mapFromFormToUpdateFields = (
   values: WalletFormValues,
-  { id, currency, isCodeLocked }: { id: string; currency: CurrencyEnum; isCodeLocked: boolean },
-): UpdatePlanWalletInput => ({
-  id,
-  ...(isCodeLocked ? {} : { code: values.code.trim() }),
+  currency: CurrencyEnum,
+): UpdateWalletFields => ({
   name: values.name.trim() || null,
   priority: toPriority(values.priority),
-  taxApplication: values.taxApplication,
   taxCodes: getTaxCodes(values),
   topUpMinAmountCents: toCents(values.topUpMinAmount, currency, values.hasTopUpLimits),
   topUpMaxAmountCents: toCents(values.topUpMaxAmount, currency, values.hasTopUpLimits),
   scope: mapWalletScopeToApi(values.scope),
 })
 
+export const mapFromFormToUpdateInput = (
+  values: WalletFormValues,
+  { id, currency, isCodeLocked }: { id: string; currency: CurrencyEnum; isCodeLocked: boolean },
+): UpdatePlanWalletInput => ({
+  id,
+  ...(isCodeLocked ? {} : { code: values.code.trim() }),
+  taxApplication: values.taxApplication,
+  ...mapFromFormToUpdateFields(values, currency),
+})
+
 export const mapFromFormToUpdateContractInput = (
   values: WalletFormValues,
   { id, currency }: { id: string; currency: CurrencyEnum },
-): UpdateContractWalletInput => ({
-  id,
-  name: values.name.trim() || null,
-  priority: toPriority(values.priority),
-  taxCodes: getTaxCodes(values),
-  topUpMinAmountCents: toCents(values.topUpMinAmount, currency, values.hasTopUpLimits),
-  topUpMaxAmountCents: toCents(values.topUpMaxAmount, currency, values.hasTopUpLimits),
-  scope: mapWalletScopeToApi(values.scope),
-})
+): UpdateContractWalletInput => ({ id, ...mapFromFormToUpdateFields(values, currency) })

@@ -80,6 +80,8 @@ export const buildContractWallet = ({
     name: 'Acme contract',
     externalId: 'acme-external',
     status: ContractStatusEnum.Active,
+    endedAt: null,
+    terminatedAt: null,
     plan: { __typename: 'CatalogPlan', id: CATALOG_PLAN_ID, name: 'Startup plan' },
     ...contract,
   },

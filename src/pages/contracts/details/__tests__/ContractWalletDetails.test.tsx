@@ -60,6 +60,8 @@ const buildContractWallet = (
     name: null,
     externalId: 'acme_contract',
     status: ContractStatusEnum.Pending,
+    endedAt: null,
+    terminatedAt: null,
     plan: { __typename: 'CatalogPlan', id: 'catalog-plan-1', name: 'Enterprise plan' },
     ...contractOverrides,
   },
@@ -159,9 +161,30 @@ describe('ContractWalletDetails', () => {
             parent: { id: CONTRACT_ID, name: 'Enterprise plan', isLocked: false },
             wallet: expect.objectContaining({ id: WALLET_ID, code: 'contract_credits' }),
             appliedRateCards: [],
+            isTopUpOpen: false,
           },
         })
         expect(testMockNavigateFn).not.toHaveBeenCalled()
+      })
+    })
+
+    describe.each([
+      ['active without end date', { status: ContractStatusEnum.Active }, true],
+      [
+        'active with a past end date',
+        { status: ContractStatusEnum.Active, endedAt: '2000-01-01T00:00:00Z' },
+        false,
+      ],
+    ])('WHEN the contract is %s', (_, contractOverrides, isTopUpOpen) => {
+      it(`THEN should pass isTopUpOpen ${isTopUpOpen} to the view`, async () => {
+        await renderPage([
+          detailsQueryMock({ contractWallet: buildContractWallet(contractOverrides) }),
+        ])
+
+        await waitFor(() => expect(getLastViewProps().data).toBeDefined())
+        expect(getLastViewProps().data).toEqual(
+          expect.objectContaining({ owner: 'contract', isTopUpOpen }),
+        )
       })
     })
 

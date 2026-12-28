@@ -1,5 +1,9 @@
 import { fireEvent, render, RenderResult, screen } from '@testing-library/react'
 
+import {
+  GENERIC_PLACEHOLDER_SUBTITLE_TEST_ID,
+  GENERIC_PLACEHOLDER_TITLE_TEST_ID,
+} from '~/components/designSystem/GenericPlaceholder'
 import { OPEN_ACTION_BUTTON_TEST_ID } from '~/components/designSystem/Table/Table'
 import { addToast } from '~/core/apolloClient'
 import { copyToClipboard } from '~/core/utils/copyToClipboard'
@@ -26,6 +30,7 @@ const mockOpenTopUpDrawer = jest.fn()
 const mockGetContractWallets = jest.fn()
 
 let mockWalletsCollection: ContractWalletForWalletsSectionFragment[] = []
+let mockQueryVariables: { searchTerm?: string } = {}
 
 jest.mock('~/hooks/usePermissions', () => ({
   usePermissions: () => ({ hasPermissions: mockHasPermissions }),
@@ -65,7 +70,7 @@ jest.mock('~/generated/graphql', () => ({
       },
       loading: false,
       error: undefined,
-      variables: {},
+      variables: mockQueryVariables,
     },
   ],
 }))
@@ -130,6 +135,7 @@ describe('ContractWalletsSection', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockWalletsCollection = WALLETS_FIXTURE
+    mockQueryVariables = {}
   })
 
   describe('GIVEN a user with contractsUpdate', () => {
@@ -298,6 +304,42 @@ describe('ContractWalletsSection', () => {
         expect(screen.getByTestId(CONTRACT_WALLETS_COPY_CODE_ACTION_TEST_ID)).toBeInTheDocument()
         expect(screen.queryByTestId(CONTRACT_WALLETS_TOP_UP_ACTION_TEST_ID)).not.toBeInTheDocument()
         expect(screen.queryByTestId(CONTRACT_WALLETS_EDIT_ACTION_TEST_ID)).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN a contract without wallets', () => {
+    beforeEach(() => {
+      mockHasPermissions.mockReturnValue(true)
+      mockWalletsCollection = []
+    })
+
+    describe('WHEN no search narrows the list', () => {
+      it('THEN should render the empty state', async () => {
+        renderSection()
+
+        expect(await screen.findByTestId(GENERIC_PLACEHOLDER_TITLE_TEST_ID)).toHaveTextContent(
+          'No wallets have been added yet',
+        )
+        expect(screen.getByTestId(GENERIC_PLACEHOLDER_SUBTITLE_TEST_ID)).toHaveTextContent(
+          'Wallets defined on this contract will appear here.',
+        )
+        expect(screen.queryAllByTestId(OPEN_ACTION_BUTTON_TEST_ID)).toHaveLength(0)
+      })
+    })
+
+    describe('WHEN a search returns no result', () => {
+      it('THEN should render the no result state instead of the empty state', async () => {
+        mockQueryVariables = { searchTerm: 'unknown' }
+
+        renderSection()
+
+        expect(await screen.findByTestId(GENERIC_PLACEHOLDER_TITLE_TEST_ID)).toHaveTextContent(
+          'No wallets found',
+        )
+        expect(screen.getByTestId(GENERIC_PLACEHOLDER_SUBTITLE_TEST_ID)).toHaveTextContent(
+          'Could you enter another keyword?',
+        )
       })
     })
   })
