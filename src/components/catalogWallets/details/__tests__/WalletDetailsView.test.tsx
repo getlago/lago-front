@@ -685,18 +685,7 @@ describe('WalletDetailsView', () => {
       })
     })
 
-    describe('WHEN the contract is locked but still open for credit', () => {
-      it('THEN should offer top-up only, without the overview edit button', async () => {
-        renderView(buildContractData({ isLocked: true, isTopUpOpen: true }))
-        await openActions()
-
-        expect(screen.getByTestId(WALLET_DETAILS_TOP_UP_TEST_ID)).toBeInTheDocument()
-        expect(screen.queryByTestId(WALLET_DETAILS_EDIT_TEST_ID)).not.toBeInTheDocument()
-        expect(getLastProps(mockWalletOverviewSection).onEdit).toBeUndefined()
-      })
-    })
-
-    describe('WHEN the contract is locked and closed for credit', () => {
+    describe('WHEN the contract is terminated', () => {
       it('THEN should offer no actions and no overview edit button', async () => {
         renderView(buildContractData({ isLocked: true, isTopUpOpen: false }))
         await waitForOverviewSection()

@@ -198,9 +198,9 @@ describe('ContractWalletsSection', () => {
       })
     })
 
-    describe('WHEN the contract is read only', () => {
-      it('THEN should hide add wallet and edit, keeping copy code', async () => {
-        renderSection({ isReadOnly: true })
+    describe('WHEN the contract is terminated', () => {
+      it('THEN should hide add wallet, top-up and edit, keeping copy code', async () => {
+        renderSection({ isReadOnly: true, isTopUpOpen: false })
         await waitForRows()
 
         expect(screen.queryByTestId(CONTRACT_WALLETS_ADD_WALLET_TEST_ID)).not.toBeInTheDocument()
@@ -208,6 +208,7 @@ describe('ContractWalletsSection', () => {
         openFirstRowMenu()
 
         expect(screen.queryByTestId(CONTRACT_WALLETS_EDIT_ACTION_TEST_ID)).not.toBeInTheDocument()
+        expect(screen.queryByTestId(CONTRACT_WALLETS_TOP_UP_ACTION_TEST_ID)).not.toBeInTheDocument()
         expect(screen.getByTestId(CONTRACT_WALLETS_COPY_CODE_ACTION_TEST_ID)).toBeInTheDocument()
       })
     })

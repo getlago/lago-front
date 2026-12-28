@@ -264,7 +264,7 @@ describe('ContractDetailsOverview', () => {
         mockSection = 'wallets'
 
         renderOverview([buildCountMock(jest.fn())], {
-          isAlertsReadOnly: true,
+          isAlertsReadOnly: false,
           isWalletTopUpOpen: true,
         })
 
@@ -273,7 +273,7 @@ describe('ContractDetailsOverview', () => {
         expect(mockWalletsSection).toHaveBeenLastCalledWith(
           expect.objectContaining({
             contractId: 'contract-1',
-            isReadOnly: true,
+            isReadOnly: false,
             isTopUpOpen: true,
           }),
         )
@@ -282,16 +282,16 @@ describe('ContractDetailsOverview', () => {
         )
       })
 
-      it('THEN should forward an editable section with top-up closed', () => {
+      it('THEN should forward a read-only section with top-up closed for a terminated contract', () => {
         mockSection = 'wallets'
 
         renderOverview([buildCountMock(jest.fn())], {
-          isAlertsReadOnly: false,
+          isAlertsReadOnly: true,
           isWalletTopUpOpen: false,
         })
 
         expect(mockWalletsSection).toHaveBeenLastCalledWith(
-          expect.objectContaining({ isReadOnly: false, isTopUpOpen: false }),
+          expect.objectContaining({ isReadOnly: true, isTopUpOpen: false }),
         )
       })
     })
