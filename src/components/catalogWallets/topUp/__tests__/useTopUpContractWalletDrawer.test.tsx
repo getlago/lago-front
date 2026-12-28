@@ -4,10 +4,11 @@ import { useSyncExternalStore } from 'react'
 
 import { CREATE_MORE_SWITCH_TEST_ID } from '~/components/drawers/createMore/CreateMoreControl'
 import { FormDrawerProps } from '~/components/drawers/FormDrawer'
-import { addToast } from '~/core/apolloClient'
+import { addToast, onNetworkError } from '~/core/apolloClient'
 import { CurrencyEnum, LagoApiError } from '~/generated/graphql'
 import { AllTheProviders } from '~/test-utils'
 
+import translations from '../../../../../translations/base.json'
 import {
   TOP_UP_DRAWER_CREDIT_AMOUNT_TEST_ID,
   TOP_UP_DRAWER_EXTERNAL_ID_TEST_ID,
@@ -88,6 +89,11 @@ const errorResult = (details: Record<string, string[]>): MutationResult => ({
     { message: 'Unprocessable Entity', extensions: { code: 'unprocessable_entity', details } },
   ],
 })
+
+const getTranslationKey = (copy: string): string | undefined =>
+  Object.keys(translations).find((key) =>
+    (translations as Record<string, string>)[key].startsWith(copy),
+  )
 
 let openDrawerRef: ((props: TopUpContractWalletDrawerProps) => void) | null = null
 
@@ -298,6 +304,58 @@ describe('useTopUpContractWalletDrawer', () => {
     })
   })
 
+  describe('GIVEN the drawer was reopened while a top-up was pending', () => {
+    it.each([
+      { label: 'succeeds', result: SUCCESS_RESULT, severity: 'success' },
+      {
+        label: 'is refused',
+        result: errorResult({ purchaseAmountCents: ['amount_below_minimum'] }),
+        severity: 'danger',
+      },
+      {
+        label: 'finds no wallet',
+        result: {
+          data: { topUpContractWallet: null },
+          errors: [
+            {
+              message: 'Resource not found',
+              extensions: { code: 'not_found', details: { contractWallet: ['not_found'] } },
+            },
+          ],
+        },
+        severity: 'danger',
+      },
+    ])(
+      'WHEN the first one $label THEN should say so and leave the new form alone',
+      async ({ result, severity }) => {
+        let answer: (value: MutationResult) => void = () => undefined
+
+        mockTopUpContractWallet.mockReturnValueOnce(
+          new Promise((resolve) => {
+            answer = resolve
+          }),
+        )
+
+        await openFilledDrawer()
+        await act(async () => {
+          void mockDrawerStore.args?.form?.submit()
+        })
+        await act(async () => mockDrawerStore.args?.onClose?.())
+        await openDrawer({ walletId: 'contract-wallet-2' })
+        await typeInto(TOP_UP_DRAWER_CREDIT_AMOUNT_TEST_ID, '77')
+        await act(async () => answer(result))
+
+        expect(addToast).toHaveBeenCalledTimes(1)
+        expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity }))
+        expect(mockClose).not.toHaveBeenCalled()
+        expect(screen.queryByTestId(TOP_UP_DRAWER_SKIP_LIMITS_TEST_ID)).not.toBeInTheDocument()
+        expect(
+          within(screen.getByTestId(TOP_UP_DRAWER_CREDIT_AMOUNT_TEST_ID)).getByRole('textbox'),
+        ).toHaveValue('77')
+      },
+    )
+  })
+
   describe('GIVEN the mutation fails', () => {
     describe.each([
       { label: 'below the minimum', code: 'amount_below_minimum' },
@@ -396,7 +454,30 @@ describe('useTopUpContractWalletDrawer', () => {
         await submit()
 
         expect(mockClose).not.toHaveBeenCalled()
-        expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'danger' }))
+        expect(addToast).toHaveBeenCalledWith({
+          severity: 'danger',
+          translateKey: getTranslationKey('An earlier attempt may have already gone through'),
+        })
+      })
+    })
+
+    describe('WHEN the network fails', () => {
+      it('THEN should toast it, and retry with the same external id', async () => {
+        mockTopUpContractWallet.mockResolvedValueOnce({})
+
+        await openFilledDrawer()
+        await submit()
+
+        expect(mockTopUpMutationOptions).toHaveBeenLastCalledWith(
+          expect.objectContaining({ onError: onNetworkError }),
+        )
+        expect(mockClose).not.toHaveBeenCalled()
+
+        const firstExternalId = getLastInput()?.externalId
+
+        await submit()
+
+        expect(getLastInput()?.externalId).toBe(firstExternalId)
       })
     })
 

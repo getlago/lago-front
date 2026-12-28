@@ -46,6 +46,12 @@ describe('mapFromTopUpFormToInput', () => {
     })
   })
 
+  describe('GIVEN a credit amount ending with a decimal point', () => {
+    it('THEN should drop the point the backend refuses', () => {
+      expect(map({ creditAmount: '5.' }).creditAmount).toBe('5')
+    })
+  })
+
   describe('GIVEN a numeric credit amount', () => {
     it('THEN should send it as a string', () => {
       expect(map({ creditAmount: 12.5 }).creditAmount).toBe('12.5')

@@ -8,7 +8,7 @@ import { CreateMoreResetBoundary } from '~/components/drawers/createMore/CreateM
 import { useCreateMore } from '~/components/drawers/createMore/useCreateMore'
 import { useFormDrawer } from '~/components/drawers/useDrawer'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
-import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
+import { addToast, hasDefinedGQLError, onNetworkError } from '~/core/apolloClient'
 import { scrollToFirstInputError } from '~/core/form/scrollToFirstInputError'
 import { CurrencyEnum, LagoApiError, useTopUpContractWalletMutation } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
@@ -54,6 +54,7 @@ const MUTATION_CONTEXT = {
 }
 
 const EXTERNAL_ID_ALREADY_USED_ERROR = 'text_1798451693524p8novjmux8b'
+const EARLIER_ATTEMPT_ERROR = 'text_1798467195188bsr41jl9emw'
 const GENERIC_ERROR = 'text_622f7a3dc32ce100c46a5154'
 const WALLET_NOT_FOUND_TOAST = 'text_1798024002955qtfbuqc0824'
 
@@ -123,6 +124,7 @@ export const useTopUpContractWalletDrawer = (): {
   const [topUpContractWallet] = useTopUpContractWalletMutation({
     refetchQueries: TOP_UP_REFETCH_QUERIES,
     context: MUTATION_CONTEXT,
+    onError: onNetworkError,
   })
 
   const applyMutationErrors = (
@@ -145,7 +147,12 @@ export const useTopUpContractWalletDrawer = (): {
 
     if (!hasDetailError(errors)) return false
 
-    addToast({ severity: 'danger', translateKey: GENERIC_ERROR })
+    const isGeneratedExternalIdUsed = hasDefinedGQLError('ValueAlreadyExists', errors, 'externalId')
+
+    addToast({
+      severity: 'danger',
+      translateKey: isGeneratedExternalIdUsed ? EARLIER_ATTEMPT_ERROR : GENERIC_ERROR,
+    })
     return true
   }
 
@@ -165,19 +172,28 @@ export const useTopUpContractWalletDrawer = (): {
     onSubmit: async ({ value, formApi }) => {
       if (!openContext) return
 
+      const generatedExternalId = generatedExternalIdRef.current
       const { data, errors } = await topUpContractWallet({
         variables: {
           input: mapFromTopUpFormToInput(value, {
             walletId: openContext.walletId,
             currency: openContext.currency,
-            generatedExternalId: generatedExternalIdRef.current,
+            generatedExternalId,
           }),
         },
       })
 
+      // A new id means the drawer was closed, and maybe reopened, while the request was pending.
+      const isSameSession = generatedExternalIdRef.current === generatedExternalId
+
       if (hasDefinedGQLError('NotFound', errors, 'contractWallet')) {
         addToast({ severity: 'danger', translateKey: WALLET_NOT_FOUND_TOAST })
-        closeDrawer()
+        if (isSameSession) closeDrawer()
+        return
+      }
+
+      if (!isSameSession && hasDetailError(errors)) {
+        addToast({ severity: 'danger', translateKey: GENERIC_ERROR })
         return
       }
 
@@ -186,6 +202,8 @@ export const useTopUpContractWalletDrawer = (): {
       if (!data?.topUpContractWallet) return
 
       addToast({ severity: 'success', translateKey: 'text_17984516935241d1hxez55z4' })
+
+      if (!isSameSession) return
 
       if (isCreateMoreEnabled()) {
         resetFormSession()

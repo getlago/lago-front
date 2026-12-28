@@ -6024,5 +6024,7 @@
   "text_17984516935241d1hxez55z4": "Wallet successfully topped up",
   "text_1798451693524i87i35ymwfk": "Type an external id",
   "text_17984516935241ov2jcyxuas": "Identifies this top-up. Left empty, one is generated.",
-  "text_1798451693524p8novjmux8b": "This external id is already used by another top-up"
+  "text_1798451693524p8novjmux8b": "This external id is already used by another top-up",
+  "text_1798467195187hwokjv6bj3x": "This amount is outside the wallet's current top-up limits",
+  "text_1798467195188bsr41jl9emw": "An earlier attempt may have already gone through. Check the wallet, then reopen this form to top up again."
 }

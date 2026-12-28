@@ -154,6 +154,22 @@ describe('TopUpContractWalletDrawerContent', () => {
       },
     )
 
+    it.each([
+      { label: 'missing', topUpMinAmountCents: null },
+      { label: 'already respected', topUpMinAmountCents: '5000' },
+    ])(
+      'THEN should still show an error when the known limits are $label',
+      async ({ topUpMinAmountCents }) => {
+        await renderContent({
+          limitErrorPurchaseAmount: '100',
+          topUpMinAmountCents,
+          initialValues: { purchaseAmount: '100' },
+        })
+
+        expect(hasPurchaseAmountError()).toBe(true)
+      },
+    )
+
     describe('WHEN limits are ignored', () => {
       it('THEN should keep the switch and drop the purchase amount error', async () => {
         await renderContent({

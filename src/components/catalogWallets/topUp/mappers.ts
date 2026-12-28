@@ -27,7 +27,7 @@ export const mapFromTopUpFormToInput = (
   return {
     contractWalletId: walletId,
     externalId: values.externalId.trim() || generatedExternalId,
-    creditAmount: String(values.creditAmount),
+    creditAmount: String(values.creditAmount).replace(/\.$/, ''),
     purchaseAmountCents,
     priority: values.priority === '' ? WALLET_PRIORITY_MAX : Number(values.priority),
     ...(values.ignoreTopUpLimits ? { ignoreTopUpLimits: true } : {}),

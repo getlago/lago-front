@@ -91,6 +91,15 @@ export const TopUpContractWalletDrawerContent = withForm({
     const getLimitErrorMessage = (): string | undefined => {
       if (!isLimitErrorShown) return undefined
 
+      const amount = Number(purchaseAmount) || 0
+      const isBelowMinimum =
+        hasLimit(topUpMinAmountCents) && amount < deserializeAmount(topUpMinAmountCents, currency)
+      const isAboveMaximum =
+        hasLimit(topUpMaxAmountCents) && amount > deserializeAmount(topUpMaxAmountCents, currency)
+
+      // The limits were read before the drawer opened: they may not explain the refusal anymore.
+      if (!isBelowMinimum && !isAboveMaximum) return translate('text_1798467195187hwokjv6bj3x')
+
       if (hasLimit(topUpMinAmountCents) && hasLimit(topUpMaxAmountCents)) {
         return translate('text_179845169352301qdahfsu4w', {
           min: formatLimit(topUpMinAmountCents),
