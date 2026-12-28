@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react'
 import { CREATE_MORE_SWITCH_TEST_ID } from '~/components/drawers/createMore/CreateMoreControl'
 import { FormDrawerProps } from '~/components/drawers/FormDrawer'
 import { addToast } from '~/core/apolloClient'
-import { CurrencyEnum } from '~/generated/graphql'
+import { CurrencyEnum, LagoApiError } from '~/generated/graphql'
 import { AllTheProviders } from '~/test-utils'
 
 import {
@@ -57,9 +57,14 @@ const mockTopUpContractWallet = jest.fn<
   [{ variables: { input: Record<string, unknown> } }]
 >()
 
+const mockTopUpMutationOptions = jest.fn()
+
 jest.mock('~/generated/graphql', () => ({
   ...jest.requireActual('~/generated/graphql'),
-  useTopUpContractWalletMutation: () => [mockTopUpContractWallet],
+  useTopUpContractWalletMutation: (options: unknown) => {
+    mockTopUpMutationOptions(options)
+    return [mockTopUpContractWallet]
+  },
 }))
 
 let uuidCounter = 0
@@ -396,14 +401,28 @@ describe('useTopUpContractWalletDrawer', () => {
     })
 
     describe('WHEN the contract wallet is not found', () => {
-      it('THEN should close the drawer without a toast', async () => {
-        mockTopUpContractWallet.mockResolvedValue(errorResult({ contractWallet: ['not_found'] }))
+      it('THEN should silence the global error and explain why the drawer closes', async () => {
+        mockTopUpContractWallet.mockResolvedValue({
+          data: { topUpContractWallet: null },
+          errors: [
+            {
+              message: 'Resource not found',
+              extensions: { code: 'not_found', details: { contractWallet: ['not_found'] } },
+            },
+          ],
+        })
 
         await openFilledDrawer()
         await submit()
 
+        expect(mockTopUpMutationOptions).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            context: expect.objectContaining({ silentErrorCodes: [LagoApiError.NotFound] }),
+          }),
+        )
         expect(mockClose).toHaveBeenCalledTimes(1)
-        expect(addToast).not.toHaveBeenCalled()
+        expect(addToast).toHaveBeenCalledTimes(1)
+        expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'danger' }))
       })
     })
   })

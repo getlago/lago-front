@@ -182,6 +182,11 @@ const graphQLError = (details: Record<string, string[]>): GraphQLError =>
     extensions: { code: 'unprocessable_entity', details },
   })
 
+const notFoundError = (resource: string): GraphQLError =>
+  new GraphQLError('Resource not found', {
+    extensions: { code: 'not_found', details: { [resource]: ['not_found'] } },
+  })
+
 const createMock = (
   onInput: (input: Record<string, unknown>) => void,
   errors?: GraphQLError[],
@@ -261,7 +266,11 @@ const Host = (): JSX.Element => {
   return <DrawerOutlet />
 }
 
-type CapturedOperation = { operationName: string; silentErrorDetails: unknown }
+type CapturedOperation = {
+  operationName: string
+  silentErrorDetails: unknown
+  silentErrorCodes?: unknown
+}
 
 const renderHost = async (
   mocks: MockedResponse[],
@@ -271,6 +280,7 @@ const renderHost = async (
     capturedOperations.push({
       operationName: operation.operationName,
       silentErrorDetails: operation.getContext().silentErrorDetails,
+      silentErrorCodes: operation.getContext().silentErrorCodes,
     })
 
     return forward(operation)
@@ -742,17 +752,26 @@ describe('useWalletDrawer', () => {
     })
 
     describe('WHEN the wallet was deleted meanwhile', () => {
-      it('THEN should close the drawer without a success toast', async () => {
-        await renderHost([
-          scopeOptionsMock(),
-          updateMock(() => undefined, [graphQLError({ planWallet: ['not_found'] })]),
-        ])
+      it('THEN should silence the global error, explain it with a danger toast and close', async () => {
+        const capturedOperations: CapturedOperation[] = []
+
+        await renderHost(
+          [scopeOptionsMock(), updateMock(() => undefined, [notFoundError('planWallet')])],
+          capturedOperations,
+        )
         await openDrawer({ wallet: EXISTING_WALLET })
         await waitForDataReady()
         await submit()
 
         await waitFor(() => expect(mockClose).toHaveBeenCalledTimes(1))
-        expect(addToast).not.toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
+        expect(addToast).toHaveBeenCalledTimes(1)
+        expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'danger' }))
+        expect(capturedOperations).toContainEqual(
+          expect.objectContaining({
+            operationName: 'updatePlanWallet',
+            silentErrorCodes: [LagoApiError.NotFound],
+          }),
+        )
       })
     })
   })
@@ -874,17 +893,29 @@ describe('useWalletDrawer', () => {
     })
 
     describe('WHEN the contract wallet was deleted meanwhile', () => {
-      it('THEN should close the drawer without a success toast', async () => {
-        await renderHost([
-          contractScopeOptionsMock(),
-          updateContractMock(() => undefined, [graphQLError({ contractWallet: ['not_found'] })]),
-        ])
+      it('THEN should silence the global error, explain it with a danger toast and close', async () => {
+        const capturedOperations: CapturedOperation[] = []
+
+        await renderHost(
+          [
+            contractScopeOptionsMock(),
+            updateContractMock(() => undefined, [notFoundError('contractWallet')]),
+          ],
+          capturedOperations,
+        )
         await openContractDrawer({ wallet: EXISTING_CONTRACT_WALLET })
         await waitForDataReady()
         await submit()
 
         await waitFor(() => expect(mockClose).toHaveBeenCalledTimes(1))
-        expect(addToast).not.toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
+        expect(addToast).toHaveBeenCalledTimes(1)
+        expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'danger' }))
+        expect(capturedOperations).toContainEqual(
+          expect.objectContaining({
+            operationName: 'updateContractWallet',
+            silentErrorCodes: [LagoApiError.NotFound],
+          }),
+        )
       })
     })
   })

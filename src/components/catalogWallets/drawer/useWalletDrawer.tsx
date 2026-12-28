@@ -203,6 +203,9 @@ const SILENT_ERROR_CODES = [
   LagoApiError.ProductFilterNotFound,
 ]
 const MUTATION_CONTEXT = { silentErrorDetails: SILENT_ERROR_CODES }
+const UPDATE_MUTATION_CONTEXT = { ...MUTATION_CONTEXT, silentErrorCodes: [LagoApiError.NotFound] }
+
+const WALLET_NOT_FOUND_TOAST = 'text_1798024002955qtfbuqc0824'
 
 const PLAN_LOCKED_ERROR = 'text_1797929926974bcdchojr3a4'
 const GENERIC_ERROR = 'text_622f7a3dc32ce100c46a5154'
@@ -339,14 +342,14 @@ export const useWalletDrawer = (): {
     context: MUTATION_CONTEXT,
   })
   const [updatePlanWallet] = useUpdatePlanWalletMutation({
-    context: MUTATION_CONTEXT,
+    context: UPDATE_MUTATION_CONTEXT,
   })
   const [createContractWallet] = useCreateContractWalletMutation({
     refetchQueries: CONTRACT_WALLETS_REFETCH_QUERIES,
     context: MUTATION_CONTEXT,
   })
   const [updateContractWallet] = useUpdateContractWalletMutation({
-    context: MUTATION_CONTEXT,
+    context: UPDATE_MUTATION_CONTEXT,
   })
 
   const isScopeOptionsLoading =
@@ -480,6 +483,7 @@ export const useWalletDrawer = (): {
         const { errors, isNotFound, walletId } = await updateWallet(openContext, value)
 
         if (isNotFound) {
+          addToast({ severity: 'danger', translateKey: WALLET_NOT_FOUND_TOAST })
           closeDrawer()
           return
         }

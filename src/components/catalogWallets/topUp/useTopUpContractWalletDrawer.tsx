@@ -48,10 +48,14 @@ const SILENT_ERROR_CODES = [
   LagoApiError.ValueAlreadyExists,
   LagoApiError.ValueIsTooLong,
 ]
-const MUTATION_CONTEXT = { silentErrorDetails: SILENT_ERROR_CODES }
+const MUTATION_CONTEXT = {
+  silentErrorCodes: [LagoApiError.NotFound],
+  silentErrorDetails: SILENT_ERROR_CODES,
+}
 
 const EXTERNAL_ID_ALREADY_USED_ERROR = 'text_1798451693524p8novjmux8b'
 const GENERIC_ERROR = 'text_622f7a3dc32ce100c46a5154'
+const WALLET_NOT_FOUND_TOAST = 'text_1798024002955qtfbuqc0824'
 
 export type TopUpContractWalletDrawerProps = {
   walletId: string
@@ -172,6 +176,7 @@ export const useTopUpContractWalletDrawer = (): {
       })
 
       if (hasDefinedGQLError('NotFound', errors, 'contractWallet')) {
+        addToast({ severity: 'danger', translateKey: WALLET_NOT_FOUND_TOAST })
         closeDrawer()
         return
       }
