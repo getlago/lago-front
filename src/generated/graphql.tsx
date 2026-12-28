@@ -7202,7 +7202,7 @@ export type Mutation = {
   adminLinkSandboxOrganization?: Maybe<AdminLinkSandboxOrganizationPayload>;
   /** Reactivates an organization that CS deactivated: it opens as active */
   adminReactivateOrganization?: Maybe<AdminOrganization>;
-  /** Requests the deletion of an organization and its sandbox, purged 90 days later */
+  /** Requests the deletion of an organization and its sandbox, purged as soon as their billing is settled */
   adminRequestOrganizationDeletion?: Maybe<AdminOrganization>;
   /** Sets a failed organization deletion request back to pending, so its purge starts again within the hour */
   adminRetryOrganizationDeletion?: Maybe<AdminOrganizationDeletionRequest>;
@@ -20594,7 +20594,7 @@ export type AdminOrganizationQueryVariables = Exact<{
 }>;
 
 
-export type AdminOrganizationQuery = { __typename?: 'Query', adminOrganization?: { __typename?: 'AdminOrganization', id: string, name: string, email?: string | null, createdAt: any, premiumIntegrations: Array<string>, featureFlags: Array<string>, environment: OrganizationEnvironmentEnum, activationStatus: OrganizationActivationStatusEnum, deactivationReason?: AdminDeactivationReasonEnum | null, deactivationNote?: string | null, deactivatedAt?: any | null, deactivatedByEmail?: string | null, productionOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null, sandboxOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null, deletionRequest?: { __typename?: 'AdminOrganizationDeletionRequest', id: string, status: AdminOrganizationDeletionRequestStatusEnum, requestedAt: any, purgeAt: any, purgedAt?: any | null, failedAt?: any | null, lastError?: any | null } | null } | null };
+export type AdminOrganizationQuery = { __typename?: 'Query', adminOrganization?: { __typename?: 'AdminOrganization', id: string, name: string, email?: string | null, createdAt: any, premiumIntegrations: Array<string>, featureFlags: Array<string>, environment: OrganizationEnvironmentEnum, activationStatus: OrganizationActivationStatusEnum, deactivationReason?: AdminDeactivationReasonEnum | null, deactivationNote?: string | null, deactivatedAt?: any | null, deactivatedByEmail?: string | null, productionOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null, sandboxOrganization?: { __typename?: 'LinkedOrganization', id: string, name: string } | null, deletionRequest?: { __typename?: 'AdminOrganizationDeletionRequest', id: string, status: AdminOrganizationDeletionRequestStatusEnum, requestedAt: any, purgedAt?: any | null, failedAt?: any | null, lastError?: any | null } | null } | null };
 
 export type AdminToggleFeatureMutationVariables = Exact<{
   input: AdminToggleFeatureInput;
@@ -52595,7 +52595,6 @@ export const AdminOrganizationDocument = gql`
       id
       status
       requestedAt
-      purgeAt
       purgedAt
       failedAt
       lastError

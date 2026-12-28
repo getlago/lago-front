@@ -84,7 +84,6 @@ const PENDING_DELETION_REQUEST: DeletionRequest = {
   id: 'deletion-request',
   status: AdminOrganizationDeletionRequestStatusEnum.Pending,
   requestedAt: '2026-12-15T10:30:00Z',
-  purgeAt: '2027-03-15T10:30:00Z',
   purgedAt: null,
   failedAt: null,
   lastError: null,
@@ -580,12 +579,11 @@ describe('AdminOrganizationDetail', () => {
         renderWithOrganization({ deletionRequest: PENDING_DELETION_REQUEST })
       })
 
-      it('THEN should display the status, the request date and the purge date', () => {
+      it('THEN should display the status and the request date', () => {
         const block = screen.getByTestId(ADMIN_ORGANIZATION_DETAIL_DELETION_REQUEST_TEST_ID)
 
         expect(block).toHaveTextContent('Pending')
         expect(block).toHaveTextContent('Requested onDec 15, 2026 10:30 AM')
-        expect(block).toHaveTextContent('Purge scheduled forMar 15, 2027 10:30 AM')
       })
 
       it('THEN should not display the purged or failed dates nor an error', () => {

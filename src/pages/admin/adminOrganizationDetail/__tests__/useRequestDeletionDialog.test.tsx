@@ -123,11 +123,11 @@ describe('useRequestDeletionDialog', () => {
         })
       })
 
-      it('THEN should warn that the organization and its sandbox close now, are purged 90 days later and cannot be restored', () => {
+      it('THEN should warn that the organization and its sandbox close now, are purged once their billing is settled and cannot be restored', () => {
         openRequestDeletionDialog()
 
         expect(getLastNameStepCall().description).toBe(
-          '"Acme" and its sandbox close now and are purged 90 days later. This cannot be undone. Type the organization name to confirm.',
+          '"Acme" and its sandbox close now and are purged as soon as their billing is settled. Draft invoices are deleted. This cannot be undone. Type the organization name to confirm.',
         )
       })
 
@@ -135,7 +135,7 @@ describe('useRequestDeletionDialog', () => {
         openRequestDeletionDialog(ORGANIZATION_WITHOUT_SANDBOX)
 
         expect(getLastNameStepCall().description).toBe(
-          '"Acme" closes now and is purged 90 days later. This cannot be undone. Type the organization name to confirm.',
+          '"Acme" closes now and is purged as soon as its billing is settled. Draft invoices are deleted. This cannot be undone. Type the organization name to confirm.',
         )
       })
 
@@ -177,7 +177,7 @@ describe('useRequestDeletionDialog', () => {
         expect(NiceModal.show).toHaveBeenCalledWith(REASON_MODAL_NAME, {
           title: 'Request deletion',
           description:
-            '"Acme" and its sandbox close now and are purged 90 days later. This cannot be undone.',
+            '"Acme" and its sandbox close now and are purged as soon as their billing is settled. Draft invoices are deleted. This cannot be undone.',
           showNotifyCheckbox: false,
           onConfirm: expect.any(Function),
         })
