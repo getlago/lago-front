@@ -209,6 +209,7 @@ describe('ContractWalletTransactionsSection', () => {
             direction: 'inbound',
             creditAllocationCode: 'grant',
           },
+          context: { silentError: true },
         }),
       )
     })

@@ -27,6 +27,13 @@ gql`
         providerPaymentId
         paymentProviderType
         payablePaymentStatus
+        paymentProvider {
+          ... on WhopProvider {
+            id
+            accountId
+            sandbox
+          }
+        }
       }
     }
   }

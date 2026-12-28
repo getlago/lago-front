@@ -120,6 +120,7 @@ export const ContractWalletTransactionsSection = ({
 
   const { data, loading, error } = useGetContractWalletTransactionsForTransactionsSectionQuery({
     variables: { contractWalletId: walletId, page, limit: DEFAULT_PAGE_SIZE, ...filtersForQuery },
+    context: { silentError: true },
     notifyOnNetworkStatusChange: true,
     fetchPolicy: 'network-only',
     nextFetchPolicy: 'network-only',

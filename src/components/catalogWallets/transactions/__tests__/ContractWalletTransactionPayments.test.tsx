@@ -1,7 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { buildGoCardlessPaymentUrl, buildStripePaymentUrl } from '~/core/constants/externalUrls'
+import {
+  buildGoCardlessPaymentUrl,
+  buildStripePaymentUrl,
+  buildWhopPaymentUrl,
+} from '~/core/constants/externalUrls'
 import { ProviderTypeEnum } from '~/generated/graphql'
 import { AllTheProviders } from '~/test-utils'
 
@@ -62,6 +66,31 @@ describe('ContractWalletTransactionPayments', () => {
       renderPayments({ invoice: buildInvoice([buildPayment({ paymentProviderType })]) })
 
       expect(screen.getByText('provider-payment-1').closest('a')).toHaveAttribute('href', url)
+    })
+
+    it('WHEN it went through Whop THEN should link to the account payment', () => {
+      renderPayments({
+        invoice: buildInvoice([
+          buildPayment({
+            paymentProviderType: ProviderTypeEnum.Whop,
+            paymentProvider: {
+              __typename: 'WhopProvider',
+              id: 'whop-1',
+              accountId: 'biz_1',
+              sandbox: true,
+            },
+          }),
+        ]),
+      })
+
+      expect(screen.getByText('provider-payment-1').closest('a')).toHaveAttribute(
+        'href',
+        buildWhopPaymentUrl({
+          accountId: 'biz_1',
+          providerPaymentId: 'provider-payment-1',
+          sandbox: true,
+        }),
+      )
     })
 
     it('WHEN the provider has no payment page THEN should render plain text', () => {

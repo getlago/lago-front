@@ -6,7 +6,6 @@ import { addToast } from '~/core/apolloClient'
 import {
   ContractWalletTransactionStatusEnum,
   GetContractWalletTransactionForDetailsQuery,
-  LagoApiError,
 } from '~/generated/graphql'
 import { AllTheProviders } from '~/test-utils'
 
@@ -144,7 +143,7 @@ describe('ContractWalletTransactionDetails', () => {
       renderDetails()
 
       expect(mockUseDetailsQuery).toHaveBeenCalledWith(
-        expect.objectContaining({ context: { silentErrorCodes: [LagoApiError.NotFound] } }),
+        expect.objectContaining({ context: { silentError: true } }),
       )
       expect(addToast).toHaveBeenCalledTimes(1)
       expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'danger' }))

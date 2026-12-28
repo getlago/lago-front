@@ -176,6 +176,7 @@ describe('ContractWalletTransactionLinkedTransactions', () => {
             page: 1,
             limit: 3,
           },
+          context: { silentError: true },
         }),
       )
 

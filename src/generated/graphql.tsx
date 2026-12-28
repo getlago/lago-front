@@ -16416,7 +16416,15 @@ export type GetContractWalletTransactionForDetailsQueryVariables = Exact<{
 }>;
 
 
-export type GetContractWalletTransactionForDetailsQuery = { __typename?: 'Query', contractWalletTransaction?: { __typename?: 'ContractWalletTransaction', id: string, direction: ContractWalletTransactionDirectionEnum, reason: ContractWalletTransactionReasonEnum, status: ContractWalletTransactionStatusEnum, creditAmountCents: any, remainingCreditAmountCents?: any | null, currency: CurrencyEnum, createdAt: any, externalId?: string | null, priority?: number | null, purchaseAmountCents?: any | null, failedAt?: any | null, settledAt?: any | null, allocationType?: WalletCreditAllocationTriggerEnum | null, creditAllocationCode?: string | null, invoiceRequiresSuccessfulPayment?: boolean | null, wallet: { __typename?: 'ContractWallet', id: string, name?: string | null, code: string, contract: { __typename?: 'Contract', id: string, purchaseOrderNumber?: string | null } }, invoice?: { __typename?: 'Invoice', id: string, number: string, customer: { __typename?: 'Customer', id: string }, payments?: Array<{ __typename?: 'Payment', id: string, providerPaymentId?: string | null, paymentProviderType?: ProviderTypeEnum | null, payablePaymentStatus?: PayablePaymentStatusEnum | null }> | null } | null, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
+export type GetContractWalletTransactionForDetailsQuery = { __typename?: 'Query', contractWalletTransaction?: { __typename?: 'ContractWalletTransaction', id: string, direction: ContractWalletTransactionDirectionEnum, reason: ContractWalletTransactionReasonEnum, status: ContractWalletTransactionStatusEnum, creditAmountCents: any, remainingCreditAmountCents?: any | null, currency: CurrencyEnum, createdAt: any, externalId?: string | null, priority?: number | null, purchaseAmountCents?: any | null, failedAt?: any | null, settledAt?: any | null, allocationType?: WalletCreditAllocationTriggerEnum | null, creditAllocationCode?: string | null, invoiceRequiresSuccessfulPayment?: boolean | null, wallet: { __typename?: 'ContractWallet', id: string, name?: string | null, code: string, contract: { __typename?: 'Contract', id: string, purchaseOrderNumber?: string | null } }, invoice?: { __typename?: 'Invoice', id: string, number: string, customer: { __typename?: 'Customer', id: string }, payments?: Array<{ __typename?: 'Payment', id: string, providerPaymentId?: string | null, paymentProviderType?: ProviderTypeEnum | null, payablePaymentStatus?: PayablePaymentStatusEnum | null, paymentProvider?:
+          | { __typename?: 'AdyenProvider' }
+          | { __typename?: 'CashfreeProvider' }
+          | { __typename?: 'FlutterwaveProvider' }
+          | { __typename?: 'GocardlessProvider' }
+          | { __typename?: 'MoneyhashProvider' }
+          | { __typename?: 'StripeProvider' }
+          | { __typename?: 'WhopProvider', id: string, accountId?: string | null, sandbox: boolean }
+         | null }> | null } | null, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
 
 export type ContractWalletTransactionForLinkedTransactionsFragment = { __typename?: 'ContractWalletTransaction', id: string, direction: ContractWalletTransactionDirectionEnum, status: ContractWalletTransactionStatusEnum, creditAmountCents: any, remainingCreditAmountCents?: any | null, currency: CurrencyEnum, wallet: { __typename?: 'ContractWallet', id: string, contract: { __typename?: 'Contract', id: string } } };
 
@@ -16432,7 +16440,15 @@ export type GetContractWalletConsumptionsForLinkedTransactionsQuery = { __typena
 
 export type ContractWalletTransactionForOverviewFragment = { __typename?: 'ContractWalletTransaction', id: string, externalId?: string | null, priority?: number | null, direction: ContractWalletTransactionDirectionEnum, status: ContractWalletTransactionStatusEnum, reason: ContractWalletTransactionReasonEnum, creditAmountCents: any, purchaseAmountCents?: any | null, remainingCreditAmountCents?: any | null, currency: CurrencyEnum, createdAt: any, failedAt?: any | null, settledAt?: any | null, allocationType?: WalletCreditAllocationTriggerEnum | null, creditAllocationCode?: string | null, invoiceRequiresSuccessfulPayment?: boolean | null, wallet: { __typename?: 'ContractWallet', id: string, name?: string | null, code: string, contract: { __typename?: 'Contract', id: string, purchaseOrderNumber?: string | null } }, invoice?: { __typename?: 'Invoice', id: string, number: string, customer: { __typename?: 'Customer', id: string } } | null, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
 
-export type ContractWalletTransactionForPaymentsFragment = { __typename?: 'ContractWalletTransaction', id: string, currency: CurrencyEnum, purchaseAmountCents?: any | null, invoice?: { __typename?: 'Invoice', id: string, payments?: Array<{ __typename?: 'Payment', id: string, providerPaymentId?: string | null, paymentProviderType?: ProviderTypeEnum | null, payablePaymentStatus?: PayablePaymentStatusEnum | null }> | null } | null };
+export type ContractWalletTransactionForPaymentsFragment = { __typename?: 'ContractWalletTransaction', id: string, currency: CurrencyEnum, purchaseAmountCents?: any | null, invoice?: { __typename?: 'Invoice', id: string, payments?: Array<{ __typename?: 'Payment', id: string, providerPaymentId?: string | null, paymentProviderType?: ProviderTypeEnum | null, payablePaymentStatus?: PayablePaymentStatusEnum | null, paymentProvider?:
+        | { __typename?: 'AdyenProvider' }
+        | { __typename?: 'CashfreeProvider' }
+        | { __typename?: 'FlutterwaveProvider' }
+        | { __typename?: 'GocardlessProvider' }
+        | { __typename?: 'MoneyhashProvider' }
+        | { __typename?: 'StripeProvider' }
+        | { __typename?: 'WhopProvider', id: string, accountId?: string | null, sandbox: boolean }
+       | null }> | null } | null };
 
 export type ContractWalletTransactionForTransactionsSectionFragment = { __typename?: 'ContractWalletTransaction', id: string, direction: ContractWalletTransactionDirectionEnum, reason: ContractWalletTransactionReasonEnum, status: ContractWalletTransactionStatusEnum, priority?: number | null, creditAmountCents: any, remainingCreditAmountCents?: any | null, currency: CurrencyEnum, createdAt: any };
 
@@ -24414,6 +24430,13 @@ export const ContractWalletTransactionForPaymentsFragmentDoc = gql`
       providerPaymentId
       paymentProviderType
       payablePaymentStatus
+      paymentProvider {
+        ... on WhopProvider {
+          id
+          accountId
+          sandbox
+        }
+      }
     }
   }
 }

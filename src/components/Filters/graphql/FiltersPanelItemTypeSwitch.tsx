@@ -16,6 +16,7 @@ import { FiltersItemContract } from '~/components/Filters/graphql/filtersElement
 import { FiltersItemContractPlan } from '~/components/Filters/graphql/filtersElements/FiltersItemContractPlan'
 import { FiltersItemContractRateOverrides } from '~/components/Filters/graphql/filtersElements/FiltersItemContractRateOverrides'
 import { FiltersItemContractStatus } from '~/components/Filters/graphql/filtersElements/FiltersItemContractStatus'
+import { FiltersItemContractWalletTransactionAllocationCode } from '~/components/Filters/graphql/filtersElements/FiltersItemContractWalletTransactionAllocationCode'
 import { FiltersItemContractWalletTransactionDirection } from '~/components/Filters/graphql/filtersElements/FiltersItemContractWalletTransactionDirection'
 import { FiltersItemContractWalletTransactionReason } from '~/components/Filters/graphql/filtersElements/FiltersItemContractWalletTransactionReason'
 import { FiltersItemContractWalletTransactionStatus } from '~/components/Filters/graphql/filtersElements/FiltersItemContractWalletTransactionStatus'
@@ -160,7 +161,7 @@ export const FiltersPanelItemTypeSwitch = ({
     [AvailableFiltersEnum.contractRateOverrides]: <FiltersItemContractRateOverrides {...props} />,
     [AvailableFiltersEnum.contractStatus]: <FiltersItemContractStatus {...props} />,
     [AvailableFiltersEnum.contractWalletTransactionAllocationCode]: (
-      <FiltersItemExternalId {...props} />
+      <FiltersItemContractWalletTransactionAllocationCode {...props} />
     ),
     [AvailableFiltersEnum.contractWalletTransactionCreatedAt]: <FiltersItemDate {...props} />,
     [AvailableFiltersEnum.contractWalletTransactionDirection]: (

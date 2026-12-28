@@ -12,7 +12,6 @@ import {
   ContractWalletTransactionForOverviewFragmentDoc,
   ContractWalletTransactionForPaymentsFragmentDoc,
   ContractWalletTransactionStatusEnum,
-  LagoApiError,
   useGetContractWalletTransactionForDetailsQuery,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
@@ -74,7 +73,7 @@ export const ContractWalletTransactionDetails = ({
 
   const { data, error } = useGetContractWalletTransactionForDetailsQuery({
     variables: { transactionId },
-    context: { silentErrorCodes: [LagoApiError.NotFound] },
+    context: { silentError: true },
   })
   const isNotFound = !!hasDefinedGQLError('NotFound', error)
   const transaction = data?.contractWalletTransaction

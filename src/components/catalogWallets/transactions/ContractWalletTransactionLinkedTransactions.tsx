@@ -113,6 +113,7 @@ export const ContractWalletTransactionLinkedTransactions = ({
         page,
         limit: isExpanded ? DEFAULT_PAGE_SIZE : COLLAPSED_ITEMS_COUNT,
       },
+      context: { silentError: true },
       fetchPolicy: 'network-only',
       notifyOnNetworkStatusChange: true,
     })
