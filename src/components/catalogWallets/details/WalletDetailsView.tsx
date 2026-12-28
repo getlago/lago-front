@@ -6,7 +6,7 @@ import { useWalletDrawer } from '~/components/catalogWallets/drawer/useWalletDra
 import { useDeletePlanWalletDialog } from '~/components/catalogWallets/useDeletePlanWalletDialog'
 import { DetailsPage } from '~/components/layouts/DetailsPage'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
-import { MainHeaderAction } from '~/components/MainHeader/types'
+import { MainHeaderAction, MainHeaderDropdownItem } from '~/components/MainHeader/types'
 import { useMainHeaderTabContent } from '~/components/MainHeader/useMainHeaderTabContent'
 import {
   WalletDetailsTabsOptionsEnum,
@@ -77,17 +77,55 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
     return config.buildWalletSectionPath({ ...walletPathParams, section: target })
   }
 
-  const openEditDrawer =
-    data.owner === 'plan' && canUpdate
-      ? (): void =>
-          openDrawer({
-            owner: 'plan',
-            planId: parent.id,
-            currency: data.wallet.currency,
-            isCodeLocked: parent.isLocked,
-            wallet: data.wallet,
-          })
-      : undefined
+  const getEditDrawerOpener = (): (() => void) | undefined => {
+    if (!canUpdate || isReadOnly) return undefined
+
+    if (data.owner === 'contract') {
+      return () =>
+        openDrawer({
+          owner: 'contract',
+          contractId: parent.id,
+          currency: data.wallet.currency,
+          wallet: data.wallet,
+        })
+    }
+
+    return () =>
+      openDrawer({
+        owner: 'plan',
+        planId: parent.id,
+        currency: data.wallet.currency,
+        isCodeLocked: parent.isLocked,
+        wallet: data.wallet,
+      })
+  }
+
+  const openEditDrawer = getEditDrawerOpener()
+
+  const getActionMenuItems = (onEdit: () => void): MainHeaderDropdownItem[] => {
+    const editItem: MainHeaderDropdownItem = {
+      label: translate('text_62e161ceb87c201025388aa2'),
+      dataTest: WALLET_DETAILS_EDIT_TEST_ID,
+      onClick: (closePopper) => {
+        onEdit()
+        closePopper()
+      },
+    }
+
+    if (owner === 'contract') return [editItem]
+
+    return [
+      editItem,
+      {
+        label: translate('text_1797929926972cxvf9rsr1s7'),
+        dataTest: WALLET_DETAILS_DELETE_TEST_ID,
+        onClick: (closePopper) => {
+          openDeletePlanWalletDialog(wallet.id, () => navigate(parentWalletsPath))
+          closePopper()
+        },
+      },
+    ]
+  }
 
   const actionItems: MainHeaderAction[] = openEditDrawer
     ? [
@@ -95,24 +133,7 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
           type: 'dropdown',
           label: translate('text_626162c62f790600f850b6fe'),
           dataTest: WALLET_DETAILS_ACTIONS_TEST_ID,
-          items: [
-            {
-              label: translate('text_62e161ceb87c201025388aa2'),
-              dataTest: WALLET_DETAILS_EDIT_TEST_ID,
-              onClick: (closePopper) => {
-                openEditDrawer()
-                closePopper()
-              },
-            },
-            {
-              label: translate('text_1797929926972cxvf9rsr1s7'),
-              dataTest: WALLET_DETAILS_DELETE_TEST_ID,
-              onClick: (closePopper) => {
-                openDeletePlanWalletDialog(wallet.id, () => navigate(parentWalletsPath))
-                closePopper()
-              },
-            },
-          ],
+          items: getActionMenuItems(openEditDrawer),
         },
       ]
     : []

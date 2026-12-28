@@ -3,13 +3,21 @@ import { ReactNode } from 'react'
 import { useParams } from 'react-router'
 
 import { ContractOverviewSectionsEnum } from '~/core/constants/tabsOptions'
-import { CurrencyEnum, useGetContractAlertsCountForOverviewNavQuery } from '~/generated/graphql'
+import {
+  CurrencyEnum,
+  FeatureFlagEnum,
+  useGetContractAlertsCountForOverviewNavQuery,
+  useGetContractWalletsCountForOverviewNavQuery,
+} from '~/generated/graphql'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
+import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
+import { usePermissions } from '~/hooks/usePermissions'
 
 import { ContractAlertsSection } from './ContractAlertsSection'
 import { ContractOverviewNav } from './ContractOverviewNav'
 import { ContractOverviewSection } from './ContractOverviewSection'
 import { ContractRateCardsSection } from './ContractRateCardsSection'
+import { ContractWalletsSection } from './ContractWalletsSection'
 
 gql`
   query getContractAlertsCountForOverviewNav($contractId: ID!) {
@@ -19,10 +27,21 @@ gql`
       }
     }
   }
+
+  query getContractWalletsCountForOverviewNav($contractId: ID!) {
+    contractWallets(contractId: $contractId, limit: 1) {
+      metadata {
+        totalCount
+      }
+    }
+  }
 `
 
-const isOverviewSection = (value?: string): value is ContractOverviewSectionsEnum =>
-  value !== ContractOverviewSectionsEnum.wallets &&
+const isOverviewSection = (
+  value: string | undefined,
+  canViewWallets: boolean,
+): value is ContractOverviewSectionsEnum =>
+  (canViewWallets || value !== ContractOverviewSectionsEnum.wallets) &&
   Object.values(ContractOverviewSectionsEnum).includes(value as ContractOverviewSectionsEnum)
 
 type ContractDetailsOverviewProps = {
@@ -31,6 +50,7 @@ type ContractDetailsOverviewProps = {
   loading?: boolean
   isRateCardsLocked: boolean
   isAlertsReadOnly: boolean
+  isWalletTopUpOpen: boolean
 }
 
 export const ContractDetailsOverview = ({
@@ -39,10 +59,15 @@ export const ContractDetailsOverview = ({
   loading = false,
   isRateCardsLocked,
   isAlertsReadOnly,
+  isWalletTopUpOpen,
 }: ContractDetailsOverviewProps): JSX.Element => {
   const { id = '', section } = useParams()
   const { isPremium } = useCurrentUser()
-  const activeSection = isOverviewSection(section)
+  const { hasPermissions } = usePermissions()
+  const { hasFeatureFlag } = useOrganizationInfos()
+  const canViewWallets =
+    hasFeatureFlag(FeatureFlagEnum.CatalogWallets) && hasPermissions(['contractsView'])
+  const activeSection = isOverviewSection(section, canViewWallets)
     ? section
     : ContractOverviewSectionsEnum.contractOverview
 
@@ -54,6 +79,14 @@ export const ContractDetailsOverview = ({
       nextFetchPolicy: 'no-cache',
     })
 
+  const { data: walletsCountData, loading: walletsCountLoading } =
+    useGetContractWalletsCountForOverviewNavQuery({
+      variables: { contractId: id },
+      skip: !id || !canViewWallets,
+      fetchPolicy: 'no-cache',
+      nextFetchPolicy: 'no-cache',
+    })
+
   const renderSection = (): ReactNode => {
     if (activeSection === ContractOverviewSectionsEnum.rateCards) {
       return (
@@ -61,6 +94,17 @@ export const ContractDetailsOverview = ({
           contractId={id}
           currency={currency}
           isLocked={isRateCardsLocked}
+        />
+      )
+    }
+
+    if (activeSection === ContractOverviewSectionsEnum.wallets) {
+      return (
+        <ContractWalletsSection
+          contractId={id}
+          currency={currency}
+          isReadOnly={isAlertsReadOnly}
+          isTopUpOpen={isWalletTopUpOpen}
         />
       )
     }
@@ -83,6 +127,15 @@ export const ContractDetailsOverview = ({
         loading={loading}
         alertsCount={alertsCountData?.contractAlerts?.metadata.totalCount}
         alertsCountLoading={alertsCountLoading}
+        wallets={
+          canViewWallets
+            ? {
+                isVisible: true,
+                count: walletsCountData?.contractWallets.metadata.totalCount,
+                loading: walletsCountLoading,
+              }
+            : { isVisible: false }
+        }
       />
       <div className="min-w-0 flex-1">{renderSection()}</div>
     </div>

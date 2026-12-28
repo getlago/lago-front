@@ -15,18 +15,28 @@ import { applyExistingCodeError } from '~/core/form/existingCodeError'
 import { scrollToFirstInputError } from '~/core/form/scrollToFirstInputError'
 import { useNavigate } from '~/core/router'
 import {
+  ContractWalletForWalletDrawerFragment,
   CurrencyEnum,
   LagoApiError,
   PlanWalletForWalletDrawerFragment,
   TaxForTaxesSelectorSectionFragmentDoc,
+  useCreateContractWalletMutation,
   useCreatePlanWalletMutation,
+  useGetContractWalletDrawerScopeOptionsQuery,
   useGetPlanWalletDrawerScopeOptionsQuery,
+  useUpdateContractWalletMutation,
   useUpdatePlanWalletMutation,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 
-import { mapFromApiToForm, mapFromFormToCreateInput, mapFromFormToUpdateInput } from './mappers'
+import {
+  mapFromApiToForm,
+  mapFromFormToCreateContractInput,
+  mapFromFormToCreateInput,
+  mapFromFormToUpdateContractInput,
+  mapFromFormToUpdateInput,
+} from './mappers'
 import {
   CODE_FORMAT_ERROR,
   PRIORITY_RANGE_ERROR,
@@ -34,6 +44,7 @@ import {
   TOP_UP_MIN_ABOVE_MAX_ERROR,
   WALLET_FORM_DEFAULTS,
   walletFormSchema,
+  WalletFormValues,
 } from './validationSchema'
 import { WalletDrawerContent } from './WalletDrawerContent'
 
@@ -89,6 +100,57 @@ gql`
     }
   }
 
+  fragment ContractWalletForWalletDrawer on ContractWallet {
+    id
+    name
+    code
+    priority
+    taxApplication
+    topUpMinAmountCents
+    topUpMaxAmountCents
+    scope {
+      type
+      feeTypes
+      productCode
+      productFilterCodes
+      withProductFilters
+    }
+    taxes {
+      id
+      ...TaxForTaxesSelectorSection
+    }
+  }
+
+  query getContractWalletDrawerScopeOptions($contractId: ID!, $limit: Int) {
+    contractAppliedRateCards(contractId: $contractId, limit: $limit) {
+      collection {
+        id
+        product {
+          id
+          name
+          code
+          invoiceDisplayName
+          productType
+          productCategory {
+            id
+            name
+            code
+            invoiceDisplayName
+          }
+        }
+        rateCard {
+          id
+          productFilter {
+            id
+            name
+            code
+            invoiceDisplayName
+          }
+        }
+      }
+    }
+  }
+
   mutation createPlanWallet($input: CreatePlanWalletInput!) {
     createPlanWallet(input: $input) {
       id
@@ -99,6 +161,19 @@ gql`
     updatePlanWallet(input: $input) {
       id
       ...PlanWalletForWalletDrawer
+    }
+  }
+
+  mutation createContractWallet($input: CreateContractWalletInput!) {
+    createContractWallet(input: $input) {
+      id
+    }
+  }
+
+  mutation updateContractWallet($input: UpdateContractWalletInput!) {
+    updateContractWallet(input: $input) {
+      id
+      ...ContractWalletForWalletDrawer
     }
   }
 
@@ -113,6 +188,10 @@ const SCOPE_OPTIONS_LIMIT = 99999
 const PLAN_WALLETS_REFETCH_QUERIES = [
   'getPlanWalletsForWalletsSection',
   'getPlanWalletsCountForOverviewNav',
+]
+const CONTRACT_WALLETS_REFETCH_QUERIES = [
+  'getContractWalletsForWalletsSection',
+  'getContractWalletsCountForOverviewNav',
 ]
 const SILENT_ERROR_CODES = [
   LagoApiError.ValueAlreadyExist,
@@ -152,12 +231,35 @@ const FIELD_ERRORS: Array<{
   },
 ]
 
-export type WalletDrawerProps = {
-  owner: 'plan'
-  planId: string
-  currency: CurrencyEnum
-  isCodeLocked: boolean
-  wallet?: PlanWalletForWalletDrawerFragment
+export type WalletDrawerProps =
+  | {
+      owner: 'plan'
+      planId: string
+      currency: CurrencyEnum
+      isCodeLocked: boolean
+      wallet?: PlanWalletForWalletDrawerFragment
+    }
+  | {
+      owner: 'contract'
+      contractId: string
+      currency: CurrencyEnum
+      wallet?: ContractWalletForWalletDrawerFragment
+    }
+
+type MutationOutcome = {
+  errors: readonly GraphQLFormattedError[] | undefined
+  isNotFound: boolean
+  walletId?: string
+}
+
+const getParentId = (context: WalletDrawerProps): string =>
+  context.owner === 'plan' ? context.planId : context.contractId
+
+const isCodeLockedInDrawer = (context: WalletDrawerProps): boolean => {
+  if (!context.wallet) return false
+  if (context.owner === 'plan') return context.isCodeLocked
+
+  return true
 }
 
 const getErrorDetails = (
@@ -214,12 +316,20 @@ export const useWalletDrawer = (): {
   const [openContext, setOpenContext] = useState<WalletDrawerProps | null>(null)
   const [scopeRowErrors, setScopeRowErrors] = useState<ScopeRowErrors | null>(null)
 
-  const planId = openContext?.planId ?? ''
+  const planId = openContext?.owner === 'plan' ? openContext.planId : ''
+  const contractId = openContext?.owner === 'contract' ? openContext.contractId : ''
 
-  const { data: scopeOptionsData, loading: scopeOptionsLoading } =
+  const { data: planScopeOptionsData, loading: planScopeOptionsLoading } =
     useGetPlanWalletDrawerScopeOptionsQuery({
       variables: { planId, limit: SCOPE_OPTIONS_LIMIT },
       skip: !planId,
+      fetchPolicy: 'no-cache',
+      nextFetchPolicy: 'no-cache',
+    })
+  const { data: contractScopeOptionsData, loading: contractScopeOptionsLoading } =
+    useGetContractWalletDrawerScopeOptionsQuery({
+      variables: { contractId, limit: SCOPE_OPTIONS_LIMIT },
+      skip: !contractId,
       fetchPolicy: 'no-cache',
       nextFetchPolicy: 'no-cache',
     })
@@ -231,13 +341,99 @@ export const useWalletDrawer = (): {
   const [updatePlanWallet] = useUpdatePlanWalletMutation({
     context: MUTATION_CONTEXT,
   })
+  const [createContractWallet] = useCreateContractWalletMutation({
+    refetchQueries: CONTRACT_WALLETS_REFETCH_QUERIES,
+    context: MUTATION_CONTEXT,
+  })
+  const [updateContractWallet] = useUpdateContractWalletMutation({
+    context: MUTATION_CONTEXT,
+  })
 
-  const isDataReady = !!openContext && !(scopeOptionsLoading && !scopeOptionsData)
+  const isScopeOptionsLoading =
+    (planScopeOptionsLoading && !planScopeOptionsData) ||
+    (contractScopeOptionsLoading && !contractScopeOptionsData)
+  const isDataReady = !!openContext && !isScopeOptionsLoading
 
   const scopeOptions = useMemo(
-    () => deriveWalletScopeOptions(scopeOptionsData?.planAppliedRateCards.collection ?? []),
-    [scopeOptionsData],
+    () =>
+      deriveWalletScopeOptions(
+        (contractId
+          ? contractScopeOptionsData?.contractAppliedRateCards.collection
+          : planScopeOptionsData?.planAppliedRateCards.collection) ?? [],
+      ),
+    [contractId, contractScopeOptionsData, planScopeOptionsData],
   )
+
+  const updateWallet = async (
+    context: WalletDrawerProps,
+    values: WalletFormValues,
+  ): Promise<MutationOutcome> => {
+    if (context.owner === 'contract' && context.wallet) {
+      const { data, errors } = await updateContractWallet({
+        variables: {
+          input: mapFromFormToUpdateContractInput(values, {
+            id: context.wallet.id,
+            currency: context.currency,
+          }),
+        },
+      })
+
+      return {
+        errors,
+        isNotFound: !!hasDefinedGQLError('NotFound', errors, 'contractWallet'),
+        walletId: data?.updateContractWallet?.id,
+      }
+    }
+
+    if (context.owner === 'plan' && context.wallet) {
+      const { data, errors } = await updatePlanWallet({
+        variables: {
+          input: mapFromFormToUpdateInput(values, {
+            id: context.wallet.id,
+            currency: context.currency,
+            isCodeLocked: context.isCodeLocked,
+          }),
+        },
+      })
+
+      return {
+        errors,
+        isNotFound: !!hasDefinedGQLError('NotFound', errors, 'planWallet'),
+        walletId: data?.updatePlanWallet?.id,
+      }
+    }
+
+    return { errors: undefined, isNotFound: false }
+  }
+
+  const createWallet = async (
+    context: WalletDrawerProps,
+    values: WalletFormValues,
+  ): Promise<MutationOutcome> => {
+    if (context.owner === 'contract') {
+      const { data, errors } = await createContractWallet({
+        variables: {
+          input: mapFromFormToCreateContractInput(values, {
+            contractId: context.contractId,
+            currency: context.currency,
+          }),
+        },
+      })
+
+      return { errors, isNotFound: false, walletId: data?.createContractWallet?.id }
+    }
+
+    const { data, errors } = await createPlanWallet({
+      variables: {
+        input: mapFromFormToCreateInput(values, {
+          planId: context.planId,
+          currency: context.currency,
+        }),
+      },
+    })
+
+    return { errors, isNotFound: false, walletId: data?.createPlanWallet?.id }
+  }
 
   const applyMutationErrors = (
     formApi: AnyFormApi,
@@ -280,38 +476,28 @@ export const useWalletDrawer = (): {
 
       setScopeRowErrors(null)
 
-      const { wallet, currency, isCodeLocked } = openContext
+      if (openContext.wallet) {
+        const { errors, isNotFound, walletId } = await updateWallet(openContext, value)
 
-      if (wallet) {
-        const { data, errors } = await updatePlanWallet({
-          variables: {
-            input: mapFromFormToUpdateInput(value, { id: wallet.id, currency, isCodeLocked }),
-          },
-        })
-
-        if (hasDefinedGQLError('NotFound', errors, 'planWallet')) {
+        if (isNotFound) {
           closeDrawer()
           return
         }
 
         if (applyMutationErrors(formApi, errors)) return
 
-        if (!data?.updatePlanWallet) return
+        if (!walletId) return
 
         addToast({ severity: 'success', translateKey: 'text_6560809d38fb9de88d8a549c' })
         closeDrawer()
         return
       }
 
-      const { data, errors } = await createPlanWallet({
-        variables: {
-          input: mapFromFormToCreateInput(value, { planId: openContext.planId, currency }),
-        },
-      })
+      const { errors, walletId } = await createWallet(openContext, value)
 
       if (applyMutationErrors(formApi, errors)) return
 
-      if (!data?.createPlanWallet) return
+      if (!walletId) return
 
       addToast({ severity: 'success', translateKey: 'text_17979299269745dshzsyzjsc' })
 
@@ -323,9 +509,9 @@ export const useWalletDrawer = (): {
 
       closeDrawer()
       navigate(
-        WALLET_DETAILS_CONFIG.plan.buildWalletPath({
-          parentId: openContext.planId,
-          walletId: data.createPlanWallet.id,
+        WALLET_DETAILS_CONFIG[openContext.owner].buildWalletPath({
+          parentId: getParentId(openContext),
+          walletId,
         }),
       )
     },
@@ -338,7 +524,8 @@ export const useWalletDrawer = (): {
           form={form}
           isEdition={!!context.wallet}
           currency={context.currency}
-          isCodeLocked={!!context.wallet && context.isCodeLocked}
+          isCodeLocked={isCodeLockedInDrawer(context)}
+          isTaxApplicationLocked={context.owner === 'contract' && !!context.wallet}
           isDataReady={isReady}
           scopeOptions={scopeOptions}
           scopeRowErrors={scopeRowErrors}

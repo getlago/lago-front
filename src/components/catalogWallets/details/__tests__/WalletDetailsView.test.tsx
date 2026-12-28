@@ -573,14 +573,52 @@ describe('WalletDetailsView', () => {
     })
   })
 
-  describe('GIVEN a contract wallet', () => {
-    it.each([
-      ['an unlocked contract', false],
-      ['a locked contract', true],
-    ])('WHEN shown for %s THEN should never offer actions', async (_, isLocked) => {
-      grantPermissions(['plansUpdate', 'contractsUpdate'])
+  describe('GIVEN a contract wallet and a member with contractsUpdate', () => {
+    beforeEach(() => {
+      grantPermissions(['contractsUpdate'])
+    })
 
-      renderView(buildContractData({ isLocked }))
+    describe('WHEN the contract is not locked', () => {
+      it('THEN should offer the edit action only, without delete', async () => {
+        renderView(buildContractData())
+        await openActions()
+
+        expect(screen.getByTestId(WALLET_DETAILS_EDIT_TEST_ID)).toBeInTheDocument()
+        expect(screen.queryByTestId(WALLET_DETAILS_DELETE_TEST_ID)).not.toBeInTheDocument()
+      })
+
+      it('THEN "Edit wallet" should open the contract wallet drawer in edit mode', async () => {
+        const data = buildContractData()
+
+        renderView(data)
+        await openActions()
+        await userEvent.click(screen.getByTestId(WALLET_DETAILS_EDIT_TEST_ID))
+
+        expect(mockOpenWalletDrawer).toHaveBeenCalledWith({
+          owner: 'contract',
+          contractId: CONTRACT_ID,
+          currency: CurrencyEnum.Usd,
+          wallet: data.wallet,
+        })
+      })
+    })
+
+    describe('WHEN the contract is locked', () => {
+      it('THEN should offer no actions and no overview edit button', async () => {
+        renderView(buildContractData({ isLocked: true }))
+        await waitForOverviewSection()
+
+        expect(screen.queryByTestId(WALLET_DETAILS_ACTIONS_TEST_ID)).not.toBeInTheDocument()
+        expect(getLastProps(mockWalletOverviewSection).onEdit).toBeUndefined()
+      })
+    })
+  })
+
+  describe('GIVEN a contract wallet and a member without contractsUpdate', () => {
+    it('THEN should offer no actions and no overview edit button', async () => {
+      grantPermissions(['plansUpdate'])
+
+      renderView(buildContractData())
       await waitForOverviewSection()
 
       expect(screen.queryByTestId(WALLET_DETAILS_ACTIONS_TEST_ID)).not.toBeInTheDocument()

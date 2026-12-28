@@ -1,6 +1,7 @@
 import { gql } from '@apollo/client'
 import { generatePath, useParams } from 'react-router'
 
+import { isContractOpenForWalletCredit } from '~/components/catalogWallets/isContractOpenForWalletCredit'
 import { useCopyContractExternalId } from '~/components/contracts/useCopyContractExternalId'
 import {
   PUBLISH_CONTRACT_ACTION_LABEL_KEY,
@@ -41,6 +42,7 @@ gql`
     externalId
     name
     status
+    terminatedAt
     appliedRateCardsCount
     currency
     plan {
@@ -184,6 +186,7 @@ const ContractDetails = (): JSX.Element => {
                     contract?.status !== ContractStatusEnum.Draft
                   }
                   isAlertsReadOnly={isContractAlertsReadOnly(contract?.status)}
+                  isWalletTopUpOpen={isContractOpenForWalletCredit(contract)}
                   loading={loading}
                 />
               </DetailsPage.Container>

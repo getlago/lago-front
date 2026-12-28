@@ -25,6 +25,7 @@ export const queryFieldPolicies: Record<string, FieldPolicy> = {
   contractAlerts: createSinglePageFieldPolicy(),
   contractAppliedRateCards: createSinglePageFieldPolicy(),
   contractUsages: createSinglePageFieldPolicy(),
+  contractWallets: createSinglePageFieldPolicy(),
   contracts: createSinglePageFieldPolicy(),
   coupons: createSinglePageFieldPolicy(),
   creditNotes: createSinglePageFieldPolicy(),

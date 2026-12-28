@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { GraphQLError } from 'graphql'
 import { useSyncExternalStore } from 'react'
 
+import { WALLET_DETAILS_CONFIG } from '~/components/catalogWallets/details/walletDetailsConfig'
 import { CREATE_MORE_SWITCH_TEST_ID } from '~/components/drawers/createMore/CreateMoreControl'
 import { FormDrawerProps } from '~/components/drawers/FormDrawer'
 import { ComboBoxProps } from '~/components/form/ComboBox/types'
@@ -11,11 +12,15 @@ import { SCOPE_ROW_ERROR_TEST_ID, SCOPE_ROW_REMOVE_TEST_ID } from '~/components/
 import { WALLET_PRIORITY_MAX } from '~/components/wallets/tanstackForm/walletFormSchema'
 import { addToast } from '~/core/apolloClient'
 import {
+  ContractWalletForWalletDrawerFragment,
+  CreateContractWalletDocument,
   CreatePlanWalletDocument,
   CurrencyEnum,
+  GetContractWalletDrawerScopeOptionsDocument,
   GetPlanWalletDrawerScopeOptionsDocument,
   LagoApiError,
   PlanWalletForWalletDrawerFragment,
+  UpdateContractWalletDocument,
   UpdatePlanWalletDocument,
   WalletScopeFeeTypeEnum,
   WalletScopeTypeEnum,
@@ -33,10 +38,13 @@ import {
   WALLET_DRAWER_CODE_TEST_ID,
   WALLET_DRAWER_PRIORITY_TEST_ID,
   WALLET_DRAWER_SCOPE_SKELETON_TEST_ID,
+  WALLET_DRAWER_TAX_APPLICATION_TEST_ID,
   WALLET_DRAWER_TOP_UP_LIMITS_TEST_ID,
 } from '../WalletDrawerContent'
 
 type DrawerArgs = Partial<FormDrawerProps>
+type PlanDrawerProps = Extract<WalletDrawerProps, { owner: 'plan' }>
+type ContractDrawerProps = Extract<WalletDrawerProps, { owner: 'contract' }>
 
 const mockDrawerStore: { args: DrawerArgs | null; listeners: Set<() => void> } = {
   args: null,
@@ -99,6 +107,20 @@ const EXISTING_WALLET: PlanWalletForWalletDrawerFragment = {
   taxes: [],
 }
 
+const CONTRACT_ID = 'contract-1'
+
+const EXISTING_CONTRACT_WALLET: ContractWalletForWalletDrawerFragment = {
+  id: 'contract-wallet-1',
+  name: 'Contract wallet',
+  code: 'contract_wallet',
+  priority: 5,
+  taxApplication: WalletTaxApplicationEnum.TaxOnPurchase,
+  topUpMinAmountCents: null,
+  topUpMaxAmountCents: null,
+  scope: [],
+  taxes: [],
+}
+
 const TWO_SCOPE_ROWS_WALLET: PlanWalletForWalletDrawerFragment = {
   ...EXISTING_WALLET,
   scope: [
@@ -143,6 +165,18 @@ const scopeOptionsMock = ({
   result: { data: { planAppliedRateCards: { collection: [] } } },
 })
 
+const contractScopeOptionsMock = ({
+  onVariables,
+}: { onVariables?: (variables: unknown) => void } = {}): MockedResponse => ({
+  request: { query: GetContractWalletDrawerScopeOptionsDocument },
+  variableMatcher: (variables) => {
+    onVariables?.(variables)
+    return true
+  },
+  maxUsageCount: Number.POSITIVE_INFINITY,
+  result: { data: { contractAppliedRateCards: { collection: [] } } },
+})
+
 const graphQLError = (details: Record<string, string[]>): GraphQLError =>
   new GraphQLError('Unprocessable Entity', {
     extensions: { code: 'unprocessable_entity', details },
@@ -174,6 +208,29 @@ const updateMock = (
   result: errors
     ? { data: { updatePlanWallet: null }, errors }
     : { data: { updatePlanWallet: EXISTING_WALLET } },
+})
+
+const createContractMock = (onInput: (input: Record<string, unknown>) => void): MockedResponse => ({
+  request: { query: CreateContractWalletDocument },
+  variableMatcher: (variables) => {
+    onInput(variables?.input)
+    return true
+  },
+  result: { data: { createContractWallet: { id: 'new-contract-wallet' } } },
+})
+
+const updateContractMock = (
+  onInput: (input: Record<string, unknown>) => void,
+  errors?: GraphQLError[],
+): MockedResponse => ({
+  request: { query: UpdateContractWalletDocument },
+  variableMatcher: (variables) => {
+    onInput(variables?.input)
+    return true
+  },
+  result: errors
+    ? { data: { updateContractWallet: null }, errors }
+    : { data: { updateContractWallet: EXISTING_CONTRACT_WALLET } },
 })
 
 let openDrawerRef: ((props: WalletDrawerProps) => void) | null = null
@@ -237,15 +294,34 @@ const renderHost = async (
   })
 }
 
-const openDrawer = async (props: Partial<WalletDrawerProps> = {}): Promise<void> => {
+const openDrawer = async (
+  overrides: Partial<Omit<PlanDrawerProps, 'owner'>> = {},
+): Promise<void> => {
+  const props: PlanDrawerProps = {
+    owner: 'plan',
+    planId: PLAN_ID,
+    currency: CurrencyEnum.Eur,
+    isCodeLocked: false,
+    ...overrides,
+  }
+
   await act(async () => {
-    openDrawerRef?.({
-      owner: 'plan',
-      planId: PLAN_ID,
-      currency: CurrencyEnum.Eur,
-      isCodeLocked: false,
-      ...props,
-    })
+    openDrawerRef?.(props)
+  })
+}
+
+const openContractDrawer = async (
+  overrides: Partial<Omit<ContractDrawerProps, 'owner'>> = {},
+): Promise<void> => {
+  const props: ContractDrawerProps = {
+    owner: 'contract',
+    contractId: CONTRACT_ID,
+    currency: CurrencyEnum.Eur,
+    ...overrides,
+  }
+
+  await act(async () => {
+    openDrawerRef?.(props)
   })
 }
 
@@ -270,6 +346,11 @@ const getCodeInput = (): HTMLElement =>
   within(screen.getByTestId(WALLET_DRAWER_CODE_TEST_ID)).getByRole('textbox')
 const getPriorityInput = (): HTMLElement =>
   within(screen.getByTestId(WALLET_DRAWER_PRIORITY_TEST_ID)).getByRole('textbox')
+
+const getTaxApplicationRadios = (): HTMLInputElement[] =>
+  within(screen.getByTestId(WALLET_DRAWER_TAX_APPLICATION_TEST_ID)).getAllByRole(
+    'radio',
+  ) as HTMLInputElement[]
 
 const getTopUpAmountInputs = (): HTMLElement[] =>
   within(screen.getByTestId(WALLET_DRAWER_TOP_UP_LIMITS_TEST_ID)).getAllByRole('textbox')
@@ -346,6 +427,31 @@ describe('useWalletDrawer', () => {
         await openDrawer({ wallet: { ...EXISTING_WALLET, topUpMinAmountCents: '1000' } })
 
         expect(screen.getByTestId(WALLET_DRAWER_TOP_UP_LIMITS_TEST_ID)).toBeInTheDocument()
+      })
+
+      it('THEN should keep the tax application editable even when the code is locked', async () => {
+        await renderHost([scopeOptionsMock()])
+        await openDrawer({ wallet: EXISTING_WALLET, isCodeLocked: true })
+
+        expect(getCodeInput()).toBeDisabled()
+        getTaxApplicationRadios().forEach((radio) => expect(radio).toBeEnabled())
+      })
+    })
+
+    describe('WHEN it is opened for a plan', () => {
+      it('THEN should not fetch the contract scope options', async () => {
+        const onPlanVariables = jest.fn()
+        const onContractVariables = jest.fn()
+
+        await renderHost([
+          scopeOptionsMock({ onVariables: onPlanVariables }),
+          contractScopeOptionsMock({ onVariables: onContractVariables }),
+        ])
+        await openDrawer()
+        await waitForDataReady()
+
+        expect(onPlanVariables).toHaveBeenCalled()
+        expect(onContractVariables).not.toHaveBeenCalled()
       })
     })
   })
@@ -642,6 +748,138 @@ describe('useWalletDrawer', () => {
           updateMock(() => undefined, [graphQLError({ planWallet: ['not_found'] })]),
         ])
         await openDrawer({ wallet: EXISTING_WALLET })
+        await waitForDataReady()
+        await submit()
+
+        await waitFor(() => expect(mockClose).toHaveBeenCalledTimes(1))
+        expect(addToast).not.toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
+      })
+    })
+  })
+
+  describe('GIVEN the drawer is opened for a contract', () => {
+    describe('WHEN it is opened in create mode', () => {
+      it('THEN should fetch the contract scope options only', async () => {
+        const onPlanVariables = jest.fn()
+        const onContractVariables = jest.fn()
+
+        await renderHost([
+          scopeOptionsMock({ onVariables: onPlanVariables }),
+          contractScopeOptionsMock({ onVariables: onContractVariables }),
+        ])
+        await openContractDrawer()
+        await waitForDataReady()
+
+        expect(onContractVariables).toHaveBeenCalledWith(
+          expect.objectContaining({ contractId: CONTRACT_ID }),
+        )
+        expect(onPlanVariables).not.toHaveBeenCalled()
+      })
+
+      it('THEN should keep the code and the tax application editable', async () => {
+        await renderHost([contractScopeOptionsMock()])
+        await openContractDrawer()
+        await waitForDataReady()
+
+        expect(getCodeInput()).toBeEnabled()
+        getTaxApplicationRadios().forEach((radio) => expect(radio).toBeEnabled())
+      })
+    })
+
+    describe('WHEN it is opened in edit mode', () => {
+      it('THEN should lock the code and the tax application', async () => {
+        await renderHost([contractScopeOptionsMock()])
+        await openContractDrawer({ wallet: EXISTING_CONTRACT_WALLET })
+        await waitForDataReady()
+
+        expect(getNameInput()).toHaveValue('Contract wallet')
+        expect(getCodeInput()).toBeDisabled()
+        getTaxApplicationRadios().forEach((radio) => expect(radio).toBeDisabled())
+      })
+    })
+
+    describe('WHEN the create drawer is submitted', () => {
+      it('THEN should create the contract wallet, toast and navigate to its details page', async () => {
+        let capturedInput: Record<string, unknown> | undefined
+        const capturedOperations: CapturedOperation[] = []
+
+        await renderHost(
+          [
+            contractScopeOptionsMock(),
+            createContractMock((input) => {
+              capturedInput = input
+            }),
+          ],
+          capturedOperations,
+        )
+        await openContractDrawer()
+        await waitForDataReady()
+        await typeInto(getNameInput(), 'My wallet')
+        await submit()
+
+        await waitFor(() => expect(mockClose).toHaveBeenCalledTimes(1))
+        expect(capturedInput).toEqual({
+          contractId: CONTRACT_ID,
+          currency: CurrencyEnum.Eur,
+          code: 'my_wallet',
+          name: 'My wallet',
+          priority: WALLET_PRIORITY_MAX,
+          taxApplication: WalletTaxApplicationEnum.TaxOnPurchase,
+        })
+        expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
+        expect(capturedOperations).toContainEqual({
+          operationName: 'createContractWallet',
+          silentErrorDetails: SILENT_ERROR_DETAILS,
+        })
+        expect(testMockNavigateFn).toHaveBeenCalledWith(
+          WALLET_DETAILS_CONFIG.contract.buildWalletPath({
+            parentId: CONTRACT_ID,
+            walletId: 'new-contract-wallet',
+          }),
+        )
+      })
+    })
+
+    describe('WHEN the edit drawer is submitted', () => {
+      it('THEN should update without the code, currency and tax application, toast and close', async () => {
+        let capturedInput: Record<string, unknown> | undefined
+
+        await renderHost([
+          contractScopeOptionsMock(),
+          updateContractMock((input) => {
+            capturedInput = input
+          }),
+        ])
+        await openContractDrawer({ wallet: EXISTING_CONTRACT_WALLET })
+        await waitForDataReady()
+        await typeInto(getNameInput(), 'Renamed wallet')
+        await submit()
+
+        await waitFor(() => expect(mockClose).toHaveBeenCalledTimes(1))
+        expect(capturedInput).toEqual({
+          id: 'contract-wallet-1',
+          name: 'Renamed wallet',
+          priority: 5,
+          taxCodes: [],
+          topUpMinAmountCents: null,
+          topUpMaxAmountCents: null,
+          scope: [],
+        })
+        expect(capturedInput).not.toHaveProperty('code')
+        expect(capturedInput).not.toHaveProperty('currency')
+        expect(capturedInput).not.toHaveProperty('taxApplication')
+        expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
+        expect(testMockNavigateFn).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN the contract wallet was deleted meanwhile', () => {
+      it('THEN should close the drawer without a success toast', async () => {
+        await renderHost([
+          contractScopeOptionsMock(),
+          updateContractMock(() => undefined, [graphQLError({ contractWallet: ['not_found'] })]),
+        ])
+        await openContractDrawer({ wallet: EXISTING_CONTRACT_WALLET })
         await waitForDataReady()
         await submit()
 
