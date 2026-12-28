@@ -79,6 +79,11 @@ export enum AvailableFiltersEnum {
   contractPlanCode = 'contractPlanCode',
   contractRateOverrides = 'contractRateOverrides',
   contractStatus = 'contractStatus',
+  contractWalletTransactionAllocationCode = 'contractWalletTransactionAllocationCode',
+  contractWalletTransactionCreatedAt = 'contractWalletTransactionCreatedAt',
+  contractWalletTransactionDirection = 'contractWalletTransactionDirection',
+  contractWalletTransactionReason = 'contractWalletTransactionReason',
+  contractWalletTransactionStatus = 'contractWalletTransactionStatus',
   country = 'country',
   countries = 'countries',
   creditNoteCreditStatus = 'creditNoteCreditStatus',
@@ -361,6 +366,14 @@ export const ContractAvailableFilters = [
   AvailableFiltersEnum.contractStatus,
 ]
 
+export const ContractWalletTransactionAvailableFilters = [
+  AvailableFiltersEnum.contractWalletTransactionAllocationCode,
+  AvailableFiltersEnum.contractWalletTransactionCreatedAt,
+  AvailableFiltersEnum.contractWalletTransactionDirection,
+  AvailableFiltersEnum.contractWalletTransactionReason,
+  AvailableFiltersEnum.contractWalletTransactionStatus,
+]
+
 export const ProductAvailableFilters = [
   AvailableFiltersEnum.productProductCategory,
   AvailableFiltersEnum.productType,
@@ -466,6 +479,11 @@ const translationMap: Record<AvailableFiltersEnum, string> = {
   [AvailableFiltersEnum.contractPlanCode]: 'text_625434c7bb2cb40124c81a29',
   [AvailableFiltersEnum.contractRateOverrides]: 'text_1789752288687t0rx0w5b4d5',
   [AvailableFiltersEnum.contractStatus]: 'text_63ac86d797f728a87b2f9fa7',
+  [AvailableFiltersEnum.contractWalletTransactionAllocationCode]: 'text_1798463553729k2b5ynyz091',
+  [AvailableFiltersEnum.contractWalletTransactionCreatedAt]: 'text_629728388c4d2300e2d380e3',
+  [AvailableFiltersEnum.contractWalletTransactionDirection]: 'text_17984635537301bjm6892i87',
+  [AvailableFiltersEnum.contractWalletTransactionReason]: 'text_1734703891144ptrs5sty2bg',
+  [AvailableFiltersEnum.contractWalletTransactionStatus]: 'text_63ac86d797f728a87b2f9fa7',
   [AvailableFiltersEnum.country]: 'text_62ab2d0396dd6b0361614da0',
   [AvailableFiltersEnum.countries]: 'text_17599097360429zjcfmkb9oi',
   [AvailableFiltersEnum.creditNoteCreditStatus]: 'text_173470389114473bzrbyh6va',

@@ -179,6 +179,7 @@ export enum WalletDetailsTabsOptionsEnum {
 
 export enum WalletOverviewSectionsEnum {
   walletOverview = 'wallet-overview',
+  walletTransactions = 'wallet-transactions',
   metadata = 'metadata',
   creditAllocation = 'credit-allocation',
   walletAlerts = 'wallet-alerts',

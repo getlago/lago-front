@@ -16,6 +16,9 @@ import { FiltersItemContract } from '~/components/Filters/graphql/filtersElement
 import { FiltersItemContractPlan } from '~/components/Filters/graphql/filtersElements/FiltersItemContractPlan'
 import { FiltersItemContractRateOverrides } from '~/components/Filters/graphql/filtersElements/FiltersItemContractRateOverrides'
 import { FiltersItemContractStatus } from '~/components/Filters/graphql/filtersElements/FiltersItemContractStatus'
+import { FiltersItemContractWalletTransactionDirection } from '~/components/Filters/graphql/filtersElements/FiltersItemContractWalletTransactionDirection'
+import { FiltersItemContractWalletTransactionReason } from '~/components/Filters/graphql/filtersElements/FiltersItemContractWalletTransactionReason'
+import { FiltersItemContractWalletTransactionStatus } from '~/components/Filters/graphql/filtersElements/FiltersItemContractWalletTransactionStatus'
 import { FiltersItemCountries } from '~/components/Filters/graphql/filtersElements/FiltersItemCountries'
 import { FiltersItemCountry } from '~/components/Filters/graphql/filtersElements/FiltersItemCountry'
 import { FiltersItemCreditNoteCreditStatus } from '~/components/Filters/graphql/filtersElements/FiltersItemCreditNoteCreditStatus'
@@ -156,6 +159,19 @@ export const FiltersPanelItemTypeSwitch = ({
     [AvailableFiltersEnum.contractPlanCode]: <FiltersItemContractPlan {...props} />,
     [AvailableFiltersEnum.contractRateOverrides]: <FiltersItemContractRateOverrides {...props} />,
     [AvailableFiltersEnum.contractStatus]: <FiltersItemContractStatus {...props} />,
+    [AvailableFiltersEnum.contractWalletTransactionAllocationCode]: (
+      <FiltersItemExternalId {...props} />
+    ),
+    [AvailableFiltersEnum.contractWalletTransactionCreatedAt]: <FiltersItemDate {...props} />,
+    [AvailableFiltersEnum.contractWalletTransactionDirection]: (
+      <FiltersItemContractWalletTransactionDirection {...props} />
+    ),
+    [AvailableFiltersEnum.contractWalletTransactionReason]: (
+      <FiltersItemContractWalletTransactionReason {...props} />
+    ),
+    [AvailableFiltersEnum.contractWalletTransactionStatus]: (
+      <FiltersItemContractWalletTransactionStatus {...props} />
+    ),
     [AvailableFiltersEnum.country]: <FiltersItemCountry {...props} />,
     [AvailableFiltersEnum.countries]: <FiltersItemCountries {...props} />,
     [AvailableFiltersEnum.creditNoteCreditStatus]: <FiltersItemCreditNoteCreditStatus {...props} />,

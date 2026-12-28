@@ -3,22 +3,27 @@ import { render, screen, within } from '@testing-library/react'
 import { WalletOverviewSectionsEnum } from '~/core/constants/tabsOptions'
 import { AllTheProviders } from '~/test-utils'
 
+import { WalletOwner } from '../types'
 import { WALLET_OVERVIEW_NAV_TEST_ID, WalletOverviewNav } from '../WalletOverviewNav'
 
 const OVERVIEW_HREF = '/wallet/wallet-overview'
+const TRANSACTIONS_HREF = '/wallet/wallet-transactions'
 const METADATA_HREF = '/wallet/metadata'
 
 const getSectionPath = (section: WalletOverviewSectionsEnum): string => `/wallet/${section}`
 
 const renderNav = ({
+  owner = 'contract',
   activeSection = WalletOverviewSectionsEnum.walletOverview,
   metadataCount = 0,
 }: {
+  owner?: WalletOwner
   activeSection?: WalletOverviewSectionsEnum
   metadataCount?: number
 } = {}): void => {
   render(
     <WalletOverviewNav
+      owner={owner}
       activeSection={activeSection}
       metadataCount={metadataCount}
       getSectionPath={getSectionPath}
@@ -39,12 +44,15 @@ const getLinkByHref = (href: string): HTMLElement => {
 
 describe('WalletOverviewNav', () => {
   describe('GIVEN the nav renders', () => {
-    it('THEN lists the wallet overview then the metadata item, linked through getSectionPath', () => {
-      renderNav()
+    it.each([
+      ['plan' as const, [OVERVIEW_HREF, METADATA_HREF]],
+      ['contract' as const, [OVERVIEW_HREF, TRANSACTIONS_HREF, METADATA_HREF]],
+    ])('WHEN the owner is a %s THEN lists its sections in order', (owner, expectedHrefs) => {
+      renderNav({ owner })
 
       const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
 
-      expect(hrefs).toEqual([OVERVIEW_HREF, METADATA_HREF])
+      expect(hrefs).toEqual(expectedHrefs)
     })
 
     it.each([0, 7])('WHEN the metadata count is %s THEN renders it beside the item', (count) => {
@@ -58,6 +66,7 @@ describe('WalletOverviewNav', () => {
   describe('GIVEN an active section', () => {
     it.each([
       [WalletOverviewSectionsEnum.walletOverview, OVERVIEW_HREF, METADATA_HREF],
+      [WalletOverviewSectionsEnum.walletTransactions, TRANSACTIONS_HREF, OVERVIEW_HREF],
       [WalletOverviewSectionsEnum.metadata, METADATA_HREF, OVERVIEW_HREF],
     ])(
       'WHEN it is %s THEN marks only that link current',

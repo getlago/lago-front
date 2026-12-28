@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { ComponentProps } from 'react'
 import { useParams } from 'react-router'
 
+import { ContractWalletTransactionsSection } from '~/components/catalogWallets/transactions/ContractWalletTransactionsSection'
 import { GENERIC_PLACEHOLDER_TEST_ID } from '~/components/designSystem/GenericPlaceholder'
 import { TYPOGRAPHY_WITH_COPY_BUTTON_TEST_ID } from '~/components/designSystem/TypographyWithCopy'
 import { BREADCRUMB_NAV_TEST_ID } from '~/components/MainHeader/Breadcrumb'
@@ -50,6 +51,10 @@ const mockWalletOverviewSection = jest.fn<null, [ComponentProps<typeof WalletOve
 const mockWalletMetadataSection = jest.fn<null, [ComponentProps<typeof WalletMetadataSection>]>(
   () => null,
 )
+const mockTransactionsSection = jest.fn<
+  null,
+  [ComponentProps<typeof ContractWalletTransactionsSection>]
+>(() => null)
 const mockWalletOverviewNav = jest.fn<null, [ComponentProps<typeof WalletOverviewNav>]>(() => null)
 const mockWalletActivityLogs = jest.fn<null, [ComponentProps<typeof WalletActivityLogs>]>(
   () => null,
@@ -63,6 +68,12 @@ jest.mock('../WalletOverviewSection', () => ({
 jest.mock('../WalletMetadataSection', () => ({
   WalletMetadataSection: (props: ComponentProps<typeof WalletMetadataSection>) =>
     mockWalletMetadataSection(props),
+}))
+
+jest.mock('~/components/catalogWallets/transactions/ContractWalletTransactionsSection', () => ({
+  ContractWalletTransactionsSection: (
+    props: ComponentProps<typeof ContractWalletTransactionsSection>,
+  ) => mockTransactionsSection(props),
 }))
 
 jest.mock('../WalletOverviewNav', () => ({
@@ -412,6 +423,7 @@ describe('WalletDetailsView', () => {
       ['unknown', 'not-a-section'],
       ['the reserved credit allocation section', WalletOverviewSectionsEnum.creditAllocation],
       ['the reserved wallet alerts section', WalletOverviewSectionsEnum.walletAlerts],
+      ['the contract-only transactions section', WalletOverviewSectionsEnum.walletTransactions],
     ])('WHEN it is %s', (_, section) => {
       it('THEN should render the overview section', async () => {
         jest.mocked(useParams).mockReturnValue({ section })
@@ -424,6 +436,43 @@ describe('WalletDetailsView', () => {
           WalletOverviewSectionsEnum.walletOverview,
         )
       })
+    })
+  })
+
+  describe('GIVEN the transactions section of a contract wallet', () => {
+    beforeEach(() => {
+      jest
+        .mocked(useParams)
+        .mockReturnValue({ section: WalletOverviewSectionsEnum.walletTransactions })
+    })
+
+    it('WHEN topping up is allowed THEN its action should open the top-up drawer', async () => {
+      renderView(buildContractData({ isTopUpOpen: true }))
+      await waitFor(() => expect(mockTransactionsSection).toHaveBeenCalled())
+
+      const { walletId, onTopUp } = getLastProps(mockTransactionsSection)
+
+      onTopUp?.()
+
+      expect(walletId).toBe(WALLET_ID)
+      expect(mockOpenTopUpDrawer).toHaveBeenCalledWith({
+        walletId: WALLET_ID,
+        currency: CurrencyEnum.Usd,
+        topUpMinAmountCents: '500',
+        topUpMaxAmountCents: '9000',
+      })
+      expect(mockWalletOverviewSection).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      ['the contract is closed for credit', ['contractsUpdate'], false],
+      ['the member lacks contractsUpdate', ['plansUpdate'], true],
+    ])('WHEN %s THEN should render without a top-up action', async (_, granted, isTopUpOpen) => {
+      grantPermissions(granted)
+      renderView(buildContractData({ isTopUpOpen }))
+
+      await waitFor(() => expect(mockTransactionsSection).toHaveBeenCalled())
+      expect(getLastProps(mockTransactionsSection).onTopUp).toBeUndefined()
     })
   })
 
