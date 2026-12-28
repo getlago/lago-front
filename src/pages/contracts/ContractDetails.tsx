@@ -156,7 +156,7 @@ const ContractDetails = (): JSX.Element => {
   return (
     <>
       <MainHeader.Configure
-        snapshotKey={`${contract?.externalId}|${contract?.name}|${contract?.plan?.name}|${contract?.status}|${contract?.appliedRateCardsCount}`}
+        snapshotKey={`${contract?.externalId}|${contract?.name}|${contract?.plan?.name}|${contract?.status}|${contract?.appliedRateCardsCount}|${contract?.endedAt}|${contract?.terminatedAt}`}
         breadcrumb={[
           { label: translate('text_17894894166553ysarr965xr'), path: CONTRACTS_ROUTE },
           { label: translate('text_17891318128636r6g9igqqeq') },
