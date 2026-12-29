@@ -26,6 +26,7 @@ import {
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
+import { usePermissions } from '~/hooks/usePermissions'
 import { useSandbox } from '~/hooks/useSandbox'
 import { FonoaIntegrationDetailsTabs } from '~/pages/settings/FonoaIntegrationDetails'
 
@@ -143,6 +144,8 @@ export const useAddFonoaDialog = () => {
   const navigate = useNavigate()
   const { translate } = useInternationalization()
   const { isSandbox } = useSandbox()
+  const { hasPermissions } = usePermissions()
+  const canDeleteIntegration = hasPermissions(['organizationIntegrationsDelete'])
   const formDialogOpeningDialog = useFormDialogOpeningDialog()
   const { destroyIntegration } = useDestroyFonoaIntegration()
 
@@ -308,8 +311,15 @@ export const useAddFonoaDialog = () => {
                 onChange: ({ value: environment }) => {
                   const editedIntegration = dataRef.current?.integration
 
-                  if (editedIntegration && environment !== editedIntegration.environment) {
+                  if (!editedIntegration) return
+
+                  const apiKey = form.getFieldValue('apiKey')
+                  const isSavedEnvironment = environment === editedIntegration.environment
+
+                  if (!isSavedEnvironment && apiKey === editedIntegration.apiKey) {
                     form.setFieldValue('apiKey', '')
+                  } else if (isSavedEnvironment && !apiKey) {
+                    form.setFieldValue('apiKey', editedIntegration.apiKey || '')
                   }
                 },
               }}
@@ -363,7 +373,7 @@ export const useAddFonoaDialog = () => {
           </form.AppForm>
         ),
         form: dialogFormProps(ADD_FONOA_FORM_ID, form),
-        canOpenDialog: isEdition && !!data?.deleteDialogCallback,
+        canOpenDialog: isEdition && canDeleteIntegration && !!data?.deleteDialogCallback,
         openDialogText: translate('text_65845f35d7d69c3ab4793dad'),
         otherDialogProps: {
           title: translate('text_658461066530343fe1808cd7', { name: integration?.name }),
