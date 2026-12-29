@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { generatePath, useSearchParams } from 'react-router'
 
 import { AuthOrDivider } from '~/components/auth/AuthOrDivider'
-import GoogleAuthButton from '~/components/auth/GoogleAuthButton'
+import GoogleAuthButton, { isGoogleErrorCode } from '~/components/auth/GoogleAuthButton'
 import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
 import { Typography } from '~/components/designSystem/Typography'
@@ -21,6 +21,7 @@ import {
   useLocation,
   useNavigate,
 } from '~/core/router'
+import { LAGO_ERROR_CODE_PARAM, removeLagoErrorCodeFromUrl } from '~/core/utils/urlUtils'
 import { AuthenticationMethodsEnum, LagoApiError, useLoginUserMutation } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
@@ -55,21 +56,27 @@ const Login = () => {
   const { closePanel: closeDevTool } = useDeveloperTool()
   const client = useApolloClient()
   const [authMethodError, setAuthMethodError] = useState<AuthenticationMethodsEnum>()
+  const [hasCallbackError, setHasCallbackError] = useState(false)
   const [searchParams] = useSearchParams()
 
-  const lagoErrorCode = searchParams.get('lago_error_code')
+  const lagoErrorCode = searchParams.get(LAGO_ERROR_CODE_PARAM)
 
   useEffect(() => {
-    // Okta and Entra ID login methods not authorized
-    // Google login method is handled in GoogleAuthButton
+    // GoogleAuthButton shows and clears its own codes
+    if (!lagoErrorCode || isGoogleErrorCode(lagoErrorCode)) return
+
     if (lagoErrorCode === LagoApiError.OktaLoginMethodNotAuthorized) {
       setAuthMethodError(AuthenticationMethodsEnum.Okta)
+    } else if (lagoErrorCode === LagoApiError.EntraIdLoginMethodNotAuthorized) {
+      setAuthMethodError(AuthenticationMethodsEnum.EntraId)
+    } else {
+      setHasCallbackError(true)
     }
 
-    if (lagoErrorCode === LagoApiError.EntraIdLoginMethodNotAuthorized) {
-      setAuthMethodError(AuthenticationMethodsEnum.EntraId)
-    }
-  }, [lagoErrorCode])
+    removeLagoErrorCodeFromUrl()
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     // In case the devtools are open, close it
@@ -133,6 +140,12 @@ const Login = () => {
             {hasDefinedGQLError('IncorrectLoginOrPassword', loginError) && (
               <Alert data-test="incorrect-login-or-password-alert" type="danger">
                 {translate('text_620bc4d4269a55014d493fb7')}
+              </Alert>
+            )}
+
+            {hasCallbackError && !loginError && (
+              <Alert data-test="login-callback-error-alert" type="danger">
+                {translate('text_62b31e1f6a5b8b1b745ece48')}
               </Alert>
             )}
 

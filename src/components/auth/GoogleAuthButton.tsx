@@ -53,6 +53,9 @@ const GoogleErrorCodes = [
 
 export type GoogleErrorCodes = (typeof GoogleErrorCodes)[number]
 
+export const isGoogleErrorCode = (code: string): code is GoogleErrorCodes =>
+  (GoogleErrorCodes as readonly string[]).includes(code)
+
 type BasicGoogleAuthButtonProps = {
   mode: GoogleAuthModeEnum
   label: string
@@ -91,9 +94,9 @@ const GoogleAuthButton = ({
   useEffect(() => {
     if (onError) return
 
-    if (lagoErrorCode && GoogleErrorCodes.includes(lagoErrorCode as GoogleErrorCodes)) {
+    if (isGoogleErrorCode(lagoErrorCode)) {
       // Set the error code to be displayed
-      setErrorCode(lagoErrorCode as GoogleErrorCodes)
+      setErrorCode(lagoErrorCode)
       // Remove the error code from the URL, so it disappears on page reload
       history.replaceState({}, '', window.location.pathname)
     }

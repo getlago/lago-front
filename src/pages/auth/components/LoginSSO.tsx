@@ -12,7 +12,7 @@ import { LOGIN_ROUTE, useLocation } from '~/core/router'
 import { isSafeInAppPath } from '~/core/router/utils/isSafeInAppPath'
 import { setItemFromLS } from '~/core/utils/localStorage'
 import { REDIRECT_AFTER_LOGIN_LS_KEY } from '~/core/utils/localStorageKeys'
-import { addValuesToUrlState } from '~/core/utils/urlUtils'
+import { addValuesToUrlState, removeLagoErrorCodeFromUrl } from '~/core/utils/urlUtils'
 import { zodRequiredEmail } from '~/formValidation/zodCustoms'
 import { LagoApiError } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
@@ -69,13 +69,7 @@ export const LoginSSO = <TData,>({
   useEffect(() => {
     if (lagoErrorCode) {
       setErrorAlert(lagoErrorCode)
-
-      // Remove only the error code from the URL so it disappears on reload,
-      // while preserving any other query params.
-      const url = new URL(window.location.href)
-
-      url.searchParams.delete('lago_error_code')
-      history.replaceState({}, '', `${url.pathname}${url.search}`)
+      removeLagoErrorCodeFromUrl()
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps

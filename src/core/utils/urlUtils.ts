@@ -27,3 +27,12 @@ export const addValuesToUrlState = ({
 
   return urlObj.toString()
 }
+
+export const LAGO_ERROR_CODE_PARAM = 'lago_error_code'
+
+export const removeLagoErrorCodeFromUrl = (): void => {
+  const url = new URL(window.location.href)
+
+  url.searchParams.delete(LAGO_ERROR_CODE_PARAM)
+  history.replaceState({}, '', `${url.pathname}${url.search}`)
+}

@@ -48,6 +48,7 @@ jest.mock('~/generated/graphql', () => ({
 }))
 
 jest.mock('~/core/utils/urlUtils', () => ({
+  ...jest.requireActual('~/core/utils/urlUtils'),
   addValuesToUrlState: () => 'https://okta.example.com/authorize',
 }))
 

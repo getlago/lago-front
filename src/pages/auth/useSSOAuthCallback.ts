@@ -82,9 +82,19 @@ export const useSSOAuthCallback = <TData>({
         })
       }
 
-      const res = await login({ code, state: providerState })
+      let res: FetchResult<TData>
 
-      if (res.errors) {
+      try {
+        res = await login({ code, state: providerState })
+      } catch {
+        // Network errors and 5xx reject even with `errorPolicy: 'all'`
+        return navigate({
+          pathname: LOGIN_ROUTE,
+          search: `?lago_error_code=${LagoApiError.InternalError}`,
+        })
+      }
+
+      if (res.errors?.length) {
         if (hasDefinedGQLError(userinfoErrorKey, res.errors)) {
           return navigate({
             pathname: providerLoginRoute,
@@ -102,7 +112,8 @@ export const useSSOAuthCallback = <TData>({
         return navigate({
           pathname: LOGIN_ROUTE,
           search: `?lago_error_code=${
-            (res.errors[0].extensions as LagoGQLError['extensions']).code
+            (res.errors[0].extensions as LagoGQLError['extensions'] | undefined)?.code ??
+            LagoApiError.InternalError
           }`,
         })
       }
