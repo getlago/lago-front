@@ -1,9 +1,12 @@
 import { render, screen, within } from '@testing-library/react'
+import { ComponentProps } from 'react'
 
 import { ContractOverviewSectionsEnum } from '~/core/constants/tabsOptions'
 import { AllTheProviders } from '~/test-utils'
 
 import { CONTRACT_OVERVIEW_NAV_TEST_ID, ContractOverviewNav } from '../ContractOverviewNav'
+
+type NavProps = ComponentProps<typeof ContractOverviewNav>
 
 jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({ translate: (key: string) => key }),
@@ -15,12 +18,14 @@ const renderNav = ({
   loading = false,
   alertsCount,
   alertsCountLoading = false,
+  wallets = { isVisible: false },
 }: {
   activeSection?: ContractOverviewSectionsEnum
   rateCardsCount?: number
   loading?: boolean
   alertsCount?: number
   alertsCountLoading?: boolean
+  wallets?: NavProps['wallets']
 } = {}) =>
   render(
     <ContractOverviewNav
@@ -30,6 +35,7 @@ const renderNav = ({
       loading={loading}
       alertsCount={alertsCount}
       alertsCountLoading={alertsCountLoading}
+      wallets={wallets}
     />,
     { wrapper: AllTheProviders },
   )
@@ -95,6 +101,46 @@ describe('ContractOverviewNav', () => {
         expect(links[2].querySelector('.animate-pulse')).toBeInTheDocument()
         expect(within(links[2]).queryByText('7')).not.toBeInTheDocument()
         expect(links[1].querySelector('.animate-pulse')).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN the wallets entry', () => {
+    describe('WHEN it is visible with a count', () => {
+      it('THEN should link the wallets section with its count between rate cards and alerts', () => {
+        renderNav({ wallets: { isVisible: true, count: 5, loading: false } })
+
+        const links = screen.getAllByRole('link')
+
+        expect(links.map((link) => link.getAttribute('href'))).toEqual([
+          '/contracts/contract-1/overview',
+          '/contracts/contract-1/overview/rate-cards',
+          '/contracts/contract-1/overview/wallets',
+          '/contracts/contract-1/overview/alerts',
+        ])
+        expect(within(links[2]).getByText('5')).toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN its count is loading', () => {
+      it('THEN should show a skeleton on the wallets link', () => {
+        renderNav({ wallets: { isVisible: true, count: 5, loading: true } })
+
+        const walletsLink = screen.getAllByRole('link')[2]
+
+        expect(walletsLink.querySelector('.animate-pulse')).toBeInTheDocument()
+        expect(within(walletsLink).queryByText('5')).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN it is not visible', () => {
+      it('THEN should not link the wallets section', () => {
+        renderNav({ wallets: { isVisible: false } })
+
+        const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
+
+        expect(hrefs).toHaveLength(3)
+        expect(hrefs).not.toContain('/contracts/contract-1/overview/wallets')
       })
     })
   })

@@ -52,7 +52,7 @@ const toOptionalNumber = (value: string | number | undefined): number | null => 
   return Number.isNaN(number) ? null : number
 }
 
-const isPriorityValid = (priority: string): boolean => {
+export const isPriorityValid = (priority: string): boolean => {
   if (priority === '') return true
 
   const value = Number(priority)

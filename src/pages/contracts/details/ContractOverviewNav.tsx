@@ -28,6 +28,7 @@ type ContractOverviewNavProps = {
   loading?: boolean
   alertsCount?: number
   alertsCountLoading: boolean
+  wallets: { isVisible: false } | { isVisible: true; count?: number; loading: boolean }
 }
 
 export const ContractOverviewNav = ({
@@ -37,6 +38,7 @@ export const ContractOverviewNav = ({
   loading = false,
   alertsCount,
   alertsCountLoading,
+  wallets,
 }: ContractOverviewNavProps): JSX.Element => {
   const { translate } = useInternationalization()
   const overviewPath = generatePath(CONTRACT_DETAILS_TAB_ROUTE, {
@@ -57,6 +59,17 @@ export const ContractOverviewNav = ({
       count: rateCardsCount,
       isCountLoading: loading,
     },
+    ...(wallets.isVisible
+      ? [
+          {
+            section: ContractOverviewSectionsEnum.wallets,
+            icon: 'wallet' as const,
+            labelKey: 'text_62d175066d2dbf1d50bc937c',
+            count: wallets.count,
+            isCountLoading: wallets.loading,
+          },
+        ]
+      : []),
     {
       section: ContractOverviewSectionsEnum.alerts,
       icon: 'bell',
