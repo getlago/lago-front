@@ -285,6 +285,12 @@ type MutationOutcome = {
   allocationId?: string
 }
 
+type SubmitContext = {
+  values: CreditAllocationFormValues
+  formApi: AnyFormApi
+  isSameSession: () => boolean
+}
+
 const isCodeLockedInDrawer = ({ wallet, allocation }: CreditAllocationDrawerProps): boolean =>
   !!allocation && (wallet.owner === 'contract' || wallet.isCodeLocked)
 
@@ -453,6 +459,62 @@ export const useCreditAllocationDrawer = (): {
     return { errors, allocationId: data?.updatePlanWalletCreditAllocation?.id }
   }
 
+  const submitUpdate = async (
+    context: CreditAllocationDrawerProps,
+    id: string,
+    { values, formApi, isSameSession }: SubmitContext,
+  ): Promise<void> => {
+    const { errors, allocationId } = await updateAllocation(context, id, values)
+
+    if (hasDefinedGQLError('NotFound', errors, 'creditAllocation')) {
+      addToast({ severity: 'danger', translateKey: 'text_1798547015983civmn24by4u' })
+      if (isSameSession()) closeDrawer()
+      return
+    }
+
+    if (applyMutationErrors(formApi, errors, isSameSession())) return
+
+    if (hasDefinedGQLError('NotFound', errors)) {
+      addToast({ severity: 'danger', translateKey: GENERIC_ERROR })
+      return
+    }
+
+    if (!allocationId) return
+
+    addToast({ severity: 'success', translateKey: 'text_1798547015981qskkjtp5p4q' })
+    if (isSameSession()) closeDrawer()
+  }
+
+  const submitCreate = async (
+    wallet: CreditAllocationWallet,
+    { values, formApi, isSameSession }: SubmitContext,
+  ): Promise<void> => {
+    const { errors, allocationId } = await createAllocation(wallet, values)
+
+    if (applyMutationErrors(formApi, errors, isSameSession())) return
+
+    if (!allocationId) return
+
+    addToast({ severity: 'success', translateKey: 'text_1798547015981yxymqf0f7lb' })
+
+    if (!isSameSession()) return
+
+    if (isCreateMoreEnabled()) {
+      formApi.reset(CREDIT_ALLOCATION_FORM_DEFAULTS)
+      notifyReset()
+      return
+    }
+
+    closeDrawer()
+    navigate(
+      WALLET_DETAILS_CONFIG[wallet.owner].buildCreditAllocationPath({
+        parentId: wallet.parentId,
+        walletId: wallet.walletId,
+        creditAllocationId: allocationId,
+      }),
+    )
+  }
+
   const form = useAppForm({
     defaultValues: CREDIT_ALLOCATION_FORM_DEFAULTS,
     validationLogic: revalidateLogic(),
@@ -465,55 +527,18 @@ export const useCreditAllocationDrawer = (): {
 
       const { wallet, allocation } = openContext
       const submittedSession = sessionRef.current
-      const isSameSession = (): boolean => sessionRef.current === submittedSession
+      const submitContext: SubmitContext = {
+        values: value,
+        formApi,
+        isSameSession: () => sessionRef.current === submittedSession,
+      }
 
       if (allocation) {
-        const { errors, allocationId } = await updateAllocation(openContext, allocation.id, value)
-
-        if (hasDefinedGQLError('NotFound', errors, 'creditAllocation')) {
-          addToast({ severity: 'danger', translateKey: 'text_1798547015983civmn24by4u' })
-          if (isSameSession()) closeDrawer()
-          return
-        }
-
-        if (applyMutationErrors(formApi, errors, isSameSession())) return
-
-        if (hasDefinedGQLError('NotFound', errors)) {
-          addToast({ severity: 'danger', translateKey: GENERIC_ERROR })
-          return
-        }
-
-        if (!allocationId) return
-
-        addToast({ severity: 'success', translateKey: 'text_1798547015981qskkjtp5p4q' })
-        if (isSameSession()) closeDrawer()
+        await submitUpdate(openContext, allocation.id, submitContext)
         return
       }
 
-      const { errors, allocationId } = await createAllocation(wallet, value)
-
-      if (applyMutationErrors(formApi, errors, isSameSession())) return
-
-      if (!allocationId) return
-
-      addToast({ severity: 'success', translateKey: 'text_1798547015981yxymqf0f7lb' })
-
-      if (!isSameSession()) return
-
-      if (isCreateMoreEnabled()) {
-        form.reset(CREDIT_ALLOCATION_FORM_DEFAULTS)
-        notifyReset()
-        return
-      }
-
-      closeDrawer()
-      navigate(
-        WALLET_DETAILS_CONFIG[wallet.owner].buildCreditAllocationPath({
-          parentId: wallet.parentId,
-          walletId: wallet.walletId,
-          creditAllocationId: allocationId,
-        }),
-      )
+      await submitCreate(wallet, submitContext)
     },
   })
 
