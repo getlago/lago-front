@@ -4,6 +4,7 @@ import { useGetAiConversation } from '~/components/aiAgent/hooks/getAiConversati
 import { useListAiConversations } from '~/components/aiAgent/hooks/listAiConversations'
 import { Skeleton } from '~/components/designSystem/Skeleton'
 import { Typography } from '~/components/designSystem/Typography'
+import { generateUuid } from '~/core/utils/generateUuid'
 import { ChatRole, ChatStatus } from '~/hooks/aiAgent/aiAgentReducer'
 import { useAiAgent } from '~/hooks/aiAgent/useAiAgent'
 import { tw } from '~/styles/utils'
@@ -39,7 +40,7 @@ export const ChatHistory = ({ hideHistory, isFullscreen }: ChatHistoryProps) => 
 
     if (singleConversationData?.aiConversation?.id) {
       const formattedMessages = singleConversationData?.aiConversation?.messages?.map((message) => {
-        const randomKey = crypto.randomUUID()
+        const randomKey = generateUuid()
 
         return {
           id: `${message.type}-${randomKey}`,

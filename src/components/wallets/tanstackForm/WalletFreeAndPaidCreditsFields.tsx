@@ -7,6 +7,7 @@ import { Tooltip } from '~/components/designSystem/Tooltip'
 import { Typography } from '~/components/designSystem/Typography'
 import { CenteredPage } from '~/components/layouts/CenteredPage'
 import { intlFormatNumber } from '~/core/formats/intlFormatNumber'
+import { generateUuid } from '~/core/utils/generateUuid'
 import { CurrencyEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { withForm } from '~/hooks/forms/useAppform'
@@ -35,11 +36,11 @@ const MetadataRows = withForm({
 
     // Stable per-row keys: metadata items carry no id, and their key/value can be
     // empty or duplicated, so a client-side id list is kept in sync with add/remove.
-    const [rowIds, setRowIds] = useState<string[]>(() => metadata.map(() => crypto.randomUUID()))
+    const [rowIds, setRowIds] = useState<string[]>(() => metadata.map(() => generateUuid()))
 
     const addMetadata = () => {
       form.pushFieldValue('metadata', { key: '', value: '' })
-      setRowIds((ids) => [...ids, crypto.randomUUID()])
+      setRowIds((ids) => [...ids, generateUuid()])
     }
 
     const removeMetadata = (index: number) => {

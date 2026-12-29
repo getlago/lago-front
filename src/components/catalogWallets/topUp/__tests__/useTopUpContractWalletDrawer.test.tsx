@@ -68,6 +68,8 @@ jest.mock('~/generated/graphql', () => ({
   },
 }))
 
+const nativeCrypto = globalThis.crypto
+
 let uuidCounter = 0
 const mockRandomUUID = jest.fn(() => {
   uuidCounter += 1
@@ -245,6 +247,27 @@ describe('useTopUpContractWalletDrawer', () => {
             externalId: expect.stringMatching(/^generated-uuid-\d+$/),
           }),
         )
+      })
+    })
+
+    describe('WHEN the page is served over plain HTTP', () => {
+      const securePageCrypto = globalThis.crypto
+
+      beforeEach(() => {
+        globalThis.crypto = {
+          getRandomValues: (array) => nativeCrypto.getRandomValues(array),
+        } as Crypto
+      })
+
+      afterEach(() => {
+        globalThis.crypto = securePageCrypto
+      })
+
+      it('THEN should still open the drawer and send a generated external id', async () => {
+        await openFilledDrawer()
+        await submit()
+
+        expect(getLastInput()?.externalId).toMatch(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/)
       })
     })
 

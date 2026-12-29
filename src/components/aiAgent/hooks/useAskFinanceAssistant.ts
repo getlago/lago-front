@@ -1,5 +1,6 @@
 import { gql } from '@apollo/client'
 
+import { generateUuid } from '~/core/utils/generateUuid'
 import { useAskFinanceAssistantMutation } from '~/generated/graphql'
 import { useAiAgent } from '~/hooks/aiAgent/useAiAgent'
 
@@ -21,7 +22,7 @@ export const useAskFinanceAssistant = () => {
   const [askFinanceAssistant] = useAskFinanceAssistantMutation()
 
   const submitFinanceQuestion = async (question: string) => {
-    const exchangeId = crypto.randomUUID()
+    const exchangeId = generateUuid()
 
     addNewMessage(question, exchangeId)
 

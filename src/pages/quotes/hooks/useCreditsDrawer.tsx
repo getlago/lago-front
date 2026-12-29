@@ -20,6 +20,7 @@ import {
   toWallets,
   type WalletFormItem,
 } from '~/core/serializers/serializeQuoteWallets'
+import { generateUuid } from '~/core/utils/generateUuid'
 import { CurrencyEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import type { SavePricingResult } from '~/pages/quotes/EditQuote'
@@ -156,7 +157,7 @@ export const useCreditsDrawer = (
 
   const onCreditsCommand = useCallback<OnCreditsCommand>(
     ({ onSave, editData }) => {
-      const localId = editData?.localId ?? crypto.randomUUID()
+      const localId = editData?.localId ?? generateUuid()
       const existing = editData ? itemsRef.current[localId] : undefined
       const initialItem = existing ?? makeEmptyWalletItem(localId)
 

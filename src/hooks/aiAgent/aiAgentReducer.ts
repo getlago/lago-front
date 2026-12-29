@@ -1,3 +1,5 @@
+import { generateUuid } from '~/core/utils/generateUuid'
+
 export enum ChatRole {
   user = 'user',
   assistant = 'assistant',
@@ -89,14 +91,14 @@ export const chatReducer = (state: ChatState, action: ChatAction): ChatState => 
   switch (action.type) {
     case ChatActionType.START_CONVERSATION: {
       const userMsg: ChatMessage = {
-        id: crypto.randomUUID(),
+        id: generateUuid(),
         role: ChatRole.user,
         message: action.message,
         status: ChatStatus.done,
       }
 
       const assistantMsg: ChatMessage = {
-        id: crypto.randomUUID(),
+        id: generateUuid(),
         role: ChatRole.assistant,
         message: '',
         status: ChatStatus.pending,
@@ -147,14 +149,14 @@ export const chatReducer = (state: ChatState, action: ChatAction): ChatState => 
 
     case ChatActionType.ADD_INPUT: {
       const userMsg: ChatMessage = {
-        id: crypto.randomUUID(),
+        id: generateUuid(),
         role: ChatRole.user,
         message: action.message,
         status: ChatStatus.done,
       }
 
       const assistantMsg: ChatMessage = {
-        id: action.exchangeId ?? crypto.randomUUID(),
+        id: action.exchangeId ?? generateUuid(),
         role: ChatRole.assistant,
         message: '',
         status: ChatStatus.pending,
