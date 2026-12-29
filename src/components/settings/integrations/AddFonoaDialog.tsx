@@ -42,7 +42,6 @@ gql`
     apiKey
     code
     environment
-    lookupEnabled
     name
   }
 
@@ -87,7 +86,6 @@ type FonoaFormValues = {
   apiKey: string
   code: string
   environment: string
-  lookupEnabled: boolean
   name: string
 }
 
@@ -95,7 +93,6 @@ const defaultFormValues: FonoaFormValues = {
   apiKey: '',
   code: '',
   environment: '',
-  lookupEnabled: false,
   name: '',
 }
 
@@ -103,7 +100,6 @@ const validationSchema = z.object({
   apiKey: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
   code: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
   environment: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
-  lookupEnabled: z.boolean(),
   name: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
 })
 
@@ -220,7 +216,6 @@ export const useAddFonoaDialog = () => {
       const commonInput = {
         code: value.code,
         environment,
-        lookupEnabled: value.lookupEnabled,
         name: value.name,
       }
 
@@ -262,7 +257,6 @@ export const useAddFonoaDialog = () => {
       form.setFieldValue('apiKey', integration.apiKey || '')
       form.setFieldValue('code', integration.code || '')
       form.setFieldValue('environment', integration.environment)
-      form.setFieldValue('lookupEnabled', !!integration.lookupEnabled)
       form.setFieldValue('name', integration.name || '')
     } else if (isSandbox) {
       form.setFieldValue('environment', FonoaEnvironmentEnum.Test)
@@ -346,15 +340,6 @@ export const useAddFonoaDialog = () => {
                       disabled: isSandbox,
                     },
                   ]}
-                />
-              )}
-            </form.AppField>
-
-            <form.AppField name="lookupEnabled">
-              {(field) => (
-                <field.SwitchField
-                  label={translate('text_1797889460615s2d9qv8hwbg')}
-                  subLabel={translate('text_1797889460615zqzov9k6n1u')}
                 />
               )}
             </form.AppField>
