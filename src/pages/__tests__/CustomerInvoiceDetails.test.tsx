@@ -1173,6 +1173,14 @@ describe('CustomerInvoiceDetails', () => {
   })
 
   describe('GIVEN mutation callbacks', () => {
+    describe('WHEN a legacy invoice is refreshed', () => {
+      it('THEN should refetch the full invoice details', () => {
+        render(<CustomerInvoiceDetails />)
+
+        expect(mockMutationOptions.refreshInvoice?.refetchQueries).toEqual(['getInvoiceDetails'])
+      })
+    })
+
     describe('WHEN refreshInvoice encounters a tax error', () => {
       it('THEN should show a danger toast', () => {
         render(<CustomerInvoiceDetails />)

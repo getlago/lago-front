@@ -443,7 +443,7 @@ const CustomerInvoiceDetails = () => {
     variables: { input: { id: invoiceId || '' }, includeLegacyFees: !isCatalogInvoice },
     refetchQueries: isCatalogInvoice
       ? ['getInvoiceDetails', 'getInvoiceProductCatalogContracts', 'getInvoiceProductFees']
-      : [],
+      : ['getInvoiceDetails'],
     context: {
       silentErrorCodes: [LagoApiError.UnprocessableEntity, LagoApiError.InternalError],
     },
