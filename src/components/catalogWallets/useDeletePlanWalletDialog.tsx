@@ -18,7 +18,7 @@ gql`
 `
 
 export const useDeletePlanWalletDialog = (): {
-  openDeletePlanWalletDialog: (id: string) => void
+  openDeletePlanWalletDialog: (id: string, onDeleted?: () => void) => void
 } => {
   const centralizedDialog = useCentralizedDialog()
   const client = useApolloClient()
@@ -28,7 +28,7 @@ export const useDeletePlanWalletDialog = (): {
     refetchQueries: ['getPlanWalletsCountForOverviewNav'],
   })
 
-  const openDeletePlanWalletDialog = (id: string): void => {
+  const openDeletePlanWalletDialog = (id: string, onDeleted?: () => void): void => {
     void centralizedDialog.open({
       title: translate('text_1797929926974pww1i8wz234'),
       description: translate('text_1797929926974c9oac9za2an'),
@@ -53,6 +53,7 @@ export const useDeletePlanWalletDialog = (): {
         })
 
         addToast({ severity: 'success', translateKey: 'text_1797929926974i6p5s7wrpmm' })
+        onDeleted?.()
       },
     })
   }
