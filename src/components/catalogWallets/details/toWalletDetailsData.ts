@@ -1,3 +1,4 @@
+import { isContractOpenForWalletCredit } from '~/components/catalogWallets/isContractOpenForWalletCredit'
 import { getContractDisplayName } from '~/components/contracts/getContractDisplayName'
 import {
   CatalogPlanForWalletDetailsFragment,
@@ -59,5 +60,6 @@ export const toContractWalletDetailsData = ({
     },
     wallet,
     appliedRateCards,
+    isTopUpOpen: isContractOpenForWalletCredit(contract),
   }
 }

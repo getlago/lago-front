@@ -11,7 +11,13 @@ import {
   WalletTaxApplicationEnum,
 } from '~/generated/graphql'
 
-import { mapFromApiToForm, mapFromFormToCreateInput, mapFromFormToUpdateInput } from '../mappers'
+import {
+  mapFromApiToForm,
+  mapFromFormToCreateContractInput,
+  mapFromFormToCreateInput,
+  mapFromFormToUpdateContractInput,
+  mapFromFormToUpdateInput,
+} from '../mappers'
 import { WALLET_FORM_DEFAULTS, WalletFormValues } from '../validationSchema'
 
 const TAX: TaxForTaxesSelectorSectionFragment = {
@@ -52,6 +58,8 @@ const PRODUCT_ENTRY = {
 
 const CREATE_CONTEXT = { planId: 'plan-1', currency: CurrencyEnum.Usd }
 const UPDATE_CONTEXT = { id: 'wallet-1', currency: CurrencyEnum.Usd, isCodeLocked: false }
+const CREATE_CONTRACT_CONTEXT = { contractId: 'contract-1', currency: CurrencyEnum.Usd }
+const UPDATE_CONTRACT_CONTEXT = { id: 'wallet-1', currency: CurrencyEnum.Usd }
 
 describe('mapFromApiToForm', () => {
   describe('GIVEN a wallet without a name', () => {
@@ -335,6 +343,169 @@ describe('mapFromFormToUpdateInput', () => {
       expect(result.scope).toEqual([
         { type: WalletScopeTypeEnum.Contract, productCode: 'product_a', withProductFilters: false },
       ])
+    })
+  })
+})
+
+describe('mapFromFormToCreateContractInput', () => {
+  describe('GIVEN minimal values', () => {
+    it('THEN should send the contract id, the currency and the base fields with defaults', () => {
+      const result = mapFromFormToCreateContractInput(
+        buildValues({ code: '  wallet_code  ', name: '', priority: '' }),
+        CREATE_CONTRACT_CONTEXT,
+      )
+
+      expect(result).toEqual({
+        contractId: 'contract-1',
+        currency: CurrencyEnum.Usd,
+        code: 'wallet_code',
+        name: null,
+        priority: WALLET_PRIORITY_MAX,
+        taxApplication: WalletTaxApplicationEnum.TaxOnPurchase,
+      })
+      expect(result).not.toHaveProperty('planId')
+    })
+  })
+
+  describe('GIVEN filled optional fields', () => {
+    it('THEN should send the tax codes, the amounts in cents and the scope', () => {
+      const result = mapFromFormToCreateContractInput(
+        buildValues({
+          taxes: [TAX],
+          hasTopUpLimits: true,
+          topUpMinAmount: '10',
+          topUpMaxAmount: '20',
+          scope: [PRODUCT_ENTRY],
+        }),
+        CREATE_CONTRACT_CONTEXT,
+      )
+
+      expect(result).toMatchObject({
+        taxCodes: ['vat'],
+        topUpMinAmountCents: 1000,
+        topUpMaxAmountCents: 2000,
+        scope: [
+          {
+            type: WalletScopeTypeEnum.Contract,
+            productCode: 'product_a',
+            withProductFilters: false,
+          },
+        ],
+      })
+    })
+  })
+
+  describe('GIVEN taxes with a tax application on consumption', () => {
+    it('THEN should omit the tax codes', () => {
+      const result = mapFromFormToCreateContractInput(
+        buildValues({ taxApplication: WalletTaxApplicationEnum.TaxOnConsumption, taxes: [TAX] }),
+        CREATE_CONTRACT_CONTEXT,
+      )
+
+      expect(result).not.toHaveProperty('taxCodes')
+    })
+  })
+
+  describe('GIVEN filled top-up amounts with the limits disabled', () => {
+    it('THEN should omit the amounts', () => {
+      const result = mapFromFormToCreateContractInput(
+        buildValues({ hasTopUpLimits: false, topUpMinAmount: '10', topUpMaxAmount: '20' }),
+        CREATE_CONTRACT_CONTEXT,
+      )
+
+      expect(result).not.toHaveProperty('topUpMinAmountCents')
+      expect(result).not.toHaveProperty('topUpMaxAmountCents')
+    })
+  })
+
+  describe('GIVEN an empty scope', () => {
+    it('THEN should omit the scope', () => {
+      expect(
+        mapFromFormToCreateContractInput(buildValues(), CREATE_CONTRACT_CONTEXT),
+      ).not.toHaveProperty('scope')
+    })
+  })
+})
+
+describe('mapFromFormToUpdateContractInput', () => {
+  describe('GIVEN minimal values', () => {
+    it('THEN should send explicit empty values without the code, currency or tax application', () => {
+      const result = mapFromFormToUpdateContractInput(
+        buildValues({ code: 'new_code' }),
+        UPDATE_CONTRACT_CONTEXT,
+      )
+
+      expect(result).toEqual({
+        id: 'wallet-1',
+        name: null,
+        priority: WALLET_PRIORITY_MAX,
+        taxCodes: [],
+        topUpMinAmountCents: null,
+        topUpMaxAmountCents: null,
+        scope: [],
+      })
+      expect(result).not.toHaveProperty('code')
+      expect(result).not.toHaveProperty('currency')
+      expect(result).not.toHaveProperty('taxApplication')
+    })
+  })
+
+  describe('GIVEN taxes', () => {
+    describe('WHEN the tax application is on purchase', () => {
+      it('THEN should send the tax codes', () => {
+        const result = mapFromFormToUpdateContractInput(
+          buildValues({ taxes: [TAX] }),
+          UPDATE_CONTRACT_CONTEXT,
+        )
+
+        expect(result.taxCodes).toEqual(['vat'])
+      })
+    })
+
+    describe('WHEN the tax application is on consumption', () => {
+      it('THEN should send empty tax codes', () => {
+        const result = mapFromFormToUpdateContractInput(
+          buildValues({ taxApplication: WalletTaxApplicationEnum.TaxOnConsumption, taxes: [TAX] }),
+          UPDATE_CONTRACT_CONTEXT,
+        )
+
+        expect(result.taxCodes).toEqual([])
+      })
+    })
+  })
+
+  describe('GIVEN filled top-up amounts', () => {
+    describe('WHEN top-up limits are disabled', () => {
+      it('THEN should send null amounts', () => {
+        const result = mapFromFormToUpdateContractInput(
+          buildValues({ hasTopUpLimits: false, topUpMinAmount: '10', topUpMaxAmount: '20' }),
+          UPDATE_CONTRACT_CONTEXT,
+        )
+
+        expect(result).toMatchObject({ topUpMinAmountCents: null, topUpMaxAmountCents: null })
+      })
+    })
+
+    describe('WHEN top-up limits are enabled', () => {
+      it('THEN should send the amounts in cents', () => {
+        const result = mapFromFormToUpdateContractInput(
+          buildValues({ hasTopUpLimits: true, topUpMinAmount: '10', topUpMaxAmount: '20' }),
+          UPDATE_CONTRACT_CONTEXT,
+        )
+
+        expect(result).toMatchObject({ topUpMinAmountCents: 1000, topUpMaxAmountCents: 2000 })
+      })
+    })
+  })
+
+  describe('GIVEN a name and a priority', () => {
+    it('THEN should send the trimmed name and the priority as a number', () => {
+      const result = mapFromFormToUpdateContractInput(
+        buildValues({ name: '  Renamed  ', priority: '3' }),
+        UPDATE_CONTRACT_CONTEXT,
+      )
+
+      expect(result).toMatchObject({ name: 'Renamed', priority: 3 })
     })
   })
 })

@@ -26,6 +26,7 @@ const DEFAULT_PROPS: ContentProps = {
   isEdition: false,
   currency: CurrencyEnum.Usd,
   isCodeLocked: false,
+  isTaxApplicationLocked: false,
   isDataReady: true,
   scopeOptions: { products: [], filtersByProduct: {} },
   scopeRowErrors: null,
@@ -115,6 +116,35 @@ describe('WalletDrawerContent', () => {
         await click(radios[1])
 
         expect(screen.queryByTestId(TAXES_SELECTOR_SECTION_TEST_ID)).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN the tax application lock', () => {
+    const getTaxApplicationRadios = (): HTMLInputElement[] =>
+      within(screen.getByTestId(WALLET_DRAWER_TAX_APPLICATION_TEST_ID)).getAllByRole(
+        'radio',
+      ) as HTMLInputElement[]
+
+    describe('WHEN the tax application is locked', () => {
+      it('THEN should disable every tax application radio', async () => {
+        await renderContent({ isEdition: true, isTaxApplicationLocked: true })
+
+        const radios = getTaxApplicationRadios()
+
+        expect(radios).toHaveLength(2)
+        radios.forEach((radio) => expect(radio).toBeDisabled())
+      })
+    })
+
+    describe('WHEN the tax application is not locked', () => {
+      it('THEN should keep every tax application radio enabled', async () => {
+        await renderContent({ isEdition: true, isTaxApplicationLocked: false })
+
+        const radios = getTaxApplicationRadios()
+
+        expect(radios).toHaveLength(2)
+        radios.forEach((radio) => expect(radio).toBeEnabled())
       })
     })
   })

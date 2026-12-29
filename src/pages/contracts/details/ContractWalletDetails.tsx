@@ -8,6 +8,7 @@ import { hasDefinedGQLError } from '~/core/apolloClient'
 import { CONTRACTS_ROUTE } from '~/core/router'
 import {
   ContractWalletForDetailsOverviewFragmentDoc,
+  ContractWalletForWalletDrawerFragmentDoc,
   ContractWalletMetadataForSectionFragmentDoc,
   LagoApiError,
   useGetContractWalletForDetailsQuery,
@@ -17,6 +18,7 @@ import { useNotFoundRedirect } from '~/hooks/useNotFoundRedirect'
 gql`
   fragment ContractWalletForDetails on ContractWallet {
     id
+    ...ContractWalletForWalletDrawer
     ...ContractWalletForDetailsOverview
     ...ContractWalletMetadataForSection
     contract {
@@ -24,6 +26,8 @@ gql`
       name
       externalId
       status
+      endedAt
+      terminatedAt
       plan {
         id
         name
@@ -68,6 +72,7 @@ gql`
     }
   }
 
+  ${ContractWalletForWalletDrawerFragmentDoc}
   ${ContractWalletForDetailsOverviewFragmentDoc}
   ${ContractWalletMetadataForSectionFragmentDoc}
 `
