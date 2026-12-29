@@ -80,7 +80,7 @@ jobs:
           E2E_COVERAGE: ${{ steps.coverage.outputs.enabled }}
         run: |
           if [ "$E2E_COVERAGE" = "true" ]; then export NODE_OPTIONS="--max-old-space-size=8192"; fi
-          (pnpm build > "$RUNNER_TEMP/bundle.log" 2>&1; echo $? > "$RUNNER_TEMP/bundle.exit") &
+          (code=0; pnpm build > "$RUNNER_TEMP/bundle.log" 2>&1 || code=$?; echo "$code" > "$RUNNER_TEMP/bundle.exit") &
 
       - name: Checkout API Git repository
         uses: actions/checkout@v7.0.1
