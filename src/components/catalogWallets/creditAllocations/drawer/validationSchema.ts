@@ -71,16 +71,19 @@ export const creditAllocationFormSchema: z.ZodType<
       }),
     invoiceRequiresSuccessfulPayment: z.boolean(),
   })
-  .superRefine(({ trigger, productCode, thresholdCredits, purchaseAmount }, ctx) => {
+  .superRefine((values, ctx) => {
+    const { trigger, productCode, productFilterCode, isFilterAdded } = values
+
     const requireField = (path: keyof CreditAllocationFormValues, isMissing: boolean): void => {
       if (isMissing) ctx.addIssue({ code: 'custom', path: [path], message: MANDATORY_ERROR })
     }
 
     if (trigger === WalletCreditAllocationTriggerEnum.BillingCycle) {
       requireField('productCode', !productCode)
+      requireField('productFilterCode', !!productCode && isFilterAdded && !productFilterCode)
       return
     }
 
-    requireField('thresholdCredits', isAmountMissing(thresholdCredits))
-    requireField('purchaseAmount', isAmountMissing(purchaseAmount))
+    requireField('thresholdCredits', isAmountMissing(values.thresholdCredits))
+    requireField('purchaseAmount', isAmountMissing(values.purchaseAmount))
   })

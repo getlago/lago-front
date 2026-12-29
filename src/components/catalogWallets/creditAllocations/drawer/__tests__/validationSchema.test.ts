@@ -31,7 +31,14 @@ describe('creditAllocationFormSchema', () => {
   describe('GIVEN valid values', () => {
     it.each<[string, CreditAllocationFormValues]>([
       ['a billing cycle allocation', BILLING_CYCLE_VALUES],
-      ['a revealed but empty filter', { ...BILLING_CYCLE_VALUES, isFilterAdded: true }],
+      [
+        'a selected filter',
+        { ...BILLING_CYCLE_VALUES, isFilterAdded: true, productFilterCode: 'europe' },
+      ],
+      [
+        'an empty filter left behind by a trigger switch',
+        { ...ONGOING_VALUES, isFilterAdded: true },
+      ],
       ['a cleared filter', { ...BILLING_CYCLE_VALUES, productFilterCode: undefined }],
       ['zero threshold and purchase amounts', ONGOING_VALUES],
     ])('WHEN it is %s THEN should pass', (_, values) => {
@@ -41,6 +48,9 @@ describe('creditAllocationFormSchema', () => {
 
   describe('GIVEN a billing cycle allocation', () => {
     it.each<[keyof CreditAllocationFormValues, Partial<CreditAllocationFormValues>]>([
+      ['productFilterCode', { isFilterAdded: true, productFilterCode: '' }],
+      ['productFilterCode', { isFilterAdded: true, productFilterCode: undefined }],
+      ['productCode', { isFilterAdded: true, productCode: '' }],
       ['code', { code: '  ' }],
       ['code', { code: 'a/b' }],
       ['priority', { priority: '51' }],

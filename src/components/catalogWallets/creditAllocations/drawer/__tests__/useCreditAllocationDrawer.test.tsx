@@ -355,6 +355,16 @@ describe('useCreditAllocationDrawer', () => {
       })
     })
 
+    it('WHEN an added product filter is left empty THEN should flag it and not save', async () => {
+      await renderAndOpen({ wallet: PLAN_WALLET })
+      await fillBillingCycle()
+      await userEvent.click(screen.getByTestId(CREDIT_ALLOCATION_DRAWER_ADD_FILTER_TEST_ID))
+      await submit()
+
+      await expectFieldError(CREDIT_ALLOCATION_DRAWER_FILTER_TEST_ID)
+      expect(mockCreatePlan).not.toHaveBeenCalled()
+    })
+
     it('WHEN a product filter is selected THEN should send both codes', async () => {
       mockCollections.rateCards = [buildRateCard({ productFilter: STORAGE_FILTER })]
 
