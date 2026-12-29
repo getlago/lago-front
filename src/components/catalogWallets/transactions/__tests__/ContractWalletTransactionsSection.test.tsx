@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 
 import { GENERIC_PLACEHOLDER_TITLE_TEST_ID } from '~/components/designSystem/GenericPlaceholder'
 import { OPEN_ACTION_BUTTON_TEST_ID } from '~/components/designSystem/Table/Table'
@@ -12,10 +12,12 @@ import {
   CurrencyEnum,
   GetContractWalletTransactionsForTransactionsSectionQuery,
 } from '~/generated/graphql'
+import { DEBOUNCE_SEARCH_MS } from '~/hooks/useDebouncedSearch'
 import { AllTheProviders, testMockNavigateFn } from '~/test-utils'
 
 import {
   CONTRACT_WALLET_TRANSACTIONS_COPY_ID_ACTION_TEST_ID,
+  CONTRACT_WALLET_TRANSACTIONS_SEARCH_INPUT_TEST_ID,
   CONTRACT_WALLET_TRANSACTIONS_SECTION_TEST_ID,
   CONTRACT_WALLET_TRANSACTIONS_TOP_UP_TEST_ID,
   CONTRACT_WALLET_TRANSACTIONS_VIEW_ACTION_TEST_ID,
@@ -60,12 +62,18 @@ type QueryResult = {
   error?: Error
 }
 
+let mockQueryVariables: { searchTerm?: string } = {}
+
+const mockGetTransactions = jest.fn()
+
 const mockUseTransactionsQuery = jest.fn<QueryResult, [unknown]>()
 
 jest.mock('~/generated/graphql', () => ({
   ...jest.requireActual('~/generated/graphql'),
-  useGetContractWalletTransactionsForTransactionsSectionQuery: (options: unknown) =>
-    mockUseTransactionsQuery(options),
+  useGetContractWalletTransactionsForTransactionsSectionLazyQuery: (options: unknown) => [
+    mockGetTransactions,
+    { ...mockUseTransactionsQuery(options), variables: mockQueryVariables },
+  ],
 }))
 
 type Transaction = ContractWalletTransactionForTransactionsSectionFragment
@@ -103,6 +111,12 @@ const mockTransactions = (collection: Transaction[]): void => {
   })
 }
 
+const flushDebounce = (): void => {
+  act(() => {
+    jest.advanceTimersByTime(DEBOUNCE_SEARCH_MS)
+  })
+}
+
 const renderSection = ({
   search = '',
   onTopUp,
@@ -111,6 +125,7 @@ const renderSection = ({
   render(<ContractWalletTransactionsSection walletId="wallet-1" onTopUp={onTopUp} />, {
     wrapper: AllTheProviders,
   })
+  flushDebounce()
 }
 
 const getCells = (): (string | null)[] =>
@@ -121,8 +136,14 @@ const getCells = (): (string | null)[] =>
 
 describe('ContractWalletTransactionsSection', () => {
   beforeEach(() => {
+    jest.useFakeTimers()
     jest.clearAllMocks()
+    mockQueryVariables = {}
     mockTransactions([buildTransaction()])
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
   })
 
   describe('GIVEN a transaction row', () => {
@@ -246,6 +267,44 @@ describe('ContractWalletTransactionsSection', () => {
         'Something went wrong',
       )
       expect(screen.queryByText(/keyword/)).not.toBeInTheDocument()
+    })
+  })
+
+  describe('GIVEN the search input', () => {
+    const search = (value: string): void => {
+      const input = screen
+        .getByTestId(CONTRACT_WALLET_TRANSACTIONS_SEARCH_INPUT_TEST_ID)
+        .querySelector('input') as HTMLInputElement
+
+      fireEvent.change(input, { target: { value } })
+      flushDebounce()
+    }
+
+    it('WHEN a term is typed THEN should send it and go back to the first page', () => {
+      renderSection({ search: '?page=2&cwt_contractWalletTransactionStatus=settled' })
+      mockGetTransactions.mockClear()
+      search('monthly')
+
+      expect(testMockNavigateFn).toHaveBeenCalledWith(
+        { search: 'cwt_contractWalletTransactionStatus=settled' },
+        { replace: true },
+      )
+      expect(mockGetTransactions).toHaveBeenCalledTimes(1)
+      expect(mockGetTransactions).toHaveBeenCalledWith({ variables: { searchTerm: 'monthly' } })
+    })
+
+    it.each([
+      ['no filter', ''],
+      ['a filter', '?cwt_contractWalletTransactionStatus=failed'],
+    ])('WHEN it matches nothing with %s THEN should suggest another keyword', (_, url) => {
+      mockQueryVariables = { searchTerm: 'unknown' }
+      mockTransactions([])
+      renderSection({ search: url })
+
+      expect(screen.getByTestId(GENERIC_PLACEHOLDER_TITLE_TEST_ID)).toHaveTextContent(
+        'No wallet transactions found',
+      )
+      expect(screen.getByText('Could you enter another keyword?')).toBeInTheDocument()
     })
   })
 

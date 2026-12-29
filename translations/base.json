@@ -6055,5 +6055,6 @@
   "text_1798463553730j170tbp2fgh": "{{date}} at {{time}} {{timezone}}",
   "text_1798463553731sj1wpowoq5n": "Fundings",
   "text_1798467195187hwokjv6bj3x": "This amount is outside the wallet's current top-up limits",
-  "text_1798467195188bsr41jl9emw": "An earlier attempt may have already gone through. Check the wallet, then reopen this form to top up again."
+  "text_1798467195188bsr41jl9emw": "An earlier attempt may have already gone through. Check the wallet, then reopen this form to top up again.",
+  "text_1798534400273hqw20bqcr6i": "Search transactions"
 }

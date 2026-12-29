@@ -11292,6 +11292,7 @@ export type QueryContractWalletTransactionsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   page?: InputMaybe<Scalars['Int']['input']>;
   reason?: InputMaybe<ContractWalletTransactionReasonEnum>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<ContractWalletTransactionStatusEnum>;
 };
 
@@ -16461,6 +16462,7 @@ export type GetContractWalletTransactionsForTransactionsSectionQueryVariables = 
   creditAllocationCode?: InputMaybe<Scalars['String']['input']>;
   direction?: InputMaybe<ContractWalletTransactionDirectionEnum>;
   reason?: InputMaybe<ContractWalletTransactionReasonEnum>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<ContractWalletTransactionStatusEnum>;
 }>;
 
@@ -35257,7 +35259,7 @@ export type GetContractWalletConsumptionsForLinkedTransactionsLazyQueryHookResul
 export type GetContractWalletConsumptionsForLinkedTransactionsSuspenseQueryHookResult = ReturnType<typeof useGetContractWalletConsumptionsForLinkedTransactionsSuspenseQuery>;
 export type GetContractWalletConsumptionsForLinkedTransactionsQueryResult = Apollo.QueryResult<GetContractWalletConsumptionsForLinkedTransactionsQuery, GetContractWalletConsumptionsForLinkedTransactionsQueryVariables>;
 export const GetContractWalletTransactionsForTransactionsSectionDocument = gql`
-    query getContractWalletTransactionsForTransactionsSection($contractWalletId: ID!, $page: Int, $limit: Int, $createdAtFrom: ISO8601DateTime, $createdAtTo: ISO8601DateTime, $creditAllocationCode: String, $direction: ContractWalletTransactionDirectionEnum, $reason: ContractWalletTransactionReasonEnum, $status: ContractWalletTransactionStatusEnum) {
+    query getContractWalletTransactionsForTransactionsSection($contractWalletId: ID!, $page: Int, $limit: Int, $createdAtFrom: ISO8601DateTime, $createdAtTo: ISO8601DateTime, $creditAllocationCode: String, $direction: ContractWalletTransactionDirectionEnum, $reason: ContractWalletTransactionReasonEnum, $searchTerm: String, $status: ContractWalletTransactionStatusEnum) {
   contractWalletTransactions(
     contractWalletId: $contractWalletId
     page: $page
@@ -35267,6 +35269,7 @@ export const GetContractWalletTransactionsForTransactionsSectionDocument = gql`
     creditAllocationCode: $creditAllocationCode
     direction: $direction
     reason: $reason
+    searchTerm: $searchTerm
     status: $status
   ) {
     collection {
@@ -35301,6 +35304,7 @@ export const GetContractWalletTransactionsForTransactionsSectionDocument = gql`
  *      creditAllocationCode: // value for 'creditAllocationCode'
  *      direction: // value for 'direction'
  *      reason: // value for 'reason'
+ *      searchTerm: // value for 'searchTerm'
  *      status: // value for 'status'
  *   },
  * });

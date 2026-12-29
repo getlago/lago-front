@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router'
 
 import { PaginatedContent } from '~/components/designSystem/Pagination/PaginatedContent'
 import { usePageSearchParam } from '~/components/designSystem/Pagination/usePageSearchParam'
+import { buildSearchAwareTablePlaceholder } from '~/components/designSystem/Table/buildSearchAwareTablePlaceholder'
 import { Table, TableColumn, TablePlaceholder } from '~/components/designSystem/Table/Table'
 import { ActionItem } from '~/components/designSystem/Table/types'
 import { Typography } from '~/components/designSystem/Typography'
@@ -13,6 +14,7 @@ import {
   formatFiltersForContractWalletTransactionsQuery,
 } from '~/components/Filters'
 import { SectionHeader } from '~/components/plans/details-v2/shared/SectionHeader'
+import { SearchInput } from '~/components/SearchInput'
 import { addToast } from '~/core/apolloClient'
 import { CONTRACT_WALLET_TRANSACTION_LIST_FILTER_PREFIX } from '~/core/constants/filters'
 import { DEFAULT_PAGE_SIZE } from '~/core/constants/pagination'
@@ -22,9 +24,10 @@ import {
   ContractWalletTransactionDirectionEnum,
   ContractWalletTransactionForTransactionsSectionFragment,
   ContractWalletTransactionStatusEnum,
-  useGetContractWalletTransactionsForTransactionsSectionQuery,
+  useGetContractWalletTransactionsForTransactionsSectionLazyQuery,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useDebouncedSearch } from '~/hooks/useDebouncedSearch'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { tw } from '~/styles/utils'
 
@@ -63,6 +66,7 @@ gql`
     $creditAllocationCode: String
     $direction: ContractWalletTransactionDirectionEnum
     $reason: ContractWalletTransactionReasonEnum
+    $searchTerm: String
     $status: ContractWalletTransactionStatusEnum
   ) {
     contractWalletTransactions(
@@ -74,6 +78,7 @@ gql`
       creditAllocationCode: $creditAllocationCode
       direction: $direction
       reason: $reason
+      searchTerm: $searchTerm
       status: $status
     ) {
       collection {
@@ -89,6 +94,8 @@ gql`
 `
 
 export const CONTRACT_WALLET_TRANSACTIONS_SECTION_TEST_ID = 'contract-wallet-transactions-section'
+export const CONTRACT_WALLET_TRANSACTIONS_SEARCH_INPUT_TEST_ID =
+  'contract-wallet-transactions-search-input'
 export const CONTRACT_WALLET_TRANSACTIONS_TOP_UP_TEST_ID = 'contract-wallet-transactions-top-up'
 export const CONTRACT_WALLET_TRANSACTIONS_VIEW_ACTION_TEST_ID =
   'contract-wallet-transactions-view-action'
@@ -118,13 +125,21 @@ export const ContractWalletTransactionsSection = ({
   )
   const hasFilters = Object.keys(filtersForQuery).length > 0
 
-  const { data, loading, error } = useGetContractWalletTransactionsForTransactionsSectionQuery({
-    variables: { contractWalletId: walletId, page, limit: DEFAULT_PAGE_SIZE, ...filtersForQuery },
-    context: { silentError: true },
-    notifyOnNetworkStatusChange: true,
-    fetchPolicy: 'network-only',
-    nextFetchPolicy: 'network-only',
-  })
+  const [getTransactions, { data, loading, error, variables }] =
+    useGetContractWalletTransactionsForTransactionsSectionLazyQuery({
+      variables: { contractWalletId: walletId, page, limit: DEFAULT_PAGE_SIZE, ...filtersForQuery },
+      context: { silentError: true },
+      notifyOnNetworkStatusChange: true,
+      fetchPolicy: 'network-only',
+      nextFetchPolicy: 'network-only',
+    })
+  const { debouncedSearch, isLoading } = useDebouncedSearch(getTransactions, loading)
+  const hasSearchTerm = !!variables?.searchTerm
+
+  const searchAndResetPage = (value: string): void => {
+    goToPage(1)
+    debouncedSearch?.(value)
+  }
 
   const removeLinkedTransactionParam = (): void => {
     const nextSearchParams = new URLSearchParams(window.location.search)
@@ -143,22 +158,20 @@ export const ContractWalletTransactionsSection = ({
   }, [linkedTransactionId])
 
   const placeholder: TablePlaceholder = {
-    emptyState: hasFilters
-      ? {
+    ...buildSearchAwareTablePlaceholder({
+      translate,
+      hasSearchTerm,
+      noResultTitleKey: 'text_1798463553729f8ccaqzabgs',
+      emptyTitleKey: 'text_17984635537292lq9vbms88s',
+      emptySubtitleKey: 'text_1798463553729mgr14lycqlm',
+    }),
+    ...(hasFilters &&
+      !hasSearchTerm && {
+        emptyState: {
           title: translate('text_1798463553729f8ccaqzabgs'),
           subtitle: translate('text_66ab48ea4ed9cd01084c60b8'),
-        }
-      : {
-          title: translate('text_17984635537292lq9vbms88s'),
-          subtitle: translate('text_1798463553729mgr14lycqlm'),
         },
-    errorState: {
-      title: translate('text_629728388c4d2300e2d380d5'),
-      subtitle: translate('text_629728388c4d2300e2d380eb'),
-      buttonTitle: translate('text_629728388c4d2300e2d38110'),
-      buttonVariant: 'primary',
-      buttonAction: () => location.reload(),
-    },
+      }),
   }
 
   const columns: TableColumn<ContractWalletTransactionForTransactionsSectionFragment>[] = [
@@ -273,18 +286,25 @@ export const ContractWalletTransactionsSection = ({
         filtersNamePrefix={CONTRACT_WALLET_TRANSACTION_LIST_FILTER_PREFIX}
         availableFilters={ContractWalletTransactionAvailableFilters}
       >
-        <Filters.Component />
+        <div className="flex flex-wrap items-center gap-3">
+          <SearchInput
+            onChange={searchAndResetPage}
+            placeholder={translate('text_1798534400273hqw20bqcr6i')}
+            data-test={CONTRACT_WALLET_TRANSACTIONS_SEARCH_INPUT_TEST_ID}
+          />
+          <Filters.Component className="contents" />
+        </div>
       </Filters.Provider>
 
       <PaginatedContent
         metadata={data?.contractWalletTransactions?.metadata}
-        loading={loading}
+        loading={isLoading}
         onPageChange={goToPage}
       >
         <Table
           name="contract-wallet-transactions"
           data={data?.contractWalletTransactions?.collection ?? []}
-          isLoading={loading}
+          isLoading={isLoading}
           hasError={!!error}
           placeholder={placeholder}
           containerSize={0}
