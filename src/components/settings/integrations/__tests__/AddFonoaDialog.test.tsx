@@ -88,7 +88,6 @@ const fonoaIntegration: AddFonoaIntegrationDialogFragment = {
   code: 'fonoa',
   apiKey: '••••1234',
   environment: FonoaEnvironmentEnum.Test,
-  lookupEnabled: true,
 }
 
 const unprocessable = (details: Record<string, string[]>) => ({
@@ -156,7 +155,6 @@ describe('useAddFonoaDialog', () => {
               apiKey: 'new-key',
               code: 'fonoa',
               environment: FonoaEnvironmentEnum.Production,
-              lookupEnabled: false,
               name: 'Fonoa',
             },
           },
@@ -291,7 +289,6 @@ describe('useAddFonoaDialog', () => {
               id: fonoaIntegration.id,
               code: fonoaIntegration.code,
               environment: FonoaEnvironmentEnum.Test,
-              lookupEnabled: true,
               name: fonoaIntegration.name,
             },
           },

@@ -39,7 +39,6 @@ gql`
     environment
     failedInvoicesCount
     hasMappingsConfigured
-    lookupEnabled
     name
   }
 
@@ -199,15 +198,6 @@ const FonoaIntegrationSettings = () => {
                 fonoaIntegration?.environment === FonoaEnvironmentEnum.Production
                   ? translate('text_17954342416893m90kxj9h0j')
                   : translate('text_1797889460615hapjqhgk82s')
-              }
-            />
-            <IntegrationsPage.DetailsItem
-              icon="checkmark"
-              label={translate('text_1797889460615gv0vhtrqxdh')}
-              value={
-                fonoaIntegration?.lookupEnabled
-                  ? translate('text_1752158016615j1gk6ew4q3t')
-                  : translate('text_1752157864305e5ihvtb7dys')
               }
             />
           </>
