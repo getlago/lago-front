@@ -3,7 +3,6 @@ import onProxy from 'cypress-on-fix'
 import cypressSplit from 'cypress-split'
 import vitePreprocessor from 'cypress-vite'
 import dotenv from 'dotenv'
-import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -27,7 +26,7 @@ export default defineConfig({
     experimentalRunAllSpecs: true,
     setupNodeEvents(cypressOn, config) {
       // Cypress keeps only the last handler of an event: cypress-split and the coverage
-      // writer both listen to `after:run`, and the video cleanup to `after:spec`.
+      // writer both listen to `after:run`.
       const on = onProxy(cypressOn)
 
       on('file:preprocessor', vitePreprocessor(path.resolve(__dirname, 'vite.config.ts')))
@@ -39,18 +38,6 @@ export default defineConfig({
 
           return null
         },
-      })
-      on('after:spec', (_spec, results) => {
-        if (results && results.video) {
-          // Do we have failures for any retry attempts?
-          const failures = results.tests.some((test) =>
-            test.attempts.some((attempt) => attempt.state === 'failed'),
-          )
-          if (!failures) {
-            // delete the video if the spec passed and no tests retried
-            fs.unlinkSync(results.video)
-          }
-        }
       })
       // Splits only when SPLIT and SPLIT_INDEX1 are set, as on the CI shards.
       cypressSplit(on, config)

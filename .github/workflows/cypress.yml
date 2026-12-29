@@ -168,7 +168,7 @@ jobs:
           install: false
           record: false
           config-file: ./cypress/cypress.config.js
-          config: baseUrl=http://localhost,viewportHeight=800,viewportWidth=1280,video=true
+          config: baseUrl=http://localhost,viewportHeight=800,viewportWidth=1280,video=false
           working-directory: ./
 
       - name: Upload e2e coverage
@@ -185,14 +185,6 @@ jobs:
         with:
           name: cypress-screenshots-shard-${{ matrix.shard }}
           path: cypress/screenshots
-          if-no-files-found: ignore
-
-      - name: Upload videos
-        uses: actions/upload-artifact@v7.0.2
-        if: always()
-        with:
-          name: cypress-videos-shard-${{ matrix.shard }}
-          path: cypress/videos
           if-no-files-found: ignore
 
   # Branch protection requires a check named "Run Test E2E": this job carries that name
