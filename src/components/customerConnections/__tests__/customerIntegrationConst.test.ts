@@ -9,7 +9,6 @@ import {
 const DEFAULT_CAPABILITIES = {
   providerCustomer: true,
   syncsOnFirstInvoice: false,
-  connectionCode: true,
 }
 
 describe('getIntegrationCustomerCapabilities', () => {
@@ -37,11 +36,10 @@ describe('getIntegrationCustomerCapabilities', () => {
 
   describe('GIVEN Fonoa', () => {
     describe('WHEN reading its capabilities', () => {
-      it('THEN should have no provider customer and no connection code of its own', () => {
+      it('THEN should have no provider customer', () => {
         expect(getIntegrationCustomerCapabilities(IntegrationTypeEnum.Fonoa)).toEqual({
           ...DEFAULT_CAPABILITIES,
           providerCustomer: false,
-          connectionCode: false,
         })
       })
     })

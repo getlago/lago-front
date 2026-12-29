@@ -20,7 +20,7 @@ describe('getIntegrationCustomers', () => {
 
   describe('GIVEN a Fonoa connection', () => {
     describe('WHEN it carries a code, an external customer id and sync', () => {
-      it('THEN should send only its id, integration code and integration type', () => {
+      it('THEN should send its code and no external customer id or sync', () => {
         const result = getIntegrationCustomers([
           {
             id: 'fonoa-1',
@@ -36,6 +36,7 @@ describe('getIntegrationCustomers', () => {
         expect(result).toEqual([
           {
             id: 'fonoa-1',
+            code: 'custom_code',
             integrationCode: 'fonoa_1',
             integrationType: IntegrationTypeEnum.Fonoa,
           },

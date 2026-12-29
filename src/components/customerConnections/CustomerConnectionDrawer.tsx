@@ -19,8 +19,6 @@ import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { ConnectionComboBoxDataItem } from './ConnectionComboBox'
 import { ConnectionDrawerSection } from './ConnectionDrawerSection'
 import {
-  getIntegrationCustomerCapabilities,
-  isIntegrationType,
   MANUAL_CONNECTION_CODE,
   PROVIDERS_WITHOUT_CUSTOMER_MAPPING,
 } from './customerIntegrationConst'
@@ -252,24 +250,16 @@ export const CustomerConnectionDrawer = forwardRef<
               />
 
               {isMultiConnectionEnabled && (
-                <form.Subscribe selector={(state) => state.values.providerType}>
-                  {(providerType) =>
-                    getIntegrationCustomerCapabilities(
-                      isIntegrationType(providerType) ? providerType : null,
-                    ).connectionCode && (
-                      <form.AppField name="code">
-                        {(field) => (
-                          <field.TextInputField
-                            data-test={CONNECTION_CODE_FIELD_TEST_ID}
-                            label={translate('text_629728388c4d2300e2d380b7')}
-                            placeholder={translate('text_1788433814031zeagk490c7a')}
-                            beforeChangeFormatter="code"
-                          />
-                        )}
-                      </form.AppField>
-                    )
-                  }
-                </form.Subscribe>
+                <form.AppField name="code">
+                  {(field) => (
+                    <field.TextInputField
+                      data-test={CONNECTION_CODE_FIELD_TEST_ID}
+                      label={translate('text_629728388c4d2300e2d380b7')}
+                      placeholder={translate('text_1788433814031zeagk490c7a')}
+                      beforeChangeFormatter="code"
+                    />
+                  )}
+                </form.AppField>
               )}
             </ConnectionDrawerSection>
 

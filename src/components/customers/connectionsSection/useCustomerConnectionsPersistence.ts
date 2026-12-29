@@ -322,7 +322,7 @@ export const useCustomerConnectionsPersistence = ({
       isIntegrationType(values.providerType) ? values.providerType : null,
     )
     const linkInput = {
-      ...(capabilities.connectionCode ? { code: values.code || null } : {}),
+      code: values.code || null,
       ...(capabilities.providerCustomer
         ? {
             externalCustomerId: values.externalCustomerId || null,

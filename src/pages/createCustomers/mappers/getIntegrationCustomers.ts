@@ -23,7 +23,7 @@ export const getIntegrationCustomers = (
     return [
       {
         id: integrationCustomer.id,
-        ...(capabilities.connectionCode ? { code: integrationCustomer.code || null } : {}),
+        code: integrationCustomer.code || null,
         integrationCode: integrationCustomer.providerCode,
         integrationType: integrationCustomer.providerType,
         ...(capabilities.providerCustomer

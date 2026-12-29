@@ -380,20 +380,24 @@ describe('CustomerConnectionDrawer', () => {
     }
 
     describe('WHEN the drawer content renders with the multi-connection flag on', () => {
-      it('THEN should not display the code input', () => {
+      it('THEN should display the code input, as for the other tax providers', () => {
         const { ref } = renderDrawer()
 
-        act(() => ref.current?.openDrawer(ConnectionCategory.Tax, FONOA_VALUES))
+        act(() =>
+          ref.current?.openDrawer(ConnectionCategory.Tax, { ...FONOA_VALUES, code: 'fonoa-eu' }),
+        )
 
         render(<>{getLastOpenArgs().children}</>)
 
-        expect(screen.queryByTestId(CONNECTION_CODE_FIELD_TEST_ID)).not.toBeInTheDocument()
+        expect(getCodeInput()).toHaveValue('fonoa-eu')
+        expect(getCodeInput()).not.toBeDisabled()
       })
     })
 
-    describe('WHEN Fonoa is picked after the drawer opened on Anrok', () => {
-      it('THEN should hide the code input', () => {
-        const { ref, formRef } = renderDrawer()
+    describe('WHEN Fonoa is picked after the reserved manual code was typed on Anrok', () => {
+      it('THEN should keep the code input and show why the save is refused', async () => {
+        const onSave = jest.fn().mockResolvedValue(true)
+        const { ref, formRef } = renderDrawer({ onSave })
 
         act(() =>
           ref.current?.openDrawer(ConnectionCategory.Tax, {
@@ -405,11 +409,20 @@ describe('CustomerConnectionDrawer', () => {
 
         render(<>{getLastOpenArgs().children}</>)
 
-        expect(screen.getByTestId(CONNECTION_CODE_FIELD_TEST_ID)).toBeInTheDocument()
+        await userEvent.type(getCodeInput(), MANUAL_CONNECTION_CODE)
 
-        act(() => formRef.current?.setFieldValue('providerType', IntegrationTypeEnum.Fonoa))
+        act(() => {
+          formRef.current?.setFieldValue('providerCode', 'fonoa-1')
+          formRef.current?.setFieldValue('providerType', IntegrationTypeEnum.Fonoa)
+        })
 
-        expect(screen.queryByTestId(CONNECTION_CODE_FIELD_TEST_ID)).not.toBeInTheDocument()
+        await act(async () => {
+          await getLastOpenArgs().form.submit()
+        })
+
+        expect(getCodeInput()).toHaveValue(MANUAL_CONNECTION_CODE)
+        expect(screen.getByText('text_17884323756206sq3idxonjv')).toBeInTheDocument()
+        expect(onSave).not.toHaveBeenCalled()
       })
     })
 

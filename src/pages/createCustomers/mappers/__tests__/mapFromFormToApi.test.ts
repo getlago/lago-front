@@ -605,7 +605,7 @@ describe('mapFromFormToApi', () => {
         ])
       })
 
-      it('THEN should send a kept Fonoa link with its integration type and no mapping fields', () => {
+      it('THEN should send a kept Fonoa link with its code and no mapping fields', () => {
         const result = mapFromFormToApi({
           ...emptyCreateCustomerDefaultValues,
           externalId: 'customer-123',
@@ -625,6 +625,7 @@ describe('mapFromFormToApi', () => {
         expect(result.integrationCustomers).toEqual([
           {
             id: 'fonoa-1',
+            code: 'fonoa_1',
             integrationCode: 'fonoa_1',
             integrationType: IntegrationTypeEnum.Fonoa,
           },

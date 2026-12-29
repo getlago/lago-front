@@ -29,13 +29,11 @@ export const INTEGRATION_TYPE_TO_CATEGORY: Partial<
 type IntegrationCustomerCapabilities = {
   providerCustomer: boolean
   syncsOnFirstInvoice: boolean
-  connectionCode: boolean
 }
 
 const DEFAULT_INTEGRATION_CUSTOMER_CAPABILITIES: IntegrationCustomerCapabilities = {
   providerCustomer: true,
   syncsOnFirstInvoice: false,
-  connectionCode: true,
 }
 
 const INTEGRATION_CUSTOMER_CAPABILITIES: Partial<
@@ -43,8 +41,8 @@ const INTEGRATION_CUSTOMER_CAPABILITIES: Partial<
 > = {
   [IntegrationTypeEnum.Anrok]: { syncsOnFirstInvoice: true },
   // Fonoa has no customer record: a link only records that the customer uses Fonoa for taxes.
-  // The API sets its code to the integration code and ignores a code input.
-  [IntegrationTypeEnum.Fonoa]: { providerCustomer: false, connectionCode: false },
+  // The API keeps a code it receives and defaults it to the integration code.
+  [IntegrationTypeEnum.Fonoa]: { providerCustomer: false },
 }
 
 const INTEGRATION_TYPES: ReadonlySet<string> = new Set(Object.values(IntegrationTypeEnum))
