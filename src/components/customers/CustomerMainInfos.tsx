@@ -74,6 +74,13 @@ gql`
         externalCustomerId
         integrationType
       }
+      ... on FonoaCustomer {
+        __typename
+        id
+        integrationId
+        externalCustomerId
+        integrationType
+      }
       ... on XeroCustomer {
         __typename
         id

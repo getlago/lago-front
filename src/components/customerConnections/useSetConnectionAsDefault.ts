@@ -43,6 +43,10 @@ gql`
         id
         isDefault
       }
+      ... on FonoaCustomer {
+        id
+        isDefault
+      }
       ... on HubspotCustomer {
         id
         isDefault

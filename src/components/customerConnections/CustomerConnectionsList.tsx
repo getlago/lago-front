@@ -62,6 +62,7 @@ type CustomerConnectionsListProps = {
   /** Highlights the selected row (information master-detail) */
   selectedRowId?: string
   onEdit?: (row: CustomerConnectionRow) => void
+  isEditable?: (row: CustomerConnectionRow) => boolean
   onSetDefault?: (row: CustomerConnectionRow) => void
   onDelete?: (row: CustomerConnectionRow) => void
   /** Row click (create/edit surface opens the edit drawer; information view selects) */
@@ -82,6 +83,7 @@ export const CustomerConnectionsList = ({
   grouped = false,
   selectedRowId,
   onEdit,
+  isEditable,
   onSetDefault,
   onDelete,
   onRowClick,
@@ -181,7 +183,7 @@ export const CustomerConnectionsList = ({
             >
               {({ closePopper }) => (
                 <MenuPopper>
-                  {!!onEdit && (
+                  {!!onEdit && (isEditable?.(row) ?? true) && (
                     <Button
                       startIcon="pen"
                       variant="quaternary"

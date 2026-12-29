@@ -1,7 +1,10 @@
 import { ReactNode } from 'react'
 
 import { CustomerConnectionRow } from '~/components/customerConnections/CustomerConnectionsList'
-import { PROVIDERS_WITHOUT_CUSTOMER_MAPPING } from '~/components/customerConnections/customerIntegrationConst'
+import {
+  getIntegrationCustomerCapabilities,
+  PROVIDERS_WITHOUT_CUSTOMER_MAPPING,
+} from '~/components/customerConnections/customerIntegrationConst'
 import { ConnectionCategory } from '~/components/customerConnections/types'
 import {
   CONNECTION_DETAILS_PANEL_TEST_ID,
@@ -218,6 +221,7 @@ export const ConnectionDetailsPanel = ({
     }
 
     const integrationCustomer = getIntegrationCustomerForCategory(customer, row.category)
+    const capabilities = getIntegrationCustomerCapabilities(integrationCustomer?.integrationType)
     const externalCustomerId = integrationCustomer?.externalCustomerId
 
     const buildExternalUrl = (): string | undefined => {
@@ -305,15 +309,14 @@ export const ConnectionDetailsPanel = ({
       <DetailsPage.InfoGrid
         grid={[
           ...identityGrid,
-          {
+          capabilities.providerCustomer && {
             label: translate('text_1785242578759umo02bzreln'),
             value: (
               <ProviderCustomerIdValue
                 externalId={externalCustomerId}
                 url={buildExternalUrl()}
                 missingIdReason={getMissingProviderIdReason({
-                  syncsOnFirstInvoice:
-                    integrationCustomer?.integrationType === IntegrationTypeEnum.Anrok,
+                  syncsOnFirstInvoice: capabilities.syncsOnFirstInvoice,
                   syncWithProvider: integrationCustomer?.syncWithProvider,
                 })}
               />
