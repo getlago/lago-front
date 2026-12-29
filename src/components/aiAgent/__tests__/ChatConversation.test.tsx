@@ -164,12 +164,48 @@ describe('ChatConversation', () => {
     })
 
     describe('WHEN the chat state carries an error', () => {
-      it('THEN should display the error message', () => {
-        mockState = buildState({ hasError: true, messages: conversationMessages })
+      it('THEN should display the partial answer and one error message without a loader', () => {
+        mockState = buildState({
+          hasError: true,
+          messages: [
+            conversationMessages[0],
+            {
+              id: 'assistant-1',
+              role: ChatRole.assistant,
+              message: 'partial answer',
+              status: ChatStatus.done,
+            },
+          ],
+        })
 
         render(<ChatConversation subscription={idleSubscription} />)
 
-        expect(screen.getByTestId(CHAT_MESSAGE_ERROR_TEST_ID)).toBeInTheDocument()
+        expect(screen.getByTestId(CHAT_MESSAGE_RECEIVED_TEST_ID)).toHaveTextContent(
+          'partial answer',
+        )
+        expect(screen.getAllByTestId(CHAT_MESSAGE_ERROR_TEST_ID)).toHaveLength(1)
+        expect(screen.queryByTestId(CHAT_MESSAGE_LOADING_TEST_ID)).not.toBeInTheDocument()
+      })
+
+      it('THEN should omit an empty answer and display only one error message', () => {
+        mockState = buildState({
+          hasError: true,
+          messages: [
+            conversationMessages[0],
+            {
+              id: 'assistant-1',
+              role: ChatRole.assistant,
+              message: '',
+              status: ChatStatus.done,
+            },
+          ],
+        })
+
+        render(<ChatConversation subscription={idleSubscription} />)
+
+        expect(screen.queryByTestId(CHAT_MESSAGE_RECEIVED_TEST_ID)).not.toBeInTheDocument()
+        expect(screen.getAllByTestId(CHAT_MESSAGE_ERROR_TEST_ID)).toHaveLength(1)
+        expect(screen.queryByTestId(CHAT_MESSAGE_LOADING_TEST_ID)).not.toBeInTheDocument()
       })
     })
   })

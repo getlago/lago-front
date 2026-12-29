@@ -21,7 +21,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot in loading state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 80px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fa7
             </div>
@@ -45,7 +45,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot in loading state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fad
             </div>
@@ -57,7 +57,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot in loading state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center justify-end min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fb9
             </div>
@@ -69,7 +69,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot in loading state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center justify-end min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_17374735502775afvcm9pqxk
             </div>
@@ -81,7 +81,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot in loading state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 80px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_6419c64eace749372fc72b40
             </div>
@@ -105,7 +105,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot in loading state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_65201c5a175a4b0238abf29a
             </div>
@@ -117,7 +117,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot in loading state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 104px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fbf
             </div>
@@ -4058,7 +4058,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with different invoice sta
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 80px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fa7
             </div>
@@ -4082,7 +4082,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with different invoice sta
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fad
             </div>
@@ -4094,7 +4094,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with different invoice sta
           >
             <div
               class="lago-table-inner-cell flex items-center justify-end min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fb9
             </div>
@@ -4106,7 +4106,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with different invoice sta
           >
             <div
               class="lago-table-inner-cell flex items-center justify-end min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_17374735502775afvcm9pqxk
             </div>
@@ -4118,7 +4118,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with different invoice sta
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 80px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_6419c64eace749372fc72b40
             </div>
@@ -4142,7 +4142,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with different invoice sta
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_65201c5a175a4b0238abf29a
             </div>
@@ -4154,7 +4154,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with different invoice sta
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 104px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fbf
             </div>
@@ -5036,7 +5036,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with different payment sta
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 80px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fa7
             </div>
@@ -5060,7 +5060,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with different payment sta
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fad
             </div>
@@ -5072,7 +5072,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with different payment sta
           >
             <div
               class="lago-table-inner-cell flex items-center justify-end min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fb9
             </div>
@@ -5084,7 +5084,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with different payment sta
           >
             <div
               class="lago-table-inner-cell flex items-center justify-end min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_17374735502775afvcm9pqxk
             </div>
@@ -5096,7 +5096,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with different payment sta
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 80px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_6419c64eace749372fc72b40
             </div>
@@ -5120,7 +5120,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with different payment sta
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_65201c5a175a4b0238abf29a
             </div>
@@ -5132,7 +5132,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with different payment sta
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 104px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fbf
             </div>
@@ -6056,7 +6056,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with empty state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 80px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fa7
             </div>
@@ -6080,7 +6080,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with empty state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fad
             </div>
@@ -6092,7 +6092,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with empty state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center justify-end min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fb9
             </div>
@@ -6104,7 +6104,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with empty state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center justify-end min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_17374735502775afvcm9pqxk
             </div>
@@ -6116,7 +6116,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with empty state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 80px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_6419c64eace749372fc72b40
             </div>
@@ -6140,7 +6140,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with empty state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_65201c5a175a4b0238abf29a
             </div>
@@ -6152,7 +6152,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with empty state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 104px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fbf
             </div>
@@ -6226,7 +6226,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with error state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 80px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fa7
             </div>
@@ -6250,7 +6250,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with error state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fad
             </div>
@@ -6262,7 +6262,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with error state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center justify-end min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fb9
             </div>
@@ -6274,7 +6274,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with error state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center justify-end min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_17374735502775afvcm9pqxk
             </div>
@@ -6286,7 +6286,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with error state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 80px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_6419c64eace749372fc72b40
             </div>
@@ -6310,7 +6310,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with error state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_65201c5a175a4b0238abf29a
             </div>
@@ -6322,7 +6322,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with error state 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 104px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fbf
             </div>
@@ -6409,7 +6409,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with invoices 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 80px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fa7
             </div>
@@ -6433,7 +6433,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with invoices 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fad
             </div>
@@ -6445,7 +6445,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with invoices 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center justify-end min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fb9
             </div>
@@ -6457,7 +6457,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with invoices 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center justify-end min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_17374735502775afvcm9pqxk
             </div>
@@ -6469,7 +6469,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with invoices 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 80px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_6419c64eace749372fc72b40
             </div>
@@ -6493,7 +6493,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with invoices 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_65201c5a175a4b0238abf29a
             </div>
@@ -6505,7 +6505,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with invoices 1`] = `
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 104px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fbf
             </div>
@@ -7429,7 +7429,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with overdue invoice 1`] =
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 80px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fa7
             </div>
@@ -7453,7 +7453,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with overdue invoice 1`] =
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fad
             </div>
@@ -7465,7 +7465,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with overdue invoice 1`] =
           >
             <div
               class="lago-table-inner-cell flex items-center justify-end min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fb9
             </div>
@@ -7477,7 +7477,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with overdue invoice 1`] =
           >
             <div
               class="lago-table-inner-cell flex items-center justify-end min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_17374735502775afvcm9pqxk
             </div>
@@ -7489,7 +7489,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with overdue invoice 1`] =
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 80px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_6419c64eace749372fc72b40
             </div>
@@ -7513,7 +7513,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with overdue invoice 1`] =
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_65201c5a175a4b0238abf29a
             </div>
@@ -7525,7 +7525,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with overdue invoice 1`] =
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 104px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fbf
             </div>
@@ -7873,7 +7873,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with partially paid invoic
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 80px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fa7
             </div>
@@ -7897,7 +7897,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with partially paid invoic
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fad
             </div>
@@ -7909,7 +7909,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with partially paid invoic
           >
             <div
               class="lago-table-inner-cell flex items-center justify-end min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fb9
             </div>
@@ -7921,7 +7921,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with partially paid invoic
           >
             <div
               class="lago-table-inner-cell flex items-center justify-end min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_17374735502775afvcm9pqxk
             </div>
@@ -7933,7 +7933,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with partially paid invoic
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 80px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_6419c64eace749372fc72b40
             </div>
@@ -7957,7 +7957,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with partially paid invoic
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 160px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_65201c5a175a4b0238abf29a
             </div>
@@ -7969,7 +7969,7 @@ exports[`InvoicesList Snapshot Tests matches snapshot with partially paid invoic
           >
             <div
               class="lago-table-inner-cell flex items-center min-h-10 text-grey-600"
-              style="min-width: auto; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
+              style="min-width: 104px; max-width: auto; font-size: 14px; font-weight: 500; line-height: 24px;"
             >
               text_63ac86d797f728a87b2f9fbf
             </div>

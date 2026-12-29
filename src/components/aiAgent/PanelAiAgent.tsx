@@ -49,8 +49,8 @@ export const PanelAiAgent = ({ hasAccessToAiAgent, isFullscreen }: PanelAiAgentP
     onChunk: (chunk) => {
       if (lastAssistantMessage) streamChunk({ messageId: lastAssistantMessage.id, chunk })
     },
-    onDone: () => {
-      if (lastAssistantMessage) setChatDone(lastAssistantMessage.id)
+    onDone: (hasError) => {
+      if (lastAssistantMessage) setChatDone(lastAssistantMessage.id, hasError)
     },
   })
 

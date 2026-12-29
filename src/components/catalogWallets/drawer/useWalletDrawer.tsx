@@ -3,6 +3,7 @@ import { AnyFormApi, revalidateLogic, StandardSchemaV1Issue } from '@tanstack/re
 import { GraphQLFormattedError } from 'graphql'
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 
+import { WALLET_DETAILS_CONFIG } from '~/components/catalogWallets/details/walletDetailsConfig'
 import { deriveWalletScopeOptions } from '~/components/catalogWallets/walletScope'
 import { WALLET_SCOPE_LIST_TEST_ID } from '~/components/catalogWallets/WalletScopeFields'
 import { CreateMoreResetBoundary } from '~/components/drawers/createMore/CreateMoreResetBoundary'
@@ -12,6 +13,7 @@ import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
 import { applyExistingCodeError } from '~/core/form/existingCodeError'
 import { scrollToFirstInputError } from '~/core/form/scrollToFirstInputError'
+import { useNavigate } from '~/core/router'
 import {
   CurrencyEnum,
   LagoApiError,
@@ -204,6 +206,7 @@ export const useWalletDrawer = (): {
   openDrawer: (props: WalletDrawerProps) => void
 } => {
   const { translate } = useInternationalization()
+  const navigate = useNavigate()
   const drawer = useFormDrawer()
   const { update: updateDrawer } = drawer
   const { createMoreControl, isCreateMoreEnabled, resetCreateMore, resetSignal, notifyReset } =
@@ -319,6 +322,12 @@ export const useWalletDrawer = (): {
       }
 
       closeDrawer()
+      navigate(
+        WALLET_DETAILS_CONFIG.plan.buildWalletPath({
+          parentId: openContext.planId,
+          walletId: data.createPlanWallet.id,
+        }),
+      )
     },
   })
 
