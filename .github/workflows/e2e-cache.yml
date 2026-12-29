@@ -1,0 +1,74 @@
+name: E2E cache
+
+# A PR reads its own caches and those of `main`, never another PR's: warming them here lets
+# every PR's first e2e run start warm, while the e2e workflow only reads them.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - pnpm-lock.yaml
+      - .github/workflows/cypress.yml
+      - .github/workflows/e2e-cache.yml
+  # The API image tracks lago-api `main`, which moves without a push here.
+  schedule:
+    - cron: "0 5 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-cache
+  cancel-in-progress: true
+
+jobs:
+  warm:
+    name: Warm e2e caches
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Checkout API Git repository
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: getlago/lago-api
+          path: api
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+        with:
+          cleanup: false
+
+      - name: Build API image cache
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: ./api
+          outputs: type=cacheonly
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6.5.0
+        with:
+          node-version-file: package.json
+          cache: "pnpm"
+          cache-dependency-path: ./pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Cache Cypress binary
+        uses: actions/cache@v6.1.0
+        id: cypress-cache
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-binary-${{ hashFiles('**/pnpm-lock.yaml') }}
+
+      - name: Cypress install
+        if: steps.cypress-cache.outputs.cache-hit != 'true'
+        run: pnpm cypress install

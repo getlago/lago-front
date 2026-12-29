@@ -1,3 +1,4 @@
+import { ApolloClient, useApolloClient } from '@apollo/client'
 import type { MockedResponse } from '@apollo/client/testing'
 import { act, render as rtlRender, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -19,6 +20,7 @@ import {
 } from '~/core/router/ObjectsRoutes'
 import {
   ContractStatusEnum,
+  CurrencyEnum,
   FeatureFlagEnum,
   GetContractForDetailsDocument,
 } from '~/generated/graphql'
@@ -86,10 +88,12 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({ translate: (key: string) => key }),
 }))
 
-const mockContractDetailsOverview: jest.Mock<void, [{ isRateCardsLocked: boolean }]> = jest.fn()
+type ContractDetailsOverviewMockProps = { isRateCardsLocked: boolean; isWalletTopUpOpen?: boolean }
+
+const mockContractDetailsOverview: jest.Mock<void, [ContractDetailsOverviewMockProps]> = jest.fn()
 
 jest.mock('../details/ContractDetailsOverview', () => ({
-  ContractDetailsOverview: (props: { isRateCardsLocked: boolean }) => {
+  ContractDetailsOverview: (props: ContractDetailsOverviewMockProps) => {
     mockContractDetailsOverview(props)
     return <div data-test="contract-overview" />
   },
@@ -105,6 +109,7 @@ const contractFixture = {
   externalId: 'external-contract-1',
   name: null,
   status: ContractStatusEnum.Active,
+  terminatedAt: null,
   appliedRateCardsCount: 3,
   plan: {
     __typename: 'CatalogPlan',
@@ -431,6 +436,61 @@ describe('ContractDetails', () => {
 
     await waitFor(() => {
       expect(testMockNavigateFn).toHaveBeenCalledWith('/contracts', { replace: true })
+    })
+  })
+  describe('GIVEN an active contract open for wallet credit', () => {
+    describe('WHEN only its end date moves into the past on the same page', () => {
+      it('THEN should pass the closed top-up state to the overview tab', async () => {
+        const completeContractMock = {
+          request: detailsQueryMock.request,
+          result: { data: { contract: { ...contractFixture, currency: CurrencyEnum.Usd } } },
+        }
+        let apolloClient: ApolloClient<object> | undefined
+        const ApolloClientCapture = (): null => {
+          apolloClient = useApolloClient()
+          return null
+        }
+
+        window.history.pushState({}, '', '/contracts/contract-1/overview')
+        await act(() =>
+          rtlRender(
+            <>
+              <ContractDetailsWithHeader />
+              <ApolloClientCapture />
+            </>,
+            {
+              wrapper: ({ children }) => (
+                <AllTheProviders
+                  forceTypenames
+                  mocks={[completeContractMock]}
+                  useParams={{ id: 'contract-1', tab: ContractDetailsTabsOptionsEnum.overview }}
+                >
+                  {children}
+                </AllTheProviders>
+              ),
+            },
+          ),
+        )
+
+        await waitFor(() =>
+          expect(mockContractDetailsOverview).toHaveBeenLastCalledWith(
+            expect.objectContaining({ isWalletTopUpOpen: true }),
+          ),
+        )
+
+        act(() => {
+          apolloClient?.cache.modify({
+            id: apolloClient.cache.identify({ __typename: 'Contract', id: 'contract-1' }),
+            fields: { endedAt: () => '2020-01-01T00:00:00Z' },
+          })
+        })
+
+        await waitFor(() =>
+          expect(mockContractDetailsOverview).toHaveBeenLastCalledWith(
+            expect.objectContaining({ isWalletTopUpOpen: false }),
+          ),
+        )
+      })
     })
   })
 })

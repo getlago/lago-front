@@ -47,6 +47,7 @@ type WalletDrawerContentProps = {
   isEdition: boolean
   currency: CurrencyEnum
   isCodeLocked: boolean
+  isTaxApplicationLocked: boolean
   isDataReady: boolean
   scopeOptions: ContractScopeOptions
   scopeRowErrors: ScopeRowErrors | null
@@ -56,6 +57,7 @@ const walletDrawerContentDefaultProps: WalletDrawerContentProps = {
   isEdition: false,
   currency: CurrencyEnum.Usd,
   isCodeLocked: false,
+  isTaxApplicationLocked: false,
   isDataReady: false,
   scopeOptions: { products: [], filtersByProduct: {} },
   scopeRowErrors: null,
@@ -69,6 +71,7 @@ export const WalletDrawerContent = withForm({
     isEdition,
     currency,
     isCodeLocked,
+    isTaxApplicationLocked,
     isDataReady,
     scopeOptions,
     scopeRowErrors,
@@ -266,6 +269,7 @@ export const WalletDrawerContent = withForm({
                     label={translate('text_1797929926973hyd07fphgti')}
                     description={translate('text_17979299269737zf30pch1da')}
                     options={taxApplicationOptions}
+                    disabled={isTaxApplicationLocked}
                   />
                 </div>
               )}

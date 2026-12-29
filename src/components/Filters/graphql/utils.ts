@@ -1,6 +1,11 @@
 import { DateTime } from 'luxon'
 
 import { formatActivityType } from '~/components/activityLogs/utils'
+import {
+  getTransactionDirectionTranslationKey,
+  getTransactionReasonFilterTranslationKey,
+  getTransactionStatusTranslationKey,
+} from '~/components/catalogWallets/transactions/translations'
 import { contractStatusTranslation } from '~/components/Filters/graphql/filtersElements/FiltersItemContractStatus'
 import { IsCustomerTinEmptyEnum } from '~/components/Filters/graphql/filtersElements/FiltersItemIsCustomerTinEmpty'
 import {
@@ -16,6 +21,7 @@ import {
   AvailableFiltersEnum,
   ContractAvailableFilters,
   ContractUsageAvailableFilters,
+  ContractWalletTransactionAvailableFilters,
   CreditNoteAvailableFilters,
   CustomerAnalyticsAvailableFilters,
   CustomerAvailableFilters,
@@ -60,6 +66,7 @@ import {
   APPLIED_RATE_CARD_LIST_FILTER_PREFIX,
   CONTRACT_LIST_FILTER_PREFIX,
   CONTRACT_USAGE_LIST_FILTER_PREFIX,
+  CONTRACT_WALLET_TRANSACTION_LIST_FILTER_PREFIX,
   CREDIT_NOTE_LIST_FILTER_PREFIX,
   CUSTOMER_ANALYTICS_FILTER_PREFIX,
   CUSTOMER_CREDIT_NOTES_FILTER_PREFIX,
@@ -89,11 +96,15 @@ import {
   ActivityTypeEnum,
   type AdminAuditLogsQueryVariables,
   ContractStatusEnum,
+  ContractWalletTransactionDirectionEnum,
+  ContractWalletTransactionReasonEnum,
+  ContractWalletTransactionStatusEnum,
   CurrencyEnum,
   type CustomerAccountTypeEnum,
   type CustomersQueryVariables,
   type GetApiLogsQueryVariables,
   type GetContractsListQueryVariables,
+  type GetContractWalletTransactionsForTransactionsSectionQueryVariables,
   type GetCreditNotesListQueryVariables,
   type GetInvoiceCollectionsForAnalyticsQueryVariables,
   type GetInvoicesListQueryVariables,
@@ -249,6 +260,7 @@ export const FiltersItemDates = [
   AvailableFiltersEnum.orderFormCreatedAt,
   AvailableFiltersEnum.orderExecutedAt,
   AvailableFiltersEnum.adminAuditDate,
+  AvailableFiltersEnum.contractWalletTransactionCreatedAt,
 ]
 
 // Object-return split (real ids -> productFilterIds, sentinel -> withoutProductFilter),
@@ -296,6 +308,15 @@ export const FILTER_VALUE_MAP: Record<AvailableFiltersEnum, Function> = {
     value.split(filterDataInlineSeparator)[0],
   [AvailableFiltersEnum.contractRateOverrides]: (value: string) => value === 'true',
   [AvailableFiltersEnum.contractStatus]: (value: string) => value.split(',').filter(Boolean),
+  [AvailableFiltersEnum.contractWalletTransactionAllocationCode]: (value: string) => value,
+  [AvailableFiltersEnum.contractWalletTransactionCreatedAt]: (value: string) => {
+    const [createdAtFrom, createdAtTo] = value.split(',')
+
+    return { createdAtFrom, createdAtTo }
+  },
+  [AvailableFiltersEnum.contractWalletTransactionDirection]: (value: string) => value,
+  [AvailableFiltersEnum.contractWalletTransactionReason]: (value: string) => value,
+  [AvailableFiltersEnum.contractWalletTransactionStatus]: (value: string) => value,
   [AvailableFiltersEnum.country]: (value: string) => value,
   [AvailableFiltersEnum.countries]: (value: string) =>
     (value as string).split(',').map((v) => v.split(filterDataInlineSeparator)[0]),
@@ -1305,6 +1326,27 @@ export const formatActiveFilterValueDisplay = (
         .filter(Boolean)
         .map((status) => translate?.(contractStatusTranslation(status as ContractStatusEnum)) || '')
         .join(', ')
+    case AvailableFiltersEnum.contractWalletTransactionDirection: {
+      const direction = Object.values(ContractWalletTransactionDirectionEnum).find(
+        (option) => option === value,
+      )
+
+      return (direction && translate?.(getTransactionDirectionTranslationKey(direction))) || value
+    }
+    case AvailableFiltersEnum.contractWalletTransactionReason: {
+      const reason = Object.values(ContractWalletTransactionReasonEnum).find(
+        (option) => option === value,
+      )
+
+      return (reason && translate?.(getTransactionReasonFilterTranslationKey(reason))) || value
+    }
+    case AvailableFiltersEnum.contractWalletTransactionStatus: {
+      const status = Object.values(ContractWalletTransactionStatusEnum).find(
+        (option) => option === value,
+      )
+
+      return (status && translate?.(getTransactionStatusTranslationKey(status))) || value
+    }
     case AvailableFiltersEnum.contractRateOverrides:
       return (
         translate?.(
@@ -1331,6 +1373,7 @@ export const formatActiveFilterValueDisplay = (
     case AvailableFiltersEnum.orderFormCreatedAt:
     case AvailableFiltersEnum.orderExecutedAt:
     case AvailableFiltersEnum.adminAuditDate:
+    case AvailableFiltersEnum.contractWalletTransactionCreatedAt:
       return value
         .split(',')
         .map((v) => {
@@ -1384,6 +1427,8 @@ export const formatActiveFilterValueDisplay = (
     case AvailableFiltersEnum.externalId:
       return value
     case AvailableFiltersEnum.purchaseOrderNumber:
+      return value
+    case AvailableFiltersEnum.contractWalletTransactionAllocationCode:
       return value
     default:
       return value
@@ -1468,6 +1513,28 @@ export const formatFiltersForOrderFormsQuery = (
       [AvailableFiltersEnum.orderFormNumber]: 'number',
       [AvailableFiltersEnum.multipleCustomers]: 'customerId',
       [AvailableFiltersEnum.userIds]: 'ownerId',
+    },
+  })
+
+type ContractWalletTransactionsQueryFilters = Partial<
+  Pick<
+    GetContractWalletTransactionsForTransactionsSectionQueryVariables,
+    'createdAtFrom' | 'createdAtTo' | 'creditAllocationCode' | 'direction' | 'reason' | 'status'
+  >
+>
+
+export const formatFiltersForContractWalletTransactionsQuery = (
+  searchParams: URLSearchParams,
+): ContractWalletTransactionsQueryFilters =>
+  formatFiltersForQuery<ContractWalletTransactionsQueryFilters>({
+    searchParams,
+    availableFilters: ContractWalletTransactionAvailableFilters,
+    filtersNamePrefix: CONTRACT_WALLET_TRANSACTION_LIST_FILTER_PREFIX,
+    keyMap: {
+      [AvailableFiltersEnum.contractWalletTransactionAllocationCode]: 'creditAllocationCode',
+      [AvailableFiltersEnum.contractWalletTransactionDirection]: 'direction',
+      [AvailableFiltersEnum.contractWalletTransactionReason]: 'reason',
+      [AvailableFiltersEnum.contractWalletTransactionStatus]: 'status',
     },
   })
 

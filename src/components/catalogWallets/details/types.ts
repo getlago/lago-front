@@ -23,4 +23,5 @@ export type WalletDetailsData =
       parent: WalletParent
       wallet: ContractWalletForDetailsFragment
       appliedRateCards: WalletScopeAppliedRateCards
+      isTopUpOpen: boolean
     }

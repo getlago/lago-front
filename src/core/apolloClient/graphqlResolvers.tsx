@@ -6,6 +6,7 @@ export const typeDefs = gql`
     unauthorized
     forbidden
     contract_not_live
+    contract_not_active
     organization_inactive
     organization_pending_deletion
     deletion_request_not_failed
@@ -81,6 +82,8 @@ export const typeDefs = gql`
     plan_overlapping
     plan_locked
     currency_does_not_match
+    amount_below_minimum
+    amount_above_maximum
     wallet_refresh_unavailable
     product_already_priced
     product_filter_already_priced
@@ -92,6 +95,7 @@ export const typeDefs = gql`
     user_already_exists
     user_does_not_exist
     value_already_exist
+    value_already_exists
     value_does_not_match
     value_is_duplicated
     value_is_invalid

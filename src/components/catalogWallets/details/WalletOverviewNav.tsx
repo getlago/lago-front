@@ -4,6 +4,8 @@ import { VerticalMenu } from '~/components/designSystem/VerticalMenu'
 import { WalletOverviewSectionsEnum } from '~/core/constants/tabsOptions'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
+import { WalletOwner } from './types'
+
 export const WALLET_OVERVIEW_NAV_TEST_ID = 'wallet-overview-nav'
 
 type WalletOverviewNavItem = {
@@ -14,17 +16,30 @@ type WalletOverviewNavItem = {
 }
 
 type WalletOverviewNavProps = {
+  owner: WalletOwner
   activeSection: WalletOverviewSectionsEnum
   metadataCount: number
   getSectionPath: (section: WalletOverviewSectionsEnum) => string
 }
 
 export const WalletOverviewNav = ({
+  owner,
   activeSection,
   metadataCount,
   getSectionPath,
 }: WalletOverviewNavProps): JSX.Element => {
   const { translate } = useInternationalization()
+
+  const transactionsItems: WalletOverviewNavItem[] =
+    owner === 'contract'
+      ? [
+          {
+            section: WalletOverviewSectionsEnum.walletTransactions,
+            icon: 'arrow-left-right',
+            labelKey: 'text_179846354177792d3fszun8h',
+          },
+        ]
+      : []
 
   const items: WalletOverviewNavItem[] = [
     {
@@ -32,6 +47,7 @@ export const WalletOverviewNav = ({
       icon: 'file',
       labelKey: 'text_17980240029559cyropnjlqn',
     },
+    ...transactionsItems,
     {
       section: WalletOverviewSectionsEnum.metadata,
       icon: 'brackets',

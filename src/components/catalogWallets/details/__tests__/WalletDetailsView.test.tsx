@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { ComponentProps } from 'react'
 import { useParams } from 'react-router'
 
+import { ContractWalletTransactionsSection } from '~/components/catalogWallets/transactions/ContractWalletTransactionsSection'
 import { GENERIC_PLACEHOLDER_TEST_ID } from '~/components/designSystem/GenericPlaceholder'
+import { TYPOGRAPHY_WITH_COPY_BUTTON_TEST_ID } from '~/components/designSystem/TypographyWithCopy'
 import { BREADCRUMB_NAV_TEST_ID } from '~/components/MainHeader/Breadcrumb'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
 import {
@@ -28,6 +30,7 @@ import {
   WALLET_DETAILS_DELETE_TEST_ID,
   WALLET_DETAILS_EDIT_TEST_ID,
   WALLET_DETAILS_OVERVIEW_TAB_TEST_ID,
+  WALLET_DETAILS_TOP_UP_TEST_ID,
   WalletDetailsView,
 } from '../WalletDetailsView'
 import { WalletMetadataSection } from '../WalletMetadataSection'
@@ -37,6 +40,7 @@ import { WalletOverviewSection } from '../WalletOverviewSection'
 jest.setTimeout(15000)
 
 const mockOpenWalletDrawer = jest.fn()
+const mockOpenTopUpDrawer = jest.fn()
 const mockOpenDeletePlanWalletDialog = jest.fn()
 const mockHasPermissions = jest.fn()
 let mockIsPremium = true
@@ -47,6 +51,10 @@ const mockWalletOverviewSection = jest.fn<null, [ComponentProps<typeof WalletOve
 const mockWalletMetadataSection = jest.fn<null, [ComponentProps<typeof WalletMetadataSection>]>(
   () => null,
 )
+const mockTransactionsSection = jest.fn<
+  null,
+  [ComponentProps<typeof ContractWalletTransactionsSection>]
+>(() => null)
 const mockWalletOverviewNav = jest.fn<null, [ComponentProps<typeof WalletOverviewNav>]>(() => null)
 const mockWalletActivityLogs = jest.fn<null, [ComponentProps<typeof WalletActivityLogs>]>(
   () => null,
@@ -62,6 +70,12 @@ jest.mock('../WalletMetadataSection', () => ({
     mockWalletMetadataSection(props),
 }))
 
+jest.mock('~/components/catalogWallets/transactions/ContractWalletTransactionsSection', () => ({
+  ContractWalletTransactionsSection: (
+    props: ComponentProps<typeof ContractWalletTransactionsSection>,
+  ) => mockTransactionsSection(props),
+}))
+
 jest.mock('../WalletOverviewNav', () => ({
   WalletOverviewNav: (props: ComponentProps<typeof WalletOverviewNav>) =>
     mockWalletOverviewNav(props),
@@ -74,6 +88,10 @@ jest.mock('../WalletActivityLogs', () => ({
 
 jest.mock('~/components/catalogWallets/drawer/useWalletDrawer', () => ({
   useWalletDrawer: () => ({ openDrawer: mockOpenWalletDrawer }),
+}))
+
+jest.mock('~/components/catalogWallets/topUp/useTopUpContractWalletDrawer', () => ({
+  useTopUpContractWalletDrawer: () => ({ openDrawer: mockOpenTopUpDrawer }),
 }))
 
 jest.mock('~/components/catalogWallets/useDeletePlanWalletDialog', () => ({
@@ -125,8 +143,8 @@ const CONTRACT_WALLET: ContractWalletForDetailsFragment = {
   priority: 2,
   currency: CurrencyEnum.Usd,
   taxApplication: WalletTaxApplicationEnum.TaxOnConsumption,
-  topUpMinAmountCents: null,
-  topUpMaxAmountCents: null,
+  topUpMinAmountCents: '500',
+  topUpMaxAmountCents: '9000',
   scope: [],
   taxes: [],
   metadata: null,
@@ -135,6 +153,8 @@ const CONTRACT_WALLET: ContractWalletForDetailsFragment = {
     name: 'Acme contract',
     externalId: 'acme_contract',
     status: ContractStatusEnum.Pending,
+    endedAt: null,
+    terminatedAt: null,
     plan: null,
   },
 }
@@ -148,11 +168,14 @@ const buildPlanData = (
   appliedRateCards: [],
 })
 
-const buildContractData = (overrides: { isLocked?: boolean } = {}): WalletDetailsData => ({
+const buildContractData = (
+  overrides: { isLocked?: boolean; isTopUpOpen?: boolean } = {},
+): WalletDetailsData => ({
   owner: 'contract',
   parent: { id: CONTRACT_ID, name: 'Acme contract', isLocked: overrides.isLocked ?? false },
   wallet: CONTRACT_WALLET,
   appliedRateCards: [],
+  isTopUpOpen: overrides.isTopUpOpen ?? false,
 })
 
 type ViewProps = ComponentProps<typeof WalletDetailsView>
@@ -288,6 +311,18 @@ describe('WalletDetailsView', () => {
           )
           expect(screen.getAllByTestId(ENTITY_SECTION_METADATA_TEST_ID)[0]).toHaveTextContent(code)
         })
+
+        it('THEN should render the code as a copy to clipboard button', async () => {
+          renderView(data)
+
+          await waitFor(() =>
+            expect(
+              within(screen.getAllByTestId(ENTITY_SECTION_METADATA_TEST_ID)[0]).getByTestId(
+                TYPOGRAPHY_WITH_COPY_BUTTON_TEST_ID,
+              ),
+            ).toHaveTextContent(code),
+          )
+        })
       },
     )
 
@@ -388,6 +423,7 @@ describe('WalletDetailsView', () => {
       ['unknown', 'not-a-section'],
       ['the reserved credit allocation section', WalletOverviewSectionsEnum.creditAllocation],
       ['the reserved wallet alerts section', WalletOverviewSectionsEnum.walletAlerts],
+      ['the contract-only transactions section', WalletOverviewSectionsEnum.walletTransactions],
     ])('WHEN it is %s', (_, section) => {
       it('THEN should render the overview section', async () => {
         jest.mocked(useParams).mockReturnValue({ section })
@@ -400,6 +436,43 @@ describe('WalletDetailsView', () => {
           WalletOverviewSectionsEnum.walletOverview,
         )
       })
+    })
+  })
+
+  describe('GIVEN the transactions section of a contract wallet', () => {
+    beforeEach(() => {
+      jest
+        .mocked(useParams)
+        .mockReturnValue({ section: WalletOverviewSectionsEnum.walletTransactions })
+    })
+
+    it('WHEN topping up is allowed THEN its action should open the top-up drawer', async () => {
+      renderView(buildContractData({ isTopUpOpen: true }))
+      await waitFor(() => expect(mockTransactionsSection).toHaveBeenCalled())
+
+      const { walletId, onTopUp } = getLastProps(mockTransactionsSection)
+
+      onTopUp?.()
+
+      expect(walletId).toBe(WALLET_ID)
+      expect(mockOpenTopUpDrawer).toHaveBeenCalledWith({
+        walletId: WALLET_ID,
+        currency: CurrencyEnum.Usd,
+        topUpMinAmountCents: '500',
+        topUpMaxAmountCents: '9000',
+      })
+      expect(mockWalletOverviewSection).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      ['the contract is closed for credit', ['contractsUpdate'], false],
+      ['the member lacks contractsUpdate', ['plansUpdate'], true],
+    ])('WHEN %s THEN should render without a top-up action', async (_, granted, isTopUpOpen) => {
+      grantPermissions(granted)
+      renderView(buildContractData({ isTopUpOpen }))
+
+      await waitFor(() => expect(mockTransactionsSection).toHaveBeenCalled())
+      expect(getLastProps(mockTransactionsSection).onTopUp).toBeUndefined()
     })
   })
 
@@ -573,14 +646,110 @@ describe('WalletDetailsView', () => {
     })
   })
 
-  describe('GIVEN a contract wallet', () => {
-    it.each([
-      ['an unlocked contract', false],
-      ['a locked contract', true],
-    ])('WHEN shown for %s THEN should never offer actions', async (_, isLocked) => {
-      grantPermissions(['plansUpdate', 'contractsUpdate'])
+  describe('GIVEN a plan wallet and a member with both update permissions', () => {
+    describe('WHEN the actions are opened', () => {
+      it('THEN should offer edit then delete, without top-up', async () => {
+        grantPermissions(['plansUpdate', 'contractsUpdate'])
 
-      renderView(buildContractData({ isLocked }))
+        renderView(buildPlanData())
+        await openActions()
+
+        expect(screen.getByTestId(WALLET_DETAILS_EDIT_TEST_ID)).toBeInTheDocument()
+        expect(screen.getByTestId(WALLET_DETAILS_DELETE_TEST_ID)).toBeInTheDocument()
+        expect(screen.queryByTestId(WALLET_DETAILS_TOP_UP_TEST_ID)).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('GIVEN a contract wallet and a member with contractsUpdate', () => {
+    beforeEach(() => {
+      grantPermissions(['contractsUpdate'])
+    })
+
+    describe('WHEN the contract is not locked', () => {
+      it('THEN should offer the edit action only, without delete', async () => {
+        renderView(buildContractData())
+        await openActions()
+
+        expect(screen.getByTestId(WALLET_DETAILS_EDIT_TEST_ID)).toBeInTheDocument()
+        expect(screen.queryByTestId(WALLET_DETAILS_DELETE_TEST_ID)).not.toBeInTheDocument()
+      })
+
+      it('THEN "Edit wallet" should open the contract wallet drawer in edit mode', async () => {
+        const data = buildContractData()
+
+        renderView(data)
+        await openActions()
+        await userEvent.click(screen.getByTestId(WALLET_DETAILS_EDIT_TEST_ID))
+
+        expect(mockOpenWalletDrawer).toHaveBeenCalledWith({
+          owner: 'contract',
+          contractId: CONTRACT_ID,
+          currency: CurrencyEnum.Usd,
+          wallet: data.wallet,
+        })
+      })
+    })
+
+    describe('WHEN the contract is open for credit', () => {
+      it('THEN should offer top-up then edit, without delete', async () => {
+        renderView(buildContractData({ isTopUpOpen: true }))
+        await openActions()
+
+        const testIds = screen
+          .getAllByRole('button')
+          .map((button) => button.getAttribute('data-test'))
+          .filter((testId) =>
+            [
+              WALLET_DETAILS_TOP_UP_TEST_ID,
+              WALLET_DETAILS_EDIT_TEST_ID,
+              WALLET_DETAILS_DELETE_TEST_ID,
+            ].includes(testId ?? ''),
+          )
+
+        expect(testIds).toEqual([WALLET_DETAILS_TOP_UP_TEST_ID, WALLET_DETAILS_EDIT_TEST_ID])
+      })
+
+      it('THEN "Top-up credits" should open the top-up drawer with the wallet, currency and limits', async () => {
+        renderView(buildContractData({ isTopUpOpen: true }))
+        await openActions()
+        await userEvent.click(screen.getByTestId(WALLET_DETAILS_TOP_UP_TEST_ID))
+
+        expect(mockOpenTopUpDrawer).toHaveBeenCalledWith({
+          walletId: WALLET_ID,
+          currency: CurrencyEnum.Usd,
+          topUpMinAmountCents: '500',
+          topUpMaxAmountCents: '9000',
+        })
+      })
+    })
+
+    describe('WHEN the contract is closed for credit', () => {
+      it('THEN should offer edit without top-up', async () => {
+        renderView(buildContractData({ isTopUpOpen: false }))
+        await openActions()
+
+        expect(screen.getByTestId(WALLET_DETAILS_EDIT_TEST_ID)).toBeInTheDocument()
+        expect(screen.queryByTestId(WALLET_DETAILS_TOP_UP_TEST_ID)).not.toBeInTheDocument()
+      })
+    })
+
+    describe('WHEN the contract is terminated', () => {
+      it('THEN should offer no actions and no overview edit button', async () => {
+        renderView(buildContractData({ isLocked: true, isTopUpOpen: false }))
+        await waitForOverviewSection()
+
+        expect(screen.queryByTestId(WALLET_DETAILS_ACTIONS_TEST_ID)).not.toBeInTheDocument()
+        expect(getLastProps(mockWalletOverviewSection).onEdit).toBeUndefined()
+      })
+    })
+  })
+
+  describe('GIVEN a contract wallet and a member without contractsUpdate', () => {
+    it('THEN should offer no actions and no overview edit button', async () => {
+      grantPermissions(['plansUpdate'])
+
+      renderView(buildContractData({ isTopUpOpen: true }))
       await waitForOverviewSection()
 
       expect(screen.queryByTestId(WALLET_DETAILS_ACTIONS_TEST_ID)).not.toBeInTheDocument()
