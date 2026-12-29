@@ -72,7 +72,7 @@ export type ChatState = {
 type ChatAction =
   | { type: ChatActionType.START_CONVERSATION; message: string }
   | { type: ChatActionType.STREAMING; messageId: string; chunk: string }
-  | { type: ChatActionType.DONE; messageId: string }
+  | { type: ChatActionType.DONE; messageId: string; hasError?: boolean }
   | { type: ChatActionType.ADD_INPUT; message: string; exchangeId?: string }
   | {
       type: ChatActionType.COMPLETE_EXCHANGE
@@ -141,6 +141,7 @@ export const chatReducer = (state: ChatState, action: ChatAction): ChatState => 
         ),
         isStreaming: false,
         isLoading: false,
+        hasError: !!action.hasError,
       }
     }
 

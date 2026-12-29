@@ -234,5 +234,31 @@ describe('useAiAgent', () => {
         expect(result.current.state.isStreaming).toBe(false)
       })
     })
+
+    describe('WHEN the stream completes with an error', () => {
+      it('THEN should preserve the partial answer and expose the error state', () => {
+        const { result } = renderAiAgent()
+
+        act(() => {
+          result.current.startNewConversation({ convId: 'conv-1', message: 'hello' })
+        })
+
+        const assistantId = result.current.state.messages[1].id
+
+        act(() => {
+          result.current.streamChunk({ messageId: assistantId, chunk: 'partial' })
+        })
+        act(() => {
+          result.current.setChatDone(assistantId, true)
+        })
+
+        expect(result.current.lastAssistantMessage).toMatchObject({
+          message: 'partial',
+          status: ChatStatus.done,
+        })
+        expect(result.current.state.isLoading).toBe(false)
+        expect(result.current.state.hasError).toBe(true)
+      })
+    })
   })
 })

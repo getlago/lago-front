@@ -6016,5 +6016,18 @@
   "text_1797889460615bna8do81yqa": "This tax category is not in the list imported from Fonoa.",
   "text_179788946061580sik4k3491": "Request access to premium Fonoa add-on",
   "text_1797889460615sszpmn5gpbk": "Hello, I would like to access your Fonoa add-on.%0D%0APlease let me know if you need more info!",
-  "text_1797889460615peklxsldnr9": "Sandboxes only use the test environment."
+  "text_1797889460615peklxsldnr9": "Sandboxes only use the test environment.",
+  "text_17980240029559cyropnjlqn": "Wallet overview",
+  "text_17980240029555i6lons5n71": "Min purchase amount per transaction",
+  "text_1798024002955kgk6j91kylr": "Max purchase amount per transaction",
+  "text_17980240029558wd2birl812": "Tax codes",
+  "text_1798024002955qtfbuqc0824": "Wallet not found",
+  "text_1798024002955djoqop50e20": "Every change made to this wallet.",
+  "text_17980240029565oqck0xini0": "Stored custom key-value pairs on this plan wallet.",
+  "text_1798024002956rm24h6ymt91": "Metadata defined on this plan wallet will appear here.",
+  "text_1798024002957ysyzx7jh7s8": "Store up to 50 custom key-value pairs on this plan wallet.",
+  "text_17980240029572hmvuf5r85y": "Wallet metadata successfully edited",
+  "text_17980240029575xepcbsd5ee": "Stored custom key-value pairs on this contract wallet.",
+  "text_17980240029573pj0uyt62si": "Metadata defined on this contract wallet will appear here.",
+  "text_1798024002957p1foqvw8zlv": "Store up to 50 custom key-value pairs on this contract wallet."
 }

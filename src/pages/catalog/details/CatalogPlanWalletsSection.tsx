@@ -1,5 +1,6 @@
 import { gql } from '@apollo/client'
 
+import { WALLET_DETAILS_CONFIG } from '~/components/catalogWallets/details/walletDetailsConfig'
 import { useWalletDrawer } from '~/components/catalogWallets/drawer/useWalletDrawer'
 import { useDeletePlanWalletDialog } from '~/components/catalogWallets/useDeletePlanWalletDialog'
 import { PaginatedContent } from '~/components/designSystem/Pagination/PaginatedContent'
@@ -195,6 +196,9 @@ export const CatalogPlanWalletsSection = ({
           containerSize={0}
           containerClassName="h-auto shrink-0 -mb-px border-t border-grey-300"
           rowSize={72}
+          onRowActionLink={({ id: walletId }) =>
+            WALLET_DETAILS_CONFIG.plan.buildWalletPath({ parentId: catalogPlanId, walletId })
+          }
           columns={columns}
           actionColumnTooltip={() => translate('text_6256de3bba111e00b3bfa51b')}
           actionColumn={getRowActions}
