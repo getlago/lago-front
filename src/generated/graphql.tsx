@@ -11277,6 +11277,7 @@ export type QueryContractWalletCreditAllocationsArgs = {
   contractWalletId: Scalars['ID']['input'];
   limit?: InputMaybe<Scalars['Int']['input']>;
   page?: InputMaybe<Scalars['Int']['input']>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -11941,6 +11942,7 @@ export type QueryPlanWalletCreditAllocationsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   page?: InputMaybe<Scalars['Int']['input']>;
   planWalletId: Scalars['ID']['input'];
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -16319,6 +16321,7 @@ export type GetPlanWalletCreditAllocationsForSectionQueryVariables = Exact<{
   planWalletId: Scalars['ID']['input'];
   page?: InputMaybe<Scalars['Int']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
@@ -16328,6 +16331,7 @@ export type GetContractWalletCreditAllocationsForSectionQueryVariables = Exact<{
   contractWalletId: Scalars['ID']['input'];
   page?: InputMaybe<Scalars['Int']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
@@ -34878,11 +34882,12 @@ export type DeleteBillableMetricMutationHookResult = ReturnType<typeof useDelete
 export type DeleteBillableMetricMutationResult = Apollo.MutationResult<DeleteBillableMetricMutation>;
 export type DeleteBillableMetricMutationOptions = Apollo.BaseMutationOptions<DeleteBillableMetricMutation, DeleteBillableMetricMutationVariables>;
 export const GetPlanWalletCreditAllocationsForSectionDocument = gql`
-    query getPlanWalletCreditAllocationsForSection($planWalletId: ID!, $page: Int, $limit: Int) {
+    query getPlanWalletCreditAllocationsForSection($planWalletId: ID!, $page: Int, $limit: Int, $searchTerm: String) {
   planWalletCreditAllocations(
     planWalletId: $planWalletId
     page: $page
     limit: $limit
+    searchTerm: $searchTerm
   ) {
     collection {
       ...CreditAllocationForSection
@@ -34911,6 +34916,7 @@ export const GetPlanWalletCreditAllocationsForSectionDocument = gql`
  *      planWalletId: // value for 'planWalletId'
  *      page: // value for 'page'
  *      limit: // value for 'limit'
+ *      searchTerm: // value for 'searchTerm'
  *   },
  * });
  */
@@ -34934,11 +34940,12 @@ export type GetPlanWalletCreditAllocationsForSectionLazyQueryHookResult = Return
 export type GetPlanWalletCreditAllocationsForSectionSuspenseQueryHookResult = ReturnType<typeof useGetPlanWalletCreditAllocationsForSectionSuspenseQuery>;
 export type GetPlanWalletCreditAllocationsForSectionQueryResult = Apollo.QueryResult<GetPlanWalletCreditAllocationsForSectionQuery, GetPlanWalletCreditAllocationsForSectionQueryVariables>;
 export const GetContractWalletCreditAllocationsForSectionDocument = gql`
-    query getContractWalletCreditAllocationsForSection($contractWalletId: ID!, $page: Int, $limit: Int) {
+    query getContractWalletCreditAllocationsForSection($contractWalletId: ID!, $page: Int, $limit: Int, $searchTerm: String) {
   contractWalletCreditAllocations(
     contractWalletId: $contractWalletId
     page: $page
     limit: $limit
+    searchTerm: $searchTerm
   ) {
     collection {
       ...CreditAllocationForSection
@@ -34967,6 +34974,7 @@ export const GetContractWalletCreditAllocationsForSectionDocument = gql`
  *      contractWalletId: // value for 'contractWalletId'
  *      page: // value for 'page'
  *      limit: // value for 'limit'
+ *      searchTerm: // value for 'searchTerm'
  *   },
  * });
  */

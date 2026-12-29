@@ -10,14 +10,16 @@ import { Table, TableColumn } from '~/components/designSystem/Table/Table'
 import { ActionItem } from '~/components/designSystem/Table/types'
 import { Typography } from '~/components/designSystem/Typography'
 import { SectionHeader } from '~/components/plans/details-v2/shared/SectionHeader'
+import { SearchInput } from '~/components/SearchInput'
 import { DEFAULT_PAGE_SIZE } from '~/core/constants/pagination'
 import {
   CreditAllocationForDrawerFragmentDoc,
   CreditAllocationForSectionFragment,
-  useGetContractWalletCreditAllocationsForSectionQuery,
-  useGetPlanWalletCreditAllocationsForSectionQuery,
+  useGetContractWalletCreditAllocationsForSectionLazyQuery,
+  useGetPlanWalletCreditAllocationsForSectionLazyQuery,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useDebouncedSearch } from '~/hooks/useDebouncedSearch'
 
 import { useCreditAllocationDrawer } from './drawer/useCreditAllocationDrawer'
 import { CreditAllocationWallet } from './types'
@@ -32,8 +34,18 @@ gql`
     ...CreditAllocationForDrawer
   }
 
-  query getPlanWalletCreditAllocationsForSection($planWalletId: ID!, $page: Int, $limit: Int) {
-    planWalletCreditAllocations(planWalletId: $planWalletId, page: $page, limit: $limit) {
+  query getPlanWalletCreditAllocationsForSection(
+    $planWalletId: ID!
+    $page: Int
+    $limit: Int
+    $searchTerm: String
+  ) {
+    planWalletCreditAllocations(
+      planWalletId: $planWalletId
+      page: $page
+      limit: $limit
+      searchTerm: $searchTerm
+    ) {
       collection {
         ...CreditAllocationForSection
       }
@@ -49,11 +61,13 @@ gql`
     $contractWalletId: ID!
     $page: Int
     $limit: Int
+    $searchTerm: String
   ) {
     contractWalletCreditAllocations(
       contractWalletId: $contractWalletId
       page: $page
       limit: $limit
+      searchTerm: $searchTerm
     ) {
       collection {
         ...CreditAllocationForSection
@@ -69,6 +83,7 @@ gql`
   ${CreditAllocationForDrawerFragmentDoc}
 `
 
+export const CREDIT_ALLOCATIONS_SEARCH_INPUT_TEST_ID = 'credit-allocations-search-input'
 export const CREDIT_ALLOCATIONS_CREATE_TEST_ID = 'credit-allocations-create'
 export const CREDIT_ALLOCATIONS_EDIT_ACTION_TEST_ID = 'credit-allocations-edit-action'
 export const CREDIT_ALLOCATIONS_DELETE_ACTION_TEST_ID = 'credit-allocations-delete-action'
@@ -89,24 +104,32 @@ export const CreditAllocationsSection = ({
   const { owner, parentId, walletId } = wallet
   const isContract = owner === 'contract'
 
-  const planResult = useGetPlanWalletCreditAllocationsForSectionQuery({
+  const [getPlanAllocations, planResult] = useGetPlanWalletCreditAllocationsForSectionLazyQuery({
     variables: { planWalletId: walletId, page, limit: DEFAULT_PAGE_SIZE },
-    skip: isContract,
     notifyOnNetworkStatusChange: true,
     fetchPolicy: 'network-only',
     nextFetchPolicy: 'network-only',
   })
-  const contractResult = useGetContractWalletCreditAllocationsForSectionQuery({
-    variables: { contractWalletId: walletId, page, limit: DEFAULT_PAGE_SIZE },
-    skip: !isContract,
-    notifyOnNetworkStatusChange: true,
-    fetchPolicy: 'network-only',
-    nextFetchPolicy: 'network-only',
-  })
-  const { loading, error } = isContract ? contractResult : planResult
+  const [getContractAllocations, contractResult] =
+    useGetContractWalletCreditAllocationsForSectionLazyQuery({
+      variables: { contractWalletId: walletId, page, limit: DEFAULT_PAGE_SIZE },
+      notifyOnNetworkStatusChange: true,
+      fetchPolicy: 'network-only',
+      nextFetchPolicy: 'network-only',
+    })
+  const { loading, error, variables } = isContract ? contractResult : planResult
+  const { debouncedSearch, isLoading } = useDebouncedSearch(
+    isContract ? getContractAllocations : getPlanAllocations,
+    loading,
+  )
   const allocations = isContract
     ? contractResult.data?.contractWalletCreditAllocations
     : planResult.data?.planWalletCreditAllocations
+
+  const searchAndResetPage = (value: string): void => {
+    goToPage(1)
+    debouncedSearch?.(value)
+  }
 
   const columns: TableColumn<CreditAllocationForSectionFragment>[] = [
     {
@@ -171,16 +194,26 @@ export const CreditAllocationsSection = ({
         }}
       />
 
-      <PaginatedContent metadata={allocations?.metadata} loading={loading} onPageChange={goToPage}>
+      <SearchInput
+        onChange={searchAndResetPage}
+        placeholder={translate('text_17985562918919nbwnq75vmc')}
+        data-test={CREDIT_ALLOCATIONS_SEARCH_INPUT_TEST_ID}
+      />
+
+      <PaginatedContent
+        metadata={allocations?.metadata}
+        loading={isLoading}
+        onPageChange={goToPage}
+      >
         <Table
           name="credit-allocations"
           data={allocations?.collection ?? []}
-          isLoading={loading}
+          isLoading={isLoading}
           hasError={!!error}
           placeholder={buildSearchAwareTablePlaceholder({
             translate,
-            hasSearchTerm: false,
-            noResultTitleKey: 'text_1798547015981aarx0spvu6h',
+            hasSearchTerm: !!variables?.searchTerm,
+            noResultTitleKey: 'text_1798556291892eosumre1kjd',
             emptyTitleKey: 'text_1798547015981aarx0spvu6h',
             emptySubtitleKey: isContract
               ? 'text_1798547015981aotiqrol30e'
