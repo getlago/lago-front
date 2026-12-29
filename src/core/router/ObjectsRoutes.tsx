@@ -54,6 +54,9 @@ const ContractDetails = lazyLoad(() => import('~/pages/contracts/ContractDetails
 const ContractAlertDetails = lazyLoad(
   () => import('~/pages/contracts/details/ContractAlertDetails'),
 )
+const ContractWalletDetails = lazyLoad(
+  () => import('~/pages/contracts/details/ContractWalletDetails'),
+)
 const ContractRateCardDetails = lazyLoad(
   () => import('~/pages/contracts/details/ContractRateCardDetails'),
 )
@@ -401,6 +404,17 @@ export const objectDetailsRoutes: CustomRouteObject[] = [
     element: <ContractAlertDetails />,
     permissions: ['contractsView'],
     featureFlag: FeatureFlagEnum.ProductCatalog,
+  },
+  {
+    path: [
+      CONTRACT_WALLET_DETAILS_SECTION_ROUTE,
+      CONTRACT_WALLET_DETAILS_TAB_ROUTE,
+      CONTRACT_WALLET_DETAILS_ROUTE,
+    ],
+    private: true,
+    element: <ContractWalletDetails />,
+    permissions: ['contractsView'],
+    featureFlag: FeatureFlagEnum.CatalogWallets,
   },
   {
     path: [CONTRACT_RATE_CARD_PHASE_DETAILS_ROUTE, CONTRACT_RATE_CARD_PHASE_DETAILS_TAB_ROUTE],

@@ -165,7 +165,7 @@ export const MetadataSection = ({
     {
       key: 'key',
       title: translate('text_63fcc3218d35b9377840f5a3'),
-      minWidth: 240,
+      minWidth: 180,
       content: (row) => (
         <Typography variant="body" color="grey600" className="break-words">
           {row.key}
@@ -207,7 +207,6 @@ export const MetadataSection = ({
       />
 
       <PaginatedContent
-        sticky={false}
         metadata={{ currentPage: page, totalPages, totalCount: pairs.length }}
         loading={isLoading}
         onPageChange={goToPage}
@@ -219,14 +218,13 @@ export const MetadataSection = ({
           isLoading={isLoading}
           hasError={hasError}
           containerSize={0}
-          containerClassName="border-t border-grey-300"
+          containerClassName="h-auto shrink-0 -mb-px border-t border-grey-300"
           placeholder={{
             emptyState: {
               title: translate('text_1796047505677b879ezzha6x'),
               subtitle: emptyStateSubtitle,
             },
           }}
-          hideLastRowBorder
         />
       </PaginatedContent>
     </section>

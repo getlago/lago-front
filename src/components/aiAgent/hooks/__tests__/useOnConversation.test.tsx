@@ -78,12 +78,25 @@ describe('useOnConversation', () => {
     })
 
     describe('WHEN the stream completes', () => {
-      it('THEN should call onDone without a chunk', () => {
+      it('THEN should call onDone without an error or a chunk', () => {
         renderHook(() => useOnConversation({ conversationId: 'conversation-1', onChunk, onDone }))
 
         emit({ chunk: null, done: true })
 
         expect(onDone).toHaveBeenCalledTimes(1)
+        expect(onDone).toHaveBeenCalledWith(false)
+        expect(onChunk).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN the stream completes with an error chunk', () => {
+      it('THEN should report the error without exposing its text as an answer', () => {
+        renderHook(() => useOnConversation({ conversationId: 'conversation-1', onChunk, onDone }))
+
+        emit({ chunk: 'Error: raw provider response', done: true })
+
+        expect(onDone).toHaveBeenCalledTimes(1)
+        expect(onDone).toHaveBeenCalledWith(true)
         expect(onChunk).not.toHaveBeenCalled()
       })
     })

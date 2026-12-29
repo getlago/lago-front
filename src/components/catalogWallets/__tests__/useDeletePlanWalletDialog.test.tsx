@@ -102,6 +102,23 @@ describe('useDeletePlanWalletDialog', () => {
         })
         expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
       })
+
+      it('THEN should call the onDeleted callback once', async () => {
+        const onDeleted = jest.fn()
+        const { result } = renderDialogHook([
+          buildDestroyMock({ __typename: 'PlanWallet', id: 'wallet-1' }),
+        ])
+
+        act(() => result.current.openDeletePlanWalletDialog('wallet-1', onDeleted))
+
+        expect(onDeleted).not.toHaveBeenCalled()
+
+        await act(async () => {
+          await getLastDialogArgs().onAction()
+        })
+
+        expect(onDeleted).toHaveBeenCalledTimes(1)
+      })
     })
 
     describe('WHEN the mutation returns no id', () => {
@@ -116,6 +133,19 @@ describe('useDeletePlanWalletDialog', () => {
 
         expect(evictFromCache).not.toHaveBeenCalled()
         expect(addToast).not.toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
+      })
+
+      it('THEN should not call the onDeleted callback', async () => {
+        const onDeleted = jest.fn()
+        const { result } = renderDialogHook([buildDestroyMock(null)])
+
+        act(() => result.current.openDeletePlanWalletDialog('wallet-1', onDeleted))
+
+        await act(async () => {
+          await getLastDialogArgs().onAction()
+        })
+
+        expect(onDeleted).not.toHaveBeenCalled()
       })
     })
 

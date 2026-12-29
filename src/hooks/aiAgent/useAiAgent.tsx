@@ -67,7 +67,7 @@ interface AiAgentContextType extends UsePanelReturn<AIPanelEnum> {
     messages: ChatMessage[]
   }) => void
   streamChunk: ({ messageId, chunk }: { messageId: string; chunk: string }) => void
-  setChatDone: (messageId: string) => void
+  setChatDone: (messageId: string, hasError?: boolean) => void
   addNewMessage: (message: string, exchangeId?: string) => void
   completeExchange: ({
     exchangeId,
@@ -175,8 +175,8 @@ export function AiAgentProvider({ children }: { children: ReactNode }) {
     })
   }
 
-  const setChatDone = (messageId: string) => {
-    dispatch({ type: ChatActionType.DONE, messageId })
+  const setChatDone = (messageId: string, hasError?: boolean) => {
+    dispatch({ type: ChatActionType.DONE, messageId, hasError })
   }
 
   // Scroll to the bottom of the conversation container
