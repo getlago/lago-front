@@ -1,7 +1,10 @@
 import { act, cleanup, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { generatePath } from 'react-router'
 
-import { FonoaEnvironmentEnum } from '~/generated/graphql'
+import { IntegrationsTabsOptionsEnum } from '~/core/constants/tabsOptions'
+import { FONOA_INTEGRATION_ROUTE, INTEGRATIONS_ROUTE } from '~/core/router/SettingRoutes'
+import { FonoaEnvironmentEnum, IntegrationTypeEnum } from '~/generated/graphql'
 import { renderIntegrationPage } from '~/pages/settings/__tests__/integrationTestHelpers'
 
 import FonoaIntegrationSettings from '../FonoaIntegrationSettings'
@@ -19,6 +22,13 @@ jest.mock('~/components/settings/integrations/AddFonoaDialog', () => ({
 
 jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({ translate: (key: string) => key }),
+}))
+
+const mockNavigate = jest.fn()
+
+jest.mock('~/core/router', () => ({
+  ...jest.requireActual('~/core/router'),
+  useNavigate: () => mockNavigate,
 }))
 
 const mockHasPermissions = jest.fn()
@@ -49,6 +59,7 @@ const integration = ({
   lookupEnabled = true,
   hasMappingsConfigured = true,
   failedInvoicesCount = 0,
+  fonoaConnectionsCount = 0,
 } = {}) => ({
   data: {
     integration: {
@@ -62,9 +73,22 @@ const integration = ({
       hasMappingsConfigured,
       lookupEnabled,
     },
-    integrations: { __typename: 'IntegrationCollection', collection: [] },
+    integrations: {
+      __typename: 'IntegrationCollection',
+      collection: Array.from({ length: fonoaConnectionsCount }, (_, index) => ({
+        __typename: 'FonoaIntegration',
+        id: `fonoa-${index}`,
+      })),
+    },
   },
   loading: false,
+})
+
+const INTEGRATIONS_PATH = generatePath(INTEGRATIONS_ROUTE, {
+  integrationGroup: IntegrationsTabsOptionsEnum.Lago,
+})
+const FONOA_LIST_PATH = generatePath(FONOA_INTEGRATION_ROUTE, {
+  integrationGroup: IntegrationsTabsOptionsEnum.Lago,
 })
 
 const renderSettings = () =>
@@ -128,6 +152,51 @@ describe('FonoaIntegrationSettings', () => {
             integration: expect.objectContaining({ id: 'test-id' }),
           }),
         )
+      })
+    })
+  })
+
+  describe('GIVEN the connection is deleted from the edit dialog', () => {
+    const deleteFromDialog = async () => {
+      await renderSettings()
+      await userEvent.click(screen.getByRole('button', { name: EDIT_LABEL }))
+
+      act(() => {
+        mockOpenAddFonoaDialog.mock.calls[0][0].deleteDialogCallback()
+      })
+    }
+
+    it('THEN should count only the Fonoa connections', async () => {
+      mockQueryResult.mockReturnValue(integration())
+
+      await renderSettings()
+
+      expect(mockQueryResult).toHaveBeenCalledWith(
+        expect.objectContaining({
+          variables: expect.objectContaining({ integrationsType: [IntegrationTypeEnum.Fonoa] }),
+        }),
+      )
+    })
+
+    describe('WHEN it was the last Fonoa connection', () => {
+      it('THEN should go to the integrations page', async () => {
+        mockQueryResult.mockReturnValue(integration({ fonoaConnectionsCount: 1 }))
+
+        await deleteFromDialog()
+
+        expect(mockNavigate).toHaveBeenCalledWith(INTEGRATIONS_PATH)
+        expect(mockNavigate).not.toHaveBeenCalledWith(FONOA_LIST_PATH)
+      })
+    })
+
+    describe('WHEN another Fonoa connection remains', () => {
+      it('THEN should go to the Fonoa connections list', async () => {
+        mockQueryResult.mockReturnValue(integration({ fonoaConnectionsCount: 2 }))
+
+        await deleteFromDialog()
+
+        expect(mockNavigate).toHaveBeenCalledWith(FONOA_LIST_PATH)
+        expect(mockNavigate).not.toHaveBeenCalledWith(INTEGRATIONS_PATH)
       })
     })
   })

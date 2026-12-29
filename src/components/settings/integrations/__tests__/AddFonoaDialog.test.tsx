@@ -22,6 +22,7 @@ const mockCreate = jest.fn()
 const mockUpdate = jest.fn()
 const mockDestroy = jest.fn()
 const mockIsSandbox = jest.fn()
+const mockHasPermissions = jest.fn()
 const mockCreateOptions = jest.fn()
 const mockUpdateOptions = jest.fn()
 
@@ -49,6 +50,10 @@ jest.mock('~/core/router', () => ({
 
 jest.mock('~/hooks/useSandbox', () => ({
   useSandbox: () => ({ isSandbox: mockIsSandbox(), productionPath: null }),
+}))
+
+jest.mock('~/hooks/usePermissions', () => ({
+  usePermissions: () => ({ hasPermissions: mockHasPermissions }),
 }))
 
 jest.mock('~/components/dialogs/FormDialogOpeningDialog', () => ({
@@ -132,6 +137,7 @@ describe('useAddFonoaDialog', () => {
     // Keep the dialog pending so the `.then` cleanup does not reset the form mid-test
     mockDialogOpen.mockImplementation(() => new Promise(() => {}))
     mockIsSandbox.mockReturnValue(false)
+    mockHasPermissions.mockReturnValue(true)
     mockCreate.mockResolvedValue({ data: { createFonoaIntegration: null } })
     mockUpdate.mockResolvedValue({ data: { updateFonoaIntegration: null } })
   })
@@ -307,6 +313,49 @@ describe('useAddFonoaDialog', () => {
         expect(mockUpdate).not.toHaveBeenCalled()
       })
 
+      it('THEN should keep a key the user typed before switching', async () => {
+        await openDialog({ integration: fonoaIntegration })
+
+        const apiKeyInput = screen.getByPlaceholderText(API_KEY_PLACEHOLDER)
+
+        await userEvent.clear(apiKeyInput)
+        await userEvent.type(apiKeyInput, 'live-key')
+        await selectEnvironment(FonoaEnvironmentEnum.Production)
+
+        expect(apiKeyInput).toHaveValue('live-key')
+      })
+
+      it('THEN should put the saved key back when the saved environment is selected again', async () => {
+        const dialogProps = await openDialog({ integration: fonoaIntegration })
+
+        await selectEnvironment(FonoaEnvironmentEnum.Production)
+        await selectEnvironment(FonoaEnvironmentEnum.Test)
+
+        expect(screen.getByPlaceholderText(API_KEY_PLACEHOLDER)).toHaveValue(
+          fonoaIntegration.apiKey,
+        )
+
+        await submit(dialogProps)
+
+        expect(mockUpdate).toHaveBeenCalledWith({
+          variables: {
+            input: expect.not.objectContaining({ apiKey: expect.anything() }),
+          },
+        })
+      })
+
+      it('THEN should keep a key the user typed when the saved environment is selected again', async () => {
+        await openDialog({ integration: fonoaIntegration })
+
+        const apiKeyInput = screen.getByPlaceholderText(API_KEY_PLACEHOLDER)
+
+        await selectEnvironment(FonoaEnvironmentEnum.Production)
+        await userEvent.type(apiKeyInput, 'other-test-key')
+        await selectEnvironment(FonoaEnvironmentEnum.Test)
+
+        expect(apiKeyInput).toHaveValue('other-test-key')
+      })
+
       it('THEN should send the new key with the new environment', async () => {
         const dialogProps = await openDialog({ integration: fonoaIntegration })
 
@@ -432,6 +481,21 @@ describe('useAddFonoaDialog', () => {
         )
         expect(callback).toHaveBeenCalled()
       })
+    })
+  })
+
+  describe('GIVEN a user who cannot delete integrations', () => {
+    it('THEN should hide the Delete button of the edit dialog', async () => {
+      mockHasPermissions.mockImplementation(
+        (permissions: string[]) => !permissions.includes('organizationIntegrationsDelete'),
+      )
+
+      const dialogProps = await openDialog({
+        integration: fonoaIntegration,
+        deleteDialogCallback: jest.fn(),
+      })
+
+      expect(dialogProps.canOpenDialog).toBe(false)
     })
   })
 

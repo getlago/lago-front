@@ -18692,6 +18692,7 @@ export type FonoaIntegrationSettingsFragment = { __typename?: 'FonoaIntegration'
 export type GetFonoaIntegrationSettingsQueryVariables = Exact<{
   id: Scalars['ID']['input'];
   limit?: InputMaybe<Scalars['Int']['input']>;
+  integrationsType?: InputMaybe<Array<IntegrationTypeEnum> | IntegrationTypeEnum>;
 }>;
 
 
@@ -44354,7 +44355,7 @@ export type GetProductsForFonoaItemsListLazyQueryHookResult = ReturnType<typeof 
 export type GetProductsForFonoaItemsListSuspenseQueryHookResult = ReturnType<typeof useGetProductsForFonoaItemsListSuspenseQuery>;
 export type GetProductsForFonoaItemsListQueryResult = Apollo.QueryResult<GetProductsForFonoaItemsListQuery, GetProductsForFonoaItemsListQueryVariables>;
 export const GetFonoaIntegrationSettingsDocument = gql`
-    query getFonoaIntegrationSettings($id: ID!, $limit: Int) {
+    query getFonoaIntegrationSettings($id: ID!, $limit: Int, $integrationsType: [IntegrationTypeEnum!]) {
   integration(id: $id) {
     ... on FonoaIntegration {
       id
@@ -44363,7 +44364,7 @@ export const GetFonoaIntegrationSettingsDocument = gql`
       ...AddFonoaIntegrationDialog
     }
   }
-  integrations(limit: $limit) {
+  integrations(limit: $limit, types: $integrationsType) {
     collection {
       ... on FonoaIntegration {
         id
@@ -44389,6 +44390,7 @@ ${AddFonoaIntegrationDialogFragmentDoc}`;
  *   variables: {
  *      id: // value for 'id'
  *      limit: // value for 'limit'
+ *      integrationsType: // value for 'integrationsType'
  *   },
  * });
  */
