@@ -23,7 +23,11 @@ export const useIntegrations: UseIntegrations = () => {
   const { data, loading } = useGetTaxProviderPresenceQuery({
     variables: {
       limit: 1,
-      integrationsType: [IntegrationTypeEnum.Anrok, IntegrationTypeEnum.Avalara],
+      integrationsType: [
+        IntegrationTypeEnum.Anrok,
+        IntegrationTypeEnum.Avalara,
+        IntegrationTypeEnum.Fonoa,
+      ],
     },
     // In case the user removes their tax provider connection, should not rely on cache at all
     fetchPolicy: 'network-only',

@@ -159,6 +159,11 @@ export const typeDefs = gql`
     AddressLocationNotFound
     TaxCodeAssociatedWithItemCodeNotFound
     EntityNotFoundError
+
+    # Fonoa errors
+    invalid_api_key
+    fonoa_tax_codes_not_configured
+    too_many_provider_requests
   }
 
   enum ApiKeysPermissionsEnum {

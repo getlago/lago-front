@@ -26,6 +26,7 @@ import { AllTheProviders, testMockNavigateFn, TestMocksType } from '~/test-utils
 
 import Integrations, {
   INTEGRATIONS_AGENT_STOREFRONT_TEST_ID,
+  INTEGRATIONS_FONOA_TEST_ID,
   INTEGRATIONS_GOCARDLESS_TEST_ID,
   INTEGRATIONS_HUBSPOT_TEST_ID,
   INTEGRATIONS_MONEYHASH_TEST_ID,
@@ -52,6 +53,11 @@ jest.mock('~/components/settings/integrations/AddAvalaraDialog', () => ({
   useAddAvalaraDialog: () => ({
     openAddAvalaraDialog: jest.fn(),
   }),
+}))
+const mockOpenAddFonoaDialog = jest.fn()
+
+jest.mock('~/components/settings/integrations/AddFonoaDialog', () => ({
+  useAddFonoaDialog: () => ({ openAddFonoaDialog: mockOpenAddFonoaDialog }),
 }))
 jest.mock('~/components/settings/integrations/AddNetsuiteDialog', () => ({
   useAddNetsuiteDialog: () => ({ openAddNetsuiteDialog: jest.fn() }),
@@ -140,6 +146,7 @@ let mockOrganizationData:
     PremiumIntegrationTypeEnum.Hubspot,
     PremiumIntegrationTypeEnum.Salesforce,
     PremiumIntegrationTypeEnum.Avalara,
+    PremiumIntegrationTypeEnum.Fonoa,
     PremiumIntegrationTypeEnum.AgentStorefront,
   ],
 }
@@ -245,6 +252,30 @@ function stripeConnectedMock(): TestMocksType {
           integrations: {
             __typename: 'IntegrationCollection',
             collection: [],
+          },
+        },
+      },
+    },
+    emptyBillingEntitiesMock(),
+  ]
+}
+
+function fonoaConnectedMock(): TestMocksType {
+  return [
+    {
+      request: {
+        query: IntegrationsSettingDocument,
+        variables: { limit: 1000, withX402: false },
+      },
+      result: {
+        data: {
+          paymentProviders: {
+            __typename: 'PaymentProviderCollection',
+            collection: [],
+          },
+          integrations: {
+            __typename: 'IntegrationCollection',
+            collection: [{ __typename: 'FonoaIntegration', id: 'fonoa-123' }],
           },
         },
       },
@@ -376,6 +407,7 @@ describe('Integrations', () => {
         PremiumIntegrationTypeEnum.Hubspot,
         PremiumIntegrationTypeEnum.Salesforce,
         PremiumIntegrationTypeEnum.Avalara,
+        PremiumIntegrationTypeEnum.Fonoa,
         PremiumIntegrationTypeEnum.AgentStorefront,
       ],
     }
@@ -864,6 +896,71 @@ describe('Integrations', () => {
           '/settings/integrations/lago/agent-storefront',
         )
         expect(mockOpenAddAgentStorefrontDialog).not.toHaveBeenCalled()
+      })
+    })
+  })
+
+  describe('GIVEN the Fonoa card', () => {
+    beforeEach(() => mockHasPermissions.mockReturnValue(true))
+
+    describe('WHEN the organization lacks the fonoa premium integration', () => {
+      it('THEN should show sparkles and open the premium warning dialog on click', async () => {
+        mockOrganizationData = { premiumIntegrations: [] }
+
+        await prepare()
+
+        const card = await screen.findByTestId(INTEGRATIONS_FONOA_TEST_ID)
+
+        expect(within(card).getByTestId('sparkles/medium')).toBeInTheDocument()
+
+        await userEvent.click(card)
+
+        expect(mockOpenPremiumWarningDialog).toHaveBeenCalledTimes(1)
+        expect(mockOpenAddFonoaDialog).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN the organization has the premium integration and no connection', () => {
+      beforeEach(() => {
+        mockOrganizationData = { premiumIntegrations: [PremiumIntegrationTypeEnum.Fonoa] }
+      })
+
+      it('THEN should open the connect dialog on click', async () => {
+        await prepare()
+
+        await userEvent.click(await screen.findByTestId(INTEGRATIONS_FONOA_TEST_ID))
+
+        expect(mockOpenAddFonoaDialog).toHaveBeenCalledTimes(1)
+        expect(mockOpenPremiumWarningDialog).not.toHaveBeenCalled()
+      })
+
+      it('THEN should not open the connect dialog without the permission to create integrations', async () => {
+        mockHasPermissions.mockReturnValue(false)
+
+        await prepare()
+
+        await userEvent.click(await screen.findByTestId(INTEGRATIONS_FONOA_TEST_ID))
+
+        expect(mockOpenAddFonoaDialog).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN the organization has the premium integration and a connection', () => {
+      beforeEach(() => {
+        mockOrganizationData = { premiumIntegrations: [PremiumIntegrationTypeEnum.Fonoa] }
+      })
+
+      it('THEN should show the connected badge and navigate to the connections on click', async () => {
+        await prepare({ mocks: fonoaConnectedMock() })
+
+        await waitFor(() => {
+          expect(screen.getByTestId(INTEGRATIONS_FONOA_TEST_ID)).toHaveTextContent('Connected')
+        })
+
+        await userEvent.click(screen.getByTestId(INTEGRATIONS_FONOA_TEST_ID))
+
+        expect(testMockNavigateFn).toHaveBeenCalledWith('/settings/integrations/lago/fonoa')
+        expect(mockOpenAddFonoaDialog).not.toHaveBeenCalled()
       })
     })
   })

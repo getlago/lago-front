@@ -56,6 +56,8 @@ const AvalaraIntegrationDetails = lazyLoad(
   () => import('~/pages/settings/AvalaraIntegrationDetails'),
 )
 const AvalaraIntegrations = lazyLoad(() => import('~/pages/settings/AvalaraIntegrations'))
+const FonoaIntegrationDetails = lazyLoad(() => import('~/pages/settings/FonoaIntegrationDetails'))
+const FonoaIntegrations = lazyLoad(() => import('~/pages/settings/FonoaIntegrations'))
 const AgentStorefrontIntegrations = lazyLoad(
   () => import('~/pages/settings/AgentStorefrontIntegrations'),
 )
@@ -150,6 +152,8 @@ export const ANROK_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/anrok`
 export const ANROK_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/anrok/:integrationId/:tab`
 export const AVALARA_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/avalara`
 export const AVALARA_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/avalara/:integrationId/:tab`
+export const FONOA_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/fonoa`
+export const FONOA_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/fonoa/:integrationId/:tab`
 export const AGENT_STOREFRONT_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/agent-storefront`
 export const AGENT_STOREFRONT_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/agent-storefront/:integrationId`
 export const ADYEN_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/adyen`
@@ -355,6 +359,18 @@ export const settingRoutes: CustomRouteObject[] = [
         path: AVALARA_INTEGRATION_DETAILS_ROUTE,
         private: true,
         element: <AvalaraIntegrationDetails />,
+        permissions: ['organizationIntegrationsView'],
+      },
+      {
+        path: FONOA_INTEGRATION_ROUTE,
+        private: true,
+        element: <FonoaIntegrations />,
+        permissions: ['organizationIntegrationsView'],
+      },
+      {
+        path: FONOA_INTEGRATION_DETAILS_ROUTE,
+        private: true,
+        element: <FonoaIntegrationDetails />,
         permissions: ['organizationIntegrationsView'],
       },
       {

@@ -62,6 +62,15 @@ describe('getMappingInfos', () => {
     expect(result).toEqual({ id: 'qb-1', name: 'Consulting' })
   })
 
+  it('should show the Fonoa tax code and its label', () => {
+    const result = getMappingInfos(
+      { id: '123', externalId: 'TC-1', externalName: 'Standard rate' },
+      IntegrationTypeEnum.Fonoa,
+    )
+
+    expect(result).toEqual({ id: 'TC-1', name: 'Standard rate' })
+  })
+
   it('should return undefined for unauthorized providers', () => {
     const validItemMapping = {
       id: '123',

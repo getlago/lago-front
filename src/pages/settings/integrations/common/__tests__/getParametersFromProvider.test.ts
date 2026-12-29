@@ -389,6 +389,32 @@ describe('getParametersFromProvider', () => {
     })
   })
 
+  describe('Fonoa provider', () => {
+    it('should return the tax code and its label without an account code', () => {
+      mockExtractOptionValue.mockReturnValue({
+        externalId: 'TC-1',
+        externalAccountCode: '',
+        externalName: 'Standard rate',
+      })
+
+      const result = getParametersFromProvider(
+        { selectedElementValue: 'TC-1::::::Standard rate' },
+        IntegrationTypeEnum.Fonoa,
+      )
+
+      expect(result).toEqual({
+        success: true,
+        parameters: { externalId: 'TC-1', externalName: 'Standard rate' },
+      })
+    })
+
+    it('should return failure when selectedElementValue is missing', () => {
+      const result = getParametersFromProvider({ otherField: 'value' }, IntegrationTypeEnum.Fonoa)
+
+      expect(result).toEqual({ success: false, parameters: undefined })
+    })
+  })
+
   describe('Xero provider', () => {
     it('should return success with parameters when valid selectedElementValue is provided', () => {
       const inputValues = {

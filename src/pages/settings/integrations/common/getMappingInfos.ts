@@ -37,6 +37,7 @@ export const getMappingInfos = (
   const authorizedProviders = [
     IntegrationTypeEnum.Anrok,
     IntegrationTypeEnum.Avalara,
+    IntegrationTypeEnum.Fonoa,
     IntegrationTypeEnum.Netsuite,
     IntegrationTypeEnum.Quickbooks,
     IntegrationTypeEnum.Xero,
