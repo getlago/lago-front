@@ -223,7 +223,7 @@ const FonoaIntegrationSettings = () => {
           )}
           {!loading && !fonoaIntegration?.failedInvoicesCount && (
             <Typography variant="caption" color="grey600">
-              {translate('text_66ba5ca33713b600c4e8fcf2')}
+              {translate('text_1798548203081bdob50ppv')}
             </Typography>
           )}
         </div>

@@ -6029,5 +6029,6 @@
   "text_17980240029572hmvuf5r85y": "Wallet metadata successfully edited",
   "text_17980240029575xepcbsd5ee": "Stored custom key-value pairs on this contract wallet.",
   "text_17980240029573pj0uyt62si": "Metadata defined on this contract wallet will appear here.",
-  "text_1798024002957p1foqvw8zlv": "Store up to 50 custom key-value pairs on this contract wallet."
+  "text_1798024002957p1foqvw8zlv": "Store up to 50 custom key-value pairs on this contract wallet.",
+  "text_1798548203081bdob50ppv": "All invoices have been successfully synchronized to Fonoa!"
 }
