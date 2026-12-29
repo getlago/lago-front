@@ -1,19 +1,32 @@
 import { ApolloClient, ApolloProvider, InMemoryCache } from '@apollo/client'
 import { MockLink } from '@apollo/client/testing'
 import { act, render, RenderResult, screen, waitFor } from '@testing-library/react'
+import { ComponentProps } from 'react'
 
-import { GetContractAlertsCountForOverviewNavDocument } from '~/generated/graphql'
+import {
+  FeatureFlagEnum,
+  GetContractAlertsCountForOverviewNavDocument,
+  useGetContractWalletsCountForOverviewNavQuery,
+} from '~/generated/graphql'
 import { AllTheProviders, TestMocksType } from '~/test-utils'
 
 import { ContractDetailsOverview } from '../ContractDetailsOverview'
+import { ContractWalletsSection } from '../ContractWalletsSection'
 
 const OVERVIEW_SECTION_TEST_ID = 'mock-overview-section'
 const ALERTS_SECTION_TEST_ID = 'mock-alerts-section'
+const WALLETS_SECTION_TEST_ID = 'mock-wallets-section'
 
 const mockNavProps = jest.fn()
 const mockAlertsSectionProps = jest.fn()
 let mockIsPremium = true
 let mockSection = 'alerts'
+let mockEnabledFeatureFlags: FeatureFlagEnum[] = [FeatureFlagEnum.CatalogWallets]
+const mockHasPermissions = jest.fn()
+const mockWalletsCountQuery = jest.fn()
+const mockWalletsSection = jest.fn<JSX.Element, [ComponentProps<typeof ContractWalletsSection>]>(
+  () => <div data-test="mock-wallets-section" />,
+)
 
 jest.mock('react-router', () => ({
   ...jest.requireActual('react-router'),
@@ -22,6 +35,28 @@ jest.mock('react-router', () => ({
 
 jest.mock('~/hooks/useCurrentUser', () => ({
   useCurrentUser: () => ({ isPremium: mockIsPremium }),
+}))
+
+jest.mock('~/hooks/useOrganizationInfos', () => ({
+  useOrganizationInfos: () => ({
+    hasFeatureFlag: (flag: FeatureFlagEnum) => mockEnabledFeatureFlags.includes(flag),
+  }),
+}))
+
+jest.mock('~/hooks/usePermissions', () => ({
+  usePermissions: () => ({ hasPermissions: mockHasPermissions }),
+}))
+
+jest.mock('~/generated/graphql', () => ({
+  ...jest.requireActual('~/generated/graphql'),
+  useGetContractWalletsCountForOverviewNavQuery: (
+    options: Parameters<typeof useGetContractWalletsCountForOverviewNavQuery>[0],
+  ) => mockWalletsCountQuery(options),
+}))
+
+jest.mock('../ContractWalletsSection', () => ({
+  ContractWalletsSection: (props: ComponentProps<typeof ContractWalletsSection>) =>
+    mockWalletsSection(props),
 }))
 
 jest.mock('../ContractOverviewNav', () => ({
@@ -67,13 +102,23 @@ const buildCountMock = (onRequest: jest.Mock): TestMocksType[number] => ({
   },
 })
 
-const renderOverview = (mocks: TestMocksType, { isAlertsReadOnly = false } = {}): RenderResult =>
+const grantPermissions = (granted: string[]): void => {
+  mockHasPermissions.mockImplementation((permissions: string[]) =>
+    permissions.every((permission) => granted.includes(permission)),
+  )
+}
+
+const renderOverview = (
+  mocks: TestMocksType,
+  { isAlertsReadOnly = false, isWalletTopUpOpen = false } = {},
+): RenderResult =>
   render(
     <AllTheProviders mocks={mocks}>
       <ContractDetailsOverview
         currency={undefined}
         isRateCardsLocked={false}
         isAlertsReadOnly={isAlertsReadOnly}
+        isWalletTopUpOpen={isWalletTopUpOpen}
       />
     </AllTheProviders>,
   )
@@ -85,6 +130,12 @@ describe('ContractDetailsOverview', () => {
     jest.clearAllMocks()
     mockIsPremium = true
     mockSection = 'alerts'
+    mockEnabledFeatureFlags = [FeatureFlagEnum.CatalogWallets]
+    grantPermissions(['contractsView'])
+    mockWalletsCountQuery.mockReturnValue({
+      data: { contractWallets: { metadata: { totalCount: 4 } } },
+      loading: false,
+    })
   })
 
   describe('GIVEN the alerts section is requested by URL', () => {
@@ -107,11 +158,8 @@ describe('ContractDetailsOverview', () => {
     })
 
     describe('WHEN the section is not an overview section', () => {
-      it.each([
-        ['an unknown section', 'unknown'],
-        ['the wallets section, not rendered yet', 'wallets'],
-      ])('THEN should fall back to the contract overview section for %s', (_, section) => {
-        mockSection = section
+      it('THEN should fall back to the contract overview section', () => {
+        mockSection = 'unknown'
 
         renderOverview([buildCountMock(jest.fn())])
 
@@ -147,6 +195,7 @@ describe('ContractDetailsOverview', () => {
                 currency={undefined}
                 isRateCardsLocked={false}
                 isAlertsReadOnly={false}
+                isWalletTopUpOpen={false}
               />
             </ApolloProvider>
           </AllTheProviders>,
@@ -191,6 +240,94 @@ describe('ContractDetailsOverview', () => {
 
         expect(mockAlertsSectionProps).toHaveBeenLastCalledWith(
           expect.objectContaining({ contractId: 'contract-1', isReadOnly: true }),
+        )
+      })
+    })
+  })
+
+  describe('GIVEN the wallets section', () => {
+    describe('WHEN the organization has the catalog wallets flag and the member has contractsView', () => {
+      it('THEN should fetch the count and pass a visible wallets entry to the nav', () => {
+        mockSection = 'contract-overview'
+
+        renderOverview([buildCountMock(jest.fn())])
+
+        expect(mockWalletsCountQuery).toHaveBeenLastCalledWith(
+          expect.objectContaining({ variables: { contractId: 'contract-1' }, skip: false }),
+        )
+        expect(mockNavProps).toHaveBeenLastCalledWith(
+          expect.objectContaining({ wallets: { isVisible: true, count: 4, loading: false } }),
+        )
+      })
+
+      it('THEN should render the wallets section from the URL with the contract rules', () => {
+        mockSection = 'wallets'
+
+        renderOverview([buildCountMock(jest.fn())], {
+          isAlertsReadOnly: false,
+          isWalletTopUpOpen: true,
+        })
+
+        expect(screen.getByTestId(WALLETS_SECTION_TEST_ID)).toBeInTheDocument()
+        expect(screen.queryByTestId(OVERVIEW_SECTION_TEST_ID)).not.toBeInTheDocument()
+        expect(mockWalletsSection).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            contractId: 'contract-1',
+            isReadOnly: false,
+            isTopUpOpen: true,
+          }),
+        )
+        expect(mockNavProps).toHaveBeenLastCalledWith(
+          expect.objectContaining({ activeSection: 'wallets' }),
+        )
+      })
+
+      it('THEN should forward a read-only section with top-up closed for a terminated contract', () => {
+        mockSection = 'wallets'
+
+        renderOverview([buildCountMock(jest.fn())], {
+          isAlertsReadOnly: true,
+          isWalletTopUpOpen: false,
+        })
+
+        expect(mockWalletsSection).toHaveBeenLastCalledWith(
+          expect.objectContaining({ isReadOnly: true, isTopUpOpen: false }),
+        )
+      })
+    })
+
+    describe.each([
+      ['the catalog wallets flag is off', [], ['contractsView']],
+      ['the member lacks contractsView', [FeatureFlagEnum.CatalogWallets], []],
+    ])('WHEN %s', (_, featureFlags, granted) => {
+      beforeEach(() => {
+        mockEnabledFeatureFlags = featureFlags
+        grantPermissions(granted)
+      })
+
+      it('THEN should hide the wallets entry and skip the count query', () => {
+        mockSection = 'contract-overview'
+
+        renderOverview([buildCountMock(jest.fn())])
+
+        expect(mockWalletsCountQuery).toHaveBeenLastCalledWith(
+          expect.objectContaining({ skip: true }),
+        )
+        expect(mockNavProps).toHaveBeenLastCalledWith(
+          expect.objectContaining({ wallets: { isVisible: false } }),
+        )
+      })
+
+      it('THEN should fall back to the contract overview section on the wallets URL', () => {
+        mockSection = 'wallets'
+
+        renderOverview([buildCountMock(jest.fn())])
+
+        expect(screen.getByTestId(OVERVIEW_SECTION_TEST_ID)).toBeInTheDocument()
+        expect(screen.queryByTestId(WALLETS_SECTION_TEST_ID)).not.toBeInTheDocument()
+        expect(mockWalletsSection).not.toHaveBeenCalled()
+        expect(mockNavProps).toHaveBeenLastCalledWith(
+          expect.objectContaining({ activeSection: 'contract-overview' }),
         )
       })
     })

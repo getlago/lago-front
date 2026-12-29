@@ -7,6 +7,7 @@ import {
   formatActiveFilterValueDisplay,
   formatFiltersForAppliedRateCardsQuery,
   formatFiltersForContractQuery,
+  formatFiltersForContractWalletTransactionsQuery,
   formatFiltersForCreditNotesQuery,
   formatFiltersForCustomerQuery,
   formatFiltersForInvoiceQuery,
@@ -45,6 +46,8 @@ import {
 } from '~/components/Filters/presentation/types'
 import { ResourceTypeEnum } from '~/generated/graphql'
 import { TranslateFunc } from '~/hooks/core/useInternationalization'
+
+import baseTranslations from '../../../../../translations/base.json'
 
 describe('Filters utils', () => {
   describe('formatFiltersForInvoiceQuery', () => {
@@ -2127,6 +2130,48 @@ describe('Filters utils', () => {
         }),
       )
       expect(result).not.toHaveProperty('logTypes')
+    })
+  })
+
+  describe('GIVEN contract wallet transaction filters', () => {
+    it('WHEN they are all in the URL THEN should map each to its query variable', () => {
+      const searchParams = new URLSearchParams({
+        cwt_contractWalletTransactionAllocationCode: 'monthly_grant',
+        cwt_contractWalletTransactionCreatedAt: '2026-11-01T00:00:00.000Z,2026-12-01T23:59:59.999Z',
+        cwt_contractWalletTransactionDirection: 'inbound',
+        cwt_contractWalletTransactionReason: 'top_up',
+        cwt_contractWalletTransactionStatus: 'settled',
+      })
+
+      expect(formatFiltersForContractWalletTransactionsQuery(searchParams)).toEqual({
+        creditAllocationCode: 'monthly_grant',
+        createdAtFrom: '2026-11-01T00:00:00.000Z',
+        createdAtTo: '2026-12-01T23:59:59.999Z',
+        direction: 'inbound',
+        reason: 'top_up',
+        status: 'settled',
+      })
+    })
+
+    it.each([
+      [
+        AvailableFiltersEnum.contractWalletTransactionAllocationCode,
+        'monthly_grant',
+        'monthly_grant',
+      ],
+      [
+        AvailableFiltersEnum.contractWalletTransactionCreatedAt,
+        '2026-11-01T00:00:00.000Z,2026-12-01T23:59:59.999Z',
+        '11/1/2026 - 12/1/2026',
+      ],
+      [AvailableFiltersEnum.contractWalletTransactionDirection, 'inbound', 'Inbound'],
+      [AvailableFiltersEnum.contractWalletTransactionReason, 'top_up', 'Top-up'],
+      [AvailableFiltersEnum.contractWalletTransactionStatus, 'settled', 'Settled'],
+      [AvailableFiltersEnum.contractWalletTransactionStatus, 'unknown', 'unknown'],
+    ])('WHEN %s is %s THEN its chip should read %s', (filter, value, copy) => {
+      const copyByKey: Record<string, string> = baseTranslations
+
+      expect(formatActiveFilterValueDisplay(filter, value, (key) => copyByKey[key])).toBe(copy)
     })
   })
 

@@ -3,10 +3,13 @@ import { useParams } from 'react-router'
 
 import { AppliedRateCardDetailsPlaceholder } from '~/components/appliedRateCards/details/AppliedRateCardDetailsPlaceholder'
 import { useWalletDrawer } from '~/components/catalogWallets/drawer/useWalletDrawer'
+import { useTopUpContractWalletDrawer } from '~/components/catalogWallets/topUp/useTopUpContractWalletDrawer'
+import { ContractWalletTransactionsSection } from '~/components/catalogWallets/transactions/ContractWalletTransactionsSection'
 import { useDeletePlanWalletDialog } from '~/components/catalogWallets/useDeletePlanWalletDialog'
+import { TypographyWithCopy } from '~/components/designSystem/TypographyWithCopy'
 import { DetailsPage } from '~/components/layouts/DetailsPage'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
-import { MainHeaderAction } from '~/components/MainHeader/types'
+import { MainHeaderAction, MainHeaderDropdownItem } from '~/components/MainHeader/types'
 import { useMainHeaderTabContent } from '~/components/MainHeader/useMainHeaderTabContent'
 import {
   WalletDetailsTabsOptionsEnum,
@@ -27,6 +30,7 @@ import { WalletOverviewSection } from './WalletOverviewSection'
 export const WALLET_DETAILS_ACTIONS_TEST_ID = 'wallet-details-actions'
 export const WALLET_DETAILS_EDIT_TEST_ID = 'wallet-details-edit'
 export const WALLET_DETAILS_DELETE_TEST_ID = 'wallet-details-delete'
+export const WALLET_DETAILS_TOP_UP_TEST_ID = 'wallet-details-top-up'
 export const WALLET_DETAILS_OVERVIEW_TAB_TEST_ID = 'wallet-details-overview-tab'
 export const WALLET_DETAILS_ACTIVITY_LOGS_TAB_TEST_ID = 'wallet-details-activity-logs-tab'
 
@@ -37,13 +41,21 @@ type WalletDetailsViewProps = {
   hasError: boolean
 }
 
-const RENDERED_SECTIONS = [
-  WalletOverviewSectionsEnum.walletOverview,
-  WalletOverviewSectionsEnum.metadata,
-]
+const RENDERED_SECTIONS: Record<WalletOwner, WalletOverviewSectionsEnum[]> = {
+  plan: [WalletOverviewSectionsEnum.walletOverview, WalletOverviewSectionsEnum.metadata],
+  contract: [
+    WalletOverviewSectionsEnum.walletOverview,
+    WalletOverviewSectionsEnum.walletTransactions,
+    WalletOverviewSectionsEnum.metadata,
+  ],
+}
 
-const isOverviewSection = (value: string | undefined): value is WalletOverviewSectionsEnum =>
-  RENDERED_SECTIONS.some((section) => section === value)
+const getActiveSection = (
+  owner: WalletOwner,
+  value: string | undefined,
+): WalletOverviewSectionsEnum =>
+  RENDERED_SECTIONS[owner].find((section) => section === value) ??
+  WalletOverviewSectionsEnum.walletOverview
 
 const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Element => {
   const { section } = useParams()
@@ -52,6 +64,7 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
   const { isPremium } = useCurrentUser()
   const { hasPermissions } = usePermissions()
   const { openDrawer } = useWalletDrawer()
+  const { openDrawer: openTopUpDrawer } = useTopUpContractWalletDrawer()
   const { openDeletePlanWalletDialog } = useDeletePlanWalletDialog()
   const activeTabContent = useMainHeaderTabContent()
 
@@ -63,9 +76,7 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
     ...walletPathParams,
     tab: WalletDetailsTabsOptionsEnum.overview,
   })
-  const activeSection = isOverviewSection(section)
-    ? section
-    : WalletOverviewSectionsEnum.walletOverview
+  const activeSection = getActiveSection(owner, section)
 
   const canUpdate = hasPermissions([config.updatePermission])
   const isReadOnly = owner === 'contract' && parent.isLocked
@@ -77,42 +88,96 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
     return config.buildWalletSectionPath({ ...walletPathParams, section: target })
   }
 
-  const openEditDrawer =
-    data.owner === 'plan' && canUpdate
-      ? (): void =>
-          openDrawer({
-            owner: 'plan',
-            planId: parent.id,
-            currency: data.wallet.currency,
-            isCodeLocked: parent.isLocked,
-            wallet: data.wallet,
-          })
-      : undefined
+  const getEditDrawerOpener = (): (() => void) | undefined => {
+    if (!canUpdate || isReadOnly) return undefined
 
-  const actionItems: MainHeaderAction[] = openEditDrawer
+    if (data.owner === 'contract') {
+      return () =>
+        openDrawer({
+          owner: 'contract',
+          contractId: parent.id,
+          currency: data.wallet.currency,
+          wallet: data.wallet,
+        })
+    }
+
+    return () =>
+      openDrawer({
+        owner: 'plan',
+        planId: parent.id,
+        currency: data.wallet.currency,
+        isCodeLocked: parent.isLocked,
+        wallet: data.wallet,
+      })
+  }
+
+  const openEditDrawer = getEditDrawerOpener()
+
+  const getTopUpDrawerOpener = (): (() => void) | undefined => {
+    if (!canUpdate || data.owner !== 'contract' || !data.isTopUpOpen) return undefined
+
+    const { id, currency, topUpMinAmountCents, topUpMaxAmountCents } = data.wallet
+
+    return () =>
+      openTopUpDrawer({ walletId: id, currency, topUpMinAmountCents, topUpMaxAmountCents })
+  }
+
+  const openWalletTopUpDrawer = getTopUpDrawerOpener()
+
+  const getActionMenuItems = (): MainHeaderDropdownItem[] => {
+    if (!canUpdate) return []
+
+    const editItems: MainHeaderDropdownItem[] = openEditDrawer
+      ? [
+          {
+            label: translate('text_62e161ceb87c201025388aa2'),
+            dataTest: WALLET_DETAILS_EDIT_TEST_ID,
+            onClick: (closePopper) => {
+              openEditDrawer()
+              closePopper()
+            },
+          },
+        ]
+      : []
+
+    if (data.owner === 'contract') {
+      const topUpItems: MainHeaderDropdownItem[] = openWalletTopUpDrawer
+        ? [
+            {
+              label: translate('text_1741253143637fb7iatyka9w'),
+              dataTest: WALLET_DETAILS_TOP_UP_TEST_ID,
+              onClick: (closePopper) => {
+                openWalletTopUpDrawer()
+                closePopper()
+              },
+            },
+          ]
+        : []
+
+      return [...topUpItems, ...editItems]
+    }
+
+    return [
+      ...editItems,
+      {
+        label: translate('text_1797929926972cxvf9rsr1s7'),
+        dataTest: WALLET_DETAILS_DELETE_TEST_ID,
+        onClick: (closePopper) => {
+          openDeletePlanWalletDialog(wallet.id, () => navigate(parentWalletsPath))
+          closePopper()
+        },
+      },
+    ]
+  }
+
+  const actionMenuItems = getActionMenuItems()
+  const actionItems: MainHeaderAction[] = actionMenuItems.length
     ? [
         {
           type: 'dropdown',
           label: translate('text_626162c62f790600f850b6fe'),
           dataTest: WALLET_DETAILS_ACTIONS_TEST_ID,
-          items: [
-            {
-              label: translate('text_62e161ceb87c201025388aa2'),
-              dataTest: WALLET_DETAILS_EDIT_TEST_ID,
-              onClick: (closePopper) => {
-                openEditDrawer()
-                closePopper()
-              },
-            },
-            {
-              label: translate('text_1797929926972cxvf9rsr1s7'),
-              dataTest: WALLET_DETAILS_DELETE_TEST_ID,
-              onClick: (closePopper) => {
-                openDeletePlanWalletDialog(wallet.id, () => navigate(parentWalletsPath))
-                closePopper()
-              },
-            },
-          ],
+          items: actionMenuItems,
         },
       ]
     : []
@@ -126,6 +191,12 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
           metadata={wallet.metadata ?? []}
           canEdit={canEditMetadata}
         />
+      )
+    }
+
+    if (activeSection === WalletOverviewSectionsEnum.walletTransactions) {
+      return (
+        <ContractWalletTransactionsSection walletId={wallet.id} onTopUp={openWalletTopUpDrawer} />
       )
     }
 
@@ -147,7 +218,10 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
           { label: parent.name, path: parentWalletsPath },
           { label: translate('text_62d175066d2dbf1d50bc9384') },
         ]}
-        entity={{ viewName: wallet.name || wallet.code, metadata: wallet.code }}
+        entity={{
+          viewName: wallet.name || wallet.code,
+          metadata: <TypographyWithCopy>{wallet.code}</TypographyWithCopy>,
+        }}
         actions={{ items: actionItems }}
         tabs={[
           {
@@ -156,17 +230,19 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
             match: [
               config.buildWalletPath(walletPathParams),
               overviewPath,
+              getSectionPath(WalletOverviewSectionsEnum.walletTransactions),
               getSectionPath(WalletOverviewSectionsEnum.metadata),
             ],
             dataTest: WALLET_DETAILS_OVERVIEW_TAB_TEST_ID,
             content: (
               <DetailsPage.Container
                 className={
-                  activeSection === WalletOverviewSectionsEnum.metadata ? 'pb-0 pt-6' : 'pt-6'
+                  activeSection === WalletOverviewSectionsEnum.walletOverview ? 'pt-6' : 'pb-0 pt-6'
                 }
               >
                 <div className="flex gap-12">
                   <WalletOverviewNav
+                    owner={owner}
                     activeSection={activeSection}
                     metadataCount={wallet.metadata?.length ?? 0}
                     getSectionPath={getSectionPath}
