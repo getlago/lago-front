@@ -2,7 +2,6 @@ import { IntegrationTypeEnum, ProviderTypeEnum } from '~/generated/graphql'
 
 import {
   getIntegrationCustomerCapabilities,
-  isIntegrationType,
   PROVIDERS_WITHOUT_CUSTOMER_MAPPING,
 } from '../customerIntegrationConst'
 
@@ -62,27 +61,6 @@ describe('getIntegrationCustomerCapabilities', () => {
           IntegrationTypeEnum.Fonoa,
         ])
       })
-    })
-  })
-})
-
-describe('isIntegrationType', () => {
-  describe('GIVEN an integration type', () => {
-    describe('WHEN checking it', () => {
-      it('THEN should return true', () => {
-        expect(isIntegrationType(IntegrationTypeEnum.Fonoa)).toBe(true)
-      })
-    })
-  })
-
-  describe('GIVEN a payment provider type or no type', () => {
-    describe('WHEN checking it', () => {
-      it.each([ProviderTypeEnum.Stripe, '', null, undefined])(
-        'THEN should return false for %s',
-        (type) => {
-          expect(isIntegrationType(type)).toBe(false)
-        },
-      )
     })
   })
 })

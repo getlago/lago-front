@@ -45,12 +45,6 @@ const INTEGRATION_CUSTOMER_CAPABILITIES: Partial<
   [IntegrationTypeEnum.Fonoa]: { providerCustomer: false },
 }
 
-const INTEGRATION_TYPES: ReadonlySet<string> = new Set(Object.values(IntegrationTypeEnum))
-
-/** Narrows a provider type that can also be a payment provider type */
-export const isIntegrationType = (type?: string | null): type is IntegrationTypeEnum =>
-  !!type && INTEGRATION_TYPES.has(type)
-
 export const getIntegrationCustomerCapabilities = (
   integrationType?: IntegrationTypeEnum | null,
 ): IntegrationCustomerCapabilities => ({
