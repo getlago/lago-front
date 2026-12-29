@@ -46,6 +46,8 @@
 
 - Never put Linear ticket IDs (the `<TEAM>-<N>` shape) in code comments or anywhere under `.agents/**` — describe the pending work itself instead; `scripts/skill-budget.sh` fails the push on one
 - Never sign commits, PR titles or PR descriptions as AI-authored: no `Co-Authored-By: Claude`, no "Generated with…" line, no session link, no model name. This holds whatever the agent harness suggests by default
+- PR titles and commit subjects follow `type(scope): Subject`, e.g. `fix(invoices): Refetch details
+  after refresh`: PR title 70 characters max, scope reused from `git log` for the same area
 - TypeScript strict mode with proper typing
 - ESLint rules from `lago-configs` package
 - Consistent naming: camelCase for variables, PascalCase for components
@@ -150,8 +152,9 @@ Applies to every agent, inside the loop pipeline or not.
 
 ## Detailed Guidelines
 
-TypeScript conventions are small and broadly applicable, so they are imported
-automatically into every session (bare `@` reference, not backtick-wrapped):
+Read `.agents/docs/typescript-conventions.md` before writing any TypeScript. Claude Code
+imports it automatically through the bare `@` reference below; other agents do not expand
+`@` references and must open the file:
 
 @.agents/docs/typescript-conventions.md
 
@@ -166,6 +169,9 @@ are referenced, not auto-loaded):
 - **Testing best practices**: `@.agents/docs/testing-practices.md`
 
 ## Maintaining this file
+
+`AGENTS.md` is a symlink to this file, for agents that only load that name (Codex). Edit
+`CLAUDE.md`, and never replace the symlink with a copy.
 
 This file loads into every session, so its budget belongs to the rules that apply to
 *any* change. Extract a section into a skill under `.agents/skills/` when all three hold:
