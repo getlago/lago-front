@@ -490,6 +490,11 @@ export const useWalletDrawer = (): {
 
         if (applyMutationErrors(formApi, errors)) return
 
+        if (hasDefinedGQLError('NotFound', errors)) {
+          addToast({ severity: 'danger', translateKey: GENERIC_ERROR })
+          return
+        }
+
         if (!walletId) return
 
         addToast({ severity: 'success', translateKey: 'text_6560809d38fb9de88d8a549c' })

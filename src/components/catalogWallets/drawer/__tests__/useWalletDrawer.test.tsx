@@ -776,6 +776,33 @@ describe('useWalletDrawer', () => {
     })
   })
 
+  describe('GIVEN a selected tax was deleted meanwhile', () => {
+    it.each([
+      [
+        'plan',
+        [scopeOptionsMock(), updateMock(() => undefined, [notFoundError('tax')])],
+        () => openDrawer({ wallet: EXISTING_WALLET }),
+      ],
+      [
+        'contract',
+        [contractScopeOptionsMock(), updateContractMock(() => undefined, [notFoundError('tax')])],
+        () => openContractDrawer({ wallet: EXISTING_CONTRACT_WALLET }),
+      ],
+    ])(
+      'WHEN the %s wallet is saved THEN should show a danger toast and keep the drawer open',
+      async (_, mocks, open) => {
+        await renderHost(mocks)
+        await open()
+        await waitForDataReady()
+        await submit()
+
+        await waitFor(() => expect(addToast).toHaveBeenCalledTimes(1))
+        expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'danger' }))
+        expect(mockClose).not.toHaveBeenCalled()
+      },
+    )
+  })
+
   describe('GIVEN the drawer is opened for a contract', () => {
     describe('WHEN it is opened in create mode', () => {
       it('THEN should fetch the contract scope options only', async () => {
