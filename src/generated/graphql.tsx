@@ -18115,21 +18115,21 @@ export type UpdateFlutterwavePaymentProviderMutationVariables = Exact<{
 
 export type UpdateFlutterwavePaymentProviderMutation = { __typename?: 'Mutation', updateFlutterwavePaymentProvider?: { __typename?: 'FlutterwaveProvider', id: string, name: string, code: string, secretKey?: any | null, webhookSecret?: string | null, successRedirectUrl?: string | null } | null };
 
-export type AddFonoaIntegrationDialogFragment = { __typename?: 'FonoaIntegration', id: string, apiKey: any, code: string, environment: FonoaEnvironmentEnum, lookupEnabled: boolean, name: string };
+export type AddFonoaIntegrationDialogFragment = { __typename?: 'FonoaIntegration', id: string, apiKey: any, code: string, environment: FonoaEnvironmentEnum, name: string };
 
 export type CreateFonoaIntegrationMutationVariables = Exact<{
   input: CreateFonoaIntegrationInput;
 }>;
 
 
-export type CreateFonoaIntegrationMutation = { __typename?: 'Mutation', createFonoaIntegration?: { __typename?: 'FonoaIntegration', id: string, apiKey: any, code: string, environment: FonoaEnvironmentEnum, lookupEnabled: boolean, name: string } | null };
+export type CreateFonoaIntegrationMutation = { __typename?: 'Mutation', createFonoaIntegration?: { __typename?: 'FonoaIntegration', id: string, apiKey: any, code: string, environment: FonoaEnvironmentEnum, name: string } | null };
 
 export type UpdateFonoaIntegrationMutationVariables = Exact<{
   input: UpdateFonoaIntegrationInput;
 }>;
 
 
-export type UpdateFonoaIntegrationMutation = { __typename?: 'Mutation', updateFonoaIntegration?: { __typename?: 'FonoaIntegration', id: string, apiKey: any, code: string, environment: FonoaEnvironmentEnum, lookupEnabled: boolean, name: string } | null };
+export type UpdateFonoaIntegrationMutation = { __typename?: 'Mutation', updateFonoaIntegration?: { __typename?: 'FonoaIntegration', id: string, apiKey: any, code: string, environment: FonoaEnvironmentEnum, name: string } | null };
 
 export type AddGocardlessProviderDialogFragment = { __typename?: 'GocardlessProvider', id: string, name: string, code: string };
 
@@ -18687,7 +18687,7 @@ export type FonoaIntegrationItemsListDefaultFragment = { __typename?: 'Collectio
 
 export type FonoaIntegrationItemsListProductsFragment = { __typename?: 'Product', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null }> | null };
 
-export type FonoaIntegrationSettingsFragment = { __typename?: 'FonoaIntegration', id: string, apiKey: any, code: string, environment: FonoaEnvironmentEnum, failedInvoicesCount?: number | null, hasMappingsConfigured?: boolean | null, lookupEnabled: boolean, name: string };
+export type FonoaIntegrationSettingsFragment = { __typename?: 'FonoaIntegration', id: string, apiKey: any, code: string, environment: FonoaEnvironmentEnum, failedInvoicesCount?: number | null, hasMappingsConfigured?: boolean | null, name: string };
 
 export type GetFonoaIntegrationSettingsQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -18701,7 +18701,7 @@ export type GetFonoaIntegrationSettingsQuery = { __typename?: 'Query', integrati
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
-    | { __typename?: 'FonoaIntegration', id: string, apiKey: any, code: string, environment: FonoaEnvironmentEnum, failedInvoicesCount?: number | null, hasMappingsConfigured?: boolean | null, lookupEnabled: boolean, name: string }
+    | { __typename?: 'FonoaIntegration', id: string, apiKey: any, code: string, environment: FonoaEnvironmentEnum, failedInvoicesCount?: number | null, hasMappingsConfigured?: boolean | null, name: string }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -22549,7 +22549,7 @@ export type GetFlutterwaveIntegrationsListQuery = { __typename?: 'Query', paymen
       | { __typename?: 'WhopProvider' }
     > } | null };
 
-export type FonoaIntegrationDetailsFragment = { __typename?: 'FonoaIntegration', id: string, name: string, apiKey: any, code: string, environment: FonoaEnvironmentEnum, lookupEnabled: boolean };
+export type FonoaIntegrationDetailsFragment = { __typename?: 'FonoaIntegration', id: string, name: string, apiKey: any, code: string, environment: FonoaEnvironmentEnum };
 
 export type GetFonoaIntegrationsDetailsQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -22563,7 +22563,7 @@ export type GetFonoaIntegrationsDetailsQuery = { __typename?: 'Query', integrati
     | { __typename?: 'AnrokIntegration' }
     | { __typename?: 'AvalaraIntegration' }
     | { __typename?: 'EntraIdIntegration' }
-    | { __typename?: 'FonoaIntegration', id: string, name: string, apiKey: any, code: string, environment: FonoaEnvironmentEnum, lookupEnabled: boolean }
+    | { __typename?: 'FonoaIntegration', id: string, name: string, apiKey: any, code: string, environment: FonoaEnvironmentEnum }
     | { __typename?: 'HubspotIntegration' }
     | { __typename?: 'NetsuiteIntegration' }
     | { __typename?: 'OktaIntegration' }
@@ -22584,7 +22584,7 @@ export type GetFonoaIntegrationsDetailsQuery = { __typename?: 'Query', integrati
       | { __typename?: 'XeroIntegration' }
     > } | null };
 
-export type FonoaIntegrationsFragment = { __typename?: 'FonoaIntegration', id: string, name: string, code: string, apiKey: any, environment: FonoaEnvironmentEnum, lookupEnabled: boolean };
+export type FonoaIntegrationsFragment = { __typename?: 'FonoaIntegration', id: string, name: string, code: string, apiKey: any, environment: FonoaEnvironmentEnum };
 
 export type GetFonoaIntegrationsListQueryVariables = Exact<{
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -22597,7 +22597,7 @@ export type GetFonoaIntegrationsListQuery = { __typename?: 'Query', integrations
       | { __typename?: 'AnrokIntegration' }
       | { __typename?: 'AvalaraIntegration' }
       | { __typename?: 'EntraIdIntegration' }
-      | { __typename?: 'FonoaIntegration', id: string, name: string, code: string, apiKey: any, environment: FonoaEnvironmentEnum, lookupEnabled: boolean }
+      | { __typename?: 'FonoaIntegration', id: string, name: string, code: string, apiKey: any, environment: FonoaEnvironmentEnum }
       | { __typename?: 'HubspotIntegration' }
       | { __typename?: 'NetsuiteIntegration' }
       | { __typename?: 'OktaIntegration' }
@@ -27167,7 +27167,6 @@ export const FonoaIntegrationSettingsFragmentDoc = gql`
   environment
   failedInvoicesCount
   hasMappingsConfigured
-  lookupEnabled
   name
 }
     `;
@@ -31030,7 +31029,6 @@ export const AddFonoaIntegrationDialogFragmentDoc = gql`
   apiKey
   code
   environment
-  lookupEnabled
   name
 }
     `;

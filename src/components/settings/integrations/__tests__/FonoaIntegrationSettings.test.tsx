@@ -48,15 +48,13 @@ jest.mock('~/generated/graphql', () => ({
 
 const PRODUCTION_LABEL = 'text_17954342416893m90kxj9h0j'
 const TEST_LABEL = 'text_1797889460615hapjqhgk82s'
-const LOOKUP_ENABLED_LABEL = 'text_1752158016615j1gk6ew4q3t'
-const LOOKUP_DISABLED_LABEL = 'text_1752157864305e5ihvtb7dys'
+const LOOKUP_LABEL = 'text_1797889460615gv0vhtrqxdh'
 const MAPPINGS_MISSING_ALERT = 'text_179788946061533522wavv2m'
 const EDIT_LABEL = 'text_62b1edddbf5f461ab9712787'
 const RETRY_LABEL = 'text_66ba5a76e614f000a738c97e'
 
 const integration = ({
   environment = FonoaEnvironmentEnum.Production,
-  lookupEnabled = true,
   hasMappingsConfigured = true,
   failedInvoicesCount = 0,
   fonoaConnectionsCount = 0,
@@ -71,7 +69,6 @@ const integration = ({
       environment,
       failedInvoicesCount,
       hasMappingsConfigured,
-      lookupEnabled,
     },
     integrations: {
       __typename: 'IntegrationCollection',
@@ -101,8 +98,8 @@ describe('FonoaIntegrationSettings', () => {
   })
   afterEach(cleanup)
 
-  describe('GIVEN a production connection with lookup enabled', () => {
-    it('THEN should show its name, code, obfuscated key, environment and lookup', async () => {
+  describe('GIVEN a production connection', () => {
+    it('THEN should show its name, code, obfuscated key and environment, without a tax ID check row', async () => {
       mockQueryResult.mockReturnValue(integration())
 
       await renderSettings()
@@ -111,21 +108,18 @@ describe('FonoaIntegrationSettings', () => {
       expect(screen.getByText('test_integration')).toBeInTheDocument()
       expect(screen.getByText('••••1234')).toBeInTheDocument()
       expect(screen.getByText(PRODUCTION_LABEL)).toBeInTheDocument()
-      expect(screen.getByText(LOOKUP_ENABLED_LABEL)).toBeInTheDocument()
+      expect(screen.queryByText(LOOKUP_LABEL)).not.toBeInTheDocument()
       expect(screen.queryByText(MAPPINGS_MISSING_ALERT)).not.toBeInTheDocument()
     })
   })
 
-  describe('GIVEN a test connection with lookup disabled', () => {
-    it('THEN should show the test environment and the disabled lookup', async () => {
-      mockQueryResult.mockReturnValue(
-        integration({ environment: FonoaEnvironmentEnum.Test, lookupEnabled: false }),
-      )
+  describe('GIVEN a test connection', () => {
+    it('THEN should show the test environment', async () => {
+      mockQueryResult.mockReturnValue(integration({ environment: FonoaEnvironmentEnum.Test }))
 
       await renderSettings()
 
       expect(screen.getByText(TEST_LABEL)).toBeInTheDocument()
-      expect(screen.getByText(LOOKUP_DISABLED_LABEL)).toBeInTheDocument()
     })
   })
 
