@@ -260,6 +260,20 @@ describe('useTopUpContractWalletDrawer', () => {
     })
 
     describe('WHEN the mutation succeeds', () => {
+      it('THEN should refetch the lists and the wallet showing the credits', async () => {
+        await renderHost()
+
+        expect(mockTopUpMutationOptions).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            refetchQueries: [
+              'getContractWalletsForWalletsSection',
+              'getContractWalletForDetails',
+              'getContractWalletTransactionsForTransactionsSection',
+            ],
+          }),
+        )
+      })
+
       it('THEN should toast success and close the drawer', async () => {
         await openFilledDrawer()
         await submit()

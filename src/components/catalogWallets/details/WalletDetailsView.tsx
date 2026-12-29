@@ -4,6 +4,7 @@ import { useParams } from 'react-router'
 import { AppliedRateCardDetailsPlaceholder } from '~/components/appliedRateCards/details/AppliedRateCardDetailsPlaceholder'
 import { useWalletDrawer } from '~/components/catalogWallets/drawer/useWalletDrawer'
 import { useTopUpContractWalletDrawer } from '~/components/catalogWallets/topUp/useTopUpContractWalletDrawer'
+import { ContractWalletTransactionsSection } from '~/components/catalogWallets/transactions/ContractWalletTransactionsSection'
 import { useDeletePlanWalletDialog } from '~/components/catalogWallets/useDeletePlanWalletDialog'
 import { TypographyWithCopy } from '~/components/designSystem/TypographyWithCopy'
 import { DetailsPage } from '~/components/layouts/DetailsPage'
@@ -40,13 +41,21 @@ type WalletDetailsViewProps = {
   hasError: boolean
 }
 
-const RENDERED_SECTIONS = [
-  WalletOverviewSectionsEnum.walletOverview,
-  WalletOverviewSectionsEnum.metadata,
-]
+const RENDERED_SECTIONS: Record<WalletOwner, WalletOverviewSectionsEnum[]> = {
+  plan: [WalletOverviewSectionsEnum.walletOverview, WalletOverviewSectionsEnum.metadata],
+  contract: [
+    WalletOverviewSectionsEnum.walletOverview,
+    WalletOverviewSectionsEnum.walletTransactions,
+    WalletOverviewSectionsEnum.metadata,
+  ],
+}
 
-const isOverviewSection = (value: string | undefined): value is WalletOverviewSectionsEnum =>
-  RENDERED_SECTIONS.some((section) => section === value)
+const getActiveSection = (
+  owner: WalletOwner,
+  value: string | undefined,
+): WalletOverviewSectionsEnum =>
+  RENDERED_SECTIONS[owner].find((section) => section === value) ??
+  WalletOverviewSectionsEnum.walletOverview
 
 const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Element => {
   const { section } = useParams()
@@ -67,9 +76,7 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
     ...walletPathParams,
     tab: WalletDetailsTabsOptionsEnum.overview,
   })
-  const activeSection = isOverviewSection(section)
-    ? section
-    : WalletOverviewSectionsEnum.walletOverview
+  const activeSection = getActiveSection(owner, section)
 
   const canUpdate = hasPermissions([config.updatePermission])
   const isReadOnly = owner === 'contract' && parent.isLocked
@@ -106,6 +113,17 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
 
   const openEditDrawer = getEditDrawerOpener()
 
+  const getTopUpDrawerOpener = (): (() => void) | undefined => {
+    if (!canUpdate || data.owner !== 'contract' || !data.isTopUpOpen) return undefined
+
+    const { id, currency, topUpMinAmountCents, topUpMaxAmountCents } = data.wallet
+
+    return () =>
+      openTopUpDrawer({ walletId: id, currency, topUpMinAmountCents, topUpMaxAmountCents })
+  }
+
+  const openWalletTopUpDrawer = getTopUpDrawerOpener()
+
   const getActionMenuItems = (): MainHeaderDropdownItem[] => {
     if (!canUpdate) return []
 
@@ -123,19 +141,13 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
       : []
 
     if (data.owner === 'contract') {
-      const { wallet: contractWallet } = data
-      const topUpItems: MainHeaderDropdownItem[] = data.isTopUpOpen
+      const topUpItems: MainHeaderDropdownItem[] = openWalletTopUpDrawer
         ? [
             {
               label: translate('text_1741253143637fb7iatyka9w'),
               dataTest: WALLET_DETAILS_TOP_UP_TEST_ID,
               onClick: (closePopper) => {
-                openTopUpDrawer({
-                  walletId: contractWallet.id,
-                  currency: contractWallet.currency,
-                  topUpMinAmountCents: contractWallet.topUpMinAmountCents,
-                  topUpMaxAmountCents: contractWallet.topUpMaxAmountCents,
-                })
+                openWalletTopUpDrawer()
                 closePopper()
               },
             },
@@ -182,6 +194,12 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
       )
     }
 
+    if (activeSection === WalletOverviewSectionsEnum.walletTransactions) {
+      return (
+        <ContractWalletTransactionsSection walletId={wallet.id} onTopUp={openWalletTopUpDrawer} />
+      )
+    }
+
     return (
       <WalletOverviewSection
         wallet={wallet}
@@ -212,17 +230,19 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
             match: [
               config.buildWalletPath(walletPathParams),
               overviewPath,
+              getSectionPath(WalletOverviewSectionsEnum.walletTransactions),
               getSectionPath(WalletOverviewSectionsEnum.metadata),
             ],
             dataTest: WALLET_DETAILS_OVERVIEW_TAB_TEST_ID,
             content: (
               <DetailsPage.Container
                 className={
-                  activeSection === WalletOverviewSectionsEnum.metadata ? 'pb-0 pt-6' : 'pt-6'
+                  activeSection === WalletOverviewSectionsEnum.walletOverview ? 'pt-6' : 'pb-0 pt-6'
                 }
               >
                 <div className="flex gap-12">
                   <WalletOverviewNav
+                    owner={owner}
                     activeSection={activeSection}
                     metadataCount={wallet.metadata?.length ?? 0}
                     getSectionPath={getSectionPath}

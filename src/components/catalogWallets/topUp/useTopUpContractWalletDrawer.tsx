@@ -39,6 +39,7 @@ export const TOP_UP_DRAWER_SUBMIT_TEST_ID = 'top-up-drawer-submit'
 const TOP_UP_REFETCH_QUERIES = [
   'getContractWalletsForWalletsSection',
   'getContractWalletForDetails',
+  'getContractWalletTransactionsForTransactionsSection',
 ]
 const SILENT_ERROR_CODES = [
   LagoApiError.AmountBelowMinimum,
