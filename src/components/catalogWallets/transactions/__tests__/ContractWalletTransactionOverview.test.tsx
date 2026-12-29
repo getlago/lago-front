@@ -75,6 +75,20 @@ describe('ContractWalletTransactionOverview', () => {
     })
   })
 
+  describe('GIVEN a transaction granted by a credit allocation', () => {
+    it('THEN should link the allocation, org slug included, in a new tab', () => {
+      renderOverview(buildInboundTransaction())
+
+      const link = screen.getByText('monthly_grant').closest('a')
+
+      expect(link).toHaveAttribute(
+        'href',
+        '/acme/contracts/contract-1/wallets/wallet-1/credit-allocations/allocation-1',
+      )
+      expect(link).toHaveAttribute('target', '_blank')
+    })
+  })
+
   describe('GIVEN an outbound transaction', () => {
     it.each([
       'External ID',

@@ -74,6 +74,39 @@ describe('WALLET_DETAILS_CONFIG', () => {
     })
   })
 
+  describe('GIVEN buildCreditAllocationPath', () => {
+    it.each<[WalletOwner, WalletDetailsTabsOptionsEnum | undefined, string]>([
+      [
+        'plan',
+        undefined,
+        '/plan-pricing/parent-1/wallets/wallet-1/credit-allocations/allocation-1',
+      ],
+      [
+        'plan',
+        WalletDetailsTabsOptionsEnum.activityLogs,
+        '/plan-pricing/parent-1/wallets/wallet-1/credit-allocations/allocation-1/activity-logs',
+      ],
+      [
+        'contract',
+        undefined,
+        '/contracts/parent-1/wallets/wallet-1/credit-allocations/allocation-1',
+      ],
+      [
+        'contract',
+        WalletDetailsTabsOptionsEnum.activityLogs,
+        '/contracts/parent-1/wallets/wallet-1/credit-allocations/allocation-1/activity-logs',
+      ],
+    ])('WHEN the %s entry has the %s tab THEN builds the path', (owner, tab, expected) => {
+      expect(
+        WALLET_DETAILS_CONFIG[owner].buildCreditAllocationPath({
+          ...PATH_PARAMS,
+          creditAllocationId: 'allocation-1',
+          tab,
+        }),
+      ).toBe(expected)
+    })
+  })
+
   describe('GIVEN buildParentWalletsPath', () => {
     it.each<[WalletOwner, string]>([
       ['plan', '/plan-pricing/parent-1/overview/wallets'],

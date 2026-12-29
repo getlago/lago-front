@@ -52,6 +52,7 @@ export const buildInboundTransaction = (
   settledAt: '2025-01-10T08:00:01Z',
   allocationType: WalletCreditAllocationTriggerEnum.BillingCycle,
   creditAllocationCode: 'monthly_grant',
+  creditAllocationId: 'allocation-1',
   invoiceRequiresSuccessfulPayment: false,
   wallet: {
     __typename: 'ContractWallet',
@@ -78,6 +79,7 @@ export const buildOutboundTransaction = (
     remainingCreditAmountCents: null,
     allocationType: null,
     creditAllocationCode: null,
+    creditAllocationId: null,
     metadata: null,
     ...overrides,
   })

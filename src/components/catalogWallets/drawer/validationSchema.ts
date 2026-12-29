@@ -18,6 +18,12 @@ export const TOP_UP_MIN_ABOVE_MAX_ERROR = 'text_1797929926973si965ulxlw8'
 // Mirrors `CatalogCodeFormat::CODE_FORMAT` (lago-api): an all-dot code is refused.
 const CODE_FORMAT = /^(?!\.+$)[a-zA-Z0-9_\-.]+$/
 
+export const walletCodeSchema = z
+  .string()
+  .trim()
+  .min(1, { message: MANDATORY_ERROR })
+  .refine((code) => code === '' || CODE_FORMAT.test(code), { message: CODE_FORMAT_ERROR })
+
 export type WalletFormValues = {
   name: string
   code: string
@@ -65,11 +71,7 @@ const amountSchema = z.union([z.string(), z.number()]).optional()
 export const walletFormSchema: z.ZodType<WalletFormValues, WalletFormValues> = z
   .object({
     name: z.string(),
-    code: z
-      .string()
-      .trim()
-      .min(1, { message: MANDATORY_ERROR })
-      .refine((code) => code === '' || CODE_FORMAT.test(code), { message: CODE_FORMAT_ERROR }),
+    code: walletCodeSchema,
     priority: z.string().refine(isPriorityValid, { message: PRIORITY_RANGE_ERROR }),
     hasTopUpLimits: z.boolean(),
     topUpMinAmount: amountSchema,

@@ -19,6 +19,7 @@ type WalletOverviewNavProps = {
   owner: WalletOwner
   activeSection: WalletOverviewSectionsEnum
   metadataCount: number
+  creditAllocationsCount: number | undefined
   getSectionPath: (section: WalletOverviewSectionsEnum) => string
 }
 
@@ -26,6 +27,7 @@ export const WalletOverviewNav = ({
   owner,
   activeSection,
   metadataCount,
+  creditAllocationsCount,
   getSectionPath,
 }: WalletOverviewNavProps): JSX.Element => {
   const { translate } = useInternationalization()
@@ -53,6 +55,12 @@ export const WalletOverviewNav = ({
       icon: 'brackets',
       labelKey: 'text_63fcc3218d35b9377840f59b',
       count: metadataCount,
+    },
+    {
+      section: WalletOverviewSectionsEnum.creditAllocation,
+      icon: 'wallet',
+      labelKey: 'text_1798463553729tjnerq3xr5i',
+      count: creditAllocationsCount,
     },
   ]
 

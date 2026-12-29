@@ -6891,7 +6891,9 @@ export enum LagoApiError {
   ProductAlreadyPriced = 'product_already_priced',
   ProductFilterAlreadyPriced = 'product_filter_already_priced',
   ProductFilterNotFound = 'product_filter_not_found',
+  ProductFilterNotPriced = 'product_filter_not_priced',
   ProductNotFound = 'product_not_found',
+  ProductNotPriced = 'product_not_priced',
   ProductRequiredForUnits = 'product_required_for_units',
   ProductionAlreadyHasSandbox = 'production_already_has_sandbox',
   ProductionIsASandbox = 'production_is_a_sandbox',
@@ -16311,6 +16313,104 @@ export type DeleteBillableMetricMutationVariables = Exact<{
 
 export type DeleteBillableMetricMutation = { __typename?: 'Mutation', destroyBillableMetric?: { __typename?: 'DestroyBillableMetricPayload', id?: string | null } | null };
 
+export type CreditAllocationForSectionFragment = { __typename?: 'WalletCreditAllocation', id: string, code: string, trigger: WalletCreditAllocationTriggerEnum, priority: number, creditAmount: string, billingCycles?: number | null, productCode?: string | null, productFilterCode?: string | null, thresholdCredits?: string | null, purchaseAmountCents?: any | null, invoiceRequiresSuccessfulPayment?: boolean | null };
+
+export type GetPlanWalletCreditAllocationsForSectionQueryVariables = Exact<{
+  planWalletId: Scalars['ID']['input'];
+  page?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+export type GetPlanWalletCreditAllocationsForSectionQuery = { __typename?: 'Query', planWalletCreditAllocations: { __typename?: 'WalletCreditAllocationCollection', collection: Array<{ __typename?: 'WalletCreditAllocation', id: string, code: string, trigger: WalletCreditAllocationTriggerEnum, priority: number, creditAmount: string, billingCycles?: number | null, productCode?: string | null, productFilterCode?: string | null, thresholdCredits?: string | null, purchaseAmountCents?: any | null, invoiceRequiresSuccessfulPayment?: boolean | null }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } };
+
+export type GetContractWalletCreditAllocationsForSectionQueryVariables = Exact<{
+  contractWalletId: Scalars['ID']['input'];
+  page?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+export type GetContractWalletCreditAllocationsForSectionQuery = { __typename?: 'Query', contractWalletCreditAllocations: { __typename?: 'WalletCreditAllocationCollection', collection: Array<{ __typename?: 'WalletCreditAllocation', id: string, code: string, trigger: WalletCreditAllocationTriggerEnum, priority: number, creditAmount: string, billingCycles?: number | null, productCode?: string | null, productFilterCode?: string | null, thresholdCredits?: string | null, purchaseAmountCents?: any | null, invoiceRequiresSuccessfulPayment?: boolean | null }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } };
+
+export type CreditAllocationForDetailsFragment = { __typename?: 'WalletCreditAllocation', id: string, walletId: string, code: string, priority: number, trigger: WalletCreditAllocationTriggerEnum, creditAmount: string, billingCycles?: number | null, productCode?: string | null, productFilterCode?: string | null, thresholdCredits?: string | null, purchaseAmountCents?: any | null, invoiceRequiresSuccessfulPayment?: boolean | null, currency: CurrencyEnum, grantedBillingCycles?: number | null };
+
+export type CreditAllocationForOverviewFragment = { __typename?: 'WalletCreditAllocation', id: string, code: string, priority: number, trigger: WalletCreditAllocationTriggerEnum, currency: CurrencyEnum, creditAmount: string, billingCycles?: number | null, grantedBillingCycles?: number | null, productCode?: string | null, productFilterCode?: string | null, thresholdCredits?: string | null, purchaseAmountCents?: any | null };
+
+export type ProductForCreditAllocationOverviewFragment = { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null };
+
+export type ProductFilterForCreditAllocationOverviewFragment = { __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null };
+
+export type CreditAllocationForDrawerFragment = { __typename?: 'WalletCreditAllocation', id: string, code: string, priority: number, trigger: WalletCreditAllocationTriggerEnum, creditAmount: string, billingCycles?: number | null, productCode?: string | null, productFilterCode?: string | null, thresholdCredits?: string | null, purchaseAmountCents?: any | null, invoiceRequiresSuccessfulPayment?: boolean | null };
+
+export type RateCardForCreditAllocationDrawerFragment = { __typename?: 'RateCard', id: string, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum } | null };
+
+export type ProductForCreditAllocationDrawerFragment = { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null };
+
+export type RatePhaseForCreditAllocationDrawerFragment = { __typename?: 'RatePhase', id: string, rateOverride?: { __typename?: 'RateOverride', billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null } | null };
+
+export type PlanRateCardForCreditAllocationDrawerFragment = { __typename?: 'PlanAppliedRateCard', id: string, createdAt: any, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, rateCard: { __typename?: 'RateCard', id: string, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, rateOverride?: { __typename?: 'RateOverride', billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null } | null }> };
+
+export type GetPlanWalletCreditAllocationDrawerDataQueryVariables = Exact<{
+  planId: Scalars['ID']['input'];
+  planWalletId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+export type GetPlanWalletCreditAllocationDrawerDataQuery = { __typename?: 'Query', planAppliedRateCards: { __typename?: 'PlanAppliedRateCardCollection', collection: Array<{ __typename?: 'PlanAppliedRateCard', id: string, createdAt: any, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, rateCard: { __typename?: 'RateCard', id: string, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, rateOverride?: { __typename?: 'RateOverride', billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null } | null }> }> }, planWalletCreditAllocations: { __typename?: 'WalletCreditAllocationCollection', collection: Array<{ __typename?: 'WalletCreditAllocation', id: string, trigger: WalletCreditAllocationTriggerEnum }> } };
+
+export type GetContractWalletCreditAllocationDrawerDataQueryVariables = Exact<{
+  contractId: Scalars['ID']['input'];
+  contractWalletId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+export type GetContractWalletCreditAllocationDrawerDataQuery = { __typename?: 'Query', contractAppliedRateCards: { __typename?: 'ContractAppliedRateCardCollection', collection: Array<{ __typename?: 'ContractAppliedRateCard', id: string, createdAt: any, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null, productType: ProductTypeEnum, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null }, rateCard: { __typename?: 'RateCard', id: string, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null, activeRate?: { __typename?: 'RateCardRate', id: string, billingIntervalCount: number, billingIntervalUnit: RateCardRateBillingIntervalUnitEnum } | null }, ratePhases: Array<{ __typename?: 'RatePhase', id: string, rateOverride?: { __typename?: 'RateOverride', billingIntervalCount?: number | null, billingIntervalUnit?: RateCardRateBillingIntervalUnitEnum | null } | null }> }> }, contractWalletCreditAllocations: { __typename?: 'WalletCreditAllocationCollection', collection: Array<{ __typename?: 'WalletCreditAllocation', id: string, trigger: WalletCreditAllocationTriggerEnum }> } };
+
+export type CreatePlanWalletCreditAllocationMutationVariables = Exact<{
+  input: CreatePlanWalletCreditAllocationInput;
+}>;
+
+
+export type CreatePlanWalletCreditAllocationMutation = { __typename?: 'Mutation', createPlanWalletCreditAllocation?: { __typename?: 'WalletCreditAllocation', id: string } | null };
+
+export type UpdatePlanWalletCreditAllocationMutationVariables = Exact<{
+  input: UpdatePlanWalletCreditAllocationInput;
+}>;
+
+
+export type UpdatePlanWalletCreditAllocationMutation = { __typename?: 'Mutation', updatePlanWalletCreditAllocation?: { __typename?: 'WalletCreditAllocation', id: string, code: string, priority: number, trigger: WalletCreditAllocationTriggerEnum, creditAmount: string, billingCycles?: number | null, productCode?: string | null, productFilterCode?: string | null, thresholdCredits?: string | null, purchaseAmountCents?: any | null, invoiceRequiresSuccessfulPayment?: boolean | null } | null };
+
+export type CreateContractWalletCreditAllocationMutationVariables = Exact<{
+  input: CreateContractWalletCreditAllocationInput;
+}>;
+
+
+export type CreateContractWalletCreditAllocationMutation = { __typename?: 'Mutation', createContractWalletCreditAllocation?: { __typename?: 'WalletCreditAllocation', id: string } | null };
+
+export type UpdateContractWalletCreditAllocationMutationVariables = Exact<{
+  input: UpdateContractWalletCreditAllocationInput;
+}>;
+
+
+export type UpdateContractWalletCreditAllocationMutation = { __typename?: 'Mutation', updateContractWalletCreditAllocation?: { __typename?: 'WalletCreditAllocation', id: string, code: string, priority: number, trigger: WalletCreditAllocationTriggerEnum, creditAmount: string, billingCycles?: number | null, productCode?: string | null, productFilterCode?: string | null, thresholdCredits?: string | null, purchaseAmountCents?: any | null, invoiceRequiresSuccessfulPayment?: boolean | null } | null };
+
+export type DestroyPlanWalletCreditAllocationMutationVariables = Exact<{
+  input: DestroyPlanWalletCreditAllocationInput;
+}>;
+
+
+export type DestroyPlanWalletCreditAllocationMutation = { __typename?: 'Mutation', destroyPlanWalletCreditAllocation?: { __typename?: 'WalletCreditAllocation', id: string } | null };
+
+export type DestroyContractWalletCreditAllocationMutationVariables = Exact<{
+  input: DestroyContractWalletCreditAllocationInput;
+}>;
+
+
+export type DestroyContractWalletCreditAllocationMutation = { __typename?: 'Mutation', destroyContractWalletCreditAllocation?: { __typename?: 'WalletCreditAllocation', id: string } | null };
+
 export type WalletActivityLogsQueryVariables = Exact<{
   page?: InputMaybe<Scalars['Int']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -16320,6 +16420,20 @@ export type WalletActivityLogsQueryVariables = Exact<{
 
 
 export type WalletActivityLogsQuery = { __typename?: 'Query', activityLogs?: { __typename?: 'ActivityLogCollection', collection: Array<{ __typename?: 'ActivityLog', activityId: string, activityType: ActivityTypeEnum, activityObject?: any | null, loggedAt: any, externalCustomerId?: string | null, externalSubscriptionId?: string | null }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } | null };
+
+export type GetPlanWalletCreditAllocationsCountForNavQueryVariables = Exact<{
+  planWalletId: Scalars['ID']['input'];
+}>;
+
+
+export type GetPlanWalletCreditAllocationsCountForNavQuery = { __typename?: 'Query', planWalletCreditAllocations: { __typename?: 'WalletCreditAllocationCollection', metadata: { __typename?: 'CollectionMetadata', totalCount: number } } };
+
+export type GetContractWalletCreditAllocationsCountForNavQueryVariables = Exact<{
+  contractWalletId: Scalars['ID']['input'];
+}>;
+
+
+export type GetContractWalletCreditAllocationsCountForNavQuery = { __typename?: 'Query', contractWalletCreditAllocations: { __typename?: 'WalletCreditAllocationCollection', metadata: { __typename?: 'CollectionMetadata', totalCount: number } } };
 
 export type PlanWalletMetadataForSectionFragment = { __typename?: 'PlanWallet', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
 
@@ -16417,7 +16531,7 @@ export type GetContractWalletTransactionForDetailsQueryVariables = Exact<{
 }>;
 
 
-export type GetContractWalletTransactionForDetailsQuery = { __typename?: 'Query', contractWalletTransaction?: { __typename?: 'ContractWalletTransaction', id: string, direction: ContractWalletTransactionDirectionEnum, reason: ContractWalletTransactionReasonEnum, status: ContractWalletTransactionStatusEnum, creditAmountCents: any, remainingCreditAmountCents?: any | null, currency: CurrencyEnum, createdAt: any, externalId?: string | null, priority?: number | null, purchaseAmountCents?: any | null, failedAt?: any | null, settledAt?: any | null, allocationType?: WalletCreditAllocationTriggerEnum | null, creditAllocationCode?: string | null, invoiceRequiresSuccessfulPayment?: boolean | null, wallet: { __typename?: 'ContractWallet', id: string, name?: string | null, code: string, contract: { __typename?: 'Contract', id: string, purchaseOrderNumber?: string | null } }, invoice?: { __typename?: 'Invoice', id: string, number: string, customer: { __typename?: 'Customer', id: string }, payments?: Array<{ __typename?: 'Payment', id: string, providerPaymentId?: string | null, paymentProviderType?: ProviderTypeEnum | null, payablePaymentStatus?: PayablePaymentStatusEnum | null, paymentProvider?:
+export type GetContractWalletTransactionForDetailsQuery = { __typename?: 'Query', contractWalletTransaction?: { __typename?: 'ContractWalletTransaction', id: string, direction: ContractWalletTransactionDirectionEnum, reason: ContractWalletTransactionReasonEnum, status: ContractWalletTransactionStatusEnum, creditAmountCents: any, remainingCreditAmountCents?: any | null, currency: CurrencyEnum, createdAt: any, externalId?: string | null, priority?: number | null, purchaseAmountCents?: any | null, failedAt?: any | null, settledAt?: any | null, allocationType?: WalletCreditAllocationTriggerEnum | null, creditAllocationCode?: string | null, creditAllocationId?: string | null, invoiceRequiresSuccessfulPayment?: boolean | null, wallet: { __typename?: 'ContractWallet', id: string, name?: string | null, code: string, contract: { __typename?: 'Contract', id: string, purchaseOrderNumber?: string | null } }, invoice?: { __typename?: 'Invoice', id: string, number: string, customer: { __typename?: 'Customer', id: string }, payments?: Array<{ __typename?: 'Payment', id: string, providerPaymentId?: string | null, paymentProviderType?: ProviderTypeEnum | null, payablePaymentStatus?: PayablePaymentStatusEnum | null, paymentProvider?:
           | { __typename?: 'AdyenProvider' }
           | { __typename?: 'CashfreeProvider' }
           | { __typename?: 'FlutterwaveProvider' }
@@ -16439,7 +16553,7 @@ export type GetContractWalletConsumptionsForLinkedTransactionsQueryVariables = E
 
 export type GetContractWalletConsumptionsForLinkedTransactionsQuery = { __typename?: 'Query', contractWalletConsumptions: { __typename?: 'ContractWalletConsumptionCollection', collection: Array<{ __typename?: 'ContractWalletConsumption', id: string, creditAmountCents: any, currency: CurrencyEnum, createdAt: any, inboundTransaction: { __typename?: 'ContractWalletTransaction', id: string, reason: ContractWalletTransactionReasonEnum }, outboundTransaction: { __typename?: 'ContractWalletTransaction', id: string, reason: ContractWalletTransactionReasonEnum } }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } };
 
-export type ContractWalletTransactionForOverviewFragment = { __typename?: 'ContractWalletTransaction', id: string, externalId?: string | null, priority?: number | null, direction: ContractWalletTransactionDirectionEnum, status: ContractWalletTransactionStatusEnum, reason: ContractWalletTransactionReasonEnum, creditAmountCents: any, purchaseAmountCents?: any | null, remainingCreditAmountCents?: any | null, currency: CurrencyEnum, createdAt: any, failedAt?: any | null, settledAt?: any | null, allocationType?: WalletCreditAllocationTriggerEnum | null, creditAllocationCode?: string | null, invoiceRequiresSuccessfulPayment?: boolean | null, wallet: { __typename?: 'ContractWallet', id: string, name?: string | null, code: string, contract: { __typename?: 'Contract', id: string, purchaseOrderNumber?: string | null } }, invoice?: { __typename?: 'Invoice', id: string, number: string, customer: { __typename?: 'Customer', id: string } } | null, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
+export type ContractWalletTransactionForOverviewFragment = { __typename?: 'ContractWalletTransaction', id: string, externalId?: string | null, priority?: number | null, direction: ContractWalletTransactionDirectionEnum, status: ContractWalletTransactionStatusEnum, reason: ContractWalletTransactionReasonEnum, creditAmountCents: any, purchaseAmountCents?: any | null, remainingCreditAmountCents?: any | null, currency: CurrencyEnum, createdAt: any, failedAt?: any | null, settledAt?: any | null, allocationType?: WalletCreditAllocationTriggerEnum | null, creditAllocationCode?: string | null, creditAllocationId?: string | null, invoiceRequiresSuccessfulPayment?: boolean | null, wallet: { __typename?: 'ContractWallet', id: string, name?: string | null, code: string, contract: { __typename?: 'Contract', id: string, purchaseOrderNumber?: string | null } }, invoice?: { __typename?: 'Invoice', id: string, number: string, customer: { __typename?: 'Customer', id: string } } | null, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
 
 export type ContractWalletTransactionForPaymentsFragment = { __typename?: 'ContractWalletTransaction', id: string, currency: CurrencyEnum, purchaseAmountCents?: any | null, invoice?: { __typename?: 'Invoice', id: string, payments?: Array<{ __typename?: 'Payment', id: string, providerPaymentId?: string | null, paymentProviderType?: ProviderTypeEnum | null, payablePaymentStatus?: PayablePaymentStatusEnum | null, paymentProvider?:
         | { __typename?: 'AdyenProvider' }
@@ -21107,6 +21221,16 @@ export type GetPlanAppliedRateCardsForRateCardsSectionQueryVariables = Exact<{
 
 export type GetPlanAppliedRateCardsForRateCardsSectionQuery = { __typename?: 'Query', planAppliedRateCards: { __typename?: 'PlanAppliedRateCardCollection', collection: Array<{ __typename?: 'PlanAppliedRateCard', id: string, ratePhasesCount: number, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null } }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } };
 
+export type GetPlanWalletCreditAllocationForDetailsQueryVariables = Exact<{
+  creditAllocationId: Scalars['ID']['input'];
+  walletId: Scalars['ID']['input'];
+  catalogPlanId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+export type GetPlanWalletCreditAllocationForDetailsQuery = { __typename?: 'Query', planWalletCreditAllocation?: { __typename?: 'WalletCreditAllocation', id: string, walletId: string, code: string, priority: number, trigger: WalletCreditAllocationTriggerEnum, creditAmount: string, billingCycles?: number | null, productCode?: string | null, productFilterCode?: string | null, thresholdCredits?: string | null, purchaseAmountCents?: any | null, invoiceRequiresSuccessfulPayment?: boolean | null, currency: CurrencyEnum, grantedBillingCycles?: number | null } | null, planWallet?: { __typename?: 'PlanWallet', id: string, name?: string | null, code: string, currency: CurrencyEnum } | null, catalogPlan?: { __typename?: 'CatalogPlan', id: string, name: string, attachedToContracts: boolean } | null, planAppliedRateCards: { __typename?: 'PlanAppliedRateCardCollection', collection: Array<{ __typename?: 'PlanAppliedRateCard', id: string, createdAt: any, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null }, rateCard: { __typename?: 'RateCard', id: string, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null } }> } };
+
 export type PlanWalletForDetailsFragment = { __typename?: 'PlanWallet', id: string, name?: string | null, code: string, priority: number, taxApplication: WalletTaxApplicationEnum, topUpMinAmountCents?: any | null, topUpMaxAmountCents?: any | null, currency: CurrencyEnum, scope: Array<{ __typename?: 'WalletScope', type: WalletScopeTypeEnum, feeTypes?: Array<WalletScopeFeeTypeEnum> | null, productCode?: string | null, productFilterCodes?: Array<string> | null, withProductFilters?: boolean | null }>, taxes: Array<{ __typename?: 'Tax', id: string, code: string, name: string, rate: number }>, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
 
 export type CatalogPlanForWalletDetailsFragment = { __typename?: 'CatalogPlan', id: string, name: string, attachedToContracts: boolean };
@@ -21662,6 +21786,16 @@ export type GetContractUsagesQueryVariables = Exact<{
 
 
 export type GetContractUsagesQuery = { __typename?: 'Query', contractUsages: { __typename?: 'RateCardUsageCollection', collection: Array<{ __typename?: 'RateCardUsage', invoiceDisplayName: string, units: number, amountCents: any, productCode: string, productName: string, productFilterCode?: string | null, productType: ProductTypeEnum, fromDatetime: any, toDatetime: any, id: string }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } };
+
+export type GetContractWalletCreditAllocationForDetailsQueryVariables = Exact<{
+  creditAllocationId: Scalars['ID']['input'];
+  walletId: Scalars['ID']['input'];
+  contractId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+export type GetContractWalletCreditAllocationForDetailsQuery = { __typename?: 'Query', contractWalletCreditAllocation?: { __typename?: 'WalletCreditAllocation', id: string, walletId: string, code: string, priority: number, trigger: WalletCreditAllocationTriggerEnum, creditAmount: string, billingCycles?: number | null, productCode?: string | null, productFilterCode?: string | null, thresholdCredits?: string | null, purchaseAmountCents?: any | null, invoiceRequiresSuccessfulPayment?: boolean | null, currency: CurrencyEnum, grantedBillingCycles?: number | null } | null, contractWallet?: { __typename?: 'ContractWallet', id: string, name?: string | null, code: string, currency: CurrencyEnum, contract: { __typename?: 'Contract', id: string, name?: string | null, externalId: string, status: ContractStatusEnum, plan?: { __typename?: 'CatalogPlan', id: string, name: string } | null } } | null, contract?: { __typename?: 'Contract', id: string } | null, contractAppliedRateCards: { __typename?: 'ContractAppliedRateCardCollection', collection: Array<{ __typename?: 'ContractAppliedRateCard', id: string, createdAt: any, product: { __typename?: 'Product', id: string, name: string, code: string, invoiceDisplayName?: string | null }, rateCard: { __typename?: 'RateCard', id: string, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, code: string, invoiceDisplayName?: string | null } | null } }> } };
 
 export type ContractWalletForDetailsFragment = { __typename?: 'ContractWallet', id: string, name?: string | null, code: string, priority: number, taxApplication: WalletTaxApplicationEnum, topUpMinAmountCents?: any | null, topUpMaxAmountCents?: any | null, currency: CurrencyEnum, contract: { __typename?: 'Contract', id: string, name?: string | null, externalId: string, status: ContractStatusEnum, endedAt?: any | null, terminatedAt?: any | null, plan?: { __typename?: 'CatalogPlan', id: string, name: string } | null }, scope: Array<{ __typename?: 'WalletScope', type: WalletScopeTypeEnum, feeTypes?: Array<WalletScopeFeeTypeEnum> | null, productCode?: string | null, productFilterCodes?: Array<string> | null, withProductFilters?: boolean | null }>, taxes: Array<{ __typename?: 'Tax', id: string, code: string, name: string, rate: number }>, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
 
@@ -24364,6 +24498,131 @@ export const DeleteBillableMetricDialogFragmentDoc = gql`
   hasActiveSubscriptions
 }
     `;
+export const CreditAllocationForDrawerFragmentDoc = gql`
+    fragment CreditAllocationForDrawer on WalletCreditAllocation {
+  id
+  code
+  priority
+  trigger
+  creditAmount
+  billingCycles
+  productCode
+  productFilterCode
+  thresholdCredits
+  purchaseAmountCents
+  invoiceRequiresSuccessfulPayment
+}
+    `;
+export const CreditAllocationForSectionFragmentDoc = gql`
+    fragment CreditAllocationForSection on WalletCreditAllocation {
+  id
+  code
+  trigger
+  priority
+  ...CreditAllocationForDrawer
+}
+    ${CreditAllocationForDrawerFragmentDoc}`;
+export const CreditAllocationForOverviewFragmentDoc = gql`
+    fragment CreditAllocationForOverview on WalletCreditAllocation {
+  id
+  code
+  priority
+  trigger
+  currency
+  creditAmount
+  billingCycles
+  grantedBillingCycles
+  productCode
+  productFilterCode
+  thresholdCredits
+  purchaseAmountCents
+}
+    `;
+export const CreditAllocationForDetailsFragmentDoc = gql`
+    fragment CreditAllocationForDetails on WalletCreditAllocation {
+  id
+  walletId
+  ...CreditAllocationForDrawer
+  ...CreditAllocationForOverview
+}
+    ${CreditAllocationForDrawerFragmentDoc}
+${CreditAllocationForOverviewFragmentDoc}`;
+export const ProductForCreditAllocationOverviewFragmentDoc = gql`
+    fragment ProductForCreditAllocationOverview on Product {
+  id
+  name
+  code
+  invoiceDisplayName
+}
+    `;
+export const ProductFilterForCreditAllocationOverviewFragmentDoc = gql`
+    fragment ProductFilterForCreditAllocationOverview on ProductFilter {
+  id
+  name
+  code
+  invoiceDisplayName
+}
+    `;
+export const ProductForCreditAllocationDrawerFragmentDoc = gql`
+    fragment ProductForCreditAllocationDrawer on Product {
+  id
+  name
+  code
+  invoiceDisplayName
+  productType
+  productCategory {
+    id
+    name
+    code
+    invoiceDisplayName
+  }
+}
+    `;
+export const RateCardForCreditAllocationDrawerFragmentDoc = gql`
+    fragment RateCardForCreditAllocationDrawer on RateCard {
+  id
+  productFilter {
+    id
+    name
+    code
+    invoiceDisplayName
+  }
+  activeRate {
+    id
+    billingIntervalCount
+    billingIntervalUnit
+  }
+}
+    `;
+export const RatePhaseForCreditAllocationDrawerFragmentDoc = gql`
+    fragment RatePhaseForCreditAllocationDrawer on RatePhase {
+  id
+  rateOverride {
+    billingIntervalCount
+    billingIntervalUnit
+  }
+}
+    `;
+export const PlanRateCardForCreditAllocationDrawerFragmentDoc = gql`
+    fragment PlanRateCardForCreditAllocationDrawer on PlanAppliedRateCard {
+  id
+  createdAt
+  product {
+    id
+    ...ProductForCreditAllocationDrawer
+  }
+  rateCard {
+    id
+    ...RateCardForCreditAllocationDrawer
+  }
+  ratePhases {
+    id
+    ...RatePhaseForCreditAllocationDrawer
+  }
+}
+    ${ProductForCreditAllocationDrawerFragmentDoc}
+${RateCardForCreditAllocationDrawerFragmentDoc}
+${RatePhaseForCreditAllocationDrawerFragmentDoc}`;
 export const ContractWalletTransactionForLinkedTransactionsFragmentDoc = gql`
     fragment ContractWalletTransactionForLinkedTransactions on ContractWalletTransaction {
   id
@@ -24397,6 +24656,7 @@ export const ContractWalletTransactionForOverviewFragmentDoc = gql`
   settledAt
   allocationType
   creditAllocationCode
+  creditAllocationId
   invoiceRequiresSuccessfulPayment
   wallet {
     id
@@ -34617,6 +34877,442 @@ export function useDeleteBillableMetricMutation(baseOptions?: Apollo.MutationHoo
 export type DeleteBillableMetricMutationHookResult = ReturnType<typeof useDeleteBillableMetricMutation>;
 export type DeleteBillableMetricMutationResult = Apollo.MutationResult<DeleteBillableMetricMutation>;
 export type DeleteBillableMetricMutationOptions = Apollo.BaseMutationOptions<DeleteBillableMetricMutation, DeleteBillableMetricMutationVariables>;
+export const GetPlanWalletCreditAllocationsForSectionDocument = gql`
+    query getPlanWalletCreditAllocationsForSection($planWalletId: ID!, $page: Int, $limit: Int) {
+  planWalletCreditAllocations(
+    planWalletId: $planWalletId
+    page: $page
+    limit: $limit
+  ) {
+    collection {
+      ...CreditAllocationForSection
+    }
+    metadata {
+      currentPage
+      totalPages
+      totalCount
+    }
+  }
+}
+    ${CreditAllocationForSectionFragmentDoc}`;
+
+/**
+ * __useGetPlanWalletCreditAllocationsForSectionQuery__
+ *
+ * To run a query within a React component, call `useGetPlanWalletCreditAllocationsForSectionQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPlanWalletCreditAllocationsForSectionQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetPlanWalletCreditAllocationsForSectionQuery({
+ *   variables: {
+ *      planWalletId: // value for 'planWalletId'
+ *      page: // value for 'page'
+ *      limit: // value for 'limit'
+ *   },
+ * });
+ */
+export function useGetPlanWalletCreditAllocationsForSectionQuery(baseOptions: Apollo.QueryHookOptions<GetPlanWalletCreditAllocationsForSectionQuery, GetPlanWalletCreditAllocationsForSectionQueryVariables> & ({ variables: GetPlanWalletCreditAllocationsForSectionQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetPlanWalletCreditAllocationsForSectionQuery, GetPlanWalletCreditAllocationsForSectionQueryVariables>(GetPlanWalletCreditAllocationsForSectionDocument, options);
+      }
+export function useGetPlanWalletCreditAllocationsForSectionLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetPlanWalletCreditAllocationsForSectionQuery, GetPlanWalletCreditAllocationsForSectionQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetPlanWalletCreditAllocationsForSectionQuery, GetPlanWalletCreditAllocationsForSectionQueryVariables>(GetPlanWalletCreditAllocationsForSectionDocument, options);
+        }
+// @ts-ignore
+export function useGetPlanWalletCreditAllocationsForSectionSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetPlanWalletCreditAllocationsForSectionQuery, GetPlanWalletCreditAllocationsForSectionQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletCreditAllocationsForSectionQuery, GetPlanWalletCreditAllocationsForSectionQueryVariables>;
+export function useGetPlanWalletCreditAllocationsForSectionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletCreditAllocationsForSectionQuery, GetPlanWalletCreditAllocationsForSectionQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletCreditAllocationsForSectionQuery | undefined, GetPlanWalletCreditAllocationsForSectionQueryVariables>;
+export function useGetPlanWalletCreditAllocationsForSectionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletCreditAllocationsForSectionQuery, GetPlanWalletCreditAllocationsForSectionQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetPlanWalletCreditAllocationsForSectionQuery, GetPlanWalletCreditAllocationsForSectionQueryVariables>(GetPlanWalletCreditAllocationsForSectionDocument, options);
+        }
+export type GetPlanWalletCreditAllocationsForSectionQueryHookResult = ReturnType<typeof useGetPlanWalletCreditAllocationsForSectionQuery>;
+export type GetPlanWalletCreditAllocationsForSectionLazyQueryHookResult = ReturnType<typeof useGetPlanWalletCreditAllocationsForSectionLazyQuery>;
+export type GetPlanWalletCreditAllocationsForSectionSuspenseQueryHookResult = ReturnType<typeof useGetPlanWalletCreditAllocationsForSectionSuspenseQuery>;
+export type GetPlanWalletCreditAllocationsForSectionQueryResult = Apollo.QueryResult<GetPlanWalletCreditAllocationsForSectionQuery, GetPlanWalletCreditAllocationsForSectionQueryVariables>;
+export const GetContractWalletCreditAllocationsForSectionDocument = gql`
+    query getContractWalletCreditAllocationsForSection($contractWalletId: ID!, $page: Int, $limit: Int) {
+  contractWalletCreditAllocations(
+    contractWalletId: $contractWalletId
+    page: $page
+    limit: $limit
+  ) {
+    collection {
+      ...CreditAllocationForSection
+    }
+    metadata {
+      currentPage
+      totalPages
+      totalCount
+    }
+  }
+}
+    ${CreditAllocationForSectionFragmentDoc}`;
+
+/**
+ * __useGetContractWalletCreditAllocationsForSectionQuery__
+ *
+ * To run a query within a React component, call `useGetContractWalletCreditAllocationsForSectionQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetContractWalletCreditAllocationsForSectionQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetContractWalletCreditAllocationsForSectionQuery({
+ *   variables: {
+ *      contractWalletId: // value for 'contractWalletId'
+ *      page: // value for 'page'
+ *      limit: // value for 'limit'
+ *   },
+ * });
+ */
+export function useGetContractWalletCreditAllocationsForSectionQuery(baseOptions: Apollo.QueryHookOptions<GetContractWalletCreditAllocationsForSectionQuery, GetContractWalletCreditAllocationsForSectionQueryVariables> & ({ variables: GetContractWalletCreditAllocationsForSectionQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetContractWalletCreditAllocationsForSectionQuery, GetContractWalletCreditAllocationsForSectionQueryVariables>(GetContractWalletCreditAllocationsForSectionDocument, options);
+      }
+export function useGetContractWalletCreditAllocationsForSectionLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetContractWalletCreditAllocationsForSectionQuery, GetContractWalletCreditAllocationsForSectionQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetContractWalletCreditAllocationsForSectionQuery, GetContractWalletCreditAllocationsForSectionQueryVariables>(GetContractWalletCreditAllocationsForSectionDocument, options);
+        }
+// @ts-ignore
+export function useGetContractWalletCreditAllocationsForSectionSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetContractWalletCreditAllocationsForSectionQuery, GetContractWalletCreditAllocationsForSectionQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletCreditAllocationsForSectionQuery, GetContractWalletCreditAllocationsForSectionQueryVariables>;
+export function useGetContractWalletCreditAllocationsForSectionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletCreditAllocationsForSectionQuery, GetContractWalletCreditAllocationsForSectionQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletCreditAllocationsForSectionQuery | undefined, GetContractWalletCreditAllocationsForSectionQueryVariables>;
+export function useGetContractWalletCreditAllocationsForSectionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletCreditAllocationsForSectionQuery, GetContractWalletCreditAllocationsForSectionQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetContractWalletCreditAllocationsForSectionQuery, GetContractWalletCreditAllocationsForSectionQueryVariables>(GetContractWalletCreditAllocationsForSectionDocument, options);
+        }
+export type GetContractWalletCreditAllocationsForSectionQueryHookResult = ReturnType<typeof useGetContractWalletCreditAllocationsForSectionQuery>;
+export type GetContractWalletCreditAllocationsForSectionLazyQueryHookResult = ReturnType<typeof useGetContractWalletCreditAllocationsForSectionLazyQuery>;
+export type GetContractWalletCreditAllocationsForSectionSuspenseQueryHookResult = ReturnType<typeof useGetContractWalletCreditAllocationsForSectionSuspenseQuery>;
+export type GetContractWalletCreditAllocationsForSectionQueryResult = Apollo.QueryResult<GetContractWalletCreditAllocationsForSectionQuery, GetContractWalletCreditAllocationsForSectionQueryVariables>;
+export const GetPlanWalletCreditAllocationDrawerDataDocument = gql`
+    query getPlanWalletCreditAllocationDrawerData($planId: ID!, $planWalletId: ID!, $limit: Int) {
+  planAppliedRateCards(planId: $planId, limit: $limit) {
+    collection {
+      ...PlanRateCardForCreditAllocationDrawer
+    }
+  }
+  planWalletCreditAllocations(planWalletId: $planWalletId, limit: $limit) {
+    collection {
+      id
+      trigger
+    }
+  }
+}
+    ${PlanRateCardForCreditAllocationDrawerFragmentDoc}`;
+
+/**
+ * __useGetPlanWalletCreditAllocationDrawerDataQuery__
+ *
+ * To run a query within a React component, call `useGetPlanWalletCreditAllocationDrawerDataQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPlanWalletCreditAllocationDrawerDataQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetPlanWalletCreditAllocationDrawerDataQuery({
+ *   variables: {
+ *      planId: // value for 'planId'
+ *      planWalletId: // value for 'planWalletId'
+ *      limit: // value for 'limit'
+ *   },
+ * });
+ */
+export function useGetPlanWalletCreditAllocationDrawerDataQuery(baseOptions: Apollo.QueryHookOptions<GetPlanWalletCreditAllocationDrawerDataQuery, GetPlanWalletCreditAllocationDrawerDataQueryVariables> & ({ variables: GetPlanWalletCreditAllocationDrawerDataQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetPlanWalletCreditAllocationDrawerDataQuery, GetPlanWalletCreditAllocationDrawerDataQueryVariables>(GetPlanWalletCreditAllocationDrawerDataDocument, options);
+      }
+export function useGetPlanWalletCreditAllocationDrawerDataLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetPlanWalletCreditAllocationDrawerDataQuery, GetPlanWalletCreditAllocationDrawerDataQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetPlanWalletCreditAllocationDrawerDataQuery, GetPlanWalletCreditAllocationDrawerDataQueryVariables>(GetPlanWalletCreditAllocationDrawerDataDocument, options);
+        }
+// @ts-ignore
+export function useGetPlanWalletCreditAllocationDrawerDataSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetPlanWalletCreditAllocationDrawerDataQuery, GetPlanWalletCreditAllocationDrawerDataQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletCreditAllocationDrawerDataQuery, GetPlanWalletCreditAllocationDrawerDataQueryVariables>;
+export function useGetPlanWalletCreditAllocationDrawerDataSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletCreditAllocationDrawerDataQuery, GetPlanWalletCreditAllocationDrawerDataQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletCreditAllocationDrawerDataQuery | undefined, GetPlanWalletCreditAllocationDrawerDataQueryVariables>;
+export function useGetPlanWalletCreditAllocationDrawerDataSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletCreditAllocationDrawerDataQuery, GetPlanWalletCreditAllocationDrawerDataQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetPlanWalletCreditAllocationDrawerDataQuery, GetPlanWalletCreditAllocationDrawerDataQueryVariables>(GetPlanWalletCreditAllocationDrawerDataDocument, options);
+        }
+export type GetPlanWalletCreditAllocationDrawerDataQueryHookResult = ReturnType<typeof useGetPlanWalletCreditAllocationDrawerDataQuery>;
+export type GetPlanWalletCreditAllocationDrawerDataLazyQueryHookResult = ReturnType<typeof useGetPlanWalletCreditAllocationDrawerDataLazyQuery>;
+export type GetPlanWalletCreditAllocationDrawerDataSuspenseQueryHookResult = ReturnType<typeof useGetPlanWalletCreditAllocationDrawerDataSuspenseQuery>;
+export type GetPlanWalletCreditAllocationDrawerDataQueryResult = Apollo.QueryResult<GetPlanWalletCreditAllocationDrawerDataQuery, GetPlanWalletCreditAllocationDrawerDataQueryVariables>;
+export const GetContractWalletCreditAllocationDrawerDataDocument = gql`
+    query getContractWalletCreditAllocationDrawerData($contractId: ID!, $contractWalletId: ID!, $limit: Int) {
+  contractAppliedRateCards(contractId: $contractId, limit: $limit) {
+    collection {
+      id
+      createdAt
+      product {
+        id
+        ...ProductForCreditAllocationDrawer
+      }
+      rateCard {
+        id
+        ...RateCardForCreditAllocationDrawer
+      }
+      ratePhases {
+        id
+        ...RatePhaseForCreditAllocationDrawer
+      }
+    }
+  }
+  contractWalletCreditAllocations(
+    contractWalletId: $contractWalletId
+    limit: $limit
+  ) {
+    collection {
+      id
+      trigger
+    }
+  }
+}
+    ${ProductForCreditAllocationDrawerFragmentDoc}
+${RateCardForCreditAllocationDrawerFragmentDoc}
+${RatePhaseForCreditAllocationDrawerFragmentDoc}`;
+
+/**
+ * __useGetContractWalletCreditAllocationDrawerDataQuery__
+ *
+ * To run a query within a React component, call `useGetContractWalletCreditAllocationDrawerDataQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetContractWalletCreditAllocationDrawerDataQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetContractWalletCreditAllocationDrawerDataQuery({
+ *   variables: {
+ *      contractId: // value for 'contractId'
+ *      contractWalletId: // value for 'contractWalletId'
+ *      limit: // value for 'limit'
+ *   },
+ * });
+ */
+export function useGetContractWalletCreditAllocationDrawerDataQuery(baseOptions: Apollo.QueryHookOptions<GetContractWalletCreditAllocationDrawerDataQuery, GetContractWalletCreditAllocationDrawerDataQueryVariables> & ({ variables: GetContractWalletCreditAllocationDrawerDataQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetContractWalletCreditAllocationDrawerDataQuery, GetContractWalletCreditAllocationDrawerDataQueryVariables>(GetContractWalletCreditAllocationDrawerDataDocument, options);
+      }
+export function useGetContractWalletCreditAllocationDrawerDataLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetContractWalletCreditAllocationDrawerDataQuery, GetContractWalletCreditAllocationDrawerDataQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetContractWalletCreditAllocationDrawerDataQuery, GetContractWalletCreditAllocationDrawerDataQueryVariables>(GetContractWalletCreditAllocationDrawerDataDocument, options);
+        }
+// @ts-ignore
+export function useGetContractWalletCreditAllocationDrawerDataSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetContractWalletCreditAllocationDrawerDataQuery, GetContractWalletCreditAllocationDrawerDataQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletCreditAllocationDrawerDataQuery, GetContractWalletCreditAllocationDrawerDataQueryVariables>;
+export function useGetContractWalletCreditAllocationDrawerDataSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletCreditAllocationDrawerDataQuery, GetContractWalletCreditAllocationDrawerDataQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletCreditAllocationDrawerDataQuery | undefined, GetContractWalletCreditAllocationDrawerDataQueryVariables>;
+export function useGetContractWalletCreditAllocationDrawerDataSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletCreditAllocationDrawerDataQuery, GetContractWalletCreditAllocationDrawerDataQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetContractWalletCreditAllocationDrawerDataQuery, GetContractWalletCreditAllocationDrawerDataQueryVariables>(GetContractWalletCreditAllocationDrawerDataDocument, options);
+        }
+export type GetContractWalletCreditAllocationDrawerDataQueryHookResult = ReturnType<typeof useGetContractWalletCreditAllocationDrawerDataQuery>;
+export type GetContractWalletCreditAllocationDrawerDataLazyQueryHookResult = ReturnType<typeof useGetContractWalletCreditAllocationDrawerDataLazyQuery>;
+export type GetContractWalletCreditAllocationDrawerDataSuspenseQueryHookResult = ReturnType<typeof useGetContractWalletCreditAllocationDrawerDataSuspenseQuery>;
+export type GetContractWalletCreditAllocationDrawerDataQueryResult = Apollo.QueryResult<GetContractWalletCreditAllocationDrawerDataQuery, GetContractWalletCreditAllocationDrawerDataQueryVariables>;
+export const CreatePlanWalletCreditAllocationDocument = gql`
+    mutation createPlanWalletCreditAllocation($input: CreatePlanWalletCreditAllocationInput!) {
+  createPlanWalletCreditAllocation(input: $input) {
+    id
+  }
+}
+    `;
+export type CreatePlanWalletCreditAllocationMutationFn = Apollo.MutationFunction<CreatePlanWalletCreditAllocationMutation, CreatePlanWalletCreditAllocationMutationVariables>;
+
+/**
+ * __useCreatePlanWalletCreditAllocationMutation__
+ *
+ * To run a mutation, you first call `useCreatePlanWalletCreditAllocationMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreatePlanWalletCreditAllocationMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createPlanWalletCreditAllocationMutation, { data, loading, error }] = useCreatePlanWalletCreditAllocationMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreatePlanWalletCreditAllocationMutation(baseOptions?: Apollo.MutationHookOptions<CreatePlanWalletCreditAllocationMutation, CreatePlanWalletCreditAllocationMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreatePlanWalletCreditAllocationMutation, CreatePlanWalletCreditAllocationMutationVariables>(CreatePlanWalletCreditAllocationDocument, options);
+      }
+export type CreatePlanWalletCreditAllocationMutationHookResult = ReturnType<typeof useCreatePlanWalletCreditAllocationMutation>;
+export type CreatePlanWalletCreditAllocationMutationResult = Apollo.MutationResult<CreatePlanWalletCreditAllocationMutation>;
+export type CreatePlanWalletCreditAllocationMutationOptions = Apollo.BaseMutationOptions<CreatePlanWalletCreditAllocationMutation, CreatePlanWalletCreditAllocationMutationVariables>;
+export const UpdatePlanWalletCreditAllocationDocument = gql`
+    mutation updatePlanWalletCreditAllocation($input: UpdatePlanWalletCreditAllocationInput!) {
+  updatePlanWalletCreditAllocation(input: $input) {
+    id
+    ...CreditAllocationForDrawer
+  }
+}
+    ${CreditAllocationForDrawerFragmentDoc}`;
+export type UpdatePlanWalletCreditAllocationMutationFn = Apollo.MutationFunction<UpdatePlanWalletCreditAllocationMutation, UpdatePlanWalletCreditAllocationMutationVariables>;
+
+/**
+ * __useUpdatePlanWalletCreditAllocationMutation__
+ *
+ * To run a mutation, you first call `useUpdatePlanWalletCreditAllocationMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdatePlanWalletCreditAllocationMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updatePlanWalletCreditAllocationMutation, { data, loading, error }] = useUpdatePlanWalletCreditAllocationMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdatePlanWalletCreditAllocationMutation(baseOptions?: Apollo.MutationHookOptions<UpdatePlanWalletCreditAllocationMutation, UpdatePlanWalletCreditAllocationMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdatePlanWalletCreditAllocationMutation, UpdatePlanWalletCreditAllocationMutationVariables>(UpdatePlanWalletCreditAllocationDocument, options);
+      }
+export type UpdatePlanWalletCreditAllocationMutationHookResult = ReturnType<typeof useUpdatePlanWalletCreditAllocationMutation>;
+export type UpdatePlanWalletCreditAllocationMutationResult = Apollo.MutationResult<UpdatePlanWalletCreditAllocationMutation>;
+export type UpdatePlanWalletCreditAllocationMutationOptions = Apollo.BaseMutationOptions<UpdatePlanWalletCreditAllocationMutation, UpdatePlanWalletCreditAllocationMutationVariables>;
+export const CreateContractWalletCreditAllocationDocument = gql`
+    mutation createContractWalletCreditAllocation($input: CreateContractWalletCreditAllocationInput!) {
+  createContractWalletCreditAllocation(input: $input) {
+    id
+  }
+}
+    `;
+export type CreateContractWalletCreditAllocationMutationFn = Apollo.MutationFunction<CreateContractWalletCreditAllocationMutation, CreateContractWalletCreditAllocationMutationVariables>;
+
+/**
+ * __useCreateContractWalletCreditAllocationMutation__
+ *
+ * To run a mutation, you first call `useCreateContractWalletCreditAllocationMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateContractWalletCreditAllocationMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createContractWalletCreditAllocationMutation, { data, loading, error }] = useCreateContractWalletCreditAllocationMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateContractWalletCreditAllocationMutation(baseOptions?: Apollo.MutationHookOptions<CreateContractWalletCreditAllocationMutation, CreateContractWalletCreditAllocationMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateContractWalletCreditAllocationMutation, CreateContractWalletCreditAllocationMutationVariables>(CreateContractWalletCreditAllocationDocument, options);
+      }
+export type CreateContractWalletCreditAllocationMutationHookResult = ReturnType<typeof useCreateContractWalletCreditAllocationMutation>;
+export type CreateContractWalletCreditAllocationMutationResult = Apollo.MutationResult<CreateContractWalletCreditAllocationMutation>;
+export type CreateContractWalletCreditAllocationMutationOptions = Apollo.BaseMutationOptions<CreateContractWalletCreditAllocationMutation, CreateContractWalletCreditAllocationMutationVariables>;
+export const UpdateContractWalletCreditAllocationDocument = gql`
+    mutation updateContractWalletCreditAllocation($input: UpdateContractWalletCreditAllocationInput!) {
+  updateContractWalletCreditAllocation(input: $input) {
+    id
+    ...CreditAllocationForDrawer
+  }
+}
+    ${CreditAllocationForDrawerFragmentDoc}`;
+export type UpdateContractWalletCreditAllocationMutationFn = Apollo.MutationFunction<UpdateContractWalletCreditAllocationMutation, UpdateContractWalletCreditAllocationMutationVariables>;
+
+/**
+ * __useUpdateContractWalletCreditAllocationMutation__
+ *
+ * To run a mutation, you first call `useUpdateContractWalletCreditAllocationMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateContractWalletCreditAllocationMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateContractWalletCreditAllocationMutation, { data, loading, error }] = useUpdateContractWalletCreditAllocationMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateContractWalletCreditAllocationMutation(baseOptions?: Apollo.MutationHookOptions<UpdateContractWalletCreditAllocationMutation, UpdateContractWalletCreditAllocationMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateContractWalletCreditAllocationMutation, UpdateContractWalletCreditAllocationMutationVariables>(UpdateContractWalletCreditAllocationDocument, options);
+      }
+export type UpdateContractWalletCreditAllocationMutationHookResult = ReturnType<typeof useUpdateContractWalletCreditAllocationMutation>;
+export type UpdateContractWalletCreditAllocationMutationResult = Apollo.MutationResult<UpdateContractWalletCreditAllocationMutation>;
+export type UpdateContractWalletCreditAllocationMutationOptions = Apollo.BaseMutationOptions<UpdateContractWalletCreditAllocationMutation, UpdateContractWalletCreditAllocationMutationVariables>;
+export const DestroyPlanWalletCreditAllocationDocument = gql`
+    mutation destroyPlanWalletCreditAllocation($input: DestroyPlanWalletCreditAllocationInput!) {
+  destroyPlanWalletCreditAllocation(input: $input) {
+    id
+  }
+}
+    `;
+export type DestroyPlanWalletCreditAllocationMutationFn = Apollo.MutationFunction<DestroyPlanWalletCreditAllocationMutation, DestroyPlanWalletCreditAllocationMutationVariables>;
+
+/**
+ * __useDestroyPlanWalletCreditAllocationMutation__
+ *
+ * To run a mutation, you first call `useDestroyPlanWalletCreditAllocationMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDestroyPlanWalletCreditAllocationMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [destroyPlanWalletCreditAllocationMutation, { data, loading, error }] = useDestroyPlanWalletCreditAllocationMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useDestroyPlanWalletCreditAllocationMutation(baseOptions?: Apollo.MutationHookOptions<DestroyPlanWalletCreditAllocationMutation, DestroyPlanWalletCreditAllocationMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DestroyPlanWalletCreditAllocationMutation, DestroyPlanWalletCreditAllocationMutationVariables>(DestroyPlanWalletCreditAllocationDocument, options);
+      }
+export type DestroyPlanWalletCreditAllocationMutationHookResult = ReturnType<typeof useDestroyPlanWalletCreditAllocationMutation>;
+export type DestroyPlanWalletCreditAllocationMutationResult = Apollo.MutationResult<DestroyPlanWalletCreditAllocationMutation>;
+export type DestroyPlanWalletCreditAllocationMutationOptions = Apollo.BaseMutationOptions<DestroyPlanWalletCreditAllocationMutation, DestroyPlanWalletCreditAllocationMutationVariables>;
+export const DestroyContractWalletCreditAllocationDocument = gql`
+    mutation destroyContractWalletCreditAllocation($input: DestroyContractWalletCreditAllocationInput!) {
+  destroyContractWalletCreditAllocation(input: $input) {
+    id
+  }
+}
+    `;
+export type DestroyContractWalletCreditAllocationMutationFn = Apollo.MutationFunction<DestroyContractWalletCreditAllocationMutation, DestroyContractWalletCreditAllocationMutationVariables>;
+
+/**
+ * __useDestroyContractWalletCreditAllocationMutation__
+ *
+ * To run a mutation, you first call `useDestroyContractWalletCreditAllocationMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDestroyContractWalletCreditAllocationMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [destroyContractWalletCreditAllocationMutation, { data, loading, error }] = useDestroyContractWalletCreditAllocationMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useDestroyContractWalletCreditAllocationMutation(baseOptions?: Apollo.MutationHookOptions<DestroyContractWalletCreditAllocationMutation, DestroyContractWalletCreditAllocationMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DestroyContractWalletCreditAllocationMutation, DestroyContractWalletCreditAllocationMutationVariables>(DestroyContractWalletCreditAllocationDocument, options);
+      }
+export type DestroyContractWalletCreditAllocationMutationHookResult = ReturnType<typeof useDestroyContractWalletCreditAllocationMutation>;
+export type DestroyContractWalletCreditAllocationMutationResult = Apollo.MutationResult<DestroyContractWalletCreditAllocationMutation>;
+export type DestroyContractWalletCreditAllocationMutationOptions = Apollo.BaseMutationOptions<DestroyContractWalletCreditAllocationMutation, DestroyContractWalletCreditAllocationMutationVariables>;
 export const WalletActivityLogsDocument = gql`
     query WalletActivityLogs($page: Int, $limit: Int, $resourceTypes: [ResourceTypeEnum!], $resourceIds: [String!]) {
   activityLogs(
@@ -34675,6 +35371,96 @@ export type WalletActivityLogsQueryHookResult = ReturnType<typeof useWalletActiv
 export type WalletActivityLogsLazyQueryHookResult = ReturnType<typeof useWalletActivityLogsLazyQuery>;
 export type WalletActivityLogsSuspenseQueryHookResult = ReturnType<typeof useWalletActivityLogsSuspenseQuery>;
 export type WalletActivityLogsQueryResult = Apollo.QueryResult<WalletActivityLogsQuery, WalletActivityLogsQueryVariables>;
+export const GetPlanWalletCreditAllocationsCountForNavDocument = gql`
+    query getPlanWalletCreditAllocationsCountForNav($planWalletId: ID!) {
+  planWalletCreditAllocations(planWalletId: $planWalletId, limit: 1) {
+    metadata {
+      totalCount
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetPlanWalletCreditAllocationsCountForNavQuery__
+ *
+ * To run a query within a React component, call `useGetPlanWalletCreditAllocationsCountForNavQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPlanWalletCreditAllocationsCountForNavQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetPlanWalletCreditAllocationsCountForNavQuery({
+ *   variables: {
+ *      planWalletId: // value for 'planWalletId'
+ *   },
+ * });
+ */
+export function useGetPlanWalletCreditAllocationsCountForNavQuery(baseOptions: Apollo.QueryHookOptions<GetPlanWalletCreditAllocationsCountForNavQuery, GetPlanWalletCreditAllocationsCountForNavQueryVariables> & ({ variables: GetPlanWalletCreditAllocationsCountForNavQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetPlanWalletCreditAllocationsCountForNavQuery, GetPlanWalletCreditAllocationsCountForNavQueryVariables>(GetPlanWalletCreditAllocationsCountForNavDocument, options);
+      }
+export function useGetPlanWalletCreditAllocationsCountForNavLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetPlanWalletCreditAllocationsCountForNavQuery, GetPlanWalletCreditAllocationsCountForNavQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetPlanWalletCreditAllocationsCountForNavQuery, GetPlanWalletCreditAllocationsCountForNavQueryVariables>(GetPlanWalletCreditAllocationsCountForNavDocument, options);
+        }
+// @ts-ignore
+export function useGetPlanWalletCreditAllocationsCountForNavSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetPlanWalletCreditAllocationsCountForNavQuery, GetPlanWalletCreditAllocationsCountForNavQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletCreditAllocationsCountForNavQuery, GetPlanWalletCreditAllocationsCountForNavQueryVariables>;
+export function useGetPlanWalletCreditAllocationsCountForNavSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletCreditAllocationsCountForNavQuery, GetPlanWalletCreditAllocationsCountForNavQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletCreditAllocationsCountForNavQuery | undefined, GetPlanWalletCreditAllocationsCountForNavQueryVariables>;
+export function useGetPlanWalletCreditAllocationsCountForNavSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletCreditAllocationsCountForNavQuery, GetPlanWalletCreditAllocationsCountForNavQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetPlanWalletCreditAllocationsCountForNavQuery, GetPlanWalletCreditAllocationsCountForNavQueryVariables>(GetPlanWalletCreditAllocationsCountForNavDocument, options);
+        }
+export type GetPlanWalletCreditAllocationsCountForNavQueryHookResult = ReturnType<typeof useGetPlanWalletCreditAllocationsCountForNavQuery>;
+export type GetPlanWalletCreditAllocationsCountForNavLazyQueryHookResult = ReturnType<typeof useGetPlanWalletCreditAllocationsCountForNavLazyQuery>;
+export type GetPlanWalletCreditAllocationsCountForNavSuspenseQueryHookResult = ReturnType<typeof useGetPlanWalletCreditAllocationsCountForNavSuspenseQuery>;
+export type GetPlanWalletCreditAllocationsCountForNavQueryResult = Apollo.QueryResult<GetPlanWalletCreditAllocationsCountForNavQuery, GetPlanWalletCreditAllocationsCountForNavQueryVariables>;
+export const GetContractWalletCreditAllocationsCountForNavDocument = gql`
+    query getContractWalletCreditAllocationsCountForNav($contractWalletId: ID!) {
+  contractWalletCreditAllocations(contractWalletId: $contractWalletId, limit: 1) {
+    metadata {
+      totalCount
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetContractWalletCreditAllocationsCountForNavQuery__
+ *
+ * To run a query within a React component, call `useGetContractWalletCreditAllocationsCountForNavQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetContractWalletCreditAllocationsCountForNavQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetContractWalletCreditAllocationsCountForNavQuery({
+ *   variables: {
+ *      contractWalletId: // value for 'contractWalletId'
+ *   },
+ * });
+ */
+export function useGetContractWalletCreditAllocationsCountForNavQuery(baseOptions: Apollo.QueryHookOptions<GetContractWalletCreditAllocationsCountForNavQuery, GetContractWalletCreditAllocationsCountForNavQueryVariables> & ({ variables: GetContractWalletCreditAllocationsCountForNavQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetContractWalletCreditAllocationsCountForNavQuery, GetContractWalletCreditAllocationsCountForNavQueryVariables>(GetContractWalletCreditAllocationsCountForNavDocument, options);
+      }
+export function useGetContractWalletCreditAllocationsCountForNavLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetContractWalletCreditAllocationsCountForNavQuery, GetContractWalletCreditAllocationsCountForNavQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetContractWalletCreditAllocationsCountForNavQuery, GetContractWalletCreditAllocationsCountForNavQueryVariables>(GetContractWalletCreditAllocationsCountForNavDocument, options);
+        }
+// @ts-ignore
+export function useGetContractWalletCreditAllocationsCountForNavSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetContractWalletCreditAllocationsCountForNavQuery, GetContractWalletCreditAllocationsCountForNavQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletCreditAllocationsCountForNavQuery, GetContractWalletCreditAllocationsCountForNavQueryVariables>;
+export function useGetContractWalletCreditAllocationsCountForNavSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletCreditAllocationsCountForNavQuery, GetContractWalletCreditAllocationsCountForNavQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletCreditAllocationsCountForNavQuery | undefined, GetContractWalletCreditAllocationsCountForNavQueryVariables>;
+export function useGetContractWalletCreditAllocationsCountForNavSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletCreditAllocationsCountForNavQuery, GetContractWalletCreditAllocationsCountForNavQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetContractWalletCreditAllocationsCountForNavQuery, GetContractWalletCreditAllocationsCountForNavQueryVariables>(GetContractWalletCreditAllocationsCountForNavDocument, options);
+        }
+export type GetContractWalletCreditAllocationsCountForNavQueryHookResult = ReturnType<typeof useGetContractWalletCreditAllocationsCountForNavQuery>;
+export type GetContractWalletCreditAllocationsCountForNavLazyQueryHookResult = ReturnType<typeof useGetContractWalletCreditAllocationsCountForNavLazyQuery>;
+export type GetContractWalletCreditAllocationsCountForNavSuspenseQueryHookResult = ReturnType<typeof useGetContractWalletCreditAllocationsCountForNavSuspenseQuery>;
+export type GetContractWalletCreditAllocationsCountForNavQueryResult = Apollo.QueryResult<GetContractWalletCreditAllocationsCountForNavQuery, GetContractWalletCreditAllocationsCountForNavQueryVariables>;
 export const GetPlanWalletMetadataForEditionDocument = gql`
     query getPlanWalletMetadataForEdition($id: ID!) {
   planWallet(id: $id) {
@@ -55518,6 +56304,83 @@ export type GetPlanAppliedRateCardsForRateCardsSectionQueryHookResult = ReturnTy
 export type GetPlanAppliedRateCardsForRateCardsSectionLazyQueryHookResult = ReturnType<typeof useGetPlanAppliedRateCardsForRateCardsSectionLazyQuery>;
 export type GetPlanAppliedRateCardsForRateCardsSectionSuspenseQueryHookResult = ReturnType<typeof useGetPlanAppliedRateCardsForRateCardsSectionSuspenseQuery>;
 export type GetPlanAppliedRateCardsForRateCardsSectionQueryResult = Apollo.QueryResult<GetPlanAppliedRateCardsForRateCardsSectionQuery, GetPlanAppliedRateCardsForRateCardsSectionQueryVariables>;
+export const GetPlanWalletCreditAllocationForDetailsDocument = gql`
+    query getPlanWalletCreditAllocationForDetails($creditAllocationId: ID!, $walletId: ID!, $catalogPlanId: ID!, $limit: Int) {
+  planWalletCreditAllocation(id: $creditAllocationId) {
+    id
+    ...CreditAllocationForDetails
+  }
+  planWallet(id: $walletId) {
+    id
+    name
+    code
+    currency
+  }
+  catalogPlan(id: $catalogPlanId) {
+    id
+    name
+    attachedToContracts
+  }
+  planAppliedRateCards(planId: $catalogPlanId, limit: $limit) {
+    collection {
+      id
+      createdAt
+      product {
+        id
+        ...ProductForCreditAllocationOverview
+      }
+      rateCard {
+        id
+        productFilter {
+          id
+          ...ProductFilterForCreditAllocationOverview
+        }
+      }
+    }
+  }
+}
+    ${CreditAllocationForDetailsFragmentDoc}
+${ProductForCreditAllocationOverviewFragmentDoc}
+${ProductFilterForCreditAllocationOverviewFragmentDoc}`;
+
+/**
+ * __useGetPlanWalletCreditAllocationForDetailsQuery__
+ *
+ * To run a query within a React component, call `useGetPlanWalletCreditAllocationForDetailsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPlanWalletCreditAllocationForDetailsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetPlanWalletCreditAllocationForDetailsQuery({
+ *   variables: {
+ *      creditAllocationId: // value for 'creditAllocationId'
+ *      walletId: // value for 'walletId'
+ *      catalogPlanId: // value for 'catalogPlanId'
+ *      limit: // value for 'limit'
+ *   },
+ * });
+ */
+export function useGetPlanWalletCreditAllocationForDetailsQuery(baseOptions: Apollo.QueryHookOptions<GetPlanWalletCreditAllocationForDetailsQuery, GetPlanWalletCreditAllocationForDetailsQueryVariables> & ({ variables: GetPlanWalletCreditAllocationForDetailsQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetPlanWalletCreditAllocationForDetailsQuery, GetPlanWalletCreditAllocationForDetailsQueryVariables>(GetPlanWalletCreditAllocationForDetailsDocument, options);
+      }
+export function useGetPlanWalletCreditAllocationForDetailsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetPlanWalletCreditAllocationForDetailsQuery, GetPlanWalletCreditAllocationForDetailsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetPlanWalletCreditAllocationForDetailsQuery, GetPlanWalletCreditAllocationForDetailsQueryVariables>(GetPlanWalletCreditAllocationForDetailsDocument, options);
+        }
+// @ts-ignore
+export function useGetPlanWalletCreditAllocationForDetailsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetPlanWalletCreditAllocationForDetailsQuery, GetPlanWalletCreditAllocationForDetailsQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletCreditAllocationForDetailsQuery, GetPlanWalletCreditAllocationForDetailsQueryVariables>;
+export function useGetPlanWalletCreditAllocationForDetailsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletCreditAllocationForDetailsQuery, GetPlanWalletCreditAllocationForDetailsQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletCreditAllocationForDetailsQuery | undefined, GetPlanWalletCreditAllocationForDetailsQueryVariables>;
+export function useGetPlanWalletCreditAllocationForDetailsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletCreditAllocationForDetailsQuery, GetPlanWalletCreditAllocationForDetailsQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetPlanWalletCreditAllocationForDetailsQuery, GetPlanWalletCreditAllocationForDetailsQueryVariables>(GetPlanWalletCreditAllocationForDetailsDocument, options);
+        }
+export type GetPlanWalletCreditAllocationForDetailsQueryHookResult = ReturnType<typeof useGetPlanWalletCreditAllocationForDetailsQuery>;
+export type GetPlanWalletCreditAllocationForDetailsLazyQueryHookResult = ReturnType<typeof useGetPlanWalletCreditAllocationForDetailsLazyQuery>;
+export type GetPlanWalletCreditAllocationForDetailsSuspenseQueryHookResult = ReturnType<typeof useGetPlanWalletCreditAllocationForDetailsSuspenseQuery>;
+export type GetPlanWalletCreditAllocationForDetailsQueryResult = Apollo.QueryResult<GetPlanWalletCreditAllocationForDetailsQuery, GetPlanWalletCreditAllocationForDetailsQueryVariables>;
 export const GetPlanWalletForDetailsDocument = gql`
     query getPlanWalletForDetails($walletId: ID!, $catalogPlanId: ID!, $limit: Int) {
   planWallet(id: $walletId) {
@@ -58095,6 +58958,91 @@ export type GetContractUsagesQueryHookResult = ReturnType<typeof useGetContractU
 export type GetContractUsagesLazyQueryHookResult = ReturnType<typeof useGetContractUsagesLazyQuery>;
 export type GetContractUsagesSuspenseQueryHookResult = ReturnType<typeof useGetContractUsagesSuspenseQuery>;
 export type GetContractUsagesQueryResult = Apollo.QueryResult<GetContractUsagesQuery, GetContractUsagesQueryVariables>;
+export const GetContractWalletCreditAllocationForDetailsDocument = gql`
+    query getContractWalletCreditAllocationForDetails($creditAllocationId: ID!, $walletId: ID!, $contractId: ID!, $limit: Int) {
+  contractWalletCreditAllocation(id: $creditAllocationId) {
+    id
+    ...CreditAllocationForDetails
+  }
+  contractWallet(id: $walletId) {
+    id
+    name
+    code
+    currency
+    contract {
+      id
+      name
+      externalId
+      status
+      plan {
+        id
+        name
+      }
+    }
+  }
+  contract(id: $contractId) {
+    id
+  }
+  contractAppliedRateCards(contractId: $contractId, limit: $limit) {
+    collection {
+      id
+      createdAt
+      product {
+        id
+        ...ProductForCreditAllocationOverview
+      }
+      rateCard {
+        id
+        productFilter {
+          id
+          ...ProductFilterForCreditAllocationOverview
+        }
+      }
+    }
+  }
+}
+    ${CreditAllocationForDetailsFragmentDoc}
+${ProductForCreditAllocationOverviewFragmentDoc}
+${ProductFilterForCreditAllocationOverviewFragmentDoc}`;
+
+/**
+ * __useGetContractWalletCreditAllocationForDetailsQuery__
+ *
+ * To run a query within a React component, call `useGetContractWalletCreditAllocationForDetailsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetContractWalletCreditAllocationForDetailsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetContractWalletCreditAllocationForDetailsQuery({
+ *   variables: {
+ *      creditAllocationId: // value for 'creditAllocationId'
+ *      walletId: // value for 'walletId'
+ *      contractId: // value for 'contractId'
+ *      limit: // value for 'limit'
+ *   },
+ * });
+ */
+export function useGetContractWalletCreditAllocationForDetailsQuery(baseOptions: Apollo.QueryHookOptions<GetContractWalletCreditAllocationForDetailsQuery, GetContractWalletCreditAllocationForDetailsQueryVariables> & ({ variables: GetContractWalletCreditAllocationForDetailsQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetContractWalletCreditAllocationForDetailsQuery, GetContractWalletCreditAllocationForDetailsQueryVariables>(GetContractWalletCreditAllocationForDetailsDocument, options);
+      }
+export function useGetContractWalletCreditAllocationForDetailsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetContractWalletCreditAllocationForDetailsQuery, GetContractWalletCreditAllocationForDetailsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetContractWalletCreditAllocationForDetailsQuery, GetContractWalletCreditAllocationForDetailsQueryVariables>(GetContractWalletCreditAllocationForDetailsDocument, options);
+        }
+// @ts-ignore
+export function useGetContractWalletCreditAllocationForDetailsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetContractWalletCreditAllocationForDetailsQuery, GetContractWalletCreditAllocationForDetailsQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletCreditAllocationForDetailsQuery, GetContractWalletCreditAllocationForDetailsQueryVariables>;
+export function useGetContractWalletCreditAllocationForDetailsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletCreditAllocationForDetailsQuery, GetContractWalletCreditAllocationForDetailsQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletCreditAllocationForDetailsQuery | undefined, GetContractWalletCreditAllocationForDetailsQueryVariables>;
+export function useGetContractWalletCreditAllocationForDetailsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletCreditAllocationForDetailsQuery, GetContractWalletCreditAllocationForDetailsQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetContractWalletCreditAllocationForDetailsQuery, GetContractWalletCreditAllocationForDetailsQueryVariables>(GetContractWalletCreditAllocationForDetailsDocument, options);
+        }
+export type GetContractWalletCreditAllocationForDetailsQueryHookResult = ReturnType<typeof useGetContractWalletCreditAllocationForDetailsQuery>;
+export type GetContractWalletCreditAllocationForDetailsLazyQueryHookResult = ReturnType<typeof useGetContractWalletCreditAllocationForDetailsLazyQuery>;
+export type GetContractWalletCreditAllocationForDetailsSuspenseQueryHookResult = ReturnType<typeof useGetContractWalletCreditAllocationForDetailsSuspenseQuery>;
+export type GetContractWalletCreditAllocationForDetailsQueryResult = Apollo.QueryResult<GetContractWalletCreditAllocationForDetailsQuery, GetContractWalletCreditAllocationForDetailsQueryVariables>;
 export const GetContractWalletForDetailsDocument = gql`
     query getContractWalletForDetails($walletId: ID!, $contractId: ID!, $limit: Int) {
   contractWallet(id: $walletId) {

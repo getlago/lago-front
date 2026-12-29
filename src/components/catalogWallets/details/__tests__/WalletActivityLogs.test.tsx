@@ -7,7 +7,6 @@ import { AllTheProviders, TestMocksType } from '~/test-utils'
 
 import { WALLET_ID } from './fixtures'
 
-import { WalletOwner } from '../types'
 import { WalletActivityLogs } from '../WalletActivityLogs'
 
 const ACTIVITY_DESCRIPTION = 'Wallet was updated'
@@ -85,10 +84,10 @@ const buildMocks = (resourceType: ResourceTypeEnum): TestMocksType => [
   },
 ]
 
-const renderLogs = (owner: WalletOwner, mocks: TestMocksType) =>
+const renderLogs = (resourceType: ResourceTypeEnum, mocks: TestMocksType) =>
   render(
     <AllTheProviders mocks={mocks} forceTypenames>
-      <WalletActivityLogs owner={owner} walletId={WALLET_ID} />
+      <WalletActivityLogs resourceType={resourceType} resourceId={WALLET_ID} subtitle="Changes" />
     </AllTheProviders>,
   )
 
@@ -100,13 +99,10 @@ describe('WalletActivityLogs', () => {
   })
 
   describe('GIVEN a premium user with auditLogsView', () => {
-    it.each<[WalletOwner, ResourceTypeEnum]>([
-      ['plan', ResourceTypeEnum.PlanWallet],
-      ['contract', ResourceTypeEnum.ContractWallet],
-    ])(
-      'WHEN the wallet belongs to a %s THEN queries the logs scoped to %s and the wallet id',
-      async (owner, resourceType) => {
-        renderLogs(owner, buildMocks(resourceType))
+    it.each([ResourceTypeEnum.PlanWallet, ResourceTypeEnum.ContractWalletCreditAllocation])(
+      'WHEN the resource is a %s THEN queries the logs scoped to it and its id',
+      async (resourceType) => {
+        renderLogs(resourceType, buildMocks(resourceType))
 
         expect(await screen.findByText(ACTIVITY_DESCRIPTION)).toBeInTheDocument()
       },
@@ -124,7 +120,7 @@ describe('WalletActivityLogs', () => {
         mockIsPremium.mockReturnValue(isPremium)
         grantPermissions(granted)
 
-        renderLogs('plan', [
+        renderLogs(ResourceTypeEnum.PlanWallet, [
           {
             request: { query: WalletActivityLogsDocument },
             variableMatcher: () => true,
