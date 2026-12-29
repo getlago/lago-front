@@ -19,6 +19,7 @@ import {
   DeleteFonoaIntegrationDialogFragmentDoc,
   FonoaEnvironmentEnum,
   GetFonoaIntegrationSettingsQuery,
+  IntegrationTypeEnum,
   useGetFonoaIntegrationSettingsQuery,
   useRetryAllFonoaInvoicesMutation,
 } from '~/generated/graphql'
@@ -42,7 +43,11 @@ gql`
     name
   }
 
-  query getFonoaIntegrationSettings($id: ID!, $limit: Int) {
+  query getFonoaIntegrationSettings(
+    $id: ID!
+    $limit: Int
+    $integrationsType: [IntegrationTypeEnum!]
+  ) {
     integration(id: $id) {
       ... on FonoaIntegration {
         id
@@ -52,7 +57,7 @@ gql`
       }
     }
 
-    integrations(limit: $limit) {
+    integrations(limit: $limit, types: $integrationsType) {
       collection {
         ... on FonoaIntegration {
           id
@@ -107,6 +112,7 @@ const FonoaIntegrationSettings = () => {
     variables: {
       id: integrationId,
       limit: PROVIDER_CONNECTION_LIMIT,
+      integrationsType: [IntegrationTypeEnum.Fonoa],
     },
     skip: !integrationId,
   })
