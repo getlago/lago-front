@@ -57,7 +57,6 @@ describe('ContractWalletTransactionOverview', () => {
       ['Invoice number', 'INV-001'],
       ['Invoice ID', 'invoice-1'],
       ['Allocation type', 'Billing cycle'],
-      ['Allocation', 'monthly_grant'],
       ['Allocation code', 'monthly_grant'],
       ['region', 'eu'],
     ])('THEN the "%s" row should read "%s"', (label, value) => {
@@ -83,7 +82,6 @@ describe('ContractWalletTransactionOverview', () => {
       'Purchase amount',
       'Available credit',
       'Allocation type',
-      'Allocation',
       'Allocation code',
     ])('THEN the "%s" row should be a dash', (label) => {
       renderOverview(buildOutboundTransaction())

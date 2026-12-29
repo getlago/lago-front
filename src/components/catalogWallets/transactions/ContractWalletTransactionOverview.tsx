@@ -229,10 +229,6 @@ export const ContractWalletTransactionOverview = ({
             value={allocationType && translate(getAllocationTypeTranslationKey(allocationType))}
           />
           <DetailRow
-            label={translate('text_1798463553730aydz5qmy1h3')}
-            value={creditAllocationCode}
-          />
-          <DetailRow
             label={translate('text_1798463553729k2b5ynyz091')}
             value={renderCopyable(creditAllocationCode)}
           />
