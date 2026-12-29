@@ -1,11 +1,13 @@
-import { IntegrationTypeEnum } from '~/generated/graphql'
+import { IntegrationTypeEnum, ProviderTypeEnum } from '~/generated/graphql'
 
-import { getIntegrationCustomerCapabilities } from '../customerIntegrationConst'
+import {
+  getIntegrationCustomerCapabilities,
+  PROVIDERS_WITHOUT_CUSTOMER_MAPPING,
+} from '../customerIntegrationConst'
 
 const DEFAULT_CAPABILITIES = {
   providerCustomer: true,
   syncsOnFirstInvoice: false,
-  editable: true,
 }
 
 describe('getIntegrationCustomerCapabilities', () => {
@@ -33,11 +35,10 @@ describe('getIntegrationCustomerCapabilities', () => {
 
   describe('GIVEN Fonoa', () => {
     describe('WHEN reading its capabilities', () => {
-      it('THEN should have no provider customer and not be editable', () => {
+      it('THEN should have no provider customer', () => {
         expect(getIntegrationCustomerCapabilities(IntegrationTypeEnum.Fonoa)).toEqual({
           ...DEFAULT_CAPABILITIES,
           providerCustomer: false,
-          editable: false,
         })
       })
     })
@@ -47,6 +48,18 @@ describe('getIntegrationCustomerCapabilities', () => {
     describe('WHEN reading its capabilities', () => {
       it.each([null, undefined])('THEN should return the defaults for %s', (type) => {
         expect(getIntegrationCustomerCapabilities(type)).toEqual(DEFAULT_CAPABILITIES)
+      })
+    })
+  })
+
+  describe('GIVEN the providers without customer mapping', () => {
+    describe('WHEN reading the set', () => {
+      it('THEN should hold the payment providers and the integrations without a provider customer', () => {
+        expect([...PROVIDERS_WITHOUT_CUSTOMER_MAPPING]).toEqual([
+          ProviderTypeEnum.Cashfree,
+          ProviderTypeEnum.Flutterwave,
+          IntegrationTypeEnum.Fonoa,
+        ])
       })
     })
   })

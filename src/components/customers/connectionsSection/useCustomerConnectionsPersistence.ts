@@ -6,6 +6,7 @@ import {
   CustomerConnectionDrawerFormApi,
 } from '~/components/customerConnections/CustomerConnectionDrawer'
 import { CustomerConnectionRow } from '~/components/customerConnections/CustomerConnectionsList'
+import { PROVIDERS_WITHOUT_CUSTOMER_MAPPING } from '~/components/customerConnections/customerIntegrationConst'
 import { ConnectionCategory } from '~/components/customerConnections/types'
 import { useConnectionOptions } from '~/components/customerConnections/useConnectionOptions'
 import { useSetConnectionAsDefault } from '~/components/customerConnections/useSetConnectionAsDefault'
@@ -314,10 +315,15 @@ export const useCustomerConnectionsPersistence = ({
     const existing = getIntegrationCustomerForCategory(customer, category)
     const isSameConnection = existing?.integrationCode === values.providerCode
 
+    const hasCustomerMapping = !PROVIDERS_WITHOUT_CUSTOMER_MAPPING.has(values.providerType ?? '')
     const linkInput = {
       code: values.code || null,
-      externalCustomerId: values.externalCustomerId || null,
-      syncWithProvider: values.syncWithProvider ?? false,
+      ...(hasCustomerMapping
+        ? {
+            externalCustomerId: values.externalCustomerId || null,
+            syncWithProvider: values.syncWithProvider ?? false,
+          }
+        : {}),
       ...(category === ConnectionCategory.Accounting && values.subsidiaryId
         ? { subsidiaryId: values.subsidiaryId }
         : {}),

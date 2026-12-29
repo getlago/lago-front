@@ -61,7 +61,7 @@ const connectionValidationSchema = z
   .refine(
     (data) => {
       if (!data.providerType) return true
-      if (PROVIDERS_WITHOUT_CUSTOMER_MAPPING.has(data.providerType as ProviderTypeEnum)) return true
+      if (PROVIDERS_WITHOUT_CUSTOMER_MAPPING.has(data.providerType)) return true
       if (data.syncWithProvider) return true
 
       return !!data.externalCustomerId

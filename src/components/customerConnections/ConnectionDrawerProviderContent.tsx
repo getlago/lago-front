@@ -188,10 +188,7 @@ export const ConnectionDrawerProviderContent = ({
     !syncWithProvider &&
     !hadInitialConnection
 
-  const isMappingSupported = !(
-    category === ConnectionCategory.Payment &&
-    PROVIDERS_WITHOUT_CUSTOMER_MAPPING.has(resolvedProviderType as ProviderTypeEnum)
-  )
+  const isMappingSupported = !PROVIDERS_WITHOUT_CUSTOMER_MAPPING.has(resolvedProviderType)
 
   const getSyncLabelKey = () => {
     // Anrok creates the customer at invoice creation, not immediately

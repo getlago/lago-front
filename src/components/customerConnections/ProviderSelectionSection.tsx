@@ -105,7 +105,11 @@ export const ProviderSelectionSection = ({
               data={buildConnectionComboBoxData(options)}
               label={translate('text_65940198687ce7b05cd62b61')}
               placeholder={translate('text_65940198687ce7b05cd62b62')}
-              emptyText={translate('text_6645daa0468420011304aded')}
+              emptyText={translate(
+                category === ConnectionCategory.Tax
+                  ? 'text_1797889337756qm8sxzfupvt'
+                  : 'text_6645daa0468420011304aded',
+              )}
               PopperProps={{ displayInDialog: true }}
             />
           )}

@@ -186,6 +186,7 @@ const connectionOptions = {
   ],
   allTaxIntegrations: [
     { __typename: 'AnrokIntegration', id: 'org-int-anrok', code: 'anrok-1', name: 'Anrok Main' },
+    { __typename: 'FonoaIntegration', id: 'org-int-fonoa', code: 'fonoa-1', name: 'Fonoa Main' },
   ],
   allCrmIntegrations: [
     { __typename: 'HubspotIntegration', id: 'org-int-hub', code: 'hub-1', name: 'Hubspot Main' },
@@ -194,6 +195,27 @@ const connectionOptions = {
 
 const setup = () =>
   renderHook(() => useCustomerConnectionsPersistence({ customer, connectionOptions })).result
+
+const fonoaCustomer = {
+  ...customer,
+  integrationCustomers: [
+    {
+      __typename: 'FonoaCustomer',
+      id: 'fc-1',
+      integrationId: 'org-int-fonoa',
+      code: 'fonoa-1',
+      integrationCode: 'fonoa-1',
+      integrationType: IntegrationTypeEnum.Fonoa,
+      externalCustomerId: null,
+      isDefault: true,
+    },
+  ],
+} as unknown as AddCustomerDrawerFragment
+
+const setupFonoa = () =>
+  renderHook(() =>
+    useCustomerConnectionsPersistence({ customer: fonoaCustomer, connectionOptions }),
+  ).result
 
 describe('useCustomerConnectionsPersistence', () => {
   beforeEach(() => {
@@ -374,6 +396,59 @@ describe('useCustomerConnectionsPersistence', () => {
       })
     })
 
+    describe('WHEN adding a NEW Fonoa tax connection', () => {
+      it('THEN should create the link with its code and no external customer id or sync', async () => {
+        const result = setup()
+
+        const succeeded = await result.current.saveConnection(
+          ConnectionCategory.Tax,
+          {
+            code: 'custom_code',
+            providerCode: 'fonoa-1',
+            providerType: IntegrationTypeEnum.Fonoa,
+            externalCustomerId: 'fonoa_cus_1',
+            syncWithProvider: true,
+          } as ConnectionFormValues,
+          { isEdition: false, formApi },
+        )
+
+        expect(succeeded).toBe(true)
+        expect(mockCreateIntegration).toHaveBeenCalledWith({
+          variables: {
+            input: {
+              customerId: 'cust-1',
+              integrationId: 'org-int-fonoa',
+              code: 'custom_code',
+            },
+          },
+        })
+      })
+    })
+
+    describe('WHEN editing the Fonoa tax connection without changing it', () => {
+      it('THEN should update the link with its code only', async () => {
+        const result = setupFonoa()
+
+        await result.current.saveConnection(
+          ConnectionCategory.Tax,
+          {
+            code: 'fonoa-1',
+            providerCode: 'fonoa-1',
+            providerType: IntegrationTypeEnum.Fonoa,
+            externalCustomerId: '',
+            syncWithProvider: false,
+          } as ConnectionFormValues,
+          { isEdition: true, formApi },
+        )
+
+        expect(mockUpdateIntegration).toHaveBeenCalledWith({
+          variables: { input: { id: 'fc-1', code: 'fonoa-1' } },
+        })
+        expect(mockCreateIntegration).not.toHaveBeenCalled()
+        expect(mockDestroyIntegration).not.toHaveBeenCalled()
+      })
+    })
+
     describe('WHEN editing the accounting connection without changing it', () => {
       it('THEN should update the link in place, carrying the subsidiary', async () => {
         const result = setup()
@@ -544,6 +619,18 @@ describe('useCustomerConnectionsPersistence', () => {
         expect(succeeded).toBe(true)
         expect(mockDestroyIntegration).toHaveBeenCalledWith({
           variables: { input: { id: 'hc-1' } },
+        })
+      })
+    })
+
+    describe('WHEN deleting the Fonoa tax connection', () => {
+      it('THEN should destroy the link by its id', async () => {
+        const result = setupFonoa()
+
+        await result.current.deleteConnection(ConnectionCategory.Tax)
+
+        expect(mockDestroyIntegration).toHaveBeenCalledWith({
+          variables: { input: { id: 'fc-1' } },
         })
       })
     })
@@ -969,6 +1056,41 @@ describe('useCustomerConnectionsPersistence', () => {
         )
         expect(mockAddToast).not.toHaveBeenCalledWith(
           expect.objectContaining({ severity: 'success' }),
+        )
+      })
+    })
+
+    describe('WHEN the backend rejects a Fonoa code as already used and the flag is enabled', () => {
+      it('THEN should surface it on the drawer Code input, not on the danger toast', async () => {
+        mockHasFeatureFlag.mockReturnValue(true)
+        mockCreateIntegration.mockResolvedValueOnce({
+          errors: [
+            {
+              message: 'Unprocessable Entity',
+              extensions: { details: { code: ['value_already_exist'] } },
+            },
+          ],
+        } as never)
+
+        const result = setup()
+
+        const succeeded = await result.current.saveConnection(
+          ConnectionCategory.Tax,
+          {
+            code: 'fonoa-1',
+            providerCode: 'fonoa-1',
+            providerType: IntegrationTypeEnum.Fonoa,
+          } as ConnectionFormValues,
+          { isEdition: false, formApi },
+        )
+
+        expect(succeeded).toBe(false)
+        expect(mockCreateIntegration).toHaveBeenCalledWith({
+          variables: { input: expect.objectContaining({ code: 'fonoa-1' }) },
+        })
+        expect(mockApplyExistingCodeError).toHaveBeenCalledWith(formApi)
+        expect(mockAddToast).not.toHaveBeenCalledWith(
+          expect.objectContaining({ severity: 'danger' }),
         )
       })
     })

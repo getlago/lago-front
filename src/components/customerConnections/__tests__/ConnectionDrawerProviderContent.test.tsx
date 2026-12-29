@@ -56,11 +56,16 @@ jest.mock('~/components/customerConnections/useAccountingProviders', () => ({
   }),
 }))
 
+const TAX_PROVIDER_BY_CODE: Record<string, string> = {
+  'anrok-conn': 'anrok',
+  'fonoa-conn': 'fonoa',
+}
+
 jest.mock('~/components/customerConnections/useTaxProviders', () => ({
   useTaxProviders: () => ({
     taxProviders: undefined,
     isLoadingTaxProviders: false,
-    getTaxProviderFromCode: (code?: string) => (code === 'anrok-conn' ? 'anrok' : null),
+    getTaxProviderFromCode: (code?: string) => (code ? (TAX_PROVIDER_BY_CODE[code] ?? null) : null),
   }),
 }))
 
@@ -339,6 +344,22 @@ describe('ConnectionDrawerProviderContent — accounting', () => {
 })
 
 describe('ConnectionDrawerProviderContent — tax', () => {
+  describe('GIVEN a Fonoa connection, which has no customer mapping', () => {
+    describe('WHEN the content is rendered', () => {
+      it('THEN should not render the external id field nor the sync checkbox', () => {
+        const { container } = render(
+          <Harness
+            category={ConnectionCategory.Tax}
+            openedValues={{ ...EMPTY_DEFAULTS, providerCode: 'fonoa-conn', providerType: 'fonoa' }}
+          />,
+        )
+
+        expect(externalIdInput(container)).not.toBeInTheDocument()
+        expect(syncCheckbox(container)).not.toBeInTheDocument()
+      })
+    })
+  })
+
   describe('GIVEN an Anrok connection, which creates the customer at the first invoice', () => {
     describe('WHEN the content is rendered', () => {
       it('THEN should label the sync checkbox with the invoice creation copy', () => {

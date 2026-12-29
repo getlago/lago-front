@@ -135,6 +135,12 @@ describe('getAllIntegrationForAnIntegrationType', () => {
             code: 'netsuite-1',
             name: 'Netsuite Integration',
           },
+          {
+            __typename: 'FonoaIntegration' as const,
+            id: '5',
+            code: 'fonoa-1',
+            name: 'Fonoa Tax',
+          },
         ],
       },
     }
@@ -173,6 +179,22 @@ describe('getAllIntegrationForAnIntegrationType', () => {
           id: '2',
           code: 'avalara-1',
           name: 'Avalara Tax',
+        },
+      ])
+    })
+
+    it('should return all Fonoa integrations when filtering by Fonoa type', () => {
+      const result = getAllIntegrationForAnIntegrationType({
+        integrationType: IntegrationTypeEnum.Fonoa,
+        allIntegrationsData: mockTaxIntegrationsData,
+      })
+
+      expect(result).toEqual([
+        {
+          __typename: 'FonoaIntegration',
+          id: '5',
+          code: 'fonoa-1',
+          name: 'Fonoa Tax',
         },
       ])
     })

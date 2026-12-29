@@ -1,6 +1,7 @@
 import {
   AnrokIntegration,
   AvalaraIntegration,
+  FonoaIntegration,
   GetAccountingIntegrationsForExternalAppsAccordionQuery,
   GetCrmIntegrationsForExternalAppsAccordionQuery,
   GetTaxIntegrationsForExternalAppsAccordionQuery,
@@ -17,6 +18,7 @@ import { integrationTypeToTypename } from './customerIntegrationConst'
 type SupportedIntegration =
   | AnrokIntegration
   | AvalaraIntegration
+  | FonoaIntegration
   | HubspotIntegration
   | NetsuiteIntegration
   | QuickbooksIntegration
