@@ -242,6 +242,23 @@ describe('EntraIdAuthCallback', () => {
         })
       })
     })
+    describe('WHEN the request fails with a network or server error', () => {
+      it('THEN should navigate to login with the internal error code', async () => {
+        mockEntraIdLoginUser.mockRejectedValue(
+          new Error('Response not successful: Received status code 500'),
+        )
+
+        renderHook(() => EntraIdAuthCallback())
+
+        await waitFor(() => {
+          expect(mockNavigate).toHaveBeenCalledWith({
+            pathname: '/login',
+            search: '?lago_error_code=internal_error',
+          })
+        })
+        expect(mockOnLogIn).not.toHaveBeenCalled()
+      })
+    })
   })
 
   describe('GIVEN the callback has an invitation token', () => {

@@ -36,6 +36,7 @@ jest.mock('~/hooks/useDeveloperTool', () => ({
 
 jest.mock('~/components/auth/GoogleAuthButton', () => ({
   __esModule: true,
+  ...jest.requireActual('~/components/auth/GoogleAuthButton'),
   default: ({ label }: { label: string }) => (
     <button data-test="google-auth-button">{label}</button>
   ),
@@ -243,6 +244,52 @@ describe('Login', () => {
       await renderLogin(['/login?lago_error_code=okta_login_method_not_authorized'])
 
       expect(getByDataTest('login-method-not-authorized-alert')).toBeInTheDocument()
+    })
+  })
+
+  describe('GIVEN the user was redirected with an entra id auth method error', () => {
+    it('THEN should display the login method not authorized alert only', async () => {
+      await renderLogin(['/login?lago_error_code=entra_id_login_method_not_authorized'])
+
+      expect(getByDataTest('login-method-not-authorized-alert')).toBeInTheDocument()
+      expect(getByDataTest('login-callback-error-alert')).not.toBeInTheDocument()
+    })
+  })
+
+  describe.each([
+    ['okta', 'internal_error'],
+    ['entra id', 'unprocessable_entity'],
+  ])('GIVEN the %s callback failed with %s', (_, errorCode) => {
+    beforeEach(() => {
+      window.history.replaceState({}, '', `/login?region=eu&lago_error_code=${errorCode}`)
+    })
+
+    afterEach(() => {
+      window.history.replaceState({}, '', '/')
+    })
+
+    it('THEN should display the generic error alert', async () => {
+      await renderLogin([`/login?lago_error_code=${errorCode}`])
+
+      expect(getByDataTest('login-callback-error-alert')).toHaveTextContent(
+        'text_62b31e1f6a5b8b1b745ece48',
+      )
+      expect(getByDataTest('login-method-not-authorized-alert')).not.toBeInTheDocument()
+    })
+
+    it('THEN should remove only the error code from the URL', async () => {
+      await renderLogin([`/login?lago_error_code=${errorCode}`])
+
+      expect(window.location.search).toBe('?region=eu')
+    })
+  })
+
+  describe('GIVEN the user was redirected with a google error code', () => {
+    it('THEN should leave the error to GoogleAuthButton', async () => {
+      await renderLogin(['/login?lago_error_code=user_does_not_exist'])
+
+      expect(getByDataTest('login-callback-error-alert')).not.toBeInTheDocument()
+      expect(getByDataTest('login-method-not-authorized-alert')).not.toBeInTheDocument()
     })
   })
 
