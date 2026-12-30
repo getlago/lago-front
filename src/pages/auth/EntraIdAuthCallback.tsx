@@ -4,7 +4,7 @@ import { Icon } from '~/components/designSystem/Icon'
 import { LOGIN_ENTRA_ID_ROUTE } from '~/core/router'
 import { LagoApiError, useEntraIdLoginUserMutation } from '~/generated/graphql'
 
-import { useSSOAuthCallback } from './useSSOAuthCallback'
+import { SSO_LOGIN_SILENT_ERROR_CODES, useSSOAuthCallback } from './useSSOAuthCallback'
 
 gql`
   mutation entraIdLoginUser($input: EntraIdLoginInput!) {
@@ -16,7 +16,7 @@ gql`
 
 const EntraIdAuthCallback = () => {
   const [entraIdLoginUser] = useEntraIdLoginUserMutation({
-    context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },
+    context: { silentErrorCodes: SSO_LOGIN_SILENT_ERROR_CODES },
     fetchPolicy: 'network-only',
   })
 

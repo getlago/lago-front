@@ -4,7 +4,7 @@ import { Icon } from '~/components/designSystem/Icon'
 import { LOGIN_OKTA } from '~/core/router'
 import { LagoApiError, useOktaLoginUserMutation } from '~/generated/graphql'
 
-import { useSSOAuthCallback } from './useSSOAuthCallback'
+import { SSO_LOGIN_SILENT_ERROR_CODES, useSSOAuthCallback } from './useSSOAuthCallback'
 
 gql`
   mutation oktaLoginUser($input: OktaLoginInput!) {
@@ -16,7 +16,7 @@ gql`
 
 const OktaAuthCallback = () => {
   const [oktaLoginUser] = useOktaLoginUserMutation({
-    context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },
+    context: { silentErrorCodes: SSO_LOGIN_SILENT_ERROR_CODES },
     fetchPolicy: 'network-only',
   })
 
