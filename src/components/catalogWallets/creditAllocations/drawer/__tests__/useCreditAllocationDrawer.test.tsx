@@ -248,13 +248,14 @@ const expectFieldError = async (testId: string): Promise<void> => {
 
 describe('useCreditAllocationDrawer', () => {
   const originalScrollIntoView = Element.prototype.scrollIntoView
+  const mockScrollIntoView = jest.fn()
 
   beforeEach(() => {
     jest.clearAllMocks()
     mockSetDrawerArgs(null)
     mockIsLoading = false
     mockCollections = { rateCards: [buildRateCard()], allocations: [] }
-    Element.prototype.scrollIntoView = jest.fn()
+    Element.prototype.scrollIntoView = mockScrollIntoView
     mockCreatePlan.mockResolvedValue({
       data: { createPlanWalletCreditAllocation: { id: 'new-1' } },
     })
@@ -504,7 +505,7 @@ describe('useCreditAllocationDrawer', () => {
       ['thresholdCredits', 'value_is_invalid', CREDIT_ALLOCATION_DRAWER_THRESHOLD_TEST_ID],
       ['purchaseAmountCents', 'value_is_invalid', CREDIT_ALLOCATION_DRAWER_PURCHASE_AMOUNT_TEST_ID],
     ])(
-      'WHEN %s is %s THEN should flag the field without a toast',
+      'WHEN %s is %s THEN should flag the field without a toast and scroll to it',
       async (key, code, fieldTestId) => {
         mockCreatePlan.mockResolvedValue(validationError({ [key]: [code] }))
 
@@ -513,6 +514,9 @@ describe('useCreditAllocationDrawer', () => {
         await submit()
 
         await expectFieldError(fieldTestId)
+        expect(mockScrollIntoView.mock.contexts).toEqual([
+          within(screen.getByTestId(fieldTestId)).getByRole('textbox'),
+        ])
         expect(addToast).not.toHaveBeenCalled()
         expect(mockClose).not.toHaveBeenCalled()
       },

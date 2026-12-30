@@ -18,7 +18,7 @@ import {
   isSilencedGQLError,
   onNetworkError,
 } from '~/core/apolloClient'
-import { applyExistingCodeError } from '~/core/form/existingCodeError'
+import { applyExistingCodeError, EXISTING_CODE_FIELD_ERRORS } from '~/core/form/existingCodeError'
 import { scrollToFirstInputError } from '~/core/form/scrollToFirstInputError'
 import { useNavigate } from '~/core/router'
 import {
@@ -319,6 +319,7 @@ const applyMutationErrors = (
 ): boolean => {
   if (isSameSession && hasDefinedGQLError('ValueAlreadyExist', errors, 'code')) {
     applyExistingCodeError(formApi)
+    scrollToFirstInputError(CREDIT_ALLOCATION_FORM_ID, EXISTING_CODE_FIELD_ERRORS)
     return true
   }
 
