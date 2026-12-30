@@ -97,7 +97,7 @@
       "addLabels": ["automerge"]
     },
     {
-      "description": "Auto-merge minor updates for trusted dev/build/test tooling and Sentry (major still manual). Apollo excluded: runtime data layer.",
+      "description": "Auto-merge minor updates for trusted dev/build/test tooling, Sentry and Lucide icons (major still manual). Apollo excluded: runtime data layer.",
       "matchUpdateTypes": ["minor"],
       "matchPackageNames": [
         "@sentry/*",
@@ -113,7 +113,10 @@
         "typescript-eslint",
         "prettier",
         "prettier-plugin-*",
-        "@trivago/prettier-plugin-*"
+        "@trivago/prettier-plugin-*",
+        "storybook",
+        "@storybook/*",
+        "lucide-react"
       ],
       "automerge": true,
       "automergeType": "branch",
