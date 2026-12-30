@@ -6080,5 +6080,7 @@
   "text_1798463553731sj1wpowoq5n": "Fundings",
   "text_1798467195187hwokjv6bj3x": "This amount is outside the wallet's current top-up limits",
   "text_1798467195188bsr41jl9emw": "An earlier attempt may have already gone through. Check the wallet, then reopen this form to top up again.",
-  "text_1798534400273hqw20bqcr6i": "Search transactions"
+  "text_1798534400273hqw20bqcr6i": "Search transactions",
+  "text_1798651489625m2qudx20nwa": "Invoice in Stripe",
+  "text_1798651489626fd9p0diwy63": "Lago creates the invoices of the new billing engine in Stripe, which adds the tax and collects the payment."
 }

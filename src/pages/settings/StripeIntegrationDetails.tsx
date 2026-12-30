@@ -39,6 +39,7 @@ gql`
     successRedirectUrl
     supports3ds
     requireTermsOfServiceConsent
+    invoiceInStripe
   }
 
   query getStripeIntegrationsDetails($id: ID!, $limit: Int, $type: ProviderTypeEnum) {
@@ -104,6 +105,7 @@ const StripeIntegrationDetails = () => {
   return (
     <>
       <MainHeader.Configure
+        snapshotKey={JSON.stringify(stripePaymentProvider)}
         breadcrumb={[
           {
             label: translate('text_62b1edddbf5f461ab9712750'),
@@ -213,6 +215,15 @@ const StripeIntegrationDetails = () => {
                 label={translate('text_1784801513985pk4c5o9i14q')}
                 value={
                   stripePaymentProvider?.requireTermsOfServiceConsent
+                    ? translate('text_1764160009979jzn4xunn1z8')
+                    : translate('text_176416000997957yqelmt2m2')
+                }
+              />
+              <IntegrationsPage.DetailsItem
+                icon="switch"
+                label={translate('text_1798651489625m2qudx20nwa')}
+                value={
+                  stripePaymentProvider?.invoiceInStripe
                     ? translate('text_1764160009979jzn4xunn1z8')
                     : translate('text_176416000997957yqelmt2m2')
                 }

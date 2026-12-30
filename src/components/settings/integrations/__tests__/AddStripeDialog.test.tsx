@@ -22,6 +22,7 @@ import { EDIT_CONNECTION_WARNING_KEY } from '../EditConnectionWarning'
 const NAME_INPUT_PLACEHOLDER_KEY = 'text_6584550dc4cec7adf861504f'
 const SECRET_KEY_INPUT_PLACEHOLDER_KEY = 'text_62b1edddbf5f461ab9712756'
 const CONSENT_SWITCH_NAME = 'requireTermsOfServiceConsent'
+const INVOICE_IN_STRIPE_SWITCH_NAME = 'invoiceInStripe'
 const SELLER_PROFILE_INPUT_SELECTOR = 'input[name="sellerProfile"]'
 
 const mockDialogOpen = jest.fn()
@@ -100,6 +101,7 @@ const stripeProvider: AddStripeProviderDialogFragment = {
   secretKey: 'sk_****1234',
   supports3ds: false,
   requireTermsOfServiceConsent: true,
+  invoiceInStripe: false,
   sellerProfile: null,
 }
 
@@ -143,6 +145,7 @@ describe('useAddStripeDialog', () => {
           id: 'new-stripe-provider-id',
           name: 'Test Integration',
           code: 'test_integration',
+          invoiceInStripe: false,
         },
       }
 
@@ -156,6 +159,7 @@ describe('useAddStripeDialog', () => {
           id: 'stripe-provider-id',
           name: 'Test Integration',
           code: 'test_integration',
+          invoiceInStripe: false,
         },
       }
 
@@ -213,9 +217,43 @@ describe('useAddStripeDialog', () => {
               secretKey: 'sk_test_123',
               supports3ds: false,
               requireTermsOfServiceConsent: true,
+              invoiceInStripe: false,
             },
           },
         })
+      })
+    })
+  })
+
+  describe('GIVEN the dialog is opened in creation mode with invoice in Stripe', () => {
+    it('THEN renders the switch unchecked and sends invoiceInStripe true once turned on', async () => {
+      const user = userEvent.setup()
+      const { result } = renderHook(() => useAddStripeDialog(), { wrapper })
+
+      act(() => {
+        result.current.openAddStripeDialog()
+      })
+
+      const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+      await act(() => render(<>{dialogProps.children}</>))
+
+      const invoiceInStripeSwitch = screen.getByRole('checkbox', {
+        name: INVOICE_IN_STRIPE_SWITCH_NAME,
+      })
+
+      expect(invoiceInStripeSwitch).not.toBeChecked()
+
+      await user.type(screen.getByPlaceholderText(NAME_INPUT_PLACEHOLDER_KEY), 'My Stripe')
+      await user.type(screen.getByPlaceholderText(SECRET_KEY_INPUT_PLACEHOLDER_KEY), 'sk_test_123')
+      await user.click(invoiceInStripeSwitch)
+
+      await act(async () => {
+        await dialogProps.form.submit()
+      })
+
+      expect(mockAddApiKey).toHaveBeenCalledWith({
+        variables: { input: expect.objectContaining({ invoiceInStripe: true }) },
       })
     })
   })
@@ -268,6 +306,7 @@ describe('useAddStripeDialog', () => {
               code: 'edited_code',
               supports3ds: false,
               requireTermsOfServiceConsent: true,
+              invoiceInStripe: false,
             },
           },
         })
@@ -298,8 +337,56 @@ describe('useAddStripeDialog', () => {
               code: 'test_integration',
               supports3ds: false,
               requireTermsOfServiceConsent: false,
+              invoiceInStripe: false,
             },
           },
+        })
+      })
+    })
+
+    describe('WHEN the provider invoices in Stripe', () => {
+      const openEditDialogInvoicingInStripe = async () => {
+        const { result } = renderHook(() => useAddStripeDialog(), { wrapper })
+
+        act(() => {
+          result.current.openAddStripeDialog({
+            provider: { ...stripeProvider, invoiceInStripe: true },
+          })
+        })
+
+        const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+        await act(() => render(<>{dialogProps.children}</>))
+
+        return dialogProps
+      }
+
+      it('THEN renders the switch checked and sends invoiceInStripe true on update', async () => {
+        const dialogProps = await openEditDialogInvoicingInStripe()
+
+        expect(screen.getByRole('checkbox', { name: INVOICE_IN_STRIPE_SWITCH_NAME })).toBeChecked()
+
+        await act(async () => {
+          await dialogProps.form.submit()
+        })
+
+        expect(mockUpdateApiKey).toHaveBeenCalledWith({
+          variables: { input: expect.objectContaining({ invoiceInStripe: true }) },
+        })
+      })
+
+      it('THEN sends invoiceInStripe false once the switch is turned off', async () => {
+        const user = userEvent.setup()
+        const dialogProps = await openEditDialogInvoicingInStripe()
+
+        await user.click(screen.getByRole('checkbox', { name: INVOICE_IN_STRIPE_SWITCH_NAME }))
+
+        await act(async () => {
+          await dialogProps.form.submit()
+        })
+
+        expect(mockUpdateApiKey).toHaveBeenCalledWith({
+          variables: { input: expect.objectContaining({ invoiceInStripe: false }) },
         })
       })
     })
@@ -326,6 +413,7 @@ describe('useAddStripeDialog', () => {
               secretKey: 'sk_test_rotated',
               supports3ds: false,
               requireTermsOfServiceConsent: true,
+              invoiceInStripe: false,
             },
           },
         })

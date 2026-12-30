@@ -41,6 +41,7 @@ gql`
     secretKey
     supports3ds
     requireTermsOfServiceConsent
+    invoiceInStripe
     sellerProfile
   }
 
@@ -102,6 +103,7 @@ const defaultFormValues: AddStripePaymentProviderInput = {
   secretKey: '',
   supports3ds: false,
   requireTermsOfServiceConsent: false,
+  invoiceInStripe: false,
   sellerProfile: '',
 }
 
@@ -111,6 +113,7 @@ const validationSchema = z.object({
   secretKey: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
   supports3ds: z.boolean().optional(),
   requireTermsOfServiceConsent: z.boolean().optional(),
+  invoiceInStripe: z.boolean(),
   sellerProfile: z.string().optional(),
 })
 
@@ -244,6 +247,7 @@ export const useAddStripeDialog = () => {
         'requireTermsOfServiceConsent',
         stripeProvider.requireTermsOfServiceConsent || false,
       )
+      form.setFieldValue('invoiceInStripe', stripeProvider.invoiceInStripe)
       form.setFieldValue('sellerProfile', stripeProvider.sellerProfile || '')
     }
 
@@ -289,6 +293,15 @@ export const useAddStripeDialog = () => {
                 <field.SwitchField
                   label={translate('text_1784801513985pk4c5o9i14q')}
                   subLabel={translate('text_1784801513985p5jt63f9cnp')}
+                />
+              )}
+            </form.AppField>
+
+            <form.AppField name="invoiceInStripe">
+              {(field) => (
+                <field.SwitchField
+                  label={translate('text_1798651489625m2qudx20nwa')}
+                  subLabel={translate('text_1798651489626fd9p0diwy63')}
                 />
               )}
             </form.AppField>
