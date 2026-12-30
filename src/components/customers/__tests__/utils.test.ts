@@ -36,12 +36,28 @@ describe('customerUtils', () => {
         expect(getInitials('First Second Third')).toEqual('FST')
       })
     })
+
+    it.each([
+      ['repeated spaces', 'Ann  Lee', 'AL'],
+      ['leading and trailing spaces', '  Ann   Lee ', 'AL'],
+      ['empty input', '', ''],
+      ['spaces only', '   ', ''],
+      ['long words and spacing', `${'a'.repeat(200)}${' '.repeat(1000)}Z`, 'aZ'],
+      ['negative numeric text', '-1000000', '-'],
+      ['ordinary words', 'first second', 'fs'],
+    ])('handles %s', (_, input, expected) => {
+      expect(getInitials(input)).toEqual(expected)
+    })
   })
 
   describe('computeCustomerInitials', () => {
     describe('name', () => {
       it('should return the initial of the name', () => {
         expect(computeCustomerInitials({ name: 'Lago' })).toEqual('L')
+      })
+
+      it('should ignore empty words when computing initials', () => {
+        expect(computeCustomerInitials({ name: '  Ann   Lee ' })).toEqual('AL')
       })
     })
 

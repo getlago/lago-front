@@ -155,7 +155,7 @@ type Integration = Exclude<
 >
 
 export const getInitials = (str: string) =>
-  str.split(' ').reduce((acc, n) => (acc = acc + n[0]), '')
+  str.split(' ').reduce((acc, n) => (acc = acc + (n[0] ?? '')), '')
 
 export const computeCustomerInitials = (
   customer?: Pick<Customer, 'name' | 'firstname' | 'lastname'> | null,
