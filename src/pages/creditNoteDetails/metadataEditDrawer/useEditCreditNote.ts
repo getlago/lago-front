@@ -6,6 +6,10 @@ gql`
   mutation EditCreditNote($input: UpdateCreditNoteInput!) {
     updateCreditNote(input: $input) {
       id
+      metadata {
+        key
+        value
+      }
     }
   }
 `
@@ -16,9 +20,7 @@ type UseEditCreditNoteReturn = {
 }
 
 export const useEditCreditNote = (): UseEditCreditNoteReturn => {
-  const [updateCreditNote, { loading: isUpdatingCreditNote }] = useEditCreditNoteMutation({
-    refetchQueries: ['getCreditNoteForDetails'],
-  })
+  const [updateCreditNote, { loading: isUpdatingCreditNote }] = useEditCreditNoteMutation()
 
   return {
     updateCreditNote,

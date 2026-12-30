@@ -21957,7 +21957,7 @@ export type EditCreditNoteMutationVariables = Exact<{
 }>;
 
 
-export type EditCreditNoteMutation = { __typename?: 'Mutation', updateCreditNote?: { __typename?: 'CreditNote', id: string } | null };
+export type EditCreditNoteMutation = { __typename?: 'Mutation', updateCreditNote?: { __typename?: 'CreditNote', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null } | null };
 
 export type SupersetDashboardsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -59567,6 +59567,10 @@ export const EditCreditNoteDocument = gql`
     mutation EditCreditNote($input: UpdateCreditNoteInput!) {
   updateCreditNote(input: $input) {
     id
+    metadata {
+      key
+      value
+    }
   }
 }
     `;
