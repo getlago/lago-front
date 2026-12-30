@@ -1,13 +1,16 @@
 import { MockedProvider, MockedResponse } from '@apollo/client/testing'
-import { act, render, waitFor } from '@testing-library/react'
+import { act, render, RenderResult, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 
-import { CreatePasswordResetDocument } from '~/generated/graphql'
+import { getRecaptchaToken, loadRecaptcha, unloadRecaptcha } from '~/core/utils/recaptcha'
+import { CreatePasswordResetDocument, LagoApiError } from '~/generated/graphql'
 
 import ForgotPassword, {
+  buildPasswordResetVariables,
   FORGOT_PASSWORD_BACK_TO_LOGIN_TEST_ID,
   FORGOT_PASSWORD_SUBMIT_BUTTON_TEST_ID,
+  getForgotPasswordError,
 } from '../ForgotPassword'
 
 const getByDataTest = (testId: string) => document.querySelector(`[data-test="${testId}"]`)
@@ -21,59 +24,75 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
 const FORGOT_PASSWORD_EMAIL_FIELD_TEST_ID = 'forgot-password-email-field'
 
 const mockHandleSubmit = jest.fn()
+const mockFormConfig: {
+  onSubmit?: (args: {
+    value: { email: string }
+    formApi: { setErrorMap: jest.Mock }
+  }) => Promise<void>
+} = {}
 
 jest.mock('~/hooks/forms/useAppform', () => ({
-  useAppForm: () => ({
-    store: {
-      subscribe: jest.fn(() => jest.fn()),
-      getState: () => ({
-        values: { email: '' },
-        canSubmit: true,
-      }),
-    },
-    handleSubmit: mockHandleSubmit,
-    setErrorMap: jest.fn(),
-    AppField: ({
-      name,
-      children,
-    }: {
-      name: string
-      children: (field: unknown) => React.ReactNode
-    }) => {
-      const fieldProps = {
-        TextInputField: ({
-          label,
-        }: {
-          label?: string
-          placeholder?: string
-          className?: string
-          beforeChangeFormatter?: string[]
-          autoFocus?: boolean
-        }) => (
-          <div>
-            {label && <label>{label}</label>}
-            <input type="text" data-test={FORGOT_PASSWORD_EMAIL_FIELD_TEST_ID} name={name} />
-          </div>
-        ),
-      }
+  useAppForm: (config: typeof mockFormConfig) => {
+    mockFormConfig.onSubmit = config.onSubmit
 
-      return <>{children(fieldProps)}</>
-    },
-    AppForm: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-    SubmitButton: ({
-      children,
-      dataTest,
-    }: {
-      children: React.ReactNode
-      dataTest?: string
-      size?: string
-      fullWidth?: boolean
-    }) => (
-      <button type="submit" data-test={dataTest}>
-        {children}
-      </button>
-    ),
-  }),
+    return {
+      store: {
+        subscribe: jest.fn(() => jest.fn()),
+        getState: () => ({
+          values: { email: '' },
+          canSubmit: true,
+        }),
+      },
+      handleSubmit: mockHandleSubmit,
+      setErrorMap: jest.fn(),
+      AppField: ({
+        name,
+        children,
+      }: {
+        name: string
+        children: (field: unknown) => React.ReactNode
+      }) => {
+        const fieldProps = {
+          TextInputField: ({
+            label,
+          }: {
+            label?: string
+            placeholder?: string
+            className?: string
+            beforeChangeFormatter?: string[]
+            autoFocus?: boolean
+          }) => (
+            <div>
+              {label && <label>{label}</label>}
+              <input type="text" data-test={FORGOT_PASSWORD_EMAIL_FIELD_TEST_ID} name={name} />
+            </div>
+          ),
+        }
+
+        return <>{children(fieldProps)}</>
+      },
+      AppForm: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+      SubmitButton: ({
+        children,
+        dataTest,
+      }: {
+        children: React.ReactNode
+        dataTest?: string
+        size?: string
+        fullWidth?: boolean
+      }) => (
+        <button type="submit" data-test={dataTest}>
+          {children}
+        </button>
+      ),
+    }
+  },
+}))
+
+jest.mock('~/core/utils/recaptcha', () => ({
+  loadRecaptcha: jest.fn(),
+  unloadRecaptcha: jest.fn(),
+  getRecaptchaToken: jest.fn(),
 }))
 
 jest.mock('@tanstack/react-form', () => ({
@@ -91,12 +110,16 @@ const successMock: MockedResponse = {
   },
 }
 
-const renderForgotPassword = async (mocks: MockedResponse[] = []) => {
-  let result
+const renderForgotPassword = async (mocks: MockedResponse[] = []): Promise<RenderResult> => {
+  let result!: RenderResult
 
   await act(async () => {
     result = render(
-      <MockedProvider mocks={mocks} addTypename={false}>
+      <MockedProvider
+        mocks={mocks}
+        addTypename={false}
+        defaultOptions={{ mutate: { errorPolicy: 'all' } }}
+      >
         <MemoryRouter initialEntries={['/forgot-password']}>
           <ForgotPassword />
         </MemoryRouter>
@@ -110,6 +133,33 @@ const renderForgotPassword = async (mocks: MockedResponse[] = []) => {
 describe('ForgotPassword', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+  })
+
+  describe('GIVEN the page opens and closes', () => {
+    it('THEN should load reCAPTCHA while open and unload it on leave', async () => {
+      const { unmount } = await renderForgotPassword()
+
+      expect(loadRecaptcha).toHaveBeenCalledTimes(1)
+
+      unmount()
+
+      expect(unloadRecaptcha).toHaveBeenCalled()
+    })
+  })
+
+  describe('GIVEN the API answers an error code', () => {
+    it.each([
+      [LagoApiError.NotFound, 'text_642707b0da1753a9bb6672ac'],
+      [LagoApiError.CaptchaFailed, 'text_1793903925179h1k5w55ih95'],
+      [LagoApiError.CaptchaUnavailable, 'text_1793898059309m0mmb7g8tw4'],
+      [LagoApiError.TooManyRequests, 'text_1793898059309ltbe60gt6pd'],
+    ])('THEN %s maps to %s', (code, key) => {
+      expect(getForgotPasswordError(code)).toBe(key)
+    })
+
+    it.each([[undefined], [LagoApiError.InternalError], [42]])('THEN %s shows nothing', (code) => {
+      expect(getForgotPasswordError(code)).toBeUndefined()
+    })
   })
 
   describe('GIVEN the form is rendered', () => {
@@ -128,6 +178,69 @@ describe('ForgotPassword', () => {
 
         expect(getByDataTest(FORGOT_PASSWORD_BACK_TO_LOGIN_TEST_ID)).not.toBeInTheDocument()
       })
+    })
+  })
+
+  describe('GIVEN a reset is submitted', () => {
+    it('THEN includes the password_reset reCAPTCHA token in the mutation input', async () => {
+      ;(getRecaptchaToken as jest.Mock).mockResolvedValue('token-abc')
+
+      const variables = await buildPasswordResetVariables('test@example.com')
+
+      expect(getRecaptchaToken).toHaveBeenCalledWith('password_reset')
+      expect(variables).toEqual({ input: { email: 'test@example.com', captchaToken: 'token-abc' } })
+    })
+  })
+
+  describe('GIVEN onSubmit runs', () => {
+    it('THEN runs the mutation with the password_reset token and shows no error on success', async () => {
+      ;(getRecaptchaToken as jest.Mock).mockResolvedValue('tok')
+
+      const email = 'test@example.com'
+      const mock: MockedResponse = {
+        request: {
+          query: CreatePasswordResetDocument,
+          variables: { input: { email, captchaToken: 'tok' } },
+        },
+        result: { data: { createPasswordReset: { id: '1' } } },
+      }
+
+      await renderForgotPassword([mock])
+
+      const setErrorMap = jest.fn()
+
+      await act(async () => {
+        await mockFormConfig.onSubmit?.({ value: { email }, formApi: { setErrorMap } })
+      })
+
+      expect(getRecaptchaToken).toHaveBeenCalledWith('password_reset')
+      expect(getByDataTest('forgot-password-error')).not.toBeInTheDocument()
+    })
+
+    it('THEN shows a general error (not a field error) on a retryable API error, so submit stays enabled', async () => {
+      ;(getRecaptchaToken as jest.Mock).mockResolvedValue('tok')
+
+      const email = 'test@example.com'
+      const mock: MockedResponse = {
+        request: {
+          query: CreatePasswordResetDocument,
+          variables: { input: { email, captchaToken: 'tok' } },
+        },
+        result: {
+          errors: [{ message: 'captcha', extensions: { code: LagoApiError.CaptchaFailed } }],
+        },
+      }
+
+      await renderForgotPassword([mock])
+
+      const setErrorMap = jest.fn()
+
+      await act(async () => {
+        await mockFormConfig.onSubmit?.({ value: { email }, formApi: { setErrorMap } })
+      })
+
+      expect(getByDataTest('forgot-password-error')).toBeInTheDocument()
+      expect(setErrorMap).not.toHaveBeenCalled()
     })
   })
 

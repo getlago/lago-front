@@ -12,7 +12,8 @@ declare global {
   }
 }
 
-type RecaptchaAction = 'signup' | 'signup_resend' | 'signup_confirm' | 'signup_google'
+type RecaptchaAction =
+  'signup' | 'signup_resend' | 'signup_confirm' | 'signup_google' | 'password_reset'
 
 const RECAPTCHA_SCRIPT_URL = 'https://www.google.com/recaptcha/api.js'
 const RECAPTCHA_LOAD_TIMEOUT_MS = 5_000
