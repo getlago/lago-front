@@ -35,6 +35,14 @@ describe('activityLogs utils', () => {
       expect(formatActivityType(ActivityTypeEnum.InvoiceGenerated)).toBe('invoice.generated')
     })
 
+    it('should format activity type with published suffix', () => {
+      expect(formatActivityType(ActivityTypeEnum.ContractPublished)).toBe('contract.published')
+    })
+
+    it('should format activity type with canceled suffix', () => {
+      expect(formatActivityType(ActivityTypeEnum.ContractCanceled)).toBe('contract.canceled')
+    })
+
     it('should format activity type with payment_status_updated suffix', () => {
       expect(formatActivityType(ActivityTypeEnum.InvoicePaymentStatusUpdated)).toBe(
         'invoice.payment_status_updated',
