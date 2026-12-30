@@ -103,6 +103,12 @@ jest.mock('../details/ContractUsageSection', () => ({
   ContractUsageSection: () => <div data-test="contract-usage-section" />,
 }))
 
+jest.mock('../details/ContractActivityLogs', () => ({
+  ContractActivityLogs: ({ contractId }: { contractId: string }) => (
+    <div data-test="contract-activity-logs">{contractId}</div>
+  ),
+}))
+
 const contractFixture = {
   ...contractForDrawerFixture,
   id: 'contract-1',
@@ -363,6 +369,12 @@ describe('ContractDetails', () => {
 
     expect(await screen.findByText('text_1725983967306cf8dwr2r4u2')).toBeInTheDocument()
     expect(screen.getByText('text_1747314141347qq6rasuxisl')).toBeInTheDocument()
+  })
+
+  it('renders the activity logs of the contract in the activity-log tab', async () => {
+    await act(() => renderPage(ContractDetailsTabsOptionsEnum.activityLogs))
+
+    expect(await screen.findByTestId('contract-activity-logs')).toHaveTextContent('contract-1')
   })
 
   it('hides activity logs without premium and without audit-log permission', async () => {
