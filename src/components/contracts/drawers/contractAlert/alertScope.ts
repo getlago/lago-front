@@ -28,6 +28,9 @@ type AlertScope = {
 export type ContractScopeOptions = {
   products: ProductForComboboxData[]
   filtersByProduct: Record<string, ScopeFilter[]>
+}
+
+export type ContractAlertScopeOptions = ContractScopeOptions & {
   lifetimeUnsupportedProductCodes: Set<string>
 }
 
@@ -47,7 +50,7 @@ export const deriveContractScopeOptions = (
   appliedRateCards: AppliedRateCardForScope[],
   ownScope?: AlertScope,
   productTypes: ProductTypeEnum[] = [ProductTypeEnum.Metered],
-): ContractScopeOptions => {
+): ContractAlertScopeOptions => {
   const products: ProductForComboboxData[] = []
   const filtersByProduct: Record<string, ScopeFilter[]> = {}
   const lifetimeUnsupportedProductCodes = new Set<string>()

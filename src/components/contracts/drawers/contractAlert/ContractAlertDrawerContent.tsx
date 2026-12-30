@@ -25,7 +25,7 @@ import { withForm } from '~/hooks/forms/useAppform'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
 import {
-  ContractScopeOptions,
+  ContractAlertScopeOptions,
   getLockedWithProductFilters,
   isFilterDisabled,
   isProductDisabled,
@@ -54,7 +54,7 @@ type ContractAlertDrawerContentProps = {
   isEdition: boolean
   currency: CurrencyEnum
   isDataReady: boolean
-  scopeOptions: ContractScopeOptions
+  scopeOptions: ContractAlertScopeOptions
   takenScopeKeys: Set<string>
 }
 
