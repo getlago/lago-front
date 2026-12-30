@@ -2,7 +2,6 @@ import { sentryVitePlugin } from '@sentry/vite-plugin'
 import react from '@vitejs/plugin-react-swc'
 import { resolve } from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
-import { createHtmlPlugin } from 'vite-plugin-html'
 import istanbul from 'vite-plugin-istanbul'
 import svgr from 'vite-plugin-svgr'
 import wasm from 'vite-plugin-wasm'
@@ -48,15 +47,6 @@ export default defineConfig(({ mode }) => {
       include: '**/*.svg',
       svgrOptions: {
         plugins: ['@svgr/plugin-jsx'],
-      },
-    }),
-
-    createHtmlPlugin({
-      inject: {
-        data: {
-          title: getPageTitle(mode, env),
-          favicon: icons[env.APP_ENV] || icons.production,
-        },
       },
     }),
 
@@ -143,6 +133,9 @@ export default defineConfig(({ mode }) => {
       SENTRY_DSN: JSON.stringify(env.SENTRY_DSN),
       LAGO_DISABLE_PDF_GENERATION: JSON.stringify(env.LAGO_DISABLE_PDF_GENERATION),
       LAGO_SUPERSET_URL: JSON.stringify(env.LAGO_SUPERSET_URL),
+      // Vite replaces `%PAGE_TITLE%` and `%PAGE_FAVICON%` in index.html with these two.
+      'import.meta.env.PAGE_TITLE': JSON.stringify(getPageTitle(mode, env)),
+      'import.meta.env.PAGE_FAVICON': JSON.stringify(icons[env.APP_ENV] || icons.production),
     },
     resolve: {
       alias: {
