@@ -3,9 +3,16 @@ import { useEffect, useRef } from 'react'
 // eslint-disable-next-line lago/no-direct-rrd-nav-import -- Auth callback renders outside /:organizationSlug; the slug wrapper would be incorrect here.
 import { generatePath, useNavigate, useSearchParams } from 'react-router'
 
-import { hasDefinedGQLError, LagoGQLError, onLogIn } from '~/core/apolloClient'
+import {
+  getGraphQLErrorCode,
+  hasDefinedGQLError,
+  isSilencedByErrorLink,
+  onLogIn,
+} from '~/core/apolloClient'
 import { INVITATION_ROUTE_FORM, LOGIN_ROUTE } from '~/core/router'
 import { LagoApiError } from '~/generated/graphql'
+
+export const SSO_LOGIN_SILENT_ERROR_CODES: LagoApiError[] = [LagoApiError.UnprocessableEntity]
 
 type SSOAuthCallbackParams<TData> = {
   /** Runs the provider login mutation with the authorization code + state. */
@@ -82,19 +89,12 @@ export const useSSOAuthCallback = <TData>({
         })
       }
 
-      let res: FetchResult<TData>
-
-      try {
-        res = await login({ code, state: providerState })
-      } catch {
-        // Network errors and 5xx reject even with `errorPolicy: 'all'`
-        return navigate({
-          pathname: LOGIN_ROUTE,
-          search: `?lago_error_code=${LagoApiError.InternalError}`,
-        })
-      }
+      const res = await login({ code, state: providerState })
 
       if (res.errors?.length) {
+        // `hasDefinedGQLError` throws on an error without `extensions`
+        if (!res.errors[0].extensions) return navigate(LOGIN_ROUTE)
+
         if (hasDefinedGQLError(userinfoErrorKey, res.errors)) {
           return navigate({
             pathname: providerLoginRoute,
@@ -109,12 +109,14 @@ export const useSSOAuthCallback = <TData>({
           })
         }
 
+        // The error link already toasted it: a code would show it a second time on the login page
+        if (!isSilencedByErrorLink(res.errors, SSO_LOGIN_SILENT_ERROR_CODES)) {
+          return navigate(LOGIN_ROUTE)
+        }
+
         return navigate({
           pathname: LOGIN_ROUTE,
-          search: `?lago_error_code=${
-            (res.errors[0].extensions as LagoGQLError['extensions'] | undefined)?.code ??
-            LagoApiError.InternalError
-          }`,
+          search: `?lago_error_code=${getGraphQLErrorCode(res.errors[0].extensions)}`,
         })
       }
 
@@ -132,7 +134,12 @@ export const useSSOAuthCallback = <TData>({
       await onLogIn(client, token)
     }
 
-    runCallback()
+    runCallback().catch(() =>
+      navigate({
+        pathname: LOGIN_ROUTE,
+        search: `?lago_error_code=${LagoApiError.InternalError}`,
+      }),
+    )
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

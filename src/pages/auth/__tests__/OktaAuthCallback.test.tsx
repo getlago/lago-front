@@ -30,8 +30,10 @@ jest.mock('react-router', () => ({
 
 jest.mock('~/core/apolloClient', () => ({
   ...jest.requireActual('~/core/apolloClient'),
-  hasDefinedGQLError: jest.fn((code: string, errors: Array<{ extensions?: { code?: string } }>) =>
-    errors?.some((e) => e.extensions?.code === code),
+  // Destructures like the real helper, so an error without `extensions` throws here too
+  hasDefinedGQLError: jest.fn(
+    (code: string, errors: Array<{ extensions: { code?: string } }>) =>
+      errors[0].extensions.code === code,
   ),
   onLogIn: (...args: unknown[]) => mockOnLogIn(...args),
 }))
@@ -197,24 +199,52 @@ describe('OktaAuthCallback', () => {
       })
     })
 
-    describe('WHEN a generic error is returned', () => {
-      it('THEN should navigate to login with the error code', async () => {
+    describe('WHEN an error without extensions is returned', () => {
+      it('THEN should navigate to login without an error code', async () => {
+        mockOktaLoginUser.mockResolvedValue({ errors: [{ message: 'boom' }] })
+
+        renderHook(() => OktaAuthCallback())
+
+        await waitFor(() => {
+          expect(mockNavigate).toHaveBeenCalledWith('/login')
+        })
+        expect(mockNavigate).toHaveBeenCalledTimes(1)
+      })
+    })
+
+    describe.each(['unprocessable_entity', 'unauthorized'])(
+      'WHEN the error link silenced the %s error',
+      (errorCode) => {
+        it('THEN should navigate to login with its error code', async () => {
+          mockOktaLoginUser.mockResolvedValue({ errors: [{ extensions: { code: errorCode } }] })
+
+          renderHook(() => OktaAuthCallback())
+
+          await waitFor(() => {
+            expect(mockNavigate).toHaveBeenCalledWith({
+              pathname: '/login',
+              search: `?lago_error_code=${errorCode}`,
+            })
+          })
+        })
+      },
+    )
+
+    describe('WHEN an internal_error is returned by GraphQL', () => {
+      it('THEN should navigate to login without an error code, the toast is already shown', async () => {
         mockOktaLoginUser.mockResolvedValue({
-          errors: [{ extensions: { code: 'SomeOtherError' } }],
+          errors: [{ extensions: { code: 'internal_error' } }],
         })
 
         renderHook(() => OktaAuthCallback())
 
         await waitFor(() => {
-          expect(mockNavigate).toHaveBeenCalledWith(
-            expect.objectContaining({
-              pathname: '/login',
-              search: expect.stringContaining('lago_error_code'),
-            }),
-          )
+          expect(mockNavigate).toHaveBeenCalledWith('/login')
         })
+        expect(mockNavigate).toHaveBeenCalledTimes(1)
       })
     })
+
     describe('WHEN the request fails with a network or server error', () => {
       it('THEN should navigate to login with the internal error code', async () => {
         mockOktaLoginUser.mockRejectedValue(
@@ -230,6 +260,21 @@ describe('OktaAuthCallback', () => {
           })
         })
         expect(mockOnLogIn).not.toHaveBeenCalled()
+      })
+    })
+    describe('WHEN an unexpected exception is thrown after login', () => {
+      it('THEN should navigate to login with the internal error code', async () => {
+        mockOktaLoginUser.mockResolvedValue({ data: { oktaLogin: { token: 'test-token' } } })
+        mockOnLogIn.mockRejectedValue(new Error('unexpected'))
+
+        renderHook(() => OktaAuthCallback())
+
+        await waitFor(() => {
+          expect(mockNavigate).toHaveBeenCalledWith({
+            pathname: '/login',
+            search: '?lago_error_code=internal_error',
+          })
+        })
       })
     })
   })
