@@ -9,6 +9,7 @@ import { useWalletDrawer } from '~/components/catalogWallets/drawer/useWalletDra
 import { useTopUpContractWalletDrawer } from '~/components/catalogWallets/topUp/useTopUpContractWalletDrawer'
 import { ContractWalletTransactionsSection } from '~/components/catalogWallets/transactions/ContractWalletTransactionsSection'
 import { useDeletePlanWalletDialog } from '~/components/catalogWallets/useDeletePlanWalletDialog'
+import { WalletAlertsSection } from '~/components/catalogWallets/walletAlerts/WalletAlertsSection'
 import { TypographyWithCopy } from '~/components/designSystem/TypographyWithCopy'
 import { DetailsPage } from '~/components/layouts/DetailsPage'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
@@ -20,7 +21,9 @@ import {
 } from '~/core/constants/tabsOptions'
 import { useNavigate } from '~/core/router'
 import {
+  useGetContractWalletAlertsCountForNavQuery,
   useGetContractWalletCreditAllocationsCountForNavQuery,
+  useGetPlanWalletAlertsCountForNavQuery,
   useGetPlanWalletCreditAllocationsCountForNavQuery,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
@@ -50,6 +53,22 @@ gql`
       }
     }
   }
+
+  query getPlanWalletAlertsCountForNav($planWalletId: ID!) {
+    planWalletAlerts(planWalletId: $planWalletId, limit: 1) {
+      metadata {
+        totalCount
+      }
+    }
+  }
+
+  query getContractWalletAlertsCountForNav($contractWalletId: ID!) {
+    contractWalletAlerts(contractWalletId: $contractWalletId, limit: 1) {
+      metadata {
+        totalCount
+      }
+    }
+  }
 `
 
 export const WALLET_DETAILS_ACTIONS_TEST_ID = 'wallet-details-actions'
@@ -71,12 +90,14 @@ const RENDERED_SECTIONS: Record<WalletOwner, WalletOverviewSectionsEnum[]> = {
     WalletOverviewSectionsEnum.walletOverview,
     WalletOverviewSectionsEnum.metadata,
     WalletOverviewSectionsEnum.creditAllocation,
+    WalletOverviewSectionsEnum.walletAlerts,
   ],
   contract: [
     WalletOverviewSectionsEnum.walletOverview,
     WalletOverviewSectionsEnum.walletTransactions,
     WalletOverviewSectionsEnum.metadata,
     WalletOverviewSectionsEnum.creditAllocation,
+    WalletOverviewSectionsEnum.walletAlerts,
   ],
 }
 
@@ -128,15 +149,31 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
     planCountData?.planWalletCreditAllocations ?? contractCountData?.contractWalletCreditAllocations
   )?.metadata.totalCount
 
-  const creditAllocationWalletBase = {
+  const { data: planAlertsCountData } = useGetPlanWalletAlertsCountForNavQuery({
+    variables: { planWalletId: wallet.id },
+    skip: owner !== 'plan',
+    fetchPolicy: 'no-cache',
+    nextFetchPolicy: 'no-cache',
+  })
+  const { data: contractAlertsCountData } = useGetContractWalletAlertsCountForNavQuery({
+    variables: { contractWalletId: wallet.id },
+    skip: owner !== 'contract',
+    fetchPolicy: 'no-cache',
+    nextFetchPolicy: 'no-cache',
+  })
+  const walletAlertsCount = (
+    planAlertsCountData?.planWalletAlerts ?? contractAlertsCountData?.contractWalletAlerts
+  )?.metadata.totalCount
+
+  const sectionWalletBase = {
     parentId: parent.id,
     walletId: wallet.id,
     currency: wallet.currency,
   }
   const creditAllocationWallet: CreditAllocationWallet =
     owner === 'plan'
-      ? { ...creditAllocationWalletBase, owner, isCodeLocked: parent.isLocked }
-      : { ...creditAllocationWalletBase, owner }
+      ? { ...sectionWalletBase, owner, isCodeLocked: parent.isLocked }
+      : { ...sectionWalletBase, owner }
 
   const getSectionPath = (target: WalletOverviewSectionsEnum): string => {
     if (target === WalletOverviewSectionsEnum.walletOverview) return overviewPath
@@ -260,6 +297,12 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
       return <CreditAllocationsSection wallet={creditAllocationWallet} canEdit={canEditSections} />
     }
 
+    if (activeSection === WalletOverviewSectionsEnum.walletAlerts) {
+      return (
+        <WalletAlertsSection wallet={{ ...sectionWalletBase, owner }} canEdit={canEditSections} />
+      )
+    }
+
     return (
       <WalletOverviewSection
         wallet={wallet}
@@ -272,7 +315,13 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
   return (
     <>
       <MainHeader.Configure
-        snapshotKey={JSON.stringify([data, canUpdate, activeSection, creditAllocationsCount])}
+        snapshotKey={JSON.stringify([
+          data,
+          canUpdate,
+          activeSection,
+          creditAllocationsCount,
+          walletAlertsCount,
+        ])}
         breadcrumb={[
           { label: translate(config.rootLabelKey), path: config.rootPath },
           { label: parent.name, path: parentWalletsPath },
@@ -293,6 +342,7 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
               getSectionPath(WalletOverviewSectionsEnum.walletTransactions),
               getSectionPath(WalletOverviewSectionsEnum.metadata),
               getSectionPath(WalletOverviewSectionsEnum.creditAllocation),
+              getSectionPath(WalletOverviewSectionsEnum.walletAlerts),
             ],
             dataTest: WALLET_DETAILS_OVERVIEW_TAB_TEST_ID,
             content: (
@@ -307,6 +357,7 @@ const WalletDetailsContent = ({ data }: { data: WalletDetailsData }): JSX.Elemen
                     activeSection={activeSection}
                     metadataCount={wallet.metadata?.length ?? 0}
                     creditAllocationsCount={creditAllocationsCount}
+                    walletAlertsCount={walletAlertsCount}
                     getSectionPath={getSectionPath}
                   />
                   <div className="min-w-0 flex-1">{renderSection()}</div>

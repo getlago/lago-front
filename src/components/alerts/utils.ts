@@ -1,9 +1,16 @@
 import { AnyFormApi, StandardSchemaV1Issue } from '@tanstack/react-form'
+import { GraphQLFormattedError } from 'graphql'
 import { z } from 'zod'
 
 import { applyExistingCodeError } from '~/core/form/existingCodeError'
 import { deserializeAmount } from '~/core/serializers/serializeAmount'
-import { AlertThreshold, CurrencyEnum, NotifyOnEnum, ThresholdInput } from '~/generated/graphql'
+import {
+  AlertThreshold,
+  CurrencyEnum,
+  LagoApiError,
+  NotifyOnEnum,
+  ThresholdInput,
+} from '~/generated/graphql'
 
 export type SortableThreshold = Pick<AlertThreshold, 'recurring' | 'value'> &
   Partial<Pick<AlertThreshold, 'notifyOn'>>
@@ -11,6 +18,18 @@ export type SortableThreshold = Pick<AlertThreshold, 'recurring' | 'value'> &
 const REQUIRED_ERROR = 'text_1771342994699klxu2paz7g8'
 const CODE_REQUIRED_FOR_RESOLUTION_ERROR = 'text_1792439710542tbnwvrxl0g7'
 const CODE_NOT_UNIQUE_FOR_RESOLUTION_ERROR = 'text_17924397105421fihqq5j6ns'
+
+export const MAX_ALERT_THRESHOLDS = 20
+
+export const isNumericThresholdValue = (value: string): boolean =>
+  value !== '' && !Number.isNaN(Number(value))
+
+export const alertThresholdSchema = z.object({
+  code: z.string().nullish(),
+  recurring: z.boolean().nullish(),
+  value: z.string().refine(isNumericThresholdValue, { message: REQUIRED_ERROR }),
+  notifyOn: z.array(z.enum(NotifyOnEnum)).nullish(),
+})
 
 export const setResolved = (
   notifyOn: NotifyOnEnum[] | null | undefined,
@@ -191,4 +210,46 @@ export const setCodeAlreadyExistsError = (formApi: AnyFormApi): void => {
   applyExistingCodeError(formApi)
 
   document.getElementById('root')?.scrollTo({ top: 0 })
+}
+
+const THRESHOLD_ERROR_PATH = /^thresholds\[(\d+)\]\.(value|code|notifyOn)$/
+
+export const THRESHOLD_ERROR_MESSAGES: Record<string, string> = {
+  [LagoApiError.DuplicateThresholdValues]: 'text_1795792049850v4zjojr03cb',
+  [LagoApiError.RecurringValueIsNegative]: 'text_1795802708078t9ythhvdvd5',
+  [LagoApiError.DuplicateThresholdCodes]: 'text_17924397105421fihqq5j6ns',
+  [LagoApiError.RecurringNotSupported]: 'text_1795792049850r32kntpkx3v',
+}
+
+export const setThresholdErrors = (
+  formApi: AnyFormApi,
+  errors: readonly GraphQLFormattedError[] | undefined,
+  messages: Record<string, string> = THRESHOLD_ERROR_MESSAGES,
+): boolean => {
+  const details = errors?.[0]?.extensions?.details
+
+  if (!details || typeof details !== 'object') return false
+
+  const fields: Record<string, StandardSchemaV1Issue[]> = {}
+
+  Object.entries(details).forEach(([key, codes]) => {
+    const match = THRESHOLD_ERROR_PATH.exec(key)
+    const code = Array.isArray(codes)
+      ? codes.find((value): value is string => typeof value === 'string' && value in messages)
+      : undefined
+
+    if (!match || !code) return
+
+    const field = match[2] === 'notifyOn' ? 'value' : match[2]
+
+    fields[`thresholds[${match[1]}].${field}`] = [
+      { message: messages[code], path: ['thresholds', Number(match[1]), field] },
+    ]
+  })
+
+  if (!Object.keys(fields).length) return false
+
+  formApi.setErrorMap({ onDynamic: { form: fields, fields } })
+
+  return true
 }

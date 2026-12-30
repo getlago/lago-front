@@ -6100,5 +6100,18 @@
   "text_1798547015983nhlcm5ntth3": "This product filter has no price. Select another one.",
   "text_1798547015983p8w4xdg3wyz": "Enter a valid amount",
   "text_17985562918919nbwnq75vmc": "Search credit allocations",
-  "text_1798556291892eosumre1kjd": "No credit allocations found"
+  "text_1798556291892eosumre1kjd": "No credit allocations found",
+  "text_1798639779908oxngoetma1i": "Receive a webhook when a wallet alert is triggered or resolved.",
+  "text_17986397799086yslhwifpn4": "Wallet balance",
+  "text_1798639779908de9xc6dqfad": "Wallet ongoing balance",
+  "text_1798639779908hw7f5b85mmm": "Create a wallet alert",
+  "text_1798639779908mlca3gh9zz1": "Edit wallet alert",
+  "text_17986397799097gkcwbr1z22": "Wallet alert",
+  "text_1798639779909u36mqjoezig": "Alerts defined on this plan will appear here.",
+  "text_17986397799091n5nz8avm17": "You’re about to delete a wallet alert on plan",
+  "text_17986397799097f5kfdkm36y": "Deleting this wallet alert removes it from the plan and prevents its creation for future contracts. This action cannot be undone.",
+  "text_17986397799094awo5sjih8n": "You’re about to delete a wallet alert on contract",
+  "text_17986397799091kadn9ry45b": "Deleting this wallet alert removes it from the contract wallet and stops its webhooks. This action cannot be undone.",
+  "text_1798639779909vesp33hdrif": "A balance threshold can’t be below 0",
+  "text_17986397799090tpbgrowo0y": "This amount can’t be higher than the lowest threshold"
 }

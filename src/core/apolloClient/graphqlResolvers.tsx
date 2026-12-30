@@ -84,6 +84,7 @@ export const typeDefs = gql`
     currency_does_not_match
     amount_below_minimum
     amount_above_maximum
+    wallet_alerts_read_only
     wallet_refresh_unavailable
     product_already_priced
     product_filter_already_priced
@@ -92,6 +93,7 @@ export const typeDefs = gql`
     product_required_for_units
     recurring_not_supported
     recurring_value_is_negative
+    too_many_thresholds
     triggered_is_mandatory
     url_is_invalid
     user_already_exists

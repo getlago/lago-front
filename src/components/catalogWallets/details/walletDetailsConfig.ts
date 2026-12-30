@@ -8,12 +8,14 @@ import {
 } from '~/core/constants/tabsOptions'
 import {
   CATALOG_PLAN_DETAILS_SECTION_ROUTE,
+  CATALOG_PLAN_WALLET_ALERT_DETAILS_ROUTE,
   CATALOG_PLAN_WALLET_CREDIT_ALLOCATION_DETAILS_ROUTE,
   CATALOG_PLAN_WALLET_CREDIT_ALLOCATION_DETAILS_TAB_ROUTE,
   CATALOG_PLAN_WALLET_DETAILS_ROUTE,
   CATALOG_PLAN_WALLET_DETAILS_SECTION_ROUTE,
   CATALOG_PLAN_WALLET_DETAILS_TAB_ROUTE,
   CONTRACT_DETAILS_SECTION_ROUTE,
+  CONTRACT_WALLET_ALERT_DETAILS_ROUTE,
   CONTRACT_WALLET_CREDIT_ALLOCATION_DETAILS_ROUTE,
   CONTRACT_WALLET_CREDIT_ALLOCATION_DETAILS_TAB_ROUTE,
   CONTRACT_WALLET_DETAILS_ROUTE,
@@ -41,6 +43,8 @@ type WalletSectionPathParams = {
 
 type CreditAllocationPathParams = WalletPathParams & { creditAllocationId: string }
 
+type WalletAlertPathParams = { parentId: string; walletId: string; alertId: string }
+
 type WalletMetadataCopyKeys = {
   subtitle: string
   emptyStateSubtitle: string
@@ -58,6 +62,7 @@ type WalletDetailsConfig = {
   buildWalletPath: (params: WalletPathParams) => string
   buildWalletSectionPath: (params: WalletSectionPathParams) => string
   buildCreditAllocationPath: (params: CreditAllocationPathParams) => string
+  buildWalletAlertPath: (params: WalletAlertPathParams) => string
 }
 
 export const WALLET_DETAILS_CONFIG: Record<WalletOwner, WalletDetailsConfig> = {
@@ -107,6 +112,12 @@ export const WALLET_DETAILS_CONFIG: Record<WalletOwner, WalletDetailsConfig> = {
         tab,
       })
     },
+    buildWalletAlertPath: ({ parentId, walletId, alertId }) =>
+      generatePath(CATALOG_PLAN_WALLET_ALERT_DETAILS_ROUTE, {
+        catalogPlanId: parentId,
+        walletId,
+        alertId,
+      }),
   },
   contract: {
     rootLabelKey: 'text_17894894166553ysarr965xr',
@@ -140,5 +151,7 @@ export const WALLET_DETAILS_CONFIG: Record<WalletOwner, WalletDetailsConfig> = {
 
       return generatePath(CONTRACT_WALLET_CREDIT_ALLOCATION_DETAILS_TAB_ROUTE, { ...params, tab })
     },
+    buildWalletAlertPath: ({ parentId, walletId, alertId }) =>
+      generatePath(CONTRACT_WALLET_ALERT_DETAILS_ROUTE, { id: parentId, walletId, alertId }),
   },
 }

@@ -6,8 +6,12 @@ import { addToast } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import {
   DestroyContractAlertDocument,
+  DestroyContractWalletAlertDocument,
+  DestroyPlanWalletAlertDocument,
   DestroySubscriptionAlertDocument,
   GetContractAlertsForAlertsSectionDocument,
+  GetContractWalletAlertsForSectionDocument,
+  GetPlanWalletAlertsForSectionDocument,
 } from '~/generated/graphql'
 import { AllTheProviders, TestMocksType } from '~/test-utils'
 
@@ -131,6 +135,67 @@ describe('useDeleteAlertDialog', () => {
     })
   })
 
+  describe.each([
+    {
+      alertKind: 'planWallet' as const,
+      query: DestroyPlanWalletAlertDocument,
+      field: 'destroyPlanWalletAlert',
+      listFieldName: 'planWalletAlerts',
+      listQueryDocument: GetPlanWalletAlertsForSectionDocument,
+    },
+    {
+      alertKind: 'contractWallet' as const,
+      query: DestroyContractWalletAlertDocument,
+      field: 'destroyContractWalletAlert',
+      listFieldName: 'contractWalletAlerts',
+      listQueryDocument: GetContractWalletAlertsForSectionDocument,
+    },
+  ])(
+    'GIVEN a $alertKind alert',
+    ({ alertKind, query, field, listFieldName, listQueryDocument }) => {
+      const confirmDeletion = async (
+        result: { __typename: string; id: string } | null,
+        onDeleted: () => void,
+      ): Promise<void> => {
+        const { result: hook } = renderDialogHook([
+          {
+            request: { query, variables: { input: { id: 'a1' } } },
+            result: { data: { [field]: result } },
+          },
+        ])
+
+        act(() => hook.current.openDeleteAlertDialog({ alertKind, id: 'a1', onDeleted }))
+        await act(async () => {
+          await getLastDialogArgs().onAction()
+        })
+      }
+
+      it('WHEN it is deleted THEN should evict it from its own list and call back', async () => {
+        const onDeleted = jest.fn()
+
+        await confirmDeletion({ __typename: 'WalletAlert', id: 'a1' }, onDeleted)
+
+        expect(evictFromCache).toHaveBeenCalledWith(expect.anything(), {
+          id: 'a1',
+          __typename: 'WalletAlert',
+          listFieldName,
+          listQueryDocument,
+        })
+        expect(addToast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
+        expect(onDeleted).toHaveBeenCalledTimes(1)
+      })
+
+      it('WHEN the mutation returns no id THEN should evict nothing', async () => {
+        const onDeleted = jest.fn()
+
+        await confirmDeletion(null, onDeleted)
+
+        expect(evictFromCache).not.toHaveBeenCalled()
+        expect(onDeleted).not.toHaveBeenCalled()
+      })
+    },
+  )
+
   describe('GIVEN an onDeleted callback', () => {
     describe('WHEN the mutation returns the deleted id', () => {
       it('THEN should call onDeleted once after the success toast', async () => {
@@ -193,6 +258,21 @@ describe('useDeleteAlertDialog', () => {
         expect(contractArgs.cancelOrCloseText).toBe('cancel')
         expect(subscriptionArgs.cancelOrCloseText).toBe('close')
       })
+    })
+  })
+
+  describe('GIVEN both wallet alert kinds', () => {
+    it('WHEN their dialogs open THEN should each use their own copy', () => {
+      const { result } = renderDialogHook([])
+
+      act(() => result.current.openDeleteAlertDialog({ alertKind: 'planWallet', id: 'a1' }))
+      const planArgs = getLastDialogArgs()
+
+      act(() => result.current.openDeleteAlertDialog({ alertKind: 'contractWallet', id: 'a1' }))
+      const contractArgs = getLastDialogArgs()
+
+      expect(planArgs.title).not.toBe(contractArgs.title)
+      expect(planArgs.description).not.toBe(contractArgs.description)
     })
   })
 

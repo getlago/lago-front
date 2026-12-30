@@ -1,6 +1,6 @@
 import { Alert } from '~/components/designSystem/Alert'
+import { ButtonLink } from '~/components/designSystem/ButtonLink'
 import { WEBHOOKS_ROUTE } from '~/components/developers/devtoolsRoutes'
-import { Link } from '~/core/router'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { DEVTOOL_TAB_PARAMS } from '~/hooks/useDeveloperTool'
 import { usePermissions } from '~/hooks/usePermissions'
@@ -19,14 +19,15 @@ export const ResolvedWebhookNotice = (): JSX.Element => {
     webhooksUrl.searchParams.set(DEVTOOL_TAB_PARAMS, WEBHOOKS_ROUTE)
 
     return (
-      <Link
-        className="ml-1 text-blue-600 hover:underline"
+      <ButtonLink
+        external
+        type="button"
+        className="ml-1"
         to={webhooksUrl.toString()}
-        target="_blank"
-        rel="noopener noreferrer"
+        buttonProps={{ variant: 'inline' }}
       >
         {translate('text_6271200984178801ba8bdede')}
-      </Link>
+      </ButtonLink>
     )
   }
 
