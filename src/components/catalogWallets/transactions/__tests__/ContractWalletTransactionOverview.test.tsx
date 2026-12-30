@@ -87,6 +87,13 @@ describe('ContractWalletTransactionOverview', () => {
       )
       expect(link).toHaveAttribute('target', '_blank')
     })
+
+    it('WHEN the allocation was deleted THEN should show it as deleted, without a link', () => {
+      renderOverview(buildInboundTransaction({ creditAllocationDeletedAt: '2025-02-01T10:00:00Z' }))
+
+      expect(getRowValue('Allocation code')).toBe('monthly_grant (deleted)')
+      expect(screen.getByText('monthly_grant (deleted)').closest('a')).toBeNull()
+    })
   })
 
   describe('GIVEN an outbound transaction', () => {

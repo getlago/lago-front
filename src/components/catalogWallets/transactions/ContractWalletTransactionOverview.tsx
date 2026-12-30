@@ -43,6 +43,7 @@ gql`
     settledAt
     allocationType
     creditAllocationCode
+    creditAllocationDeletedAt
     creditAllocationId
     invoiceRequiresSuccessfulPayment
     wallet {
@@ -85,6 +86,7 @@ export const ContractWalletTransactionOverview = ({
   const {
     allocationType,
     creditAllocationCode,
+    creditAllocationDeletedAt,
     creditAllocationId,
     currency,
     invoice,
@@ -131,8 +133,11 @@ export const ContractWalletTransactionOverview = ({
     )
   }
 
-  const renderCreditAllocationLink = (): JSX.Element | undefined => {
+  const renderCreditAllocation = (): JSX.Element | string | undefined => {
     if (!creditAllocationId) return undefined
+    if (creditAllocationDeletedAt) {
+      return `${creditAllocationCode} ${translate('text_1764874328964clrgkmh7i9h')}`
+    }
 
     const creditAllocationPath = WALLET_DETAILS_CONFIG.contract.buildCreditAllocationPath({
       parentId: wallet.contract.id,
@@ -245,7 +250,7 @@ export const ContractWalletTransactionOverview = ({
           />
           <DetailRow
             label={translate('text_1798463553729k2b5ynyz091')}
-            value={renderCreditAllocationLink()}
+            value={renderCreditAllocation()}
           />
         </div>
       </section>
