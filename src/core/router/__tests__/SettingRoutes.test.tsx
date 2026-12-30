@@ -6,6 +6,8 @@ import {
   ROLE_DETAILS_ROUTE,
   ROLE_EDIT_ROUTE,
   settingRoutes,
+  STRIPE_INTEGRATION_DETAILS_ROUTE,
+  STRIPE_INTEGRATION_DETAILS_TAB_ROUTE,
   TEAM_AND_SECURITY_GROUP_ROUTE,
 } from '../SettingRoutes'
 
@@ -43,6 +45,16 @@ describe('settings route resolution', () => {
         'authenticationMethodsView',
         'securityLogsView',
       ],
+    },
+    {
+      url: '/settings/integrations/lago/stripe/stripe-id',
+      path: STRIPE_INTEGRATION_DETAILS_ROUTE,
+      permissions: ['organizationIntegrationsView'],
+    },
+    {
+      url: '/settings/integrations/lago/stripe/stripe-id/mapping',
+      path: STRIPE_INTEGRATION_DETAILS_TAB_ROUTE,
+      permissions: ['organizationIntegrationsView'],
     },
     {
       url: '/settings/team-and-security/authentication/okta/okta-id',
