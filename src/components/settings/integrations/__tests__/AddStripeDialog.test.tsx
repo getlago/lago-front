@@ -11,6 +11,7 @@ import { EXISTING_CODE_ERROR_MESSAGE } from '~/core/form/existingCodeError'
 import {
   AddStripeApiKeyMutation,
   AddStripeProviderDialogFragment,
+  FeatureFlagEnum,
   PremiumIntegrationTypeEnum,
   UpdateStripeApiKeyMutation,
 } from '~/generated/graphql'
@@ -31,6 +32,7 @@ const mockUpdateApiKey = jest.fn()
 const mockGetProviderByCode = jest.fn()
 const mockGetDeleteStripeProps = jest.fn()
 const mockHasOrganizationPremiumAddon = jest.fn()
+const mockHasFeatureFlag = jest.fn()
 
 const DELETE_DIALOG_PROPS: CentralizedDialogProps = {
   title: 'Delete',
@@ -63,6 +65,7 @@ jest.mock('~/components/settings/integrations/DeleteStripeIntegrationDialog', ()
 
 jest.mock('~/hooks/useOrganizationInfos', () => ({
   useOrganizationInfos: () => ({
+    hasFeatureFlag: mockHasFeatureFlag,
     hasOrganizationPremiumAddon: mockHasOrganizationPremiumAddon,
   }),
 }))
@@ -112,6 +115,12 @@ const enableStorefront = (isEnabled: boolean): void => {
   )
 }
 
+const enableProductCatalog = (isEnabled: boolean): void => {
+  mockHasFeatureFlag.mockImplementation(
+    (flag: FeatureFlagEnum) => isEnabled && flag === FeatureFlagEnum.ProductCatalog,
+  )
+}
+
 const openEditDialog = async () => {
   const { result } = renderHook(() => useAddStripeDialog(), { wrapper })
 
@@ -137,6 +146,7 @@ describe('useAddStripeDialog', () => {
     mockDialogOpen.mockImplementation(() => new Promise(() => {}))
     mockGetDeleteStripeProps.mockReturnValue(DELETE_DIALOG_PROPS)
     enableStorefront(false)
+    enableProductCatalog(true)
     mockGetProviderByCode.mockResolvedValue({ data: { paymentProvider: null } })
     mockAddApiKey.mockImplementation(async () => {
       const data: AddStripeApiKeyMutation = {
@@ -253,6 +263,67 @@ describe('useAddStripeDialog', () => {
       })
 
       expect(mockAddApiKey).toHaveBeenCalledWith({
+        variables: { input: expect.objectContaining({ invoiceInStripe: true }) },
+      })
+    })
+  })
+
+  describe('GIVEN the organization has no product catalog', () => {
+    beforeEach(() => {
+      enableProductCatalog(false)
+    })
+
+    it('WHEN creating a connection THEN hides the switch and sends invoiceInStripe false', async () => {
+      const user = userEvent.setup()
+      const { result } = renderHook(() => useAddStripeDialog(), { wrapper })
+
+      act(() => {
+        result.current.openAddStripeDialog()
+      })
+
+      const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+      await act(() => render(<>{dialogProps.children}</>))
+
+      expect(
+        screen.queryByRole('checkbox', { name: INVOICE_IN_STRIPE_SWITCH_NAME }),
+      ).not.toBeInTheDocument()
+      expect(screen.getByRole('checkbox', { name: CONSENT_SWITCH_NAME })).toBeInTheDocument()
+
+      await user.type(screen.getByPlaceholderText(NAME_INPUT_PLACEHOLDER_KEY), 'My Stripe')
+      await user.type(screen.getByPlaceholderText(SECRET_KEY_INPUT_PLACEHOLDER_KEY), 'sk_test_123')
+
+      await act(async () => {
+        await dialogProps.form.submit()
+      })
+
+      expect(mockAddApiKey).toHaveBeenCalledWith({
+        variables: { input: expect.objectContaining({ invoiceInStripe: false }) },
+      })
+    })
+
+    it('WHEN editing a connection that invoices in Stripe THEN hides the switch and keeps the option on', async () => {
+      const { result } = renderHook(() => useAddStripeDialog(), { wrapper })
+
+      act(() => {
+        result.current.openAddStripeDialog({
+          provider: { ...stripeProvider, invoiceInStripe: true },
+        })
+      })
+
+      const dialogProps = mockDialogOpen.mock.calls[0][0]
+
+      await act(() => render(<>{dialogProps.children}</>))
+
+      expect(
+        screen.queryByRole('checkbox', { name: INVOICE_IN_STRIPE_SWITCH_NAME }),
+      ).not.toBeInTheDocument()
+
+      await act(async () => {
+        await dialogProps.form.submit()
+      })
+
+      expect(mockUpdateApiKey).toHaveBeenCalledWith({
         variables: { input: expect.objectContaining({ invoiceInStripe: true }) },
       })
     })

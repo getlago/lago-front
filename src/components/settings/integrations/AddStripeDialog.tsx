@@ -20,6 +20,7 @@ import { STRIPE_INTEGRATION_DETAILS_ROUTE, useNavigate } from '~/core/router'
 import {
   AddStripePaymentProviderInput,
   AddStripeProviderDialogFragment,
+  FeatureFlagEnum,
   LagoApiError,
   PremiumIntegrationTypeEnum,
   StripeIntegrationDetailsFragmentDoc,
@@ -121,7 +122,9 @@ export const useAddStripeDialog = () => {
   const formDialogOpeningDialog = useFormDialogOpeningDialog()
   const { translate } = useInternationalization()
   const navigate = useNavigate()
-  const { hasOrganizationPremiumAddon } = useOrganizationInfos()
+  const { hasFeatureFlag, hasOrganizationPremiumAddon } = useOrganizationInfos()
+  // Stripe only gets the invoices of the product catalog.
+  const canInvoiceInStripe = hasFeatureFlag(FeatureFlagEnum.ProductCatalog)
   const { getDeleteStripeIntegrationDialogProps } = useDeleteStripeIntegrationDialog()
 
   const isStorefrontEnabled = hasOrganizationPremiumAddon(
@@ -297,14 +300,16 @@ export const useAddStripeDialog = () => {
               )}
             </form.AppField>
 
-            <form.AppField name="invoiceInStripe">
-              {(field) => (
-                <field.SwitchField
-                  label={translate('text_1798651489625m2qudx20nwa')}
-                  subLabel={translate('text_1798651489626fd9p0diwy63')}
-                />
-              )}
-            </form.AppField>
+            {canInvoiceInStripe && (
+              <form.AppField name="invoiceInStripe">
+                {(field) => (
+                  <field.SwitchField
+                    label={translate('text_1798651489625m2qudx20nwa')}
+                    subLabel={translate('text_1798651489626fd9p0diwy63')}
+                  />
+                )}
+              </form.AppField>
+            )}
 
             {isStorefrontEnabled && (
               <form.AppField name="sellerProfile">

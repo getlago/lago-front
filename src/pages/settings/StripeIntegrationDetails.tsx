@@ -18,12 +18,14 @@ import { INTEGRATIONS_ROUTE, STRIPE_INTEGRATION_ROUTE, useNavigate } from '~/cor
 import {
   AddStripeProviderDialogFragmentDoc,
   DeleteStripeIntegrationDialogFragmentDoc,
+  FeatureFlagEnum,
   ProviderTypeEnum,
   StripeForCreateAndEditSuccessRedirectUrlFragmentDoc,
   StripeIntegrationDetailsFragment,
   useGetStripeIntegrationsDetailsQuery,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { usePermissions } from '~/hooks/usePermissions'
 import Stripe from '~/public/images/stripe.svg'
 import { MenuPopper, PopperOpener } from '~/styles'
@@ -71,6 +73,7 @@ const StripeIntegrationDetails = () => {
   const navigate = useNavigate()
   const { integrationId } = useParams()
   const { hasPermissions } = usePermissions()
+  const { hasFeatureFlag } = useOrganizationInfos()
   const { openAddStripeDialog } = useAddStripeDialog()
   const { openDeleteStripeIntegrationDialog } = useDeleteStripeIntegrationDialog()
   const { openAddEditSuccessRedirectUrlDialog } = useAddEditSuccessRedirectUrlDialog()
@@ -101,6 +104,8 @@ const StripeIntegrationDetails = () => {
 
   const canEditIntegration = hasPermissions(['organizationIntegrationsUpdate'])
   const canDeleteIntegration = hasPermissions(['organizationIntegrationsDelete'])
+  // Stripe only gets the invoices of the product catalog.
+  const canInvoiceInStripe = hasFeatureFlag(FeatureFlagEnum.ProductCatalog)
 
   return (
     <>
@@ -219,15 +224,17 @@ const StripeIntegrationDetails = () => {
                     : translate('text_176416000997957yqelmt2m2')
                 }
               />
-              <IntegrationsPage.DetailsItem
-                icon="switch"
-                label={translate('text_1798651489625m2qudx20nwa')}
-                value={
-                  stripePaymentProvider?.invoiceInStripe
-                    ? translate('text_1764160009979jzn4xunn1z8')
-                    : translate('text_176416000997957yqelmt2m2')
-                }
-              />
+              {canInvoiceInStripe && (
+                <IntegrationsPage.DetailsItem
+                  icon="switch"
+                  label={translate('text_1798651489625m2qudx20nwa')}
+                  value={
+                    stripePaymentProvider?.invoiceInStripe
+                      ? translate('text_1764160009979jzn4xunn1z8')
+                      : translate('text_176416000997957yqelmt2m2')
+                  }
+                />
+              )}
             </>
           )}
         </section>

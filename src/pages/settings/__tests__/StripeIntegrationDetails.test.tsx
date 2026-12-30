@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 
 import { MainHeader } from '~/components/MainHeader/MainHeader'
 import { ENTITY_SECTION_VIEW_NAME_TEST_ID } from '~/components/MainHeader/mainHeaderTestIds'
+import { FeatureFlagEnum } from '~/generated/graphql'
 import { AllTheProviders } from '~/test-utils'
 
 import { renderIntegrationPage } from './integrationTestHelpers'
@@ -35,6 +36,12 @@ jest.mock('~/hooks/core/useInternationalization', () => ({
 
 jest.mock('~/hooks/usePermissions', () => ({
   usePermissions: () => ({ hasPermissions: () => true }),
+}))
+
+const mockHasFeatureFlag = jest.fn()
+
+jest.mock('~/hooks/useOrganizationInfos', () => ({
+  useOrganizationInfos: () => ({ hasFeatureFlag: mockHasFeatureFlag }),
 }))
 
 const mockQueryResult = jest.fn()
@@ -77,6 +84,7 @@ describe('StripeIntegrationDetails', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
+    mockHasFeatureFlag.mockImplementation((flag) => flag === FeatureFlagEnum.ProductCatalog)
   })
 
   describe('GIVEN the page is rendered with data', () => {
@@ -148,6 +156,20 @@ describe('StripeIntegrationDetails', () => {
 
         expect(invoiceInStripeLabel.parentElement).toHaveTextContent(NO_VALUE_KEY)
       })
+    })
+  })
+
+  describe('GIVEN the organization has no product catalog', () => {
+    it('THEN shows the connection without the invoice in Stripe item', async () => {
+      mockHasFeatureFlag.mockReturnValue(false)
+      mockQueryResult.mockReturnValue(buildQueryResult(false, true))
+
+      await renderIntegrationPage(StripeIntegrationDetails, {
+        useParams: { integrationId: 'test-id' },
+      })
+
+      expect(screen.getByText(CONSENT_COLLECTION_LABEL_KEY)).toBeInTheDocument()
+      expect(screen.queryByText(INVOICE_IN_STRIPE_LABEL_KEY)).not.toBeInTheDocument()
     })
   })
 
