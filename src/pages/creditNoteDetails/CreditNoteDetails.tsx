@@ -474,6 +474,7 @@ const CreditNoteDetails = () => {
   return (
     <>
       <MainHeader.Configure
+        snapshotKey={JSON.stringify(creditNote)}
         breadcrumb={[
           { label: translate('text_66461ada56a84401188e8c63'), path: CREDIT_NOTES_ROUTE },
         ]}
