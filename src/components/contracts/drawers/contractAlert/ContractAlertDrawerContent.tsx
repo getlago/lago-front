@@ -3,7 +3,11 @@ import { useMemo } from 'react'
 
 import { AlertNameAndCodeSection } from '~/components/alerts/AlertNameAndCodeSection'
 import AlertThresholds from '~/components/alerts/Thresholds'
-import { createThresholdSetters, getThresholdFieldErrorsFromForm } from '~/components/alerts/utils'
+import {
+  createThresholdSetters,
+  getThresholdFieldErrorsFromForm,
+  MAX_ALERT_THRESHOLDS,
+} from '~/components/alerts/utils'
 import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
 import { Skeleton } from '~/components/designSystem/Skeleton'
@@ -34,7 +38,6 @@ export const CONTRACT_ALERT_DRAWER_ADD_SCOPE_TEST_ID = 'contract-alert-drawer-ad
 export const CONTRACT_ALERT_DRAWER_SCOPE_ERROR_TEST_ID = 'contract-alert-drawer-scope-error'
 export const CONTRACT_ALERT_DRAWER_SKELETON_TEST_ID = 'contract-alert-drawer-skeleton'
 
-const MAX_THRESHOLDS = 20
 const SETTINGS_DESCRIPTION_KEY = 'text_17957785996159r1uxvrhlad'
 const RECURRING_SWITCH_SUB_LABEL_KEY = 'text_1795778599616e66l28kno3y'
 const THRESHOLD_CODE_PLACEHOLDER_KEY = 'text_623b42ff8ee4e000ba87d0c4'
@@ -227,7 +230,7 @@ export const ContractAlertDrawerContent = withForm({
           currency={currency}
           shouldHandleUnits={alertType === ContractAlertTypeEnum.UsageUnits}
           allowDecimalUnits
-          maxRows={MAX_THRESHOLDS}
+          maxRows={MAX_ALERT_THRESHOLDS}
           recurringSwitchSubLabel={RECURRING_SWITCH_SUB_LABEL_KEY}
           codePlaceholder={THRESHOLD_CODE_PLACEHOLDER_KEY}
         />

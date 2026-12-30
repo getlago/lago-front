@@ -22,6 +22,9 @@ const CatalogPlanRateCardPhaseDetails = lazyLoad(
 const CatalogPlanWalletDetails = lazyLoad(
   () => import('~/pages/catalog/details/CatalogPlanWalletDetails'),
 )
+const CatalogPlanWalletAlertDetails = lazyLoad(
+  () => import('~/pages/catalog/details/CatalogPlanWalletAlertDetails'),
+)
 const CatalogPlanWalletCreditAllocationDetails = lazyLoad(
   () => import('~/pages/catalog/details/CatalogPlanWalletCreditAllocationDetails'),
 )
@@ -47,6 +50,8 @@ export const CATALOG_PLAN_WALLET_DETAILS_TAB_ROUTE =
   '/plan-pricing/:catalogPlanId/wallets/:walletId/:tab'
 export const CATALOG_PLAN_WALLET_DETAILS_SECTION_ROUTE =
   '/plan-pricing/:catalogPlanId/wallets/:walletId/overview/:section'
+export const CATALOG_PLAN_WALLET_ALERT_DETAILS_ROUTE =
+  '/plan-pricing/:catalogPlanId/wallets/:walletId/alerts/:alertId'
 export const CATALOG_PLAN_WALLET_CREDIT_ALLOCATION_DETAILS_ROUTE =
   '/plan-pricing/:catalogPlanId/wallets/:walletId/credit-allocations/:creditAllocationId'
 export const CATALOG_PLAN_WALLET_CREDIT_ALLOCATION_DETAILS_TAB_ROUTE =
@@ -109,6 +114,13 @@ export const catalogRoutes: CustomRouteObject[] = [
     element: <CatalogPlanRateCardDetails />,
     permissions: ['plansView'],
     featureFlag: FeatureFlagEnum.ProductCatalog,
+  },
+  {
+    path: CATALOG_PLAN_WALLET_ALERT_DETAILS_ROUTE,
+    private: true,
+    element: <CatalogPlanWalletAlertDetails />,
+    permissions: ['plansView'],
+    featureFlag: FeatureFlagEnum.CatalogWallets,
   },
   {
     path: [

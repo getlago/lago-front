@@ -1,8 +1,11 @@
+import { AnyFormApi } from '@tanstack/react-form'
+
 import {
   getThresholdCodeErrors,
   getThresholdFieldErrorsFromForm,
   patchThreshold,
   setResolved,
+  setThresholdErrors,
   SortableThreshold,
   sortAndFormatThresholds,
   withTriggered,
@@ -333,5 +336,63 @@ describe('getThresholdFieldErrorsFromForm with a field', () => {
 
   it('GIVEN no form errors THEN should report nothing', () => {
     expect(getThresholdFieldErrorsFromForm(undefined, 'value')).toEqual({})
+  })
+})
+
+describe('setThresholdErrors', () => {
+  const applyErrors = (
+    details: Record<string, string[]> | undefined,
+    messages?: Record<string, string>,
+  ): { isApplied: boolean; fields: string[]; setErrorMap: jest.Mock } => {
+    const setErrorMap = jest.fn()
+    const formApi = { setErrorMap } as unknown as AnyFormApi
+    const isApplied = setThresholdErrors(
+      formApi,
+      [{ message: 'Error', extensions: { details } }],
+      messages,
+    )
+
+    return {
+      isApplied,
+      fields: Object.keys(setErrorMap.mock.calls[0]?.[0].onDynamic.fields ?? {}),
+      setErrorMap,
+    }
+  }
+
+  describe('GIVEN threshold errors with a known code', () => {
+    it('WHEN several cells are refused THEN should flag each, notifyOn on the amount', () => {
+      const { isApplied, fields } = applyErrors({
+        'thresholds[0].value': ['duplicate_threshold_values'],
+        'thresholds[1].code': ['duplicate_threshold_codes'],
+        'thresholds[2].notifyOn': ['recurring_not_supported'],
+      })
+
+      expect(isApplied).toBe(true)
+      expect(fields).toEqual(['thresholds[0].value', 'thresholds[1].code', 'thresholds[2].value'])
+    })
+  })
+
+  describe('GIVEN errors it cannot place', () => {
+    it.each([
+      ['no details', undefined],
+      ['another field', { code: ['duplicate_threshold_values'] }],
+      ['an unknown code', { 'thresholds[0].value': ['value_is_invalid'] }],
+    ])('WHEN there is %s THEN should report it and leave the form alone', (_, details) => {
+      const { isApplied, setErrorMap } = applyErrors(details)
+
+      expect(isApplied).toBe(false)
+      expect(setErrorMap).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('GIVEN messages extended by the caller', () => {
+    it('WHEN the added code is returned THEN should flag the cell', () => {
+      const { fields } = applyErrors(
+        { 'thresholds[0].value': ['value_is_invalid'] },
+        { value_is_invalid: 'message' },
+      )
+
+      expect(fields).toEqual(['thresholds[0].value'])
+    })
   })
 })

@@ -6930,6 +6930,7 @@ export enum LagoApiError {
   TokenEncodingError = 'token_encoding_error',
   TokenExpired = 'token_expired',
   TooManyRequests = 'too_many_requests',
+  TooManyThresholds = 'too_many_thresholds',
   TriggeredIsMandatory = 'triggered_is_mandatory',
   Unauthorized = 'unauthorized',
   UnavailableInSandbox = 'unavailable_in_sandbox',
@@ -6946,6 +6947,7 @@ export enum LagoApiError {
   ValueIsMandatory = 'value_is_mandatory',
   ValueIsOutOfRange = 'value_is_out_of_range',
   ValueIsTooLong = 'value_is_too_long',
+  WalletAlertsReadOnly = 'wallet_alerts_read_only',
   WalletRefreshUnavailable = 'wallet_refresh_unavailable'
 }
 
@@ -15981,6 +15983,20 @@ export type DestroyContractAlertMutationVariables = Exact<{
 
 export type DestroyContractAlertMutation = { __typename?: 'Mutation', destroyContractAlert?: { __typename?: 'ContractAlert', id: string } | null };
 
+export type DestroyPlanWalletAlertMutationVariables = Exact<{
+  input: DestroyPlanWalletAlertInput;
+}>;
+
+
+export type DestroyPlanWalletAlertMutation = { __typename?: 'Mutation', destroyPlanWalletAlert?: { __typename?: 'WalletAlert', id: string } | null };
+
+export type DestroyContractWalletAlertMutationVariables = Exact<{
+  input: DestroyContractWalletAlertInput;
+}>;
+
+
+export type DestroyContractWalletAlertMutation = { __typename?: 'Mutation', destroyContractWalletAlert?: { __typename?: 'WalletAlert', id: string } | null };
+
 export type GetMrrPlanBreakdownQueryVariables = Exact<{
   currency?: InputMaybe<CurrencyEnum>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -16440,6 +16456,20 @@ export type GetContractWalletCreditAllocationsCountForNavQueryVariables = Exact<
 
 export type GetContractWalletCreditAllocationsCountForNavQuery = { __typename?: 'Query', contractWalletCreditAllocations: { __typename?: 'WalletCreditAllocationCollection', metadata: { __typename?: 'CollectionMetadata', totalCount: number } } };
 
+export type GetPlanWalletAlertsCountForNavQueryVariables = Exact<{
+  planWalletId: Scalars['ID']['input'];
+}>;
+
+
+export type GetPlanWalletAlertsCountForNavQuery = { __typename?: 'Query', planWalletAlerts: { __typename?: 'WalletAlertCollection', metadata: { __typename?: 'CollectionMetadata', totalCount: number } } };
+
+export type GetContractWalletAlertsCountForNavQueryVariables = Exact<{
+  contractWalletId: Scalars['ID']['input'];
+}>;
+
+
+export type GetContractWalletAlertsCountForNavQuery = { __typename?: 'Query', contractWalletAlerts: { __typename?: 'WalletAlertCollection', metadata: { __typename?: 'CollectionMetadata', totalCount: number } } };
+
 export type PlanWalletMetadataForSectionFragment = { __typename?: 'PlanWallet', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
 
 export type ContractWalletMetadataForSectionFragment = { __typename?: 'ContractWallet', id: string, metadata?: Array<{ __typename?: 'ItemMetadata', key: string, value?: string | null }> | null };
@@ -16594,6 +16624,54 @@ export type DestroyPlanWalletMutationVariables = Exact<{
 
 
 export type DestroyPlanWalletMutation = { __typename?: 'Mutation', destroyPlanWallet?: { __typename?: 'PlanWallet', id: string } | null };
+
+export type WalletAlertForSectionFragment = { __typename?: 'WalletAlert', id: string, name?: string | null, code: string, alertType: WalletAlertTypeEnum, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }> };
+
+export type GetPlanWalletAlertsForSectionQueryVariables = Exact<{
+  planWalletId: Scalars['ID']['input'];
+}>;
+
+
+export type GetPlanWalletAlertsForSectionQuery = { __typename?: 'Query', planWalletAlerts: { __typename?: 'WalletAlertCollection', collection: Array<{ __typename?: 'WalletAlert', id: string, name?: string | null, code: string, alertType: WalletAlertTypeEnum, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }> }> } };
+
+export type GetContractWalletAlertsForSectionQueryVariables = Exact<{
+  contractWalletId: Scalars['ID']['input'];
+}>;
+
+
+export type GetContractWalletAlertsForSectionQuery = { __typename?: 'Query', contractWalletAlerts: { __typename?: 'WalletAlertCollection', collection: Array<{ __typename?: 'WalletAlert', id: string, name?: string | null, code: string, alertType: WalletAlertTypeEnum, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }> }> } };
+
+export type WalletAlertForDetailsFragment = { __typename?: 'WalletAlert', id: string, name?: string | null, code: string, walletId: string, alertType: WalletAlertTypeEnum, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }> };
+
+export type WalletAlertForDrawerFragment = { __typename?: 'WalletAlert', id: string, name?: string | null, code: string, alertType: WalletAlertTypeEnum, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }> };
+
+export type CreatePlanWalletAlertMutationVariables = Exact<{
+  input: CreatePlanWalletAlertInput;
+}>;
+
+
+export type CreatePlanWalletAlertMutation = { __typename?: 'Mutation', createPlanWalletAlert?: { __typename?: 'WalletAlert', id: string } | null };
+
+export type UpdatePlanWalletAlertMutationVariables = Exact<{
+  input: UpdatePlanWalletAlertInput;
+}>;
+
+
+export type UpdatePlanWalletAlertMutation = { __typename?: 'Mutation', updatePlanWalletAlert?: { __typename?: 'WalletAlert', id: string, name?: string | null, code: string, alertType: WalletAlertTypeEnum, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }> } | null };
+
+export type CreateContractWalletAlertMutationVariables = Exact<{
+  input: CreateContractWalletAlertInput;
+}>;
+
+
+export type CreateContractWalletAlertMutation = { __typename?: 'Mutation', createContractWalletAlert?: { __typename?: 'WalletAlert', id: string } | null };
+
+export type UpdateContractWalletAlertMutationVariables = Exact<{
+  input: UpdateContractWalletAlertInput;
+}>;
+
+
+export type UpdateContractWalletAlertMutation = { __typename?: 'Mutation', updateContractWalletAlert?: { __typename?: 'WalletAlert', id: string, name?: string | null, code: string, alertType: WalletAlertTypeEnum, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }> } | null };
 
 export type ContractForContractsListItemFragment = { __typename?: 'Contract', id: string, externalId: string, code?: string | null, name?: string | null, status: ContractStatusEnum, startedAt?: any | null, endedAt?: any | null, billingAnchorDate?: any | null, billingEntityId?: string | null, consolidateInvoice: boolean, skipInvoiceCustomSections: boolean, purchaseOrderNumber?: string | null, paymentMethodType: PaymentMethodTypeEnum, selectedInvoiceCustomSections?: Array<{ __typename?: 'InvoiceCustomSection', id: string, name: string }> | null, paymentMethod?: { __typename?: 'PaymentMethod', id: string } | null, customer: { __typename?: 'Customer', id: string, externalId: string, displayName: string, applicableTimezone: TimezoneEnum, billingEntity: { __typename?: 'BillingEntity', id: string } }, plan?: { __typename?: 'CatalogPlan', id: string, name: string, code: string } | null };
 
@@ -21226,6 +21304,15 @@ export type GetPlanAppliedRateCardsForRateCardsSectionQueryVariables = Exact<{
 
 export type GetPlanAppliedRateCardsForRateCardsSectionQuery = { __typename?: 'Query', planAppliedRateCards: { __typename?: 'PlanAppliedRateCardCollection', collection: Array<{ __typename?: 'PlanAppliedRateCard', id: string, ratePhasesCount: number, product: { __typename?: 'Product', id: string, name: string, invoiceDisplayName?: string | null, productCategory?: { __typename?: 'ProductCategory', id: string, name: string, invoiceDisplayName?: string | null } | null }, rateCard: { __typename?: 'RateCard', id: string, name: string, code: string, productFilter?: { __typename?: 'ProductFilter', id: string, name: string, invoiceDisplayName?: string | null } | null } }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } };
 
+export type GetPlanWalletAlertForDetailsQueryVariables = Exact<{
+  alertId: Scalars['ID']['input'];
+  walletId: Scalars['ID']['input'];
+  catalogPlanId: Scalars['ID']['input'];
+}>;
+
+
+export type GetPlanWalletAlertForDetailsQuery = { __typename?: 'Query', planWalletAlert?: { __typename?: 'WalletAlert', id: string, name?: string | null, code: string, walletId: string, alertType: WalletAlertTypeEnum, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }> } | null, planWallet?: { __typename?: 'PlanWallet', id: string, name?: string | null, code: string, currency: CurrencyEnum } | null, catalogPlan?: { __typename?: 'CatalogPlan', id: string, name: string } | null };
+
 export type GetPlanWalletCreditAllocationForDetailsQueryVariables = Exact<{
   creditAllocationId: Scalars['ID']['input'];
   walletId: Scalars['ID']['input'];
@@ -21791,6 +21878,15 @@ export type GetContractUsagesQueryVariables = Exact<{
 
 
 export type GetContractUsagesQuery = { __typename?: 'Query', contractUsages: { __typename?: 'RateCardUsageCollection', collection: Array<{ __typename?: 'RateCardUsage', invoiceDisplayName: string, units: number, amountCents: any, productCode: string, productName: string, productFilterCode?: string | null, productType: ProductTypeEnum, fromDatetime: any, toDatetime: any, id: string }>, metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number } } };
+
+export type GetContractWalletAlertForDetailsQueryVariables = Exact<{
+  alertId: Scalars['ID']['input'];
+  walletId: Scalars['ID']['input'];
+  contractId: Scalars['ID']['input'];
+}>;
+
+
+export type GetContractWalletAlertForDetailsQuery = { __typename?: 'Query', contractWalletAlert?: { __typename?: 'WalletAlert', id: string, name?: string | null, code: string, walletId: string, alertType: WalletAlertTypeEnum, thresholds: Array<{ __typename?: 'AlertThreshold', code?: string | null, recurring: boolean, value: string, notifyOn: Array<NotifyOnEnum> }> } | null, contractWallet?: { __typename?: 'ContractWallet', id: string, name?: string | null, code: string, currency: CurrencyEnum, contract: { __typename?: 'Contract', id: string, name?: string | null, externalId: string, status: ContractStatusEnum, plan?: { __typename?: 'CatalogPlan', id: string, name: string } | null } } | null, contract?: { __typename?: 'Contract', id: string } | null };
 
 export type GetContractWalletCreditAllocationForDetailsQueryVariables = Exact<{
   creditAllocationId: Scalars['ID']['input'];
@@ -24722,6 +24818,38 @@ export const ContractWalletTransactionForTransactionsSectionFragmentDoc = gql`
   createdAt
 }
     `;
+export const WalletAlertForDrawerFragmentDoc = gql`
+    fragment WalletAlertForDrawer on WalletAlert {
+  id
+  name
+  code
+  alertType
+  thresholds {
+    code
+    recurring
+    value
+    notifyOn
+  }
+}
+    `;
+export const WalletAlertForSectionFragmentDoc = gql`
+    fragment WalletAlertForSection on WalletAlert {
+  id
+  name
+  code
+  alertType
+  ...WalletAlertForDrawer
+}
+    ${WalletAlertForDrawerFragmentDoc}`;
+export const WalletAlertForDetailsFragmentDoc = gql`
+    fragment WalletAlertForDetails on WalletAlert {
+  id
+  name
+  code
+  walletId
+  ...WalletAlertForDrawer
+}
+    ${WalletAlertForDrawerFragmentDoc}`;
 export const CouponCaptionFragmentDoc = gql`
     fragment CouponCaption on Coupon {
   id
@@ -33274,6 +33402,72 @@ export function useDestroyContractAlertMutation(baseOptions?: Apollo.MutationHoo
 export type DestroyContractAlertMutationHookResult = ReturnType<typeof useDestroyContractAlertMutation>;
 export type DestroyContractAlertMutationResult = Apollo.MutationResult<DestroyContractAlertMutation>;
 export type DestroyContractAlertMutationOptions = Apollo.BaseMutationOptions<DestroyContractAlertMutation, DestroyContractAlertMutationVariables>;
+export const DestroyPlanWalletAlertDocument = gql`
+    mutation destroyPlanWalletAlert($input: DestroyPlanWalletAlertInput!) {
+  destroyPlanWalletAlert(input: $input) {
+    id
+  }
+}
+    `;
+export type DestroyPlanWalletAlertMutationFn = Apollo.MutationFunction<DestroyPlanWalletAlertMutation, DestroyPlanWalletAlertMutationVariables>;
+
+/**
+ * __useDestroyPlanWalletAlertMutation__
+ *
+ * To run a mutation, you first call `useDestroyPlanWalletAlertMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDestroyPlanWalletAlertMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [destroyPlanWalletAlertMutation, { data, loading, error }] = useDestroyPlanWalletAlertMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useDestroyPlanWalletAlertMutation(baseOptions?: Apollo.MutationHookOptions<DestroyPlanWalletAlertMutation, DestroyPlanWalletAlertMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DestroyPlanWalletAlertMutation, DestroyPlanWalletAlertMutationVariables>(DestroyPlanWalletAlertDocument, options);
+      }
+export type DestroyPlanWalletAlertMutationHookResult = ReturnType<typeof useDestroyPlanWalletAlertMutation>;
+export type DestroyPlanWalletAlertMutationResult = Apollo.MutationResult<DestroyPlanWalletAlertMutation>;
+export type DestroyPlanWalletAlertMutationOptions = Apollo.BaseMutationOptions<DestroyPlanWalletAlertMutation, DestroyPlanWalletAlertMutationVariables>;
+export const DestroyContractWalletAlertDocument = gql`
+    mutation destroyContractWalletAlert($input: DestroyContractWalletAlertInput!) {
+  destroyContractWalletAlert(input: $input) {
+    id
+  }
+}
+    `;
+export type DestroyContractWalletAlertMutationFn = Apollo.MutationFunction<DestroyContractWalletAlertMutation, DestroyContractWalletAlertMutationVariables>;
+
+/**
+ * __useDestroyContractWalletAlertMutation__
+ *
+ * To run a mutation, you first call `useDestroyContractWalletAlertMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDestroyContractWalletAlertMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [destroyContractWalletAlertMutation, { data, loading, error }] = useDestroyContractWalletAlertMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useDestroyContractWalletAlertMutation(baseOptions?: Apollo.MutationHookOptions<DestroyContractWalletAlertMutation, DestroyContractWalletAlertMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DestroyContractWalletAlertMutation, DestroyContractWalletAlertMutationVariables>(DestroyContractWalletAlertDocument, options);
+      }
+export type DestroyContractWalletAlertMutationHookResult = ReturnType<typeof useDestroyContractWalletAlertMutation>;
+export type DestroyContractWalletAlertMutationResult = Apollo.MutationResult<DestroyContractWalletAlertMutation>;
+export type DestroyContractWalletAlertMutationOptions = Apollo.BaseMutationOptions<DestroyContractWalletAlertMutation, DestroyContractWalletAlertMutationVariables>;
 export const GetMrrPlanBreakdownDocument = gql`
     query getMrrPlanBreakdown($currency: CurrencyEnum, $limit: Int, $page: Int) {
   dataApiMrrsPlans(currency: $currency, limit: $limit, page: $page) {
@@ -35471,6 +35665,96 @@ export type GetContractWalletCreditAllocationsCountForNavQueryHookResult = Retur
 export type GetContractWalletCreditAllocationsCountForNavLazyQueryHookResult = ReturnType<typeof useGetContractWalletCreditAllocationsCountForNavLazyQuery>;
 export type GetContractWalletCreditAllocationsCountForNavSuspenseQueryHookResult = ReturnType<typeof useGetContractWalletCreditAllocationsCountForNavSuspenseQuery>;
 export type GetContractWalletCreditAllocationsCountForNavQueryResult = Apollo.QueryResult<GetContractWalletCreditAllocationsCountForNavQuery, GetContractWalletCreditAllocationsCountForNavQueryVariables>;
+export const GetPlanWalletAlertsCountForNavDocument = gql`
+    query getPlanWalletAlertsCountForNav($planWalletId: ID!) {
+  planWalletAlerts(planWalletId: $planWalletId, limit: 1) {
+    metadata {
+      totalCount
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetPlanWalletAlertsCountForNavQuery__
+ *
+ * To run a query within a React component, call `useGetPlanWalletAlertsCountForNavQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPlanWalletAlertsCountForNavQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetPlanWalletAlertsCountForNavQuery({
+ *   variables: {
+ *      planWalletId: // value for 'planWalletId'
+ *   },
+ * });
+ */
+export function useGetPlanWalletAlertsCountForNavQuery(baseOptions: Apollo.QueryHookOptions<GetPlanWalletAlertsCountForNavQuery, GetPlanWalletAlertsCountForNavQueryVariables> & ({ variables: GetPlanWalletAlertsCountForNavQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetPlanWalletAlertsCountForNavQuery, GetPlanWalletAlertsCountForNavQueryVariables>(GetPlanWalletAlertsCountForNavDocument, options);
+      }
+export function useGetPlanWalletAlertsCountForNavLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetPlanWalletAlertsCountForNavQuery, GetPlanWalletAlertsCountForNavQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetPlanWalletAlertsCountForNavQuery, GetPlanWalletAlertsCountForNavQueryVariables>(GetPlanWalletAlertsCountForNavDocument, options);
+        }
+// @ts-ignore
+export function useGetPlanWalletAlertsCountForNavSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetPlanWalletAlertsCountForNavQuery, GetPlanWalletAlertsCountForNavQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletAlertsCountForNavQuery, GetPlanWalletAlertsCountForNavQueryVariables>;
+export function useGetPlanWalletAlertsCountForNavSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletAlertsCountForNavQuery, GetPlanWalletAlertsCountForNavQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletAlertsCountForNavQuery | undefined, GetPlanWalletAlertsCountForNavQueryVariables>;
+export function useGetPlanWalletAlertsCountForNavSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletAlertsCountForNavQuery, GetPlanWalletAlertsCountForNavQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetPlanWalletAlertsCountForNavQuery, GetPlanWalletAlertsCountForNavQueryVariables>(GetPlanWalletAlertsCountForNavDocument, options);
+        }
+export type GetPlanWalletAlertsCountForNavQueryHookResult = ReturnType<typeof useGetPlanWalletAlertsCountForNavQuery>;
+export type GetPlanWalletAlertsCountForNavLazyQueryHookResult = ReturnType<typeof useGetPlanWalletAlertsCountForNavLazyQuery>;
+export type GetPlanWalletAlertsCountForNavSuspenseQueryHookResult = ReturnType<typeof useGetPlanWalletAlertsCountForNavSuspenseQuery>;
+export type GetPlanWalletAlertsCountForNavQueryResult = Apollo.QueryResult<GetPlanWalletAlertsCountForNavQuery, GetPlanWalletAlertsCountForNavQueryVariables>;
+export const GetContractWalletAlertsCountForNavDocument = gql`
+    query getContractWalletAlertsCountForNav($contractWalletId: ID!) {
+  contractWalletAlerts(contractWalletId: $contractWalletId, limit: 1) {
+    metadata {
+      totalCount
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetContractWalletAlertsCountForNavQuery__
+ *
+ * To run a query within a React component, call `useGetContractWalletAlertsCountForNavQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetContractWalletAlertsCountForNavQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetContractWalletAlertsCountForNavQuery({
+ *   variables: {
+ *      contractWalletId: // value for 'contractWalletId'
+ *   },
+ * });
+ */
+export function useGetContractWalletAlertsCountForNavQuery(baseOptions: Apollo.QueryHookOptions<GetContractWalletAlertsCountForNavQuery, GetContractWalletAlertsCountForNavQueryVariables> & ({ variables: GetContractWalletAlertsCountForNavQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetContractWalletAlertsCountForNavQuery, GetContractWalletAlertsCountForNavQueryVariables>(GetContractWalletAlertsCountForNavDocument, options);
+      }
+export function useGetContractWalletAlertsCountForNavLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetContractWalletAlertsCountForNavQuery, GetContractWalletAlertsCountForNavQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetContractWalletAlertsCountForNavQuery, GetContractWalletAlertsCountForNavQueryVariables>(GetContractWalletAlertsCountForNavDocument, options);
+        }
+// @ts-ignore
+export function useGetContractWalletAlertsCountForNavSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetContractWalletAlertsCountForNavQuery, GetContractWalletAlertsCountForNavQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletAlertsCountForNavQuery, GetContractWalletAlertsCountForNavQueryVariables>;
+export function useGetContractWalletAlertsCountForNavSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletAlertsCountForNavQuery, GetContractWalletAlertsCountForNavQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletAlertsCountForNavQuery | undefined, GetContractWalletAlertsCountForNavQueryVariables>;
+export function useGetContractWalletAlertsCountForNavSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletAlertsCountForNavQuery, GetContractWalletAlertsCountForNavQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetContractWalletAlertsCountForNavQuery, GetContractWalletAlertsCountForNavQueryVariables>(GetContractWalletAlertsCountForNavDocument, options);
+        }
+export type GetContractWalletAlertsCountForNavQueryHookResult = ReturnType<typeof useGetContractWalletAlertsCountForNavQuery>;
+export type GetContractWalletAlertsCountForNavLazyQueryHookResult = ReturnType<typeof useGetContractWalletAlertsCountForNavLazyQuery>;
+export type GetContractWalletAlertsCountForNavSuspenseQueryHookResult = ReturnType<typeof useGetContractWalletAlertsCountForNavSuspenseQuery>;
+export type GetContractWalletAlertsCountForNavQueryResult = Apollo.QueryResult<GetContractWalletAlertsCountForNavQuery, GetContractWalletAlertsCountForNavQueryVariables>;
 export const GetPlanWalletMetadataForEditionDocument = gql`
     query getPlanWalletMetadataForEdition($id: ID!) {
   planWallet(id: $id) {
@@ -36157,6 +36441,230 @@ export function useDestroyPlanWalletMutation(baseOptions?: Apollo.MutationHookOp
 export type DestroyPlanWalletMutationHookResult = ReturnType<typeof useDestroyPlanWalletMutation>;
 export type DestroyPlanWalletMutationResult = Apollo.MutationResult<DestroyPlanWalletMutation>;
 export type DestroyPlanWalletMutationOptions = Apollo.BaseMutationOptions<DestroyPlanWalletMutation, DestroyPlanWalletMutationVariables>;
+export const GetPlanWalletAlertsForSectionDocument = gql`
+    query getPlanWalletAlertsForSection($planWalletId: ID!) {
+  planWalletAlerts(planWalletId: $planWalletId) {
+    collection {
+      ...WalletAlertForSection
+    }
+  }
+}
+    ${WalletAlertForSectionFragmentDoc}`;
+
+/**
+ * __useGetPlanWalletAlertsForSectionQuery__
+ *
+ * To run a query within a React component, call `useGetPlanWalletAlertsForSectionQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPlanWalletAlertsForSectionQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetPlanWalletAlertsForSectionQuery({
+ *   variables: {
+ *      planWalletId: // value for 'planWalletId'
+ *   },
+ * });
+ */
+export function useGetPlanWalletAlertsForSectionQuery(baseOptions: Apollo.QueryHookOptions<GetPlanWalletAlertsForSectionQuery, GetPlanWalletAlertsForSectionQueryVariables> & ({ variables: GetPlanWalletAlertsForSectionQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetPlanWalletAlertsForSectionQuery, GetPlanWalletAlertsForSectionQueryVariables>(GetPlanWalletAlertsForSectionDocument, options);
+      }
+export function useGetPlanWalletAlertsForSectionLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetPlanWalletAlertsForSectionQuery, GetPlanWalletAlertsForSectionQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetPlanWalletAlertsForSectionQuery, GetPlanWalletAlertsForSectionQueryVariables>(GetPlanWalletAlertsForSectionDocument, options);
+        }
+// @ts-ignore
+export function useGetPlanWalletAlertsForSectionSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetPlanWalletAlertsForSectionQuery, GetPlanWalletAlertsForSectionQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletAlertsForSectionQuery, GetPlanWalletAlertsForSectionQueryVariables>;
+export function useGetPlanWalletAlertsForSectionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletAlertsForSectionQuery, GetPlanWalletAlertsForSectionQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletAlertsForSectionQuery | undefined, GetPlanWalletAlertsForSectionQueryVariables>;
+export function useGetPlanWalletAlertsForSectionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletAlertsForSectionQuery, GetPlanWalletAlertsForSectionQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetPlanWalletAlertsForSectionQuery, GetPlanWalletAlertsForSectionQueryVariables>(GetPlanWalletAlertsForSectionDocument, options);
+        }
+export type GetPlanWalletAlertsForSectionQueryHookResult = ReturnType<typeof useGetPlanWalletAlertsForSectionQuery>;
+export type GetPlanWalletAlertsForSectionLazyQueryHookResult = ReturnType<typeof useGetPlanWalletAlertsForSectionLazyQuery>;
+export type GetPlanWalletAlertsForSectionSuspenseQueryHookResult = ReturnType<typeof useGetPlanWalletAlertsForSectionSuspenseQuery>;
+export type GetPlanWalletAlertsForSectionQueryResult = Apollo.QueryResult<GetPlanWalletAlertsForSectionQuery, GetPlanWalletAlertsForSectionQueryVariables>;
+export const GetContractWalletAlertsForSectionDocument = gql`
+    query getContractWalletAlertsForSection($contractWalletId: ID!) {
+  contractWalletAlerts(contractWalletId: $contractWalletId) {
+    collection {
+      ...WalletAlertForSection
+    }
+  }
+}
+    ${WalletAlertForSectionFragmentDoc}`;
+
+/**
+ * __useGetContractWalletAlertsForSectionQuery__
+ *
+ * To run a query within a React component, call `useGetContractWalletAlertsForSectionQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetContractWalletAlertsForSectionQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetContractWalletAlertsForSectionQuery({
+ *   variables: {
+ *      contractWalletId: // value for 'contractWalletId'
+ *   },
+ * });
+ */
+export function useGetContractWalletAlertsForSectionQuery(baseOptions: Apollo.QueryHookOptions<GetContractWalletAlertsForSectionQuery, GetContractWalletAlertsForSectionQueryVariables> & ({ variables: GetContractWalletAlertsForSectionQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetContractWalletAlertsForSectionQuery, GetContractWalletAlertsForSectionQueryVariables>(GetContractWalletAlertsForSectionDocument, options);
+      }
+export function useGetContractWalletAlertsForSectionLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetContractWalletAlertsForSectionQuery, GetContractWalletAlertsForSectionQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetContractWalletAlertsForSectionQuery, GetContractWalletAlertsForSectionQueryVariables>(GetContractWalletAlertsForSectionDocument, options);
+        }
+// @ts-ignore
+export function useGetContractWalletAlertsForSectionSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetContractWalletAlertsForSectionQuery, GetContractWalletAlertsForSectionQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletAlertsForSectionQuery, GetContractWalletAlertsForSectionQueryVariables>;
+export function useGetContractWalletAlertsForSectionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletAlertsForSectionQuery, GetContractWalletAlertsForSectionQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletAlertsForSectionQuery | undefined, GetContractWalletAlertsForSectionQueryVariables>;
+export function useGetContractWalletAlertsForSectionSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletAlertsForSectionQuery, GetContractWalletAlertsForSectionQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetContractWalletAlertsForSectionQuery, GetContractWalletAlertsForSectionQueryVariables>(GetContractWalletAlertsForSectionDocument, options);
+        }
+export type GetContractWalletAlertsForSectionQueryHookResult = ReturnType<typeof useGetContractWalletAlertsForSectionQuery>;
+export type GetContractWalletAlertsForSectionLazyQueryHookResult = ReturnType<typeof useGetContractWalletAlertsForSectionLazyQuery>;
+export type GetContractWalletAlertsForSectionSuspenseQueryHookResult = ReturnType<typeof useGetContractWalletAlertsForSectionSuspenseQuery>;
+export type GetContractWalletAlertsForSectionQueryResult = Apollo.QueryResult<GetContractWalletAlertsForSectionQuery, GetContractWalletAlertsForSectionQueryVariables>;
+export const CreatePlanWalletAlertDocument = gql`
+    mutation createPlanWalletAlert($input: CreatePlanWalletAlertInput!) {
+  createPlanWalletAlert(input: $input) {
+    id
+  }
+}
+    `;
+export type CreatePlanWalletAlertMutationFn = Apollo.MutationFunction<CreatePlanWalletAlertMutation, CreatePlanWalletAlertMutationVariables>;
+
+/**
+ * __useCreatePlanWalletAlertMutation__
+ *
+ * To run a mutation, you first call `useCreatePlanWalletAlertMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreatePlanWalletAlertMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createPlanWalletAlertMutation, { data, loading, error }] = useCreatePlanWalletAlertMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreatePlanWalletAlertMutation(baseOptions?: Apollo.MutationHookOptions<CreatePlanWalletAlertMutation, CreatePlanWalletAlertMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreatePlanWalletAlertMutation, CreatePlanWalletAlertMutationVariables>(CreatePlanWalletAlertDocument, options);
+      }
+export type CreatePlanWalletAlertMutationHookResult = ReturnType<typeof useCreatePlanWalletAlertMutation>;
+export type CreatePlanWalletAlertMutationResult = Apollo.MutationResult<CreatePlanWalletAlertMutation>;
+export type CreatePlanWalletAlertMutationOptions = Apollo.BaseMutationOptions<CreatePlanWalletAlertMutation, CreatePlanWalletAlertMutationVariables>;
+export const UpdatePlanWalletAlertDocument = gql`
+    mutation updatePlanWalletAlert($input: UpdatePlanWalletAlertInput!) {
+  updatePlanWalletAlert(input: $input) {
+    id
+    ...WalletAlertForDrawer
+  }
+}
+    ${WalletAlertForDrawerFragmentDoc}`;
+export type UpdatePlanWalletAlertMutationFn = Apollo.MutationFunction<UpdatePlanWalletAlertMutation, UpdatePlanWalletAlertMutationVariables>;
+
+/**
+ * __useUpdatePlanWalletAlertMutation__
+ *
+ * To run a mutation, you first call `useUpdatePlanWalletAlertMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdatePlanWalletAlertMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updatePlanWalletAlertMutation, { data, loading, error }] = useUpdatePlanWalletAlertMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdatePlanWalletAlertMutation(baseOptions?: Apollo.MutationHookOptions<UpdatePlanWalletAlertMutation, UpdatePlanWalletAlertMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdatePlanWalletAlertMutation, UpdatePlanWalletAlertMutationVariables>(UpdatePlanWalletAlertDocument, options);
+      }
+export type UpdatePlanWalletAlertMutationHookResult = ReturnType<typeof useUpdatePlanWalletAlertMutation>;
+export type UpdatePlanWalletAlertMutationResult = Apollo.MutationResult<UpdatePlanWalletAlertMutation>;
+export type UpdatePlanWalletAlertMutationOptions = Apollo.BaseMutationOptions<UpdatePlanWalletAlertMutation, UpdatePlanWalletAlertMutationVariables>;
+export const CreateContractWalletAlertDocument = gql`
+    mutation createContractWalletAlert($input: CreateContractWalletAlertInput!) {
+  createContractWalletAlert(input: $input) {
+    id
+  }
+}
+    `;
+export type CreateContractWalletAlertMutationFn = Apollo.MutationFunction<CreateContractWalletAlertMutation, CreateContractWalletAlertMutationVariables>;
+
+/**
+ * __useCreateContractWalletAlertMutation__
+ *
+ * To run a mutation, you first call `useCreateContractWalletAlertMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateContractWalletAlertMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createContractWalletAlertMutation, { data, loading, error }] = useCreateContractWalletAlertMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateContractWalletAlertMutation(baseOptions?: Apollo.MutationHookOptions<CreateContractWalletAlertMutation, CreateContractWalletAlertMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateContractWalletAlertMutation, CreateContractWalletAlertMutationVariables>(CreateContractWalletAlertDocument, options);
+      }
+export type CreateContractWalletAlertMutationHookResult = ReturnType<typeof useCreateContractWalletAlertMutation>;
+export type CreateContractWalletAlertMutationResult = Apollo.MutationResult<CreateContractWalletAlertMutation>;
+export type CreateContractWalletAlertMutationOptions = Apollo.BaseMutationOptions<CreateContractWalletAlertMutation, CreateContractWalletAlertMutationVariables>;
+export const UpdateContractWalletAlertDocument = gql`
+    mutation updateContractWalletAlert($input: UpdateContractWalletAlertInput!) {
+  updateContractWalletAlert(input: $input) {
+    id
+    ...WalletAlertForDrawer
+  }
+}
+    ${WalletAlertForDrawerFragmentDoc}`;
+export type UpdateContractWalletAlertMutationFn = Apollo.MutationFunction<UpdateContractWalletAlertMutation, UpdateContractWalletAlertMutationVariables>;
+
+/**
+ * __useUpdateContractWalletAlertMutation__
+ *
+ * To run a mutation, you first call `useUpdateContractWalletAlertMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateContractWalletAlertMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateContractWalletAlertMutation, { data, loading, error }] = useUpdateContractWalletAlertMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateContractWalletAlertMutation(baseOptions?: Apollo.MutationHookOptions<UpdateContractWalletAlertMutation, UpdateContractWalletAlertMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateContractWalletAlertMutation, UpdateContractWalletAlertMutationVariables>(UpdateContractWalletAlertDocument, options);
+      }
+export type UpdateContractWalletAlertMutationHookResult = ReturnType<typeof useUpdateContractWalletAlertMutation>;
+export type UpdateContractWalletAlertMutationResult = Apollo.MutationResult<UpdateContractWalletAlertMutation>;
+export type UpdateContractWalletAlertMutationOptions = Apollo.BaseMutationOptions<UpdateContractWalletAlertMutation, UpdateContractWalletAlertMutationVariables>;
 export const GetCustomersForContractDrawerDocument = gql`
     query getCustomersForContractDrawer($page: Int, $limit: Int, $searchTerm: String) {
   customers(page: $page, limit: $limit, searchTerm: $searchTerm) {
@@ -56314,6 +56822,62 @@ export type GetPlanAppliedRateCardsForRateCardsSectionQueryHookResult = ReturnTy
 export type GetPlanAppliedRateCardsForRateCardsSectionLazyQueryHookResult = ReturnType<typeof useGetPlanAppliedRateCardsForRateCardsSectionLazyQuery>;
 export type GetPlanAppliedRateCardsForRateCardsSectionSuspenseQueryHookResult = ReturnType<typeof useGetPlanAppliedRateCardsForRateCardsSectionSuspenseQuery>;
 export type GetPlanAppliedRateCardsForRateCardsSectionQueryResult = Apollo.QueryResult<GetPlanAppliedRateCardsForRateCardsSectionQuery, GetPlanAppliedRateCardsForRateCardsSectionQueryVariables>;
+export const GetPlanWalletAlertForDetailsDocument = gql`
+    query getPlanWalletAlertForDetails($alertId: ID!, $walletId: ID!, $catalogPlanId: ID!) {
+  planWalletAlert(id: $alertId) {
+    id
+    ...WalletAlertForDetails
+  }
+  planWallet(id: $walletId) {
+    id
+    name
+    code
+    currency
+  }
+  catalogPlan(id: $catalogPlanId) {
+    id
+    name
+  }
+}
+    ${WalletAlertForDetailsFragmentDoc}`;
+
+/**
+ * __useGetPlanWalletAlertForDetailsQuery__
+ *
+ * To run a query within a React component, call `useGetPlanWalletAlertForDetailsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPlanWalletAlertForDetailsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetPlanWalletAlertForDetailsQuery({
+ *   variables: {
+ *      alertId: // value for 'alertId'
+ *      walletId: // value for 'walletId'
+ *      catalogPlanId: // value for 'catalogPlanId'
+ *   },
+ * });
+ */
+export function useGetPlanWalletAlertForDetailsQuery(baseOptions: Apollo.QueryHookOptions<GetPlanWalletAlertForDetailsQuery, GetPlanWalletAlertForDetailsQueryVariables> & ({ variables: GetPlanWalletAlertForDetailsQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetPlanWalletAlertForDetailsQuery, GetPlanWalletAlertForDetailsQueryVariables>(GetPlanWalletAlertForDetailsDocument, options);
+      }
+export function useGetPlanWalletAlertForDetailsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetPlanWalletAlertForDetailsQuery, GetPlanWalletAlertForDetailsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetPlanWalletAlertForDetailsQuery, GetPlanWalletAlertForDetailsQueryVariables>(GetPlanWalletAlertForDetailsDocument, options);
+        }
+// @ts-ignore
+export function useGetPlanWalletAlertForDetailsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetPlanWalletAlertForDetailsQuery, GetPlanWalletAlertForDetailsQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletAlertForDetailsQuery, GetPlanWalletAlertForDetailsQueryVariables>;
+export function useGetPlanWalletAlertForDetailsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletAlertForDetailsQuery, GetPlanWalletAlertForDetailsQueryVariables>): Apollo.UseSuspenseQueryResult<GetPlanWalletAlertForDetailsQuery | undefined, GetPlanWalletAlertForDetailsQueryVariables>;
+export function useGetPlanWalletAlertForDetailsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPlanWalletAlertForDetailsQuery, GetPlanWalletAlertForDetailsQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetPlanWalletAlertForDetailsQuery, GetPlanWalletAlertForDetailsQueryVariables>(GetPlanWalletAlertForDetailsDocument, options);
+        }
+export type GetPlanWalletAlertForDetailsQueryHookResult = ReturnType<typeof useGetPlanWalletAlertForDetailsQuery>;
+export type GetPlanWalletAlertForDetailsLazyQueryHookResult = ReturnType<typeof useGetPlanWalletAlertForDetailsLazyQuery>;
+export type GetPlanWalletAlertForDetailsSuspenseQueryHookResult = ReturnType<typeof useGetPlanWalletAlertForDetailsSuspenseQuery>;
+export type GetPlanWalletAlertForDetailsQueryResult = Apollo.QueryResult<GetPlanWalletAlertForDetailsQuery, GetPlanWalletAlertForDetailsQueryVariables>;
 export const GetPlanWalletCreditAllocationForDetailsDocument = gql`
     query getPlanWalletCreditAllocationForDetails($creditAllocationId: ID!, $walletId: ID!, $catalogPlanId: ID!, $limit: Int) {
   planWalletCreditAllocation(id: $creditAllocationId) {
@@ -58968,6 +59532,71 @@ export type GetContractUsagesQueryHookResult = ReturnType<typeof useGetContractU
 export type GetContractUsagesLazyQueryHookResult = ReturnType<typeof useGetContractUsagesLazyQuery>;
 export type GetContractUsagesSuspenseQueryHookResult = ReturnType<typeof useGetContractUsagesSuspenseQuery>;
 export type GetContractUsagesQueryResult = Apollo.QueryResult<GetContractUsagesQuery, GetContractUsagesQueryVariables>;
+export const GetContractWalletAlertForDetailsDocument = gql`
+    query getContractWalletAlertForDetails($alertId: ID!, $walletId: ID!, $contractId: ID!) {
+  contractWalletAlert(id: $alertId) {
+    id
+    ...WalletAlertForDetails
+  }
+  contractWallet(id: $walletId) {
+    id
+    name
+    code
+    currency
+    contract {
+      id
+      name
+      externalId
+      status
+      plan {
+        id
+        name
+      }
+    }
+  }
+  contract(id: $contractId) {
+    id
+  }
+}
+    ${WalletAlertForDetailsFragmentDoc}`;
+
+/**
+ * __useGetContractWalletAlertForDetailsQuery__
+ *
+ * To run a query within a React component, call `useGetContractWalletAlertForDetailsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetContractWalletAlertForDetailsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetContractWalletAlertForDetailsQuery({
+ *   variables: {
+ *      alertId: // value for 'alertId'
+ *      walletId: // value for 'walletId'
+ *      contractId: // value for 'contractId'
+ *   },
+ * });
+ */
+export function useGetContractWalletAlertForDetailsQuery(baseOptions: Apollo.QueryHookOptions<GetContractWalletAlertForDetailsQuery, GetContractWalletAlertForDetailsQueryVariables> & ({ variables: GetContractWalletAlertForDetailsQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetContractWalletAlertForDetailsQuery, GetContractWalletAlertForDetailsQueryVariables>(GetContractWalletAlertForDetailsDocument, options);
+      }
+export function useGetContractWalletAlertForDetailsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetContractWalletAlertForDetailsQuery, GetContractWalletAlertForDetailsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetContractWalletAlertForDetailsQuery, GetContractWalletAlertForDetailsQueryVariables>(GetContractWalletAlertForDetailsDocument, options);
+        }
+// @ts-ignore
+export function useGetContractWalletAlertForDetailsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetContractWalletAlertForDetailsQuery, GetContractWalletAlertForDetailsQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletAlertForDetailsQuery, GetContractWalletAlertForDetailsQueryVariables>;
+export function useGetContractWalletAlertForDetailsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletAlertForDetailsQuery, GetContractWalletAlertForDetailsQueryVariables>): Apollo.UseSuspenseQueryResult<GetContractWalletAlertForDetailsQuery | undefined, GetContractWalletAlertForDetailsQueryVariables>;
+export function useGetContractWalletAlertForDetailsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetContractWalletAlertForDetailsQuery, GetContractWalletAlertForDetailsQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetContractWalletAlertForDetailsQuery, GetContractWalletAlertForDetailsQueryVariables>(GetContractWalletAlertForDetailsDocument, options);
+        }
+export type GetContractWalletAlertForDetailsQueryHookResult = ReturnType<typeof useGetContractWalletAlertForDetailsQuery>;
+export type GetContractWalletAlertForDetailsLazyQueryHookResult = ReturnType<typeof useGetContractWalletAlertForDetailsLazyQuery>;
+export type GetContractWalletAlertForDetailsSuspenseQueryHookResult = ReturnType<typeof useGetContractWalletAlertForDetailsSuspenseQuery>;
+export type GetContractWalletAlertForDetailsQueryResult = Apollo.QueryResult<GetContractWalletAlertForDetailsQuery, GetContractWalletAlertForDetailsQueryVariables>;
 export const GetContractWalletCreditAllocationForDetailsDocument = gql`
     query getContractWalletCreditAllocationForDetails($creditAllocationId: ID!, $walletId: ID!, $contractId: ID!, $limit: Int) {
   contractWalletCreditAllocation(id: $creditAllocationId) {

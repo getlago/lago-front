@@ -5,7 +5,11 @@ import { addToast } from '~/core/apolloClient'
 import { evictFromCache } from '~/core/apolloClient/evictFromCache'
 import {
   GetContractAlertsForAlertsSectionDocument,
+  GetContractWalletAlertsForSectionDocument,
+  GetPlanWalletAlertsForSectionDocument,
   useDestroyContractAlertMutation,
+  useDestroyContractWalletAlertMutation,
+  useDestroyPlanWalletAlertMutation,
   useDestroySubscriptionAlertMutation,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
@@ -22,10 +26,58 @@ gql`
       id
     }
   }
+
+  mutation destroyPlanWalletAlert($input: DestroyPlanWalletAlertInput!) {
+    destroyPlanWalletAlert(input: $input) {
+      id
+    }
+  }
+
+  mutation destroyContractWalletAlert($input: DestroyContractWalletAlertInput!) {
+    destroyContractWalletAlert(input: $input) {
+      id
+    }
+  }
 `
 
+type AlertKind = 'subscription' | 'contract' | 'planWallet' | 'contractWallet'
+
+type DialogCopy = {
+  titleKey: string
+  descriptionKey: string
+  actionKey: string
+  cancelOrCloseText: 'cancel' | 'close'
+}
+
+const DIALOG_COPY: Record<AlertKind, DialogCopy> = {
+  subscription: {
+    titleKey: 'text_1746611635509m6xkucwbclx',
+    descriptionKey: 'text_1746611635509rkns7krj9zq',
+    actionKey: 'text_6271200984178801ba8bdf0c',
+    cancelOrCloseText: 'close',
+  },
+  contract: {
+    titleKey: 'text_1746611635509m6xkucwbclx',
+    descriptionKey: 'text_17957029944428x4cu34cga9',
+    actionKey: 'text_17465469243924wwxl5pgoxi',
+    cancelOrCloseText: 'cancel',
+  },
+  planWallet: {
+    titleKey: 'text_17986397799091n5nz8avm17',
+    descriptionKey: 'text_17986397799097f5kfdkm36y',
+    actionKey: 'text_17465469243924wwxl5pgoxi',
+    cancelOrCloseText: 'cancel',
+  },
+  contractWallet: {
+    titleKey: 'text_17986397799094awo5sjih8n',
+    descriptionKey: 'text_17986397799091kadn9ry45b',
+    actionKey: 'text_17465469243924wwxl5pgoxi',
+    cancelOrCloseText: 'cancel',
+  },
+}
+
 type OpenDeleteAlertDialogArgs = {
-  alertKind: 'subscription' | 'contract'
+  alertKind: AlertKind
   id: string
   onDeleted?: () => void
 }
@@ -46,6 +98,13 @@ export const useDeleteAlertDialog = (): UseDeleteAlertDialogReturn => {
     refetchQueries: ['getContractAlertsCountForOverviewNav'],
   })
 
+  const [destroyPlanWalletAlert] = useDestroyPlanWalletAlertMutation({
+    refetchQueries: ['getPlanWalletAlertsCountForNav'],
+  })
+  const [destroyContractWalletAlert] = useDestroyContractWalletAlertMutation({
+    refetchQueries: ['getContractWalletAlertsCountForNav'],
+  })
+
   const destroyAlert = async ({ alertKind, id }: OpenDeleteAlertDialogArgs): Promise<boolean> => {
     if (alertKind === 'contract') {
       const result = await destroyContractAlert({ variables: { input: { id } } })
@@ -63,21 +122,51 @@ export const useDeleteAlertDialog = (): UseDeleteAlertDialogReturn => {
       return true
     }
 
+    if (alertKind === 'planWallet') {
+      const result = await destroyPlanWalletAlert({ variables: { input: { id } } })
+      const deletedId = result.data?.destroyPlanWalletAlert?.id
+
+      if (!deletedId) return false
+
+      evictFromCache(client, {
+        id: deletedId,
+        __typename: 'WalletAlert',
+        listFieldName: 'planWalletAlerts',
+        listQueryDocument: GetPlanWalletAlertsForSectionDocument,
+      })
+
+      return true
+    }
+
+    if (alertKind === 'contractWallet') {
+      const result = await destroyContractWalletAlert({ variables: { input: { id } } })
+      const deletedId = result.data?.destroyContractWalletAlert?.id
+
+      if (!deletedId) return false
+
+      evictFromCache(client, {
+        id: deletedId,
+        __typename: 'WalletAlert',
+        listFieldName: 'contractWalletAlerts',
+        listQueryDocument: GetContractWalletAlertsForSectionDocument,
+      })
+
+      return true
+    }
+
     const result = await destroySubscriptionAlert({ variables: { input: { id } } })
 
     return !!result.data?.destroySubscriptionAlert?.id
   }
 
   const openDeleteAlertDialog = (args: OpenDeleteAlertDialogArgs): void => {
-    const isContract = args.alertKind === 'contract'
+    const { titleKey, descriptionKey, actionKey, cancelOrCloseText } = DIALOG_COPY[args.alertKind]
 
     centralizedDialog.open({
-      title: translate('text_1746611635509m6xkucwbclx'),
-      description: translate(
-        isContract ? 'text_17957029944428x4cu34cga9' : 'text_1746611635509rkns7krj9zq',
-      ),
+      title: translate(titleKey),
+      description: translate(descriptionKey),
       colorVariant: 'danger',
-      cancelOrCloseText: isContract ? 'cancel' : 'close',
+      cancelOrCloseText,
       closeOnError: false,
       onError: () => {
         addToast({
@@ -85,9 +174,7 @@ export const useDeleteAlertDialog = (): UseDeleteAlertDialogReturn => {
           translateKey: 'text_622f7a3dc32ce100c46a5154',
         })
       },
-      actionText: translate(
-        isContract ? 'text_17465469243924wwxl5pgoxi' : 'text_6271200984178801ba8bdf0c',
-      ),
+      actionText: translate(actionKey),
       onAction: async () => {
         const isDeleted = await destroyAlert(args)
 

@@ -1,7 +1,11 @@
 import { z } from 'zod'
 
 import { isThresholdValueValid } from '~/components/alerts/Thresholds'
-import { refineThresholdsNotifyOn } from '~/components/alerts/utils'
+import {
+  alertThresholdSchema,
+  isNumericThresholdValue,
+  refineThresholdsNotifyOn,
+} from '~/components/alerts/utils'
 import { ScopeEntryFormValues } from '~/components/scope/scopeEntry'
 import { ContractAlertTypeEnum, NotifyOnEnum, ThresholdInput } from '~/generated/graphql'
 
@@ -29,15 +33,6 @@ export const CONTRACT_ALERT_FORM_DEFAULTS: ContractAlertFormValues = {
   thresholds: [{ code: '', recurring: false, value: '', notifyOn: [NotifyOnEnum.Triggered] }],
 }
 
-const isNumeric = (value: string): boolean => value !== '' && !Number.isNaN(Number(value))
-
-const thresholdSchema = z.object({
-  code: z.string().nullish(),
-  recurring: z.boolean().nullish(),
-  value: z.string().refine(isNumeric, { message: REQUIRED_ERROR }),
-  notifyOn: z.array(z.enum(NotifyOnEnum)).nullish(),
-})
-
 const scopeSchema = z.object({
   type: z.string().optional(),
   productCode: z.string().optional(),
@@ -52,7 +47,7 @@ const isThresholdValueInvalid = (
   index: number,
   thresholds: ThresholdInput[],
 ): boolean => {
-  if (recurring) return isNumeric(value) && Number(value) <= 0
+  if (recurring) return isNumericThresholdValue(value) && Number(value) <= 0
 
   return isThresholdValueValid(index, value, thresholds)
 }
@@ -81,7 +76,7 @@ export const buildContractAlertSchema = (
         .optional()
         .refine((value) => !!value, { message: REQUIRED_ERROR }),
       scope: scopeSchema.nullable(),
-      thresholds: z.array(thresholdSchema).superRefine(refineThresholdsNotifyOn),
+      thresholds: z.array(alertThresholdSchema).superRefine(refineThresholdsNotifyOn),
     })
     .superRefine(({ alertType, scope, thresholds }, ctx) => {
       refineThresholdValues(thresholds, ctx)

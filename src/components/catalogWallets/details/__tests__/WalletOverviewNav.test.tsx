@@ -10,6 +10,7 @@ const OVERVIEW_HREF = '/wallet/wallet-overview'
 const TRANSACTIONS_HREF = '/wallet/wallet-transactions'
 const METADATA_HREF = '/wallet/metadata'
 const ALLOCATION_HREF = '/wallet/credit-allocation'
+const ALERTS_HREF = '/wallet/wallet-alerts'
 
 const getSectionPath = (section: WalletOverviewSectionsEnum): string => `/wallet/${section}`
 
@@ -18,11 +19,13 @@ const renderNav = ({
   activeSection = WalletOverviewSectionsEnum.walletOverview,
   metadataCount = 0,
   creditAllocationsCount,
+  walletAlertsCount,
 }: {
   owner?: WalletOwner
   activeSection?: WalletOverviewSectionsEnum
   metadataCount?: number
   creditAllocationsCount?: number
+  walletAlertsCount?: number
 } = {}): void => {
   render(
     <WalletOverviewNav
@@ -30,6 +33,7 @@ const renderNav = ({
       activeSection={activeSection}
       metadataCount={metadataCount}
       creditAllocationsCount={creditAllocationsCount}
+      walletAlertsCount={walletAlertsCount}
       getSectionPath={getSectionPath}
     />,
     { wrapper: AllTheProviders },
@@ -49,8 +53,11 @@ const getLinkByHref = (href: string): HTMLElement => {
 describe('WalletOverviewNav', () => {
   describe('GIVEN the nav renders', () => {
     it.each([
-      ['plan' as const, [OVERVIEW_HREF, METADATA_HREF, ALLOCATION_HREF]],
-      ['contract' as const, [OVERVIEW_HREF, TRANSACTIONS_HREF, METADATA_HREF, ALLOCATION_HREF]],
+      ['plan' as const, [OVERVIEW_HREF, METADATA_HREF, ALLOCATION_HREF, ALERTS_HREF]],
+      [
+        'contract' as const,
+        [OVERVIEW_HREF, TRANSACTIONS_HREF, METADATA_HREF, ALLOCATION_HREF, ALERTS_HREF],
+      ],
     ])('WHEN the owner is a %s THEN lists its sections in order', (owner, expectedHrefs) => {
       renderNav({ owner })
 
@@ -76,12 +83,22 @@ describe('WalletOverviewNav', () => {
     })
   })
 
+  describe('GIVEN the wallet alerts count', () => {
+    it('THEN renders it beside its item only', () => {
+      renderNav({ walletAlertsCount: 2 })
+
+      expect(within(getLinkByHref(ALERTS_HREF)).getByText('2')).toBeInTheDocument()
+      expect(within(getLinkByHref(ALLOCATION_HREF)).queryByText('2')).toBeNull()
+    })
+  })
+
   describe('GIVEN an active section', () => {
     it.each([
       [WalletOverviewSectionsEnum.walletOverview, OVERVIEW_HREF, METADATA_HREF],
       [WalletOverviewSectionsEnum.walletTransactions, TRANSACTIONS_HREF, OVERVIEW_HREF],
       [WalletOverviewSectionsEnum.metadata, METADATA_HREF, OVERVIEW_HREF],
       [WalletOverviewSectionsEnum.creditAllocation, ALLOCATION_HREF, OVERVIEW_HREF],
+      [WalletOverviewSectionsEnum.walletAlerts, ALERTS_HREF, OVERVIEW_HREF],
     ])(
       'WHEN it is %s THEN marks only that link current',
       (activeSection, activeHref, otherHref) => {

@@ -107,6 +107,17 @@ describe('WALLET_DETAILS_CONFIG', () => {
     })
   })
 
+  describe('GIVEN buildWalletAlertPath', () => {
+    it.each<[WalletOwner, string]>([
+      ['plan', '/plan-pricing/parent-1/wallets/wallet-1/alerts/alert-1'],
+      ['contract', '/contracts/parent-1/wallets/wallet-1/alerts/alert-1'],
+    ])('WHEN the %s entry THEN builds the alert path', (owner, expected) => {
+      expect(
+        WALLET_DETAILS_CONFIG[owner].buildWalletAlertPath({ ...PATH_PARAMS, alertId: 'alert-1' }),
+      ).toBe(expected)
+    })
+  })
+
   describe('GIVEN buildParentWalletsPath', () => {
     it.each<[WalletOwner, string]>([
       ['plan', '/plan-pricing/parent-1/overview/wallets'],
