@@ -2,6 +2,7 @@ import {
   ContractWalletTransactionDirectionEnum,
   ContractWalletTransactionReasonEnum,
   ContractWalletTransactionStatusEnum,
+  WalletCreditAllocationTriggerEnum,
 } from '~/generated/graphql'
 
 export const getTransactionDirectionTranslationKey = (
@@ -55,5 +56,16 @@ export const getTransactionReasonFilterTranslationKey = (
       return 'text_1798463553729byvifo7pkyv'
     default:
       return getTransactionReasonTranslationKey(reason)
+  }
+}
+
+export const getAllocationTypeTranslationKey = (
+  type: WalletCreditAllocationTriggerEnum,
+): string => {
+  switch (type) {
+    case WalletCreditAllocationTriggerEnum.BillingCycle:
+      return 'text_17984635537303zifkdy4pyh'
+    case WalletCreditAllocationTriggerEnum.OngoingBalance:
+      return 'text_65ae73ebe3a66bec2b91d75f'
   }
 }

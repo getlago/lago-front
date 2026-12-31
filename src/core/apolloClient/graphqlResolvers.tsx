@@ -87,6 +87,8 @@ export const typeDefs = gql`
     wallet_refresh_unavailable
     product_already_priced
     product_filter_already_priced
+    product_not_priced
+    product_filter_not_priced
     product_required_for_units
     recurring_not_supported
     recurring_value_is_negative

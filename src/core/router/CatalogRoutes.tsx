@@ -22,6 +22,9 @@ const CatalogPlanRateCardPhaseDetails = lazyLoad(
 const CatalogPlanWalletDetails = lazyLoad(
   () => import('~/pages/catalog/details/CatalogPlanWalletDetails'),
 )
+const CatalogPlanWalletCreditAllocationDetails = lazyLoad(
+  () => import('~/pages/catalog/details/CatalogPlanWalletCreditAllocationDetails'),
+)
 
 export const PRODUCT_CATALOG_ROUTE = '/product-catalog'
 export const PRODUCT_CATALOG_TAB_ROUTE = '/product-catalog/:tab'
@@ -44,6 +47,10 @@ export const CATALOG_PLAN_WALLET_DETAILS_TAB_ROUTE =
   '/plan-pricing/:catalogPlanId/wallets/:walletId/:tab'
 export const CATALOG_PLAN_WALLET_DETAILS_SECTION_ROUTE =
   '/plan-pricing/:catalogPlanId/wallets/:walletId/overview/:section'
+export const CATALOG_PLAN_WALLET_CREDIT_ALLOCATION_DETAILS_ROUTE =
+  '/plan-pricing/:catalogPlanId/wallets/:walletId/credit-allocations/:creditAllocationId'
+export const CATALOG_PLAN_WALLET_CREDIT_ALLOCATION_DETAILS_TAB_ROUTE =
+  '/plan-pricing/:catalogPlanId/wallets/:walletId/credit-allocations/:creditAllocationId/:tab'
 export const CATALOG_PLAN_RATE_CARD_PHASE_DETAILS_ROUTE =
   '/plan-pricing/:catalogPlanId/rate-cards/:appliedRateCardId/phases/:phaseId'
 export const CATALOG_PLAN_RATE_CARD_PHASE_DETAILS_TAB_ROUTE =
@@ -102,6 +109,16 @@ export const catalogRoutes: CustomRouteObject[] = [
     element: <CatalogPlanRateCardDetails />,
     permissions: ['plansView'],
     featureFlag: FeatureFlagEnum.ProductCatalog,
+  },
+  {
+    path: [
+      CATALOG_PLAN_WALLET_CREDIT_ALLOCATION_DETAILS_ROUTE,
+      CATALOG_PLAN_WALLET_CREDIT_ALLOCATION_DETAILS_TAB_ROUTE,
+    ],
+    private: true,
+    element: <CatalogPlanWalletCreditAllocationDetails />,
+    permissions: ['plansView'],
+    featureFlag: FeatureFlagEnum.CatalogWallets,
   },
   {
     path: [

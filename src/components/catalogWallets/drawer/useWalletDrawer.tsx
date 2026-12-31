@@ -11,7 +11,7 @@ import { useCreateMore } from '~/components/drawers/createMore/useCreateMore'
 import { useFormDrawer } from '~/components/drawers/useDrawer'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import { addToast, hasDefinedGQLError } from '~/core/apolloClient'
-import { applyExistingCodeError } from '~/core/form/existingCodeError'
+import { applyExistingCodeError, EXISTING_CODE_FIELD_ERRORS } from '~/core/form/existingCodeError'
 import { scrollToFirstInputError } from '~/core/form/scrollToFirstInputError'
 import { useNavigate } from '~/core/router'
 import {
@@ -444,6 +444,7 @@ export const useWalletDrawer = (): {
   ): boolean => {
     if (hasDefinedGQLError('ValueAlreadyExist', errors, 'code')) {
       applyExistingCodeError(formApi)
+      scrollToFirstInputError(WALLET_FORM_ID, EXISTING_CODE_FIELD_ERRORS)
       return true
     }
 

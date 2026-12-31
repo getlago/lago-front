@@ -564,7 +564,7 @@ describe('useWalletDrawer', () => {
         ['a locked plan', { code: ['plan_locked'] }, getCodeInput],
         ['an out of range priority', { priority: ['value_is_out_of_range'] }, getPriorityInput],
       ])(
-        'THEN should flag the field on %s and keep the drawer open',
+        'THEN should flag the field on %s, scroll to it and keep the drawer open',
         async (_, details, getInput) => {
           await openFilledCreateDrawer([createMock(() => undefined, [graphQLError(details)])])
 
@@ -573,6 +573,7 @@ describe('useWalletDrawer', () => {
           await submit()
 
           await waitFor(() => expect(getInput()).toBeInvalid())
+          expect(mockScrollIntoView.mock.contexts).toEqual([getInput()])
           expect(mockClose).not.toHaveBeenCalled()
           expect(testMockNavigateFn).not.toHaveBeenCalled()
           expect(addToast).not.toHaveBeenCalledWith(

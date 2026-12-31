@@ -5,14 +5,11 @@ import { DEFAULT_PAGE_SIZE } from '~/core/constants/pagination'
 import {
   ActivityLogsTableDataFragmentDoc,
   LagoApiError,
+  ResourceTypeEnum,
   useWalletActivityLogsQuery,
 } from '~/generated/graphql'
-import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { usePermissions } from '~/hooks/usePermissions'
-
-import { WalletOwner } from './types'
-import { WALLET_DETAILS_CONFIG } from './walletDetailsConfig'
 
 gql`
   query WalletActivityLogs(
@@ -42,12 +39,16 @@ gql`
 `
 
 type WalletActivityLogsProps = {
-  owner: WalletOwner
-  walletId: string
+  resourceType: ResourceTypeEnum
+  resourceId: string
+  subtitle: string
 }
 
-export const WalletActivityLogs = ({ owner, walletId }: WalletActivityLogsProps): JSX.Element => {
-  const { translate } = useInternationalization()
+export const WalletActivityLogs = ({
+  resourceType,
+  resourceId,
+  subtitle,
+}: WalletActivityLogsProps): JSX.Element => {
   const { hasPermissions } = usePermissions()
   const { isPremium } = useCurrentUser()
 
@@ -55,8 +56,8 @@ export const WalletActivityLogs = ({ owner, walletId }: WalletActivityLogsProps)
 
   const { data, loading, error, refetch, fetchMore } = useWalletActivityLogsQuery({
     variables: {
-      resourceTypes: [WALLET_DETAILS_CONFIG[owner].activityLogResourceType],
-      resourceIds: [walletId],
+      resourceTypes: [resourceType],
+      resourceIds: [resourceId],
       limit: DEFAULT_PAGE_SIZE,
     },
     notifyOnNetworkStatusChange: true,
@@ -69,7 +70,7 @@ export const WalletActivityLogs = ({ owner, walletId }: WalletActivityLogsProps)
   return (
     <section className="flex flex-1 flex-col">
       <ActivityLogsSection
-        subtitle={translate('text_1798024002955djoqop50e20')}
+        subtitle={subtitle}
         activityLogs={data?.activityLogs}
         loading={loading}
         error={error}

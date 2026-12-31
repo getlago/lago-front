@@ -1,6 +1,7 @@
 import { gql } from '@apollo/client'
 import { generatePath } from 'react-router'
 
+import { WALLET_DETAILS_CONFIG } from '~/components/catalogWallets/details/walletDetailsConfig'
 import { Alert } from '~/components/designSystem/Alert'
 import { ButtonLink } from '~/components/designSystem/ButtonLink'
 import { Typography } from '~/components/designSystem/Typography'
@@ -12,13 +13,13 @@ import { prependOrgSlug } from '~/core/router/utils/prependOrgSlug'
 import {
   ContractWalletTransactionDirectionEnum,
   ContractWalletTransactionForOverviewFragment,
-  WalletCreditAllocationTriggerEnum,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 import { tw } from '~/styles/utils'
 
 import {
+  getAllocationTypeTranslationKey,
   getTransactionDirectionTranslationKey,
   getTransactionReasonTranslationKey,
   getTransactionStatusTranslationKey,
@@ -42,6 +43,8 @@ gql`
     settledAt
     allocationType
     creditAllocationCode
+    creditAllocationDeletedAt
+    creditAllocationId
     invoiceRequiresSuccessfulPayment
     wallet {
       id
@@ -69,15 +72,6 @@ gql`
 export const TRANSACTION_AWAITING_PAYMENT_ALERT_TEST_ID =
   'contract-wallet-transaction-awaiting-payment-alert'
 
-const getAllocationTypeTranslationKey = (type: WalletCreditAllocationTriggerEnum): string => {
-  switch (type) {
-    case WalletCreditAllocationTriggerEnum.BillingCycle:
-      return 'text_17984635537303zifkdy4pyh'
-    case WalletCreditAllocationTriggerEnum.OngoingBalance:
-      return 'text_65ae73ebe3a66bec2b91d75f'
-  }
-}
-
 type ContractWalletTransactionOverviewProps = {
   transaction: ContractWalletTransactionForOverviewFragment
   organizationSlug: string | undefined
@@ -92,6 +86,8 @@ export const ContractWalletTransactionOverview = ({
   const {
     allocationType,
     creditAllocationCode,
+    creditAllocationDeletedAt,
+    creditAllocationId,
     currency,
     invoice,
     invoiceRequiresSuccessfulPayment,
@@ -133,6 +129,30 @@ export const ContractWalletTransactionOverview = ({
         buttonProps={{ variant: 'inline', endIcon: 'outside' }}
       >
         {invoice.number}
+      </ButtonLink>
+    )
+  }
+
+  const renderCreditAllocation = (): JSX.Element | string | undefined => {
+    if (!creditAllocationId) return undefined
+    if (creditAllocationDeletedAt) {
+      return `${creditAllocationCode} ${translate('text_1764874328964clrgkmh7i9h')}`
+    }
+
+    const creditAllocationPath = WALLET_DETAILS_CONFIG.contract.buildCreditAllocationPath({
+      parentId: wallet.contract.id,
+      walletId: wallet.id,
+      creditAllocationId,
+    })
+
+    return (
+      <ButtonLink
+        external
+        type="button"
+        to={prependOrgSlug(creditAllocationPath, organizationSlug)}
+        buttonProps={{ variant: 'inline', endIcon: 'outside' }}
+      >
+        {creditAllocationCode}
       </ButtonLink>
     )
   }
@@ -230,7 +250,7 @@ export const ContractWalletTransactionOverview = ({
           />
           <DetailRow
             label={translate('text_1798463553729k2b5ynyz091')}
-            value={renderCopyable(creditAllocationCode)}
+            value={renderCreditAllocation()}
           />
         </div>
       </section>

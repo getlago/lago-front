@@ -75,6 +75,27 @@ describe('ContractWalletTransactionOverview', () => {
     })
   })
 
+  describe('GIVEN a transaction granted by a credit allocation', () => {
+    it('THEN should link the allocation, org slug included, in a new tab', () => {
+      renderOverview(buildInboundTransaction())
+
+      const link = screen.getByText('monthly_grant').closest('a')
+
+      expect(link).toHaveAttribute(
+        'href',
+        '/acme/contracts/contract-1/wallets/wallet-1/credit-allocations/allocation-1',
+      )
+      expect(link).toHaveAttribute('target', '_blank')
+    })
+
+    it('WHEN the allocation was deleted THEN should show it as deleted, without a link', () => {
+      renderOverview(buildInboundTransaction({ creditAllocationDeletedAt: '2025-02-01T10:00:00Z' }))
+
+      expect(getRowValue('Allocation code')).toBe('monthly_grant (deleted)')
+      expect(screen.getByText('monthly_grant (deleted)').closest('a')).toBeNull()
+    })
+  })
+
   describe('GIVEN an outbound transaction', () => {
     it.each([
       'External ID',

@@ -8,10 +8,14 @@ import {
 } from '~/core/constants/tabsOptions'
 import {
   CATALOG_PLAN_DETAILS_SECTION_ROUTE,
+  CATALOG_PLAN_WALLET_CREDIT_ALLOCATION_DETAILS_ROUTE,
+  CATALOG_PLAN_WALLET_CREDIT_ALLOCATION_DETAILS_TAB_ROUTE,
   CATALOG_PLAN_WALLET_DETAILS_ROUTE,
   CATALOG_PLAN_WALLET_DETAILS_SECTION_ROUTE,
   CATALOG_PLAN_WALLET_DETAILS_TAB_ROUTE,
   CONTRACT_DETAILS_SECTION_ROUTE,
+  CONTRACT_WALLET_CREDIT_ALLOCATION_DETAILS_ROUTE,
+  CONTRACT_WALLET_CREDIT_ALLOCATION_DETAILS_TAB_ROUTE,
   CONTRACT_WALLET_DETAILS_ROUTE,
   CONTRACT_WALLET_DETAILS_SECTION_ROUTE,
   CONTRACT_WALLET_DETAILS_TAB_ROUTE,
@@ -35,6 +39,8 @@ type WalletSectionPathParams = {
   section: WalletOverviewSectionsEnum
 }
 
+type CreditAllocationPathParams = WalletPathParams & { creditAllocationId: string }
+
 type WalletMetadataCopyKeys = {
   subtitle: string
   emptyStateSubtitle: string
@@ -45,11 +51,13 @@ type WalletDetailsConfig = {
   rootLabelKey: string
   rootPath: string
   activityLogResourceType: ResourceTypeEnum
+  creditAllocationActivityLogResourceType: ResourceTypeEnum
   updatePermission: keyof TMembershipPermissions
   metadataCopyKeys: WalletMetadataCopyKeys
   buildParentWalletsPath: (parentId: string) => string
   buildWalletPath: (params: WalletPathParams) => string
   buildWalletSectionPath: (params: WalletSectionPathParams) => string
+  buildCreditAllocationPath: (params: CreditAllocationPathParams) => string
 }
 
 export const WALLET_DETAILS_CONFIG: Record<WalletOwner, WalletDetailsConfig> = {
@@ -57,6 +65,7 @@ export const WALLET_DETAILS_CONFIG: Record<WalletOwner, WalletDetailsConfig> = {
     rootLabelKey: 'text_62442e40cea25600b0b6d85a',
     rootPath: PLAN_PRICING_ROUTE,
     activityLogResourceType: ResourceTypeEnum.PlanWallet,
+    creditAllocationActivityLogResourceType: ResourceTypeEnum.PlanWalletCreditAllocation,
     updatePermission: 'plansUpdate',
     metadataCopyKeys: {
       subtitle: 'text_17980240029565oqck0xini0',
@@ -88,11 +97,22 @@ export const WALLET_DETAILS_CONFIG: Record<WalletOwner, WalletDetailsConfig> = {
         walletId,
         section,
       }),
+    buildCreditAllocationPath: ({ parentId, walletId, creditAllocationId, tab }) => {
+      const params = { catalogPlanId: parentId, walletId, creditAllocationId }
+
+      if (!tab) return generatePath(CATALOG_PLAN_WALLET_CREDIT_ALLOCATION_DETAILS_ROUTE, params)
+
+      return generatePath(CATALOG_PLAN_WALLET_CREDIT_ALLOCATION_DETAILS_TAB_ROUTE, {
+        ...params,
+        tab,
+      })
+    },
   },
   contract: {
     rootLabelKey: 'text_17894894166553ysarr965xr',
     rootPath: CONTRACTS_ROUTE,
     activityLogResourceType: ResourceTypeEnum.ContractWallet,
+    creditAllocationActivityLogResourceType: ResourceTypeEnum.ContractWalletCreditAllocation,
     updatePermission: 'contractsUpdate',
     metadataCopyKeys: {
       subtitle: 'text_17980240029575xepcbsd5ee',
@@ -113,5 +133,12 @@ export const WALLET_DETAILS_CONFIG: Record<WalletOwner, WalletDetailsConfig> = {
     },
     buildWalletSectionPath: ({ parentId, walletId, section }) =>
       generatePath(CONTRACT_WALLET_DETAILS_SECTION_ROUTE, { id: parentId, walletId, section }),
+    buildCreditAllocationPath: ({ parentId, walletId, creditAllocationId, tab }) => {
+      const params = { id: parentId, walletId, creditAllocationId }
+
+      if (!tab) return generatePath(CONTRACT_WALLET_CREDIT_ALLOCATION_DETAILS_ROUTE, params)
+
+      return generatePath(CONTRACT_WALLET_CREDIT_ALLOCATION_DETAILS_TAB_ROUTE, { ...params, tab })
+    },
   },
 }

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { ComponentProps } from 'react'
 import { useParams } from 'react-router'
 
+import { CreditAllocationsSection } from '~/components/catalogWallets/creditAllocations/CreditAllocationsSection'
 import { ContractWalletTransactionsSection } from '~/components/catalogWallets/transactions/ContractWalletTransactionsSection'
 import { GENERIC_PLACEHOLDER_TEST_ID } from '~/components/designSystem/GenericPlaceholder'
 import { TYPOGRAPHY_WITH_COPY_BUTTON_TEST_ID } from '~/components/designSystem/TypographyWithCopy'
@@ -18,6 +19,7 @@ import {
   ContractWalletForDetailsFragment,
   CurrencyEnum,
   PlanWalletForDetailsFragment,
+  ResourceTypeEnum,
   WalletTaxApplicationEnum,
 } from '~/generated/graphql'
 import { AllTheProviders, testMockNavigateFn } from '~/test-utils'
@@ -55,6 +57,10 @@ const mockTransactionsSection = jest.fn<
   null,
   [ComponentProps<typeof ContractWalletTransactionsSection>]
 >(() => null)
+const mockCreditAllocationsSection = jest.fn<
+  null,
+  [ComponentProps<typeof CreditAllocationsSection>]
+>(() => null)
 const mockWalletOverviewNav = jest.fn<null, [ComponentProps<typeof WalletOverviewNav>]>(() => null)
 const mockWalletActivityLogs = jest.fn<null, [ComponentProps<typeof WalletActivityLogs>]>(
   () => null,
@@ -74,6 +80,25 @@ jest.mock('~/components/catalogWallets/transactions/ContractWalletTransactionsSe
   ContractWalletTransactionsSection: (
     props: ComponentProps<typeof ContractWalletTransactionsSection>,
   ) => mockTransactionsSection(props),
+}))
+
+jest.mock('~/components/catalogWallets/creditAllocations/CreditAllocationsSection', () => ({
+  CreditAllocationsSection: (props: ComponentProps<typeof CreditAllocationsSection>) =>
+    mockCreditAllocationsSection(props),
+}))
+
+let mockCounts: { plan?: number; contract?: number } = {}
+
+const mockBuildCount = (field: string, skip: boolean, totalCount?: number): object => ({
+  data: skip || totalCount === undefined ? undefined : { [field]: { metadata: { totalCount } } },
+})
+
+jest.mock('~/generated/graphql', () => ({
+  ...jest.requireActual('~/generated/graphql'),
+  useGetPlanWalletCreditAllocationsCountForNavQuery: ({ skip }: { skip: boolean }) =>
+    mockBuildCount('planWalletCreditAllocations', skip, mockCounts.plan),
+  useGetContractWalletCreditAllocationsCountForNavQuery: ({ skip }: { skip: boolean }) =>
+    mockBuildCount('contractWalletCreditAllocations', skip, mockCounts.contract),
 }))
 
 jest.mock('../WalletOverviewNav', () => ({
@@ -233,6 +258,7 @@ describe('WalletDetailsView', () => {
     jest.mocked(useParams).mockReturnValue({})
     grantPermissions(['plansUpdate', 'contractsUpdate', 'auditLogsView'])
     mockIsPremium = true
+    mockCounts = {}
     window.history.pushState({}, '', '/')
   })
 
@@ -421,7 +447,6 @@ describe('WalletDetailsView', () => {
     describe.each([
       ['missing', undefined],
       ['unknown', 'not-a-section'],
-      ['the reserved credit allocation section', WalletOverviewSectionsEnum.creditAllocation],
       ['the reserved wallet alerts section', WalletOverviewSectionsEnum.walletAlerts],
       ['the contract-only transactions section', WalletOverviewSectionsEnum.walletTransactions],
     ])('WHEN it is %s', (_, section) => {
@@ -529,7 +554,12 @@ describe('WalletDetailsView', () => {
         renderView(data)
 
         await waitFor(() =>
-          expect(mockWalletActivityLogs).toHaveBeenCalledWith({ owner, walletId: WALLET_ID }),
+          expect(mockWalletActivityLogs).toHaveBeenCalledWith({
+            resourceType:
+              owner === 'plan' ? ResourceTypeEnum.PlanWallet : ResourceTypeEnum.ContractWallet,
+            resourceId: WALLET_ID,
+            subtitle: expect.any(String),
+          }),
         )
         expect(mockWalletOverviewSection).not.toHaveBeenCalled()
       })
@@ -552,6 +582,69 @@ describe('WalletDetailsView', () => {
         ).not.toBeInTheDocument()
       },
     )
+  })
+
+  describe('GIVEN the credit allocation section', () => {
+    const planPath = `/plan-pricing/${PLAN_ID}/wallets/${WALLET_ID}/overview/credit-allocation`
+    const contractPath = `/contracts/${CONTRACT_ID}/wallets/${WALLET_ID}/overview/credit-allocation`
+
+    beforeEach(() => {
+      jest
+        .mocked(useParams)
+        .mockReturnValue({ section: WalletOverviewSectionsEnum.creditAllocation })
+    })
+
+    it.each([
+      {
+        data: buildPlanData({ isLocked: true }),
+        path: planPath,
+        canEdit: true,
+        wallet: {
+          owner: 'plan',
+          parentId: PLAN_ID,
+          walletId: WALLET_ID,
+          currency: CurrencyEnum.Eur,
+          isCodeLocked: true,
+        },
+      },
+      {
+        data: buildContractData({ isLocked: true }),
+        path: contractPath,
+        canEdit: false,
+        wallet: {
+          owner: 'contract',
+          parentId: CONTRACT_ID,
+          walletId: WALLET_ID,
+          currency: CurrencyEnum.Usd,
+        },
+      },
+    ])(
+      'WHEN the $data.owner is locked THEN canEdit should be $canEdit',
+      async ({ data, path, canEdit, wallet }) => {
+        window.history.pushState({}, '', path)
+
+        renderView(data)
+
+        await waitFor(() =>
+          expect(mockCreditAllocationsSection).toHaveBeenCalledWith({ wallet, canEdit }),
+        )
+      },
+    )
+
+    it('WHEN the count arrives after the first render THEN the nav should show it', async () => {
+      window.history.pushState({}, '', planPath)
+
+      const data = buildPlanData()
+      const { rerender } = renderView(data)
+
+      await waitFor(() => expect(mockWalletOverviewNav).toHaveBeenCalled())
+      mockCounts = { plan: 7, contract: 9 }
+      rerender(<ViewWithHeader {...getLoadedViewProps(data)} />)
+
+      await waitFor(() =>
+        expect(getLastProps(mockWalletOverviewNav).creditAllocationsCount).toBe(7),
+      )
+    })
   })
 
   describe('GIVEN a plan wallet and a member with plansUpdate', () => {
