@@ -67,6 +67,20 @@ const mockCollectionMappingsResult = jest.fn()
 const mockProductsResult = jest.fn()
 const mockSelection = jest.fn()
 const mockSetSelectedItemType = jest.fn()
+const mockOpenDrawer = jest.fn()
+const mockGrantedPermissions = jest.fn()
+
+jest.mock('~/hooks/usePermissions', () => ({
+  usePermissions: () => ({
+    hasPermissions: (permissions: string[]) =>
+      permissions.every((permission) => mockGrantedPermissions().includes(permission)),
+  }),
+}))
+
+jest.mock(
+  '~/pages/settings/integrations/StripeIntegrationMapItemDrawer/useStripeIntegrationMapItemDrawer',
+  () => ({ useStripeIntegrationMapItemDrawer: () => ({ openDrawer: mockOpenDrawer }) }),
+)
 
 jest.mock('~/hooks/core/useInternationalization', () => ({
   useInternationalization: () => ({ translate: (key: string) => key }),
@@ -118,7 +132,13 @@ const buildProducts = (collection: Array<Record<string, unknown>>, searchTerm?: 
 })
 
 // A Stripe connection only invoices the product catalog, so the legacy types are never offered.
-const renderWith = (selectedItemType: string, { canViewProducts = true } = {}) => {
+const renderWith = (
+  selectedItemType: string,
+  { canViewProducts = true, canUpdateMappings = true } = {},
+) => {
+  mockGrantedPermissions.mockReturnValue(
+    canUpdateMappings ? ['organizationIntegrationsUpdate'] : [],
+  )
   mockSelection.mockReturnValue({
     selectedItemType,
     setSelectedItemType: mockSetSelectedItemType,
@@ -179,16 +199,73 @@ describe('StripeIntegrationItemsList', () => {
       expect(mockGetProductsList).not.toHaveBeenCalled()
     })
 
-    it('THEN shows the product mapped to prepaid credits, on a row without an action', () => {
+    it('THEN shows the product mapped to prepaid credits', () => {
       renderWith('Default')
 
       const row = screen.getByTestId(FIRST_ROW_TEST_ID)
 
       expect(row).toHaveTextContent(PREPAID_CREDITS)
       expect(row).toHaveTextContent('Lago credits (prod_credits)')
-      expect(row).not.toHaveAttribute('tabindex')
       expect(screen.queryByText(UNDEFINED_STATUS)).not.toBeInTheDocument()
       expect(screen.queryByPlaceholderText(SEARCH_PRODUCTS)).not.toBeInTheDocument()
+    })
+
+    it('WHEN the user may change the mappings THEN the row opens the drawer on its mapping', async () => {
+      const user = userEvent.setup()
+
+      renderWith('Default')
+      await user.click(screen.getByTestId(FIRST_ROW_TEST_ID))
+
+      expect(mockOpenDrawer).toHaveBeenCalledTimes(1)
+      expect(mockOpenDrawer).toHaveBeenCalledWith({
+        integrationId: 'invoicing-id',
+        type: MappingTypeEnum.PrepaidCredit,
+        billingEntities: [expect.objectContaining({ id: null, key: 'default' })],
+        itemMappings: {
+          default: {
+            itemId: 'mapping-1',
+            itemExternalId: 'prod_credits',
+            itemExternalName: 'Lago credits',
+            itemExternalCode: 'txcd_10000000',
+          },
+        },
+      })
+    })
+
+    it('WHEN the prepaid credits are not mapped THEN the row opens the drawer with no mapping', async () => {
+      const user = userEvent.setup()
+
+      mockCollectionMappingsResult.mockReturnValue(buildCollectionMappings([]))
+      renderWith('Default')
+      await user.click(screen.getByTestId(FIRST_ROW_TEST_ID))
+
+      expect(mockOpenDrawer).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: MappingTypeEnum.PrepaidCredit,
+          itemMappings: {
+            default: {
+              itemId: null,
+              itemExternalId: null,
+              itemExternalName: undefined,
+              itemExternalCode: undefined,
+            },
+          },
+        }),
+      )
+    })
+
+    it('WHEN the user may not change the mappings THEN the row shows the mapping and opens nothing', async () => {
+      const user = userEvent.setup()
+
+      renderWith('Default', { canUpdateMappings: false })
+
+      const row = screen.getByTestId(FIRST_ROW_TEST_ID)
+
+      await user.click(row)
+
+      expect(row).toHaveTextContent('Lago credits (prod_credits)')
+      expect(row).not.toHaveAttribute('tabindex')
+      expect(mockOpenDrawer).not.toHaveBeenCalled()
     })
 
     it('THEN shows the default mapping only, without a column per billing entity', () => {
@@ -287,6 +364,7 @@ describe('StripeIntegrationItemsList', () => {
       expect(screen.queryByText('Hooli France')).not.toBeInTheDocument()
       expect(screen.getByTestId(FIRST_ROW_TEST_ID)).not.toHaveAttribute('tabindex')
       expect(screen.getByTestId(SECOND_ROW_TEST_ID)).not.toHaveAttribute('tabindex')
+      expect(mockOpenDrawer).not.toHaveBeenCalled()
     })
 
     it('WHEN a product is only mapped for a billing entity THEN shows it as undefined', () => {

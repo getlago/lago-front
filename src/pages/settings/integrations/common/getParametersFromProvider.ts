@@ -1,9 +1,10 @@
 import { IntegrationTypeEnum } from '~/generated/graphql'
 import { extractOptionValue } from '~/pages/settings/integrations/common/extractOptionValue'
 
+import { STRIPE_MAPPING_PROVIDER } from './const'
 import {
   AvalaraAndAnrokParameters,
-  MappableIntegrationProvider,
+  MappingListProvider,
   NetsuiteParameters,
   XeroParameters,
 } from './types'
@@ -30,7 +31,7 @@ const safeStringConversionOrEmpty = (value: unknown): string => {
 
 export const getParametersFromProvider = <FormValues>(
   inputValues: FormValues,
-  provider: MappableIntegrationProvider,
+  provider: MappingListProvider,
 ):
   | { success: false; parameters: undefined }
   | {
@@ -180,7 +181,8 @@ export const getParametersFromProvider = <FormValues>(
     }
 
     case IntegrationTypeEnum.Fonoa:
-    case IntegrationTypeEnum.Quickbooks: {
+    case IntegrationTypeEnum.Quickbooks:
+    case STRIPE_MAPPING_PROVIDER: {
       if (
         !('selectedElementValue' in inputValues) ||
         typeof inputValues.selectedElementValue !== 'string'
@@ -191,7 +193,7 @@ export const getParametersFromProvider = <FormValues>(
         }
       }
 
-      // QuickBooks items and accounts, and Fonoa tax codes, carry no account code
+      // QuickBooks items and accounts, Fonoa tax codes and Stripe products carry no account code
       const { externalId, externalName } = extractOptionValue(inputValues.selectedElementValue)
 
       return {

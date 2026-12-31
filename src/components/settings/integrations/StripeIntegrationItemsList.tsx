@@ -8,6 +8,8 @@ import {
   useGetProductsForStripeItemsListLazyQuery,
   useGetStripeIntegrationCollectionMappingsLazyQuery,
 } from '~/generated/graphql'
+import { usePermissions } from '~/hooks/usePermissions'
+import { useStripeIntegrationMapItemDrawer } from '~/pages/settings/integrations/StripeIntegrationMapItemDrawer/useStripeIntegrationMapItemDrawer'
 
 import StripeIntegrationItemsListDefault from './StripeIntegrationItemsListDefault'
 import StripeIntegrationItemsListProducts from './StripeIntegrationItemsListProducts'
@@ -59,6 +61,9 @@ type StripeIntegrationItemsListProps = {
 const StripeIntegrationItemsList = ({ integrationId }: StripeIntegrationItemsListProps) => {
   const selection = useIntegrationItemsListSelection()
   const { selectedItemType, canViewProducts } = selection
+  const { hasPermissions } = usePermissions()
+  const { openDrawer } = useStripeIntegrationMapItemDrawer()
+  const canUpdateMappings = hasPermissions(['organizationIntegrationsUpdate'])
 
   const [
     getDefaultItems,
@@ -109,6 +114,7 @@ const StripeIntegrationItemsList = ({ integrationId }: StripeIntegrationItemsLis
           integrationId={integrationId}
           isLoading={collectionMappingLoading && !collectionMappingData}
           hasError={!!collectionMappingError}
+          openIntegrationMapItemDrawer={canUpdateMappings ? openDrawer : undefined}
         />
       )}
       {selectedItemType === MappableTypeEnum.Product && canViewProducts && (

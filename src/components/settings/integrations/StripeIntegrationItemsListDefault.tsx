@@ -3,6 +3,7 @@ import { gql } from '@apollo/client'
 import { GenericPlaceholder } from '~/components/designSystem/GenericPlaceholder'
 import { MappingTypeEnum, StripeIntegrationItemsListDefaultFragment } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { OpenMappableIntegrationMapItemDrawer } from '~/pages/settings/integrations/common'
 import { STRIPE_MAPPING_PROVIDER } from '~/pages/settings/integrations/common/const'
 import {
   IntegrationItem,
@@ -42,6 +43,7 @@ type StripeIntegrationItemsListDefaultProps = {
   hasError: boolean
   integrationId: string
   isLoading: boolean
+  openIntegrationMapItemDrawer?: OpenMappableIntegrationMapItemDrawer
 }
 
 const StripeIntegrationItemsListDefault = ({
@@ -49,6 +51,7 @@ const StripeIntegrationItemsListDefault = ({
   hasError,
   integrationId,
   isLoading,
+  openIntegrationMapItemDrawer,
 }: StripeIntegrationItemsListDefaultProps) => {
   const { translate } = useInternationalization()
 
@@ -81,6 +84,7 @@ const StripeIntegrationItemsListDefault = ({
       provider={STRIPE_MAPPING_PROVIDER}
       isLoading={isLoading}
       displayBillingEntities={false}
+      openIntegrationMapItemDrawer={openIntegrationMapItemDrawer}
     />
   )
 }

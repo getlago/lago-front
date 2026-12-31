@@ -1,5 +1,6 @@
 import { IntegrationTypeEnum } from '~/generated/graphql'
 
+import { STRIPE_MAPPING_PROVIDER } from '../const'
 import { getParametersFromProvider } from '../getParametersFromProvider'
 
 // Mock the extractOptionValue function
@@ -384,6 +385,32 @@ describe('getParametersFromProvider', () => {
         { otherField: 'value' },
         IntegrationTypeEnum.Quickbooks,
       )
+
+      expect(result).toEqual({ success: false, parameters: undefined })
+    })
+  })
+
+  describe('Stripe provider', () => {
+    it('should return the product id and name without an account code', () => {
+      mockExtractOptionValue.mockReturnValue({
+        externalId: 'prod_api',
+        externalAccountCode: '',
+        externalName: 'API calls',
+      })
+
+      const result = getParametersFromProvider(
+        { selectedElementValue: 'prod_api::::::API calls' },
+        STRIPE_MAPPING_PROVIDER,
+      )
+
+      expect(result).toEqual({
+        success: true,
+        parameters: { externalId: 'prod_api', externalName: 'API calls' },
+      })
+    })
+
+    it('should return failure when selectedElementValue is missing', () => {
+      const result = getParametersFromProvider({ otherField: 'value' }, STRIPE_MAPPING_PROVIDER)
 
       expect(result).toEqual({ success: false, parameters: undefined })
     })
