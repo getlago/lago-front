@@ -1,5 +1,6 @@
 import { IntegrationTypeEnum, MappableTypeEnum } from '~/generated/graphql'
 
+import { STRIPE_MAPPING_PROVIDER } from '../const'
 import { getMappingInfos } from '../getMappingInfos'
 
 describe('getMappingInfos', () => {
@@ -69,6 +70,20 @@ describe('getMappingInfos', () => {
     )
 
     expect(result).toEqual({ id: 'TC-1', name: 'Standard rate' })
+  })
+
+  it('should show the Stripe product id and name, not the tax code kept in its account code', () => {
+    const result = getMappingInfos(
+      {
+        id: '123',
+        externalId: 'prod_credits',
+        externalName: 'Lago credits',
+        externalAccountCode: 'txcd_10000000',
+      },
+      STRIPE_MAPPING_PROVIDER,
+    )
+
+    expect(result).toEqual({ id: 'prod_credits', name: 'Lago credits' })
   })
 
   it('should return undefined for unauthorized providers', () => {

@@ -39,6 +39,7 @@ const IntegrationItemsTable = ({
     useGetBillingEntitiesQuery()
 
   const { getStatusDetails } = useGetStatusDetails()
+  const hasRowAction = !!openIntegrationMapItemDrawer || !!openCurrenciesMappingDrawer
 
   const getBillingEntitiesColumn = () => {
     const baseBillingEntities = [
@@ -161,7 +162,7 @@ const IntegrationItemsTable = ({
       name="integration-items"
       columns={columns}
       data={items}
-      onRowActionClick={handleRowActionClick}
+      onRowActionClick={hasRowAction ? handleRowActionClick : undefined}
       isLoading={isLoading || isLoadingBillingEntities}
     />
   )
