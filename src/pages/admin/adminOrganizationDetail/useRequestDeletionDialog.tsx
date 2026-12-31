@@ -94,10 +94,10 @@ const getRequestDeletionFailure = (
 
 const getDeletionNotice = ({ name, hasSandbox }: DeletionTarget): string => {
   if (hasSandbox) {
-    return `"${name}" and its sandbox close now and are purged 90 days later. This cannot be undone.`
+    return `"${name}" and its sandbox close now and are purged as soon as their billing is settled. Draft invoices are deleted. This cannot be undone.`
   }
 
-  return `"${name}" closes now and is purged 90 days later. This cannot be undone.`
+  return `"${name}" closes now and is purged as soon as its billing is settled. Draft invoices are deleted. This cannot be undone.`
 }
 
 const RequestDeletionForm = withForm({

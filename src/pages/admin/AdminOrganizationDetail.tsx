@@ -60,7 +60,6 @@ gql`
         id
         status
         requestedAt
-        purgeAt
         purgedAt
         failedAt
         lastError
@@ -356,7 +355,6 @@ const AdminOrganizationDetail = () => {
   const deletionDates = deletionRequest
     ? [
         { label: 'Requested on', date: deletionRequest.requestedAt },
-        { label: 'Purge scheduled for', date: deletionRequest.purgeAt },
         { label: 'Purged on', date: deletionRequest.purgedAt },
         { label: 'Failed on', date: deletionRequest.failedAt },
       ]

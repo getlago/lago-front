@@ -33,7 +33,7 @@ const getRetryDeletionFailure = (
   if (hasDefinedGQLError('DeletionRequestOnHold', errors, 'status')) {
     return {
       message:
-        'An invoice still generating or a payment still pending holds this deletion. Settle it, then retry.',
+        'The billing of this organization is not settled yet and holds this deletion. Settle it, then retry.',
       isFinal: true,
     }
   }
