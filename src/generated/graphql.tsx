@@ -23847,7 +23847,7 @@ export type CreateStripeIntegrationMappingMutationVariables = Exact<{
 }>;
 
 
-export type CreateStripeIntegrationMappingMutation = { __typename?: 'Mutation', createIntegrationMapping?: { __typename?: 'Mapping', id: string } | null };
+export type CreateStripeIntegrationMappingMutation = { __typename?: 'Mutation', createIntegrationMapping?: { __typename?: 'Mapping', id: string, externalId: string, externalName?: string | null } | null };
 
 export type UpdateStripeIntegrationCollectionMappingMutationVariables = Exact<{
   input: UpdateIntegrationCollectionMappingInput;
@@ -23876,6 +23876,8 @@ export type DeleteStripeIntegrationMappingMutationVariables = Exact<{
 
 
 export type DeleteStripeIntegrationMappingMutation = { __typename?: 'Mutation', destroyIntegrationMapping?: { __typename?: 'DestroyIntegrationMappingPayload', id?: string | null } | null };
+
+export type StripeMappingCacheFieldsFragment = { __typename?: 'Mapping', id: string, externalId: string, externalName?: string | null, externalAccountCode?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null };
 
 export type TestTaxMappingsFragment = { __typename?: 'Tax', id: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, mappableId: string }> | null };
 
@@ -32130,6 +32132,16 @@ export const StripeIntegrationMapItemDrawerFragmentDoc = gql`
   id
   externalId
   externalName
+}
+    `;
+export const StripeMappingCacheFieldsFragmentDoc = gql`
+    fragment StripeMappingCacheFields on Mapping {
+  id
+  externalId
+  externalName
+  externalAccountCode
+  mappableType
+  billingEntityId
 }
     `;
 export const TestTaxMappingsFragmentDoc = gql`
@@ -66749,6 +66761,8 @@ export const CreateStripeIntegrationMappingDocument = gql`
     mutation createStripeIntegrationMapping($input: CreateIntegrationMappingInput!) {
   createIntegrationMapping(input: $input) {
     id
+    externalId
+    externalName
   }
 }
     `;

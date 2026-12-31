@@ -10,6 +10,7 @@ import {
   useGetProductsForStripeItemsListLazyQuery,
 } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
+import { OpenMappableIntegrationMapItemDrawer } from '~/pages/settings/integrations/common'
 import { STRIPE_MAPPING_PROVIDER } from '~/pages/settings/integrations/common/const'
 import FetchableIntegrationItemList from '~/pages/settings/integrations/FetchableIntegrationItemList'
 
@@ -36,6 +37,7 @@ type StripeIntegrationItemsListProductsProps = {
   integrationId: string
   searchTerm: InputMaybe<string> | undefined
   isLoading: boolean
+  openIntegrationMapItemDrawer?: OpenMappableIntegrationMapItemDrawer
 }
 
 const StripeIntegrationItemsListProducts = ({
@@ -45,6 +47,7 @@ const StripeIntegrationItemsListProducts = ({
   integrationId,
   isLoading,
   searchTerm,
+  openIntegrationMapItemDrawer,
 }: StripeIntegrationItemsListProductsProps) => {
   const { translate } = useInternationalization()
   const productsRoute = generatePath(PRODUCT_CATALOG_TAB_ROUTE, {
@@ -64,6 +67,7 @@ const StripeIntegrationItemsListProducts = ({
       provider={STRIPE_MAPPING_PROVIDER}
       firstColumnName={translate('text_1783980718114nwd34e3ji77')}
       displayBillingEntities={false}
+      openIntegrationMapItemDrawer={openIntegrationMapItemDrawer}
     />
   )
 }
