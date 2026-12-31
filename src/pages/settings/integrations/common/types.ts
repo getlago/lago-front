@@ -21,6 +21,7 @@ import {
   GetProductsForAnrokItemsListQuery,
   GetProductsForAvalaraItemsListQuery,
   GetProductsForFonoaItemsListQuery,
+  GetProductsForStripeItemsListQuery,
   GetTaxesForXeroItemsListQuery,
   IntegrationTypeEnum,
   MappableTypeEnum,
@@ -86,6 +87,7 @@ export type FetchableIntegrationItemsListData =
   | GetProductsForAnrokItemsListQuery['products']
   | GetProductsForAvalaraItemsListQuery['products']
   | GetProductsForFonoaItemsListQuery['products']
+  | GetProductsForStripeItemsListQuery['products']
   | GetTaxesForXeroItemsListQuery['taxes']
   | undefined
 
