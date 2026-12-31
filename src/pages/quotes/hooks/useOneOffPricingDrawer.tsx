@@ -21,6 +21,7 @@ import {
   fromBillingItems,
   toBillingItems,
 } from '~/core/serializers/serializeQuoteBillingItems'
+import { generateUuid } from '~/core/utils/generateUuid'
 import { ResolvablePaymentTerm } from '~/core/utils/paymentTerm'
 import { type AddOnForPricingSectionFragment, CurrencyEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
@@ -458,7 +459,7 @@ export const useOneOffPricingDrawer = (
               const today = DateTime.now()
 
               return {
-                localId: localId ?? crypto.randomUUID(),
+                localId: localId ?? generateUuid(),
                 addOnId: catalogIdMapRef.current[lookupId] ?? catalogId,
                 name: existing?.name ?? catalogId,
                 invoiceDisplayName: existing?.invoiceDisplayName ?? '',

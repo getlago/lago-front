@@ -7,15 +7,6 @@ import {
   ChatStatus,
 } from '~/hooks/aiAgent/aiAgentReducer'
 
-beforeAll(() => {
-  if (typeof globalThis.crypto?.randomUUID !== 'function') {
-    Object.defineProperty(globalThis, 'crypto', {
-      value: { randomUUID: () => `uuid-${Math.random().toString(36).slice(2)}` },
-      configurable: true,
-    })
-  }
-})
-
 const emptyState: ChatState = {
   messages: [],
   isLoading: false,

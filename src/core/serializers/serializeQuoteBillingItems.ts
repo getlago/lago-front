@@ -1,5 +1,6 @@
 import type { EntityData } from '~/components/designSystem/RichTextEditor/common/RichTextEditorContext'
 import type { AddOnItem } from '~/components/designSystem/RichTextEditor/PricingBlock/constants'
+import { generateUuid } from '~/core/utils/generateUuid'
 import { CurrencyEnum } from '~/generated/graphql'
 
 import { deserializeAmount, serializeAmount } from './serializeAmount'
@@ -148,7 +149,7 @@ export const fromBillingItems = (
   for (const addon of sorted) {
     const { payload, id, localId: savedLocalId } = addon
     const overrides: Partial<OverridableFields> = addon.overrides ?? {}
-    const localId = savedLocalId ?? crypto.randomUUID()
+    const localId = savedLocalId ?? generateUuid()
 
     // Merge: overrides win over payload
     const effective = {

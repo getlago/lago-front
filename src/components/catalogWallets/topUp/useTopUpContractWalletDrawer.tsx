@@ -10,6 +10,7 @@ import { useFormDrawer } from '~/components/drawers/useDrawer'
 import { focusFirstInput } from '~/components/drawers/useFocusTrap'
 import { addToast, hasDefinedGQLError, onNetworkError } from '~/core/apolloClient'
 import { scrollToFirstInputError } from '~/core/form/scrollToFirstInputError'
+import { generateUuid } from '~/core/utils/generateUuid'
 import { CurrencyEnum, LagoApiError, useTopUpContractWalletMutation } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
@@ -160,7 +161,7 @@ export const useTopUpContractWalletDrawer = (): {
   const resetFormSession = (): void => {
     form.reset(TOP_UP_FORM_DEFAULTS)
     setLimitErrorPurchaseAmount(null)
-    generatedExternalIdRef.current = crypto.randomUUID()
+    generatedExternalIdRef.current = generateUuid()
   }
 
   const form = useAppForm({

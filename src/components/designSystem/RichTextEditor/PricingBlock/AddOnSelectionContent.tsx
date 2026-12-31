@@ -15,6 +15,7 @@ import { ComboBox } from '~/components/form/ComboBox/ComboBox'
 import { MUI_INPUT_BASE_ROOT_CLASSNAME } from '~/core/constants/form'
 import { getCurrencySymbol, intlFormatNumber } from '~/core/formats/intlFormatNumber'
 import { deserializeAmount } from '~/core/serializers/serializeAmount'
+import { generateUuid } from '~/core/utils/generateUuid'
 import { ResolvablePaymentTerm } from '~/core/utils/paymentTerm'
 import { addUnsupportedDateIssue } from '~/formValidation/zodCustoms'
 import {
@@ -445,7 +446,7 @@ const AddOnSelectionContent = withForm({
                   const today = DateTime.now()
 
                   addOnItemsField.pushValue({
-                    localId: crypto.randomUUID(),
+                    localId: generateUuid(),
                     addOnId: '',
                     name: '',
                     invoiceDisplayName: '',
@@ -457,7 +458,7 @@ const AddOnSelectionContent = withForm({
                     fromDatetime: today.startOf('day').toISO(),
                     toDatetime: today.endOf('day').toISO(),
                   })
-                  setPendingAddOnIndices((prev) => new Map(prev).set(newIndex, crypto.randomUUID()))
+                  setPendingAddOnIndices((prev) => new Map(prev).set(newIndex, generateUuid()))
 
                   setTimeout(() => {
                     ;(

@@ -1,4 +1,5 @@
 import type { EntityData } from '~/components/designSystem/RichTextEditor/common/RichTextEditorContext'
+import { generateUuid } from '~/core/utils/generateUuid'
 import {
   CurrencyEnum,
   FeeTypesEnum,
@@ -183,7 +184,7 @@ export const fromWallets = (
 
   for (const wallet of sorted) {
     const { payload, localId: savedLocalId } = wallet
-    const localId = savedLocalId ?? crypto.randomUUID()
+    const localId = savedLocalId ?? generateUuid()
     const currency = (payload.currency as CurrencyEnum) ?? CurrencyEnum.Usd
 
     walletItems.push({

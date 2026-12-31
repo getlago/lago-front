@@ -1,4 +1,5 @@
 import type { EntityData } from '~/components/designSystem/RichTextEditor/common/RichTextEditorContext'
+import { generateUuid } from '~/core/utils/generateUuid'
 import { CouponFrequency, CouponTypeEnum, CurrencyEnum } from '~/generated/graphql'
 
 import { deserializeAmount, serializeAmount } from './serializeAmount'
@@ -100,7 +101,7 @@ export const fromCoupons = (
   for (const coupon of sorted) {
     const { payload, id, localId: savedLocalId } = coupon
     const overrides: Partial<CouponOverrides> = coupon.overrides ?? {}
-    const localId = savedLocalId ?? crypto.randomUUID()
+    const localId = savedLocalId ?? generateUuid()
     const currency = (dealCurrency ??
       overrides.amountCurrency ??
       payload.currency ??

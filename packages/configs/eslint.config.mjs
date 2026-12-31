@@ -118,6 +118,11 @@ export default [
           message:
             'Import from @mui/material/* instead. E.g., import Button from "@mui/material/Button"',
         },
+        {
+          selector: "MemberExpression[property.name='randomUUID']",
+          message:
+            'crypto.randomUUID is undefined on plain HTTP pages. Use generateUuid from ~/core/utils/generateUuid instead.',
+        },
       ],
       'lago/no-direct-rrd-nav-import': 'error',
 

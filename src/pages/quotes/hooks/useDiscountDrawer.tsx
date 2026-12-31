@@ -22,6 +22,7 @@ import {
   fromCoupons,
   toCoupons,
 } from '~/core/serializers/serializeQuoteCoupons'
+import { generateUuid } from '~/core/utils/generateUuid'
 import {
   CouponFrequency,
   CouponStatusEnum,
@@ -544,7 +545,7 @@ export const useDiscountDrawer = (
 
   const onDiscountCommand = useCallback<OnDiscountCommand>(
     ({ onSave, editData }) => {
-      const localId = editData?.localId ?? crypto.randomUUID()
+      const localId = editData?.localId ?? generateUuid()
       const existing = editData ? itemsRef.current[localId] : undefined
       const existingSnapshot = editData ? originalPayloadsRef.current[localId] : undefined
 

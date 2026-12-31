@@ -29,10 +29,18 @@ const cases = [
   ],
   ['direct router navigation', "import { useNavigate } from 'react-router-dom'", 2],
   ['slug-aware router navigation', "import { useNavigate } from '~/core/router'", undefined],
+  ['direct randomUUID calls', 'export const id = crypto.randomUUID()', 2],
+  ['randomUUID calls through a global', 'export const id = window.crypto.randomUUID()', 2],
+  ['randomUUID references', 'export const createId = crypto.randomUUID', 2],
+  [
+    'shared UUID helper',
+    "import { generateUuid } from '~/core/utils/generateUuid'\n\nexport const id = generateUuid()",
+    undefined,
+  ],
 ]
 
 for (const [name, source, severity] of cases) {
-  test(`effective import policy: ${name}`, async () => {
+  test(`effective restriction policy: ${name}`, async () => {
     const [result] = await eslint.lintText(`${source}\n`, {
       filePath: 'src/import-policy-probe.tsx',
     })
