@@ -6083,5 +6083,9 @@
   "text_1798534400273hqw20bqcr6i": "Search transactions",
   "text_1798651489625m2qudx20nwa": "Invoice in Stripe",
   "text_1798651489626fd9p0diwy63": "Lago creates the invoices of the new billing engine in Stripe, which adds the tax and collects the payment.",
-  "text_1798653305674qsmjwlhaxbi": "Mapping"
+  "text_1798653305674qsmjwlhaxbi": "Mapping",
+  "text_17987347368654b6nkjlm4wd": "Stripe product",
+  "text_1798734736865cv1hy7dmw1r": "No Stripe product loaded yet. Reload to fetch them.",
+  "text_1798734736866s1udizvk5cl": "This Stripe account has no active product.",
+  "text_1798734736866vjo3zp8j89n": "Stripe products could not be loaded. Check the connection's key, then reload."
 }
