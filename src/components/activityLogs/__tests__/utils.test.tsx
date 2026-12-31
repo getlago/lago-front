@@ -35,6 +35,31 @@ describe('activityLogs utils', () => {
       expect(formatActivityType(ActivityTypeEnum.InvoiceGenerated)).toBe('invoice.generated')
     })
 
+    it('should format activity type with published suffix', () => {
+      expect(formatActivityType(ActivityTypeEnum.ContractPublished)).toBe('contract.published')
+    })
+
+    it('should format activity type with canceled suffix', () => {
+      expect(formatActivityType(ActivityTypeEnum.ContractCanceled)).toBe('contract.canceled')
+    })
+
+    it('should format activity type with regenerated suffix', () => {
+      expect(formatActivityType(ActivityTypeEnum.InvoiceRegenerated)).toBe('invoice.regenerated')
+    })
+
+    it('should format activity type with incomplete suffix', () => {
+      expect(formatActivityType(ActivityTypeEnum.SubscriptionIncomplete)).toBe(
+        'subscription.incomplete',
+      )
+    })
+
+    it.each(Object.values(ActivityTypeEnum))(
+      'should separate the resource from the action for %s',
+      (activityType) => {
+        expect(formatActivityType(activityType)).toContain('.')
+      },
+    )
+
     it('should format activity type with payment_status_updated suffix', () => {
       expect(formatActivityType(ActivityTypeEnum.InvoicePaymentStatusUpdated)).toBe(
         'invoice.payment_status_updated',

@@ -11,7 +11,6 @@ import {
   getContractTerminationCopy,
   useTerminateContractDialog,
 } from '~/components/contracts/useTerminateContractDialog'
-import { Typography } from '~/components/designSystem/Typography'
 import { TypographyWithCopy } from '~/components/designSystem/TypographyWithCopy'
 import { DetailsPage } from '~/components/layouts/DetailsPage'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
@@ -32,6 +31,7 @@ import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { useNotFoundRedirect } from '~/hooks/useNotFoundRedirect'
 import { usePermissions } from '~/hooks/usePermissions'
 
+import { ContractActivityLogs } from './details/ContractActivityLogs'
 import { isContractAlertsReadOnly } from './details/ContractAlertsSection'
 import { ContractDetailsOverview } from './details/ContractDetailsOverview'
 import { ContractUsageSection } from './details/ContractUsageSection'
@@ -213,8 +213,8 @@ const ContractDetails = (): JSX.Element => {
             title: translate('text_1747314141347qq6rasuxisl'),
             link: buildTabLink(ContractDetailsTabsOptionsEnum.activityLogs),
             content: (
-              <DetailsPage.Container className="pt-6">
-                <Typography>Todo</Typography>
+              <DetailsPage.Container className="flex-1 pb-0 pt-6">
+                <ContractActivityLogs contractId={id} />
               </DetailsPage.Container>
             ),
             hidden: !isPremium || !hasPermissions(['auditLogsView']),
