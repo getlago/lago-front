@@ -37,19 +37,6 @@ gql`
       ...TaxForPlanSettingsSection
     }
   }
-
-  query getTaxesForPlan($limit: Int, $page: Int, $searchTerm: String) {
-    taxes(limit: $limit, page: $page, searchTerm: $searchTerm) {
-      metadata {
-        currentPage
-        totalPages
-      }
-      collection {
-        id
-        ...TaxForPlanSettingsSection
-      }
-    }
-  }
 `
 
 const INTERVAL_OPTIONS = [

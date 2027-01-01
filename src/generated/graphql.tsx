@@ -17998,20 +17998,9 @@ export type TaxForPlanSettingsSectionFragment = { __typename?: 'Tax', id: string
 
 export type PlanForSettingsSectionFragment = { __typename?: 'Plan', id: string, amountCurrency: CurrencyEnum, code: string, description?: string | null, interval?: PlanInterval | null, name: string, taxes?: Array<{ __typename?: 'Tax', id: string, code: string, name: string, rate: number }> | null };
 
-export type GetTaxesForPlanQueryVariables = Exact<{
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  page?: InputMaybe<Scalars['Int']['input']>;
-  searchTerm?: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-export type GetTaxesForPlanQuery = { __typename?: 'Query', taxes: { __typename?: 'TaxCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number }, collection: Array<{ __typename?: 'Tax', id: string, code: string, name: string, rate: number }> } };
-
 export type PresentationGroupKeysFragment = { __typename?: 'Properties', presentationGroupKeys?: Array<{ __typename?: 'PresentationGroupKey', value: string, options?: { __typename?: 'PresentationGroupKeyOptions', displayInInvoice?: boolean | null } | null }> | null };
 
 export type PricingGroupKeysFragment = { __typename?: 'Properties', pricingGroupKeys?: Array<string> | null };
-
-export type PricingGroupKeysForRateFragment = { __typename?: 'RateProperties', pricingGroupKeys?: Array<string> | null };
 
 export type StandardChargeFragment = { __typename?: 'Properties', amount?: string | null, pricingGroupKeys?: Array<string> | null };
 
@@ -18579,8 +18568,6 @@ export type RetryAllInvoicesMutationVariables = Exact<{
 
 export type RetryAllInvoicesMutation = { __typename?: 'Mutation', retryAllInvoices?: { __typename?: 'InvoiceCollection', metadata: { __typename?: 'InvoiceCollectionMetadata', totalCount: number } } | null };
 
-export type AvalaraIntegrationItemsFragment = { __typename?: 'AvalaraIntegration', id: string };
-
 export type GetAvalaraIntegrationCollectionMappingsQueryVariables = Exact<{
   integrationId: Scalars['ID']['input'];
 }>;
@@ -18677,13 +18664,6 @@ export type DestroyNangoIntegrationMutationVariables = Exact<{
 export type DestroyNangoIntegrationMutation = { __typename?: 'Mutation', destroyIntegration?: { __typename?: 'DestroyIntegrationPayload', id?: string | null } | null };
 
 export type DeleteAvalaraIntegrationDialogFragment = { __typename?: 'AvalaraIntegration', id: string, name: string };
-
-export type DestroyAvalaraIntegrationMutationVariables = Exact<{
-  input: DestroyIntegrationInput;
-}>;
-
-
-export type DestroyAvalaraIntegrationMutation = { __typename?: 'Mutation', destroyIntegration?: { __typename?: 'DestroyIntegrationPayload', id?: string | null } | null };
 
 export type DeleteCashfreeIntegrationDialogFragment = { __typename?: 'CashfreeProvider', id: string, name: string };
 
@@ -18786,8 +18766,6 @@ export type DeleteX402ConnectionMutationVariables = Exact<{
 export type DeleteX402ConnectionMutation = { __typename?: 'Mutation', destroyX402Connection?: { __typename?: 'DestroyX402ConnectionPayload', id?: string | null } | null };
 
 export type DeleteXeroIntegrationDialogFragment = { __typename?: 'XeroIntegration', id: string, name: string };
-
-export type FonoaIntegrationItemsFragment = { __typename?: 'FonoaIntegration', id: string };
 
 export type GetFonoaIntegrationCollectionMappingsQueryVariables = Exact<{
   integrationId: Scalars['ID']['input'];
@@ -19557,8 +19535,6 @@ export type GetCustomerWalletListQueryVariables = Exact<{
 
 export type GetCustomerWalletListQuery = { __typename?: 'Query', wallets: { __typename?: 'WalletCollection', metadata: { __typename?: 'WalletCollectionMetadata', currentPage: number, totalPages: number, totalCount: number, customerActiveWalletsCount: number }, collection: Array<{ __typename?: 'Wallet', id: string, billingEntityId?: string | null, code?: string | null, createdAt: any, currency: CurrencyEnum, expirationAt?: any | null, name?: string | null, rateAmount: number, invoiceRequiresSuccessfulPayment: boolean, paidTopUpMinAmountCents?: any | null, paidTopUpMaxAmountCents?: any | null, priority: number, purchaseOrderNumber?: string | null, paymentMethodType?: PaymentMethodTypeEnum | null, skipInvoiceCustomSections?: boolean | null, balanceCents: any, consumedAmountCents: any, consumedCredits: number, creditsBalance: number, lastBalanceSyncAt?: any | null, lastConsumedCreditAt?: any | null, lastOngoingBalanceSyncAt?: any | null, status: WalletStatusEnum, terminatedAt?: any | null, ongoingBalanceCents: any, creditsOngoingBalance: number, ongoingUsageBalanceCents: any, creditsOngoingUsageBalance: number, traceable: boolean, paymentMethod?: { __typename?: 'PaymentMethod', id: string } | null, connections: Array<{ __typename?: 'ConnectionRouting', category: ConnectionCategoryEnum, behavior: ConnectionResolvedBehaviorEnum, code?: string | null }>, paymentTerm?: { __typename?: 'PaymentTerm', termType: PaymentTermTypeEnum, days?: number | null, dayOfMonth?: number | null, monthOffset?: number | null } | null, selectedInvoiceCustomSections?: Array<{ __typename?: 'InvoiceCustomSection', id: string, name: string }> | null, appliesTo?: { __typename?: 'WalletAppliesTo', feeTypes?: Array<FeeTypesEnum> | null, billableMetrics?: Array<{ __typename?: 'BillableMetric', id: string, code: string, name: string }> | null } | null, recurringTransactionRules?: Array<{ __typename?: 'RecurringTransactionRule', expirationAt?: any | null, grantedCredits: string, grantsTargetTopUp?: boolean | null, interval?: RecurringTransactionIntervalEnum | null, invoiceRequiresSuccessfulPayment: boolean, lagoId: string, method: RecurringTransactionMethodEnum, paidCredits: string, purchaseOrderNumber?: string | null, startedAt?: any | null, targetOngoingBalance?: string | null, thresholdCredits?: string | null, transactionName?: string | null, trigger: RecurringTransactionTriggerEnum, ignorePaidTopUpLimits: boolean, paymentMethodType?: PaymentMethodTypeEnum | null, skipInvoiceCustomSections?: boolean | null, paymentMethod?: { __typename?: 'PaymentMethod', id: string } | null, connections: Array<{ __typename?: 'ConnectionRouting', category: ConnectionCategoryEnum, behavior: ConnectionResolvedBehaviorEnum, code?: string | null }>, selectedInvoiceCustomSections?: Array<{ __typename?: 'InvoiceCustomSection', id: string, name: string }> | null, transactionMetadata?: Array<{ __typename?: 'TransactionMetadata', key: string, value: string }> | null }> | null }> } };
 
-export type DeleteWalletAlertDialogFragment = { __typename?: 'Alert', id: string };
-
 export type DestroyWalletAlertMutationVariables = Exact<{
   input: DestroyCustomerWalletAlertInput;
 }>;
@@ -19572,8 +19548,6 @@ export type TerminateCustomerWalletMutationVariables = Exact<{
 
 
 export type TerminateCustomerWalletMutation = { __typename?: 'Mutation', terminateCustomerWallet?: { __typename?: 'Wallet', id: string, status: WalletStatusEnum, code?: string | null, balanceCents: any, consumedAmountCents: any, consumedCredits: number, createdAt: any, creditsBalance: number, currency: CurrencyEnum, expirationAt?: any | null, lastBalanceSyncAt?: any | null, lastConsumedCreditAt?: any | null, lastOngoingBalanceSyncAt?: any | null, name?: string | null, rateAmount: number, terminatedAt?: any | null, ongoingBalanceCents: any, creditsOngoingBalance: number, priority: number, ongoingUsageBalanceCents: any, creditsOngoingUsageBalance: number, traceable: boolean, customer?: { __typename?: 'Customer', id: string, hasActiveWallet: boolean } | null } | null };
-
-export type WalletForVoidTransactionFragment = { __typename?: 'Wallet', id: string, currency: CurrencyEnum, rateAmount: number, creditsBalance: number };
 
 export type GetWalletAlertsQueryVariables = Exact<{
   walletId: Scalars['String']['input'];
@@ -22678,13 +22652,6 @@ export type GetDunningCampaignsQueryVariables = Exact<{
 
 export type GetDunningCampaignsQuery = { __typename?: 'Query', dunningCampaigns: { __typename?: 'DunningCampaignCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'DunningCampaign', id: string, name: string, code: string, appliedToOrganization: boolean }> } };
 
-export type UpdateDunningCampaignStatusMutationVariables = Exact<{
-  input: UpdateDunningCampaignInput;
-}>;
-
-
-export type UpdateDunningCampaignStatusMutation = { __typename?: 'Mutation', updateDunningCampaign?: { __typename?: 'DunningCampaign', id: string, appliedToOrganization: boolean } | null };
-
 export type DeleteCampaignFragment = { __typename?: 'DunningCampaign', id: string, appliedToOrganization: boolean };
 
 export type DeleteDunningCampaignMutationVariables = Exact<{
@@ -23441,8 +23408,6 @@ export type DestroyGovernanceEntityMutationVariables = Exact<{
 
 export type DestroyGovernanceEntityMutation = { __typename?: 'Mutation', destroyUsageAttributionType?: { __typename?: 'DestroyUsageAttributionTypePayload', id?: string | null } | null };
 
-export type AnrokIntegrationMapItemDrawerFragment = { __typename?: 'IntegrationItem', id: string, externalId: string, externalName?: string | null, externalAccountCode?: string | null, itemType: IntegrationItemTypeEnum };
-
 export type AnrokIntegrationMapItemDrawerCollectionMappingItemFragment = { __typename?: 'CollectionMapping', id: string, externalId?: string | null, externalName?: string | null, externalAccountCode?: string | null };
 
 export type AnrokIntegrationMapItemDrawerCollectionItemFragment = { __typename?: 'Mapping', id: string, externalId: string, externalName?: string | null, externalAccountCode?: string | null };
@@ -23488,8 +23453,6 @@ export type DeleteAnrokIntegrationMappingMutationVariables = Exact<{
 
 
 export type DeleteAnrokIntegrationMappingMutation = { __typename?: 'Mutation', destroyIntegrationMapping?: { __typename?: 'DestroyIntegrationMappingPayload', id?: string | null } | null };
-
-export type AvalaraIntegrationMapItemDrawerFragment = { __typename?: 'IntegrationItem', id: string, externalId: string, externalName?: string | null, externalAccountCode?: string | null, itemType: IntegrationItemTypeEnum };
 
 export type AvalaraIntegrationMapItemDrawerCollectionMappingItemFragment = { __typename?: 'CollectionMapping', id: string, externalId?: string | null, externalName?: string | null, externalAccountCode?: string | null };
 
@@ -26694,11 +26657,6 @@ export const DeletePlanDialogFragmentDoc = gql`
   activeSubscriptionsCount
 }
     `;
-export const PricingGroupKeysForRateFragmentDoc = gql`
-    fragment PricingGroupKeysForRate on RateProperties {
-  pricingGroupKeys
-}
-    `;
 export const FixedChargeForPlanDetailsSidebarFragmentDoc = gql`
     fragment FixedChargeForPlanDetailsSidebar on FixedCharge {
   id
@@ -27266,11 +27224,6 @@ export const AnrokIntegrationSettingsFragmentDoc = gql`
   failedInvoicesCount
 }
     `;
-export const AvalaraIntegrationItemsFragmentDoc = gql`
-    fragment AvalaraIntegrationItems on AvalaraIntegration {
-  id
-}
-    `;
 export const AvalaraIntegrationItemsListAddonsFragmentDoc = gql`
     fragment AvalaraIntegrationItemsListAddons on AddOn {
   id
@@ -27379,11 +27332,6 @@ export const DeleteX402IntegrationDialogFragmentDoc = gql`
     fragment DeleteX402IntegrationDialog on X402ConnectionObject {
   id
   name
-}
-    `;
-export const FonoaIntegrationItemsFragmentDoc = gql`
-    fragment FonoaIntegrationItems on FonoaIntegration {
-  id
 }
     `;
 export const FonoaIntegrationItemsListAddonsFragmentDoc = gql`
@@ -28316,19 +28264,6 @@ export const CustomerWalletFragmentDoc = gql`
     ${WalletForUpdateFragmentDoc}
 ${WalletAccordionFragmentDoc}
 ${WalletInfosForTransactionsFragmentDoc}`;
-export const DeleteWalletAlertDialogFragmentDoc = gql`
-    fragment DeleteWalletAlertDialog on Alert {
-  id
-}
-    `;
-export const WalletForVoidTransactionFragmentDoc = gql`
-    fragment WalletForVoidTransaction on Wallet {
-  id
-  currency
-  rateAmount
-  creditsBalance
-}
-    `;
 export const WalletTransactionDetailsFragmentDoc = gql`
     fragment WalletTransactionDetails on WalletTransaction {
   id
@@ -31808,15 +31743,6 @@ export const GovernanceEntityItemFragmentDoc = gql`
   createdAt
 }
     `;
-export const AnrokIntegrationMapItemDrawerFragmentDoc = gql`
-    fragment AnrokIntegrationMapItemDrawer on IntegrationItem {
-  id
-  externalId
-  externalName
-  externalAccountCode
-  itemType
-}
-    `;
 export const AnrokIntegrationMapItemDrawerCollectionMappingItemFragmentDoc = gql`
     fragment AnrokIntegrationMapItemDrawerCollectionMappingItem on CollectionMapping {
   id
@@ -31831,15 +31757,6 @@ export const AnrokIntegrationMapItemDrawerCollectionItemFragmentDoc = gql`
   externalId
   externalName
   externalAccountCode
-}
-    `;
-export const AvalaraIntegrationMapItemDrawerFragmentDoc = gql`
-    fragment AvalaraIntegrationMapItemDrawer on IntegrationItem {
-  id
-  externalId
-  externalName
-  externalAccountCode
-  itemType
 }
     `;
 export const AvalaraIntegrationMapItemDrawerCollectionMappingItemFragmentDoc = gql`
@@ -42145,58 +42062,6 @@ export type GetFeaturesListForPlanSectionQueryHookResult = ReturnType<typeof use
 export type GetFeaturesListForPlanSectionLazyQueryHookResult = ReturnType<typeof useGetFeaturesListForPlanSectionLazyQuery>;
 export type GetFeaturesListForPlanSectionSuspenseQueryHookResult = ReturnType<typeof useGetFeaturesListForPlanSectionSuspenseQuery>;
 export type GetFeaturesListForPlanSectionQueryResult = Apollo.QueryResult<GetFeaturesListForPlanSectionQuery, GetFeaturesListForPlanSectionQueryVariables>;
-export const GetTaxesForPlanDocument = gql`
-    query getTaxesForPlan($limit: Int, $page: Int, $searchTerm: String) {
-  taxes(limit: $limit, page: $page, searchTerm: $searchTerm) {
-    metadata {
-      currentPage
-      totalPages
-    }
-    collection {
-      id
-      ...TaxForPlanSettingsSection
-    }
-  }
-}
-    ${TaxForPlanSettingsSectionFragmentDoc}`;
-
-/**
- * __useGetTaxesForPlanQuery__
- *
- * To run a query within a React component, call `useGetTaxesForPlanQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetTaxesForPlanQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useGetTaxesForPlanQuery({
- *   variables: {
- *      limit: // value for 'limit'
- *      page: // value for 'page'
- *      searchTerm: // value for 'searchTerm'
- *   },
- * });
- */
-export function useGetTaxesForPlanQuery(baseOptions?: Apollo.QueryHookOptions<GetTaxesForPlanQuery, GetTaxesForPlanQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<GetTaxesForPlanQuery, GetTaxesForPlanQueryVariables>(GetTaxesForPlanDocument, options);
-      }
-export function useGetTaxesForPlanLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetTaxesForPlanQuery, GetTaxesForPlanQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<GetTaxesForPlanQuery, GetTaxesForPlanQueryVariables>(GetTaxesForPlanDocument, options);
-        }
-// @ts-ignore
-export function useGetTaxesForPlanSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetTaxesForPlanQuery, GetTaxesForPlanQueryVariables>): Apollo.UseSuspenseQueryResult<GetTaxesForPlanQuery, GetTaxesForPlanQueryVariables>;
-export function useGetTaxesForPlanSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetTaxesForPlanQuery, GetTaxesForPlanQueryVariables>): Apollo.UseSuspenseQueryResult<GetTaxesForPlanQuery | undefined, GetTaxesForPlanQueryVariables>;
-export function useGetTaxesForPlanSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetTaxesForPlanQuery, GetTaxesForPlanQueryVariables>) {
-          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<GetTaxesForPlanQuery, GetTaxesForPlanQueryVariables>(GetTaxesForPlanDocument, options);
-        }
-export type GetTaxesForPlanQueryHookResult = ReturnType<typeof useGetTaxesForPlanQuery>;
-export type GetTaxesForPlanLazyQueryHookResult = ReturnType<typeof useGetTaxesForPlanLazyQuery>;
-export type GetTaxesForPlanSuspenseQueryHookResult = ReturnType<typeof useGetTaxesForPlanSuspenseQuery>;
-export type GetTaxesForPlanQueryResult = Apollo.QueryResult<GetTaxesForPlanQuery, GetTaxesForPlanQueryVariables>;
 export const GetPlanForDetailsV2Document = gql`
     query getPlanForDetailsV2($planId: ID!) {
   plan(id: $planId) {
@@ -44803,39 +44668,6 @@ export function useDestroyNangoIntegrationMutation(baseOptions?: Apollo.Mutation
 export type DestroyNangoIntegrationMutationHookResult = ReturnType<typeof useDestroyNangoIntegrationMutation>;
 export type DestroyNangoIntegrationMutationResult = Apollo.MutationResult<DestroyNangoIntegrationMutation>;
 export type DestroyNangoIntegrationMutationOptions = Apollo.BaseMutationOptions<DestroyNangoIntegrationMutation, DestroyNangoIntegrationMutationVariables>;
-export const DestroyAvalaraIntegrationDocument = gql`
-    mutation destroyAvalaraIntegration($input: DestroyIntegrationInput!) {
-  destroyIntegration(input: $input) {
-    id
-  }
-}
-    `;
-export type DestroyAvalaraIntegrationMutationFn = Apollo.MutationFunction<DestroyAvalaraIntegrationMutation, DestroyAvalaraIntegrationMutationVariables>;
-
-/**
- * __useDestroyAvalaraIntegrationMutation__
- *
- * To run a mutation, you first call `useDestroyAvalaraIntegrationMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useDestroyAvalaraIntegrationMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [destroyAvalaraIntegrationMutation, { data, loading, error }] = useDestroyAvalaraIntegrationMutation({
- *   variables: {
- *      input: // value for 'input'
- *   },
- * });
- */
-export function useDestroyAvalaraIntegrationMutation(baseOptions?: Apollo.MutationHookOptions<DestroyAvalaraIntegrationMutation, DestroyAvalaraIntegrationMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<DestroyAvalaraIntegrationMutation, DestroyAvalaraIntegrationMutationVariables>(DestroyAvalaraIntegrationDocument, options);
-      }
-export type DestroyAvalaraIntegrationMutationHookResult = ReturnType<typeof useDestroyAvalaraIntegrationMutation>;
-export type DestroyAvalaraIntegrationMutationResult = Apollo.MutationResult<DestroyAvalaraIntegrationMutation>;
-export type DestroyAvalaraIntegrationMutationOptions = Apollo.BaseMutationOptions<DestroyAvalaraIntegrationMutation, DestroyAvalaraIntegrationMutationVariables>;
 export const DeleteCashfreeDocument = gql`
     mutation deleteCashfree($input: DestroyPaymentProviderInput!) {
   destroyPaymentProvider(input: $input) {
@@ -62679,40 +62511,6 @@ export type GetDunningCampaignsQueryHookResult = ReturnType<typeof useGetDunning
 export type GetDunningCampaignsLazyQueryHookResult = ReturnType<typeof useGetDunningCampaignsLazyQuery>;
 export type GetDunningCampaignsSuspenseQueryHookResult = ReturnType<typeof useGetDunningCampaignsSuspenseQuery>;
 export type GetDunningCampaignsQueryResult = Apollo.QueryResult<GetDunningCampaignsQuery, GetDunningCampaignsQueryVariables>;
-export const UpdateDunningCampaignStatusDocument = gql`
-    mutation updateDunningCampaignStatus($input: UpdateDunningCampaignInput!) {
-  updateDunningCampaign(input: $input) {
-    id
-    appliedToOrganization
-  }
-}
-    `;
-export type UpdateDunningCampaignStatusMutationFn = Apollo.MutationFunction<UpdateDunningCampaignStatusMutation, UpdateDunningCampaignStatusMutationVariables>;
-
-/**
- * __useUpdateDunningCampaignStatusMutation__
- *
- * To run a mutation, you first call `useUpdateDunningCampaignStatusMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useUpdateDunningCampaignStatusMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [updateDunningCampaignStatusMutation, { data, loading, error }] = useUpdateDunningCampaignStatusMutation({
- *   variables: {
- *      input: // value for 'input'
- *   },
- * });
- */
-export function useUpdateDunningCampaignStatusMutation(baseOptions?: Apollo.MutationHookOptions<UpdateDunningCampaignStatusMutation, UpdateDunningCampaignStatusMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UpdateDunningCampaignStatusMutation, UpdateDunningCampaignStatusMutationVariables>(UpdateDunningCampaignStatusDocument, options);
-      }
-export type UpdateDunningCampaignStatusMutationHookResult = ReturnType<typeof useUpdateDunningCampaignStatusMutation>;
-export type UpdateDunningCampaignStatusMutationResult = Apollo.MutationResult<UpdateDunningCampaignStatusMutation>;
-export type UpdateDunningCampaignStatusMutationOptions = Apollo.BaseMutationOptions<UpdateDunningCampaignStatusMutation, UpdateDunningCampaignStatusMutationVariables>;
 export const DeleteDunningCampaignDocument = gql`
     mutation deleteDunningCampaign($input: DestroyDunningCampaignInput!) {
   destroyDunningCampaign(input: $input) {

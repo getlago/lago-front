@@ -1,14 +1,6 @@
 import { gql } from '@apollo/client'
 
 gql`
-  fragment AnrokIntegrationMapItemDrawer on IntegrationItem {
-    id
-    externalId
-    externalName
-    externalAccountCode
-    itemType
-  }
-
   fragment AnrokIntegrationMapItemDrawerCollectionMappingItem on CollectionMapping {
     id
     externalId

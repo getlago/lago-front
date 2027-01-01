@@ -6,10 +6,6 @@ import { useDestroyWalletAlertMutation } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 
 gql`
-  fragment DeleteWalletAlertDialog on Alert {
-    id
-  }
-
   mutation DestroyWalletAlert($input: DestroyCustomerWalletAlertInput!) {
     destroyCustomerWalletAlert(input: $input) {
       id

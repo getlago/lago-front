@@ -26,10 +26,6 @@ import {
 import { useTaxIntegrationItemsListFetch } from './useTaxIntegrationItemsListFetch'
 
 gql`
-  fragment FonoaIntegrationItems on FonoaIntegration {
-    id # integrationId received in props
-  }
-
   query getFonoaIntegrationCollectionMappings($integrationId: ID!) {
     integrationCollectionMappings(integrationId: $integrationId) {
       collection {

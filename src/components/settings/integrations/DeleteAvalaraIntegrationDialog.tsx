@@ -15,12 +15,6 @@ gql`
     id
     name
   }
-
-  mutation destroyAvalaraIntegration($input: DestroyIntegrationInput!) {
-    destroyIntegration(input: $input) {
-      id
-    }
-  }
 `
 
 type OpenDeleteAvalaraIntegrationDialogData = {
