@@ -23816,6 +23816,25 @@ export type QuickbooksMappingCacheFieldsFragment = { __typename?: 'Mapping', id:
 
 export type QuickbooksMappingParentIdFragment = { __typename?: 'Mapping', mappableId: string };
 
+export type StripeIntegrationMapItemDrawerFragment = { __typename?: 'IntegrationItem', id: string, externalId: string, externalName?: string | null };
+
+export type GetStripeIntegrationItemsQueryVariables = Exact<{
+  integrationId: Scalars['ID']['input'];
+  itemType?: InputMaybe<IntegrationItemTypeEnum>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type GetStripeIntegrationItemsQuery = { __typename?: 'Query', integrationItems: { __typename?: 'IntegrationItemCollection', collection: Array<{ __typename?: 'IntegrationItem', id: string, externalId: string, externalName?: string | null }> } };
+
+export type TriggerStripeIntegrationItemsRefetchMutationVariables = Exact<{
+  input: FetchIntegrationItemsInput;
+}>;
+
+
+export type TriggerStripeIntegrationItemsRefetchMutation = { __typename?: 'Mutation', fetchIntegrationItems: { __typename?: 'IntegrationItemCollection', collection: Array<{ __typename?: 'IntegrationItem', id: string, externalId: string, externalName?: string | null }> } };
+
 export type TestTaxMappingsFragment = { __typename?: 'Tax', id: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, mappableId: string }> | null };
 
 export type XeroIntegrationMapItemDrawerFragment = { __typename?: 'IntegrationItem', id: string, externalId: string, externalName?: string | null, externalAccountCode?: string | null, itemType: IntegrationItemTypeEnum };
@@ -32062,6 +32081,13 @@ export const QuickbooksMappingCacheFieldsFragmentDoc = gql`
 export const QuickbooksMappingParentIdFragmentDoc = gql`
     fragment QuickbooksMappingParentId on Mapping {
   mappableId
+}
+    `;
+export const StripeIntegrationMapItemDrawerFragmentDoc = gql`
+    fragment StripeIntegrationMapItemDrawer on IntegrationItem {
+  id
+  externalId
+  externalName
 }
     `;
 export const TestTaxMappingsFragmentDoc = gql`
@@ -66555,6 +66581,94 @@ export function useDeleteQuickbooksIntegrationMappingMutation(baseOptions?: Apol
 export type DeleteQuickbooksIntegrationMappingMutationHookResult = ReturnType<typeof useDeleteQuickbooksIntegrationMappingMutation>;
 export type DeleteQuickbooksIntegrationMappingMutationResult = Apollo.MutationResult<DeleteQuickbooksIntegrationMappingMutation>;
 export type DeleteQuickbooksIntegrationMappingMutationOptions = Apollo.BaseMutationOptions<DeleteQuickbooksIntegrationMappingMutation, DeleteQuickbooksIntegrationMappingMutationVariables>;
+export const GetStripeIntegrationItemsDocument = gql`
+    query getStripeIntegrationItems($integrationId: ID!, $itemType: IntegrationItemTypeEnum, $limit: Int, $searchTerm: String) {
+  integrationItems(
+    integrationId: $integrationId
+    itemType: $itemType
+    limit: $limit
+    searchTerm: $searchTerm
+  ) {
+    collection {
+      ...StripeIntegrationMapItemDrawer
+    }
+  }
+}
+    ${StripeIntegrationMapItemDrawerFragmentDoc}`;
+
+/**
+ * __useGetStripeIntegrationItemsQuery__
+ *
+ * To run a query within a React component, call `useGetStripeIntegrationItemsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetStripeIntegrationItemsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetStripeIntegrationItemsQuery({
+ *   variables: {
+ *      integrationId: // value for 'integrationId'
+ *      itemType: // value for 'itemType'
+ *      limit: // value for 'limit'
+ *      searchTerm: // value for 'searchTerm'
+ *   },
+ * });
+ */
+export function useGetStripeIntegrationItemsQuery(baseOptions: Apollo.QueryHookOptions<GetStripeIntegrationItemsQuery, GetStripeIntegrationItemsQueryVariables> & ({ variables: GetStripeIntegrationItemsQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetStripeIntegrationItemsQuery, GetStripeIntegrationItemsQueryVariables>(GetStripeIntegrationItemsDocument, options);
+      }
+export function useGetStripeIntegrationItemsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetStripeIntegrationItemsQuery, GetStripeIntegrationItemsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetStripeIntegrationItemsQuery, GetStripeIntegrationItemsQueryVariables>(GetStripeIntegrationItemsDocument, options);
+        }
+// @ts-ignore
+export function useGetStripeIntegrationItemsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetStripeIntegrationItemsQuery, GetStripeIntegrationItemsQueryVariables>): Apollo.UseSuspenseQueryResult<GetStripeIntegrationItemsQuery, GetStripeIntegrationItemsQueryVariables>;
+export function useGetStripeIntegrationItemsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetStripeIntegrationItemsQuery, GetStripeIntegrationItemsQueryVariables>): Apollo.UseSuspenseQueryResult<GetStripeIntegrationItemsQuery | undefined, GetStripeIntegrationItemsQueryVariables>;
+export function useGetStripeIntegrationItemsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetStripeIntegrationItemsQuery, GetStripeIntegrationItemsQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetStripeIntegrationItemsQuery, GetStripeIntegrationItemsQueryVariables>(GetStripeIntegrationItemsDocument, options);
+        }
+export type GetStripeIntegrationItemsQueryHookResult = ReturnType<typeof useGetStripeIntegrationItemsQuery>;
+export type GetStripeIntegrationItemsLazyQueryHookResult = ReturnType<typeof useGetStripeIntegrationItemsLazyQuery>;
+export type GetStripeIntegrationItemsSuspenseQueryHookResult = ReturnType<typeof useGetStripeIntegrationItemsSuspenseQuery>;
+export type GetStripeIntegrationItemsQueryResult = Apollo.QueryResult<GetStripeIntegrationItemsQuery, GetStripeIntegrationItemsQueryVariables>;
+export const TriggerStripeIntegrationItemsRefetchDocument = gql`
+    mutation triggerStripeIntegrationItemsRefetch($input: FetchIntegrationItemsInput!) {
+  fetchIntegrationItems(input: $input) {
+    collection {
+      ...StripeIntegrationMapItemDrawer
+    }
+  }
+}
+    ${StripeIntegrationMapItemDrawerFragmentDoc}`;
+export type TriggerStripeIntegrationItemsRefetchMutationFn = Apollo.MutationFunction<TriggerStripeIntegrationItemsRefetchMutation, TriggerStripeIntegrationItemsRefetchMutationVariables>;
+
+/**
+ * __useTriggerStripeIntegrationItemsRefetchMutation__
+ *
+ * To run a mutation, you first call `useTriggerStripeIntegrationItemsRefetchMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useTriggerStripeIntegrationItemsRefetchMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [triggerStripeIntegrationItemsRefetchMutation, { data, loading, error }] = useTriggerStripeIntegrationItemsRefetchMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useTriggerStripeIntegrationItemsRefetchMutation(baseOptions?: Apollo.MutationHookOptions<TriggerStripeIntegrationItemsRefetchMutation, TriggerStripeIntegrationItemsRefetchMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<TriggerStripeIntegrationItemsRefetchMutation, TriggerStripeIntegrationItemsRefetchMutationVariables>(TriggerStripeIntegrationItemsRefetchDocument, options);
+      }
+export type TriggerStripeIntegrationItemsRefetchMutationHookResult = ReturnType<typeof useTriggerStripeIntegrationItemsRefetchMutation>;
+export type TriggerStripeIntegrationItemsRefetchMutationResult = Apollo.MutationResult<TriggerStripeIntegrationItemsRefetchMutation>;
+export type TriggerStripeIntegrationItemsRefetchMutationOptions = Apollo.BaseMutationOptions<TriggerStripeIntegrationItemsRefetchMutation, TriggerStripeIntegrationItemsRefetchMutationVariables>;
 export const GetXeroIntegrationItemsDocument = gql`
     query getXeroIntegrationItems($integrationId: ID!, $itemType: IntegrationItemTypeEnum, $page: Int, $limit: Int, $searchTerm: String) {
   integrationItems(
