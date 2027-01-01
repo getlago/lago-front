@@ -67,6 +67,9 @@ gql`
       value
       notifyOn
     }
+    window {
+      type
+    }
   }
 
   query getContractAlertDrawerScopeOptions($contractId: ID!) {
@@ -85,6 +88,11 @@ gql`
             name
             code
             invoiceDisplayName
+          }
+          billableMetric {
+            id
+            aggregationType
+            recurring
           }
         }
         rateCard {
@@ -105,6 +113,9 @@ gql`
       collection {
         id
         alertType
+        window {
+          type
+        }
         scope {
           withProductFilters
           product {
@@ -273,7 +284,12 @@ export const useContractAlertDrawer = (): {
   const form = useAppForm({
     defaultValues: CONTRACT_ALERT_FORM_DEFAULTS,
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: buildContractAlertSchema(takenScopeKeys) },
+    validators: {
+      onDynamic: buildContractAlertSchema({
+        takenScopeKeys,
+        lifetimeUnsupportedProductCodes: scopeOptions.lifetimeUnsupportedProductCodes,
+      }),
+    },
     onSubmitInvalid: ({ formApi }) => {
       scrollToFirstInputError(CONTRACT_ALERT_FORM_ID, formApi.state.errorMap.onDynamic || {})
     },
@@ -332,9 +348,11 @@ export const useContractAlertDrawer = (): {
   })
 
   useEffect(() => {
-    if (!isCreation || !existingAlertsData || !isWholeContractTaken(takenScopeKeys)) return
+    if (!isCreation || !existingAlertsData) return
 
-    const { alertType, scope } = form.state.values
+    const { alertType, scope, windowType } = form.state.values
+
+    if (!isWholeContractTaken(takenScopeKeys, windowType)) return
 
     if (alertType === ContractAlertTypeEnum.UsageAmount && scope === null) {
       form.setFieldValue('scope', EMPTY_SCOPE_ENTRY)

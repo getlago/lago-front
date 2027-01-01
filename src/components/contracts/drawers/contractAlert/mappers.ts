@@ -80,6 +80,7 @@ export const mapFromApiToForm = (
     code: alert.code,
     alertType: alert.alertType,
     scope: mapScopeFromApi(alert),
+    windowType: alert.window.type,
     thresholds: recurringLast,
   }
 }
@@ -144,6 +145,7 @@ export function mapFromFormToApi(
     code: values.code,
     alertType: values.alertType,
     scope: mapScopeToApi(values.scope),
+    window: { type: values.windowType },
     thresholds,
   }
 }
