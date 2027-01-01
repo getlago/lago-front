@@ -135,7 +135,7 @@
     "@sentry/react": "11.23.0",
     "@superset-ui/embedded-sdk": "0.4.0",
     "@tanstack/react-form": "1.33.6",
-    "@tanstack/react-table": "9.3.1",
+    "@tanstack/react-table": "9.3.8",
     "@tanstack/react-virtual": "3.15.4",
     "@tiptap/core": "3.35.3",
     "@tiptap/extension-blockquote": "3.35.3",
