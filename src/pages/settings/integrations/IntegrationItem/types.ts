@@ -29,18 +29,15 @@ export type IntegrationItemsTableProps = {
   isLoading: boolean
   firstColumnName?: string
   displayBillingEntities?: boolean
-} & (
-  | {
-      openIntegrationMapItemDrawer: OpenMappableIntegrationMapItemDrawer
-      openCurrenciesMappingDrawer?: never
-    }
-  | {
-      openIntegrationMapItemDrawer?: never
-      openCurrenciesMappingDrawer: (drawerProps: NetsuiteAdditionalMappingDrawerProps) => void
-    }
-  // A list that only shows its mappings: its rows open nothing.
-  | {
-      openIntegrationMapItemDrawer?: never
-      openCurrenciesMappingDrawer?: never
-    }
-)
+} &
+  // Without a drawer the list only shows its mappings: its rows open nothing.
+  (
+    | {
+        openIntegrationMapItemDrawer?: OpenMappableIntegrationMapItemDrawer
+        openCurrenciesMappingDrawer?: never
+      }
+    | {
+        openIntegrationMapItemDrawer?: never
+        openCurrenciesMappingDrawer: (drawerProps: NetsuiteAdditionalMappingDrawerProps) => void
+      }
+  )

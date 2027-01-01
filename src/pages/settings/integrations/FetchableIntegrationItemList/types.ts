@@ -16,13 +16,14 @@ import {
   useGetProductsForAnrokItemsListLazyQuery,
   useGetProductsForAvalaraItemsListLazyQuery,
   useGetProductsForFonoaItemsListLazyQuery,
+  useGetProductsForStripeItemsListLazyQuery,
   useGetTaxesForXeroItemsListLazyQuery,
 } from '~/generated/graphql'
 import {
   FetchableIntegrationItemsListData,
-  MappableIntegrationProvider,
   OpenMappableIntegrationMapItemDrawer,
 } from '~/pages/settings/integrations/common'
+import { MappingListProvider } from '~/pages/settings/integrations/common/types'
 
 type SupportedMappableType =
   | MappableTypeEnum.AddOn
@@ -46,6 +47,7 @@ export type FetchMoreFunction = ReturnType<
   | typeof useGetProductsForAnrokItemsListLazyQuery
   | typeof useGetProductsForAvalaraItemsListLazyQuery
   | typeof useGetProductsForFonoaItemsListLazyQuery
+  | typeof useGetProductsForStripeItemsListLazyQuery
   | typeof useGetTaxesForXeroItemsListLazyQuery
 >[1]['fetchMore']
 
@@ -56,11 +58,12 @@ export type FetchIntegrationItemsListProps = {
   hasError: boolean
   searchTerm: InputMaybe<string> | undefined
   isLoading: boolean
-  openIntegrationMapItemDrawer: OpenMappableIntegrationMapItemDrawer
+  openIntegrationMapItemDrawer?: OpenMappableIntegrationMapItemDrawer
   createRoute: string
   mappableType: SupportedMappableType
-  provider: MappableIntegrationProvider
+  provider: MappingListProvider
   firstColumnName?: string
+  displayBillingEntities?: boolean
 }
 
 export type FetchableIntegrationItemErrorProps = {

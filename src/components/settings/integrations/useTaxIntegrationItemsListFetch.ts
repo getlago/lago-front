@@ -16,10 +16,11 @@ type UseTaxIntegrationItemsListFetchParams = Pick<
 > & {
   integrationId: string
   getDefaultItems: LazyQuery
-  getAddonList: LazyQuery
-  addonLoading: boolean
-  getBillableMetricsList: LazyQuery
-  billableMetricsLoading: boolean
+  // A list that only maps products has no add-ons or billable metrics to fetch.
+  getAddonList?: LazyQuery
+  addonLoading?: boolean
+  getBillableMetricsList?: LazyQuery
+  billableMetricsLoading?: boolean
   getProductsList: LazyQuery
   productsLoading: boolean
 }
@@ -63,9 +64,9 @@ export const useTaxIntegrationItemsListFetch = ({
     if (selectedItemType === SelectedItemTypeEnum.Default) {
       getDefaultItems()
     } else if (selectedItemType === MappableTypeEnum.AddOn && canViewLegacyMappingTypes) {
-      getAddonList()
+      getAddonList?.()
     } else if (selectedItemType === MappableTypeEnum.BillableMetric && canViewLegacyMappingTypes) {
-      getBillableMetricsList()
+      getBillableMetricsList?.()
     } else if (selectedItemType === MappableTypeEnum.Product && canViewProducts) {
       getProductsList()
     }

@@ -21,6 +21,7 @@ const FetchableIntegrationItemList = ({
   mappableType,
   provider,
   firstColumnName,
+  displayBillingEntities,
 }: FetchIntegrationItemsListProps) => {
   const itemsToDisplay = data?.collection || []
 
@@ -83,6 +84,7 @@ const FetchableIntegrationItemList = ({
           provider={provider}
           items={formattedItems}
           firstColumnName={firstColumnName}
+          displayBillingEntities={displayBillingEntities}
           isLoading={showLoadingState}
         />
       </PaginatedContent>

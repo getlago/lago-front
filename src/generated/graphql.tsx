@@ -19027,7 +19027,19 @@ export type GetStripeIntegrationCollectionMappingsQueryVariables = Exact<{
 
 export type GetStripeIntegrationCollectionMappingsQuery = { __typename?: 'Query', integrationCollectionMappings?: { __typename?: 'CollectionMappingCollection', collection: Array<{ __typename?: 'CollectionMapping', id: string, mappingType: MappingTypeEnum, externalId?: string | null, externalAccountCode?: string | null, externalName?: string | null, billingEntityId?: string | null }> } | null };
 
+export type GetProductsForStripeItemsListQueryVariables = Exact<{
+  page?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
+  integrationId: Scalars['ID']['input'];
+}>;
+
+
+export type GetProductsForStripeItemsListQuery = { __typename?: 'Query', products: { __typename?: 'ProductCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number, totalCount: number }, collection: Array<{ __typename?: 'Product', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null }> | null }> } };
+
 export type StripeIntegrationItemsListDefaultFragment = { __typename?: 'CollectionMapping', id: string, mappingType: MappingTypeEnum, externalId?: string | null, externalAccountCode?: string | null, externalName?: string | null, billingEntityId?: string | null };
+
+export type StripeIntegrationItemsListProductsFragment = { __typename?: 'Product', id: string, name: string, code: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, externalAccountCode?: string | null, externalName?: string | null, mappableType: MappableTypeEnum, billingEntityId?: string | null }> | null };
 
 export type StripeIntegrationSettingsFragment = { __typename?: 'StripeProvider', id: string, code: string, name: string, secretKey?: any | null, successRedirectUrl?: string | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, invoiceInStripe: boolean };
 
@@ -27616,6 +27628,21 @@ export const StripeIntegrationItemsListDefaultFragmentDoc = gql`
   externalAccountCode
   externalName
   billingEntityId
+}
+    `;
+export const StripeIntegrationItemsListProductsFragmentDoc = gql`
+    fragment StripeIntegrationItemsListProducts on Product {
+  id
+  name
+  code
+  integrationMappings(integrationId: $integrationId) {
+    id
+    externalId
+    externalAccountCode
+    externalName
+    mappableType
+    billingEntityId
+  }
 }
     `;
 export const StripeIntegrationSettingsFragmentDoc = gql`
@@ -45984,6 +46011,60 @@ export type GetStripeIntegrationCollectionMappingsQueryHookResult = ReturnType<t
 export type GetStripeIntegrationCollectionMappingsLazyQueryHookResult = ReturnType<typeof useGetStripeIntegrationCollectionMappingsLazyQuery>;
 export type GetStripeIntegrationCollectionMappingsSuspenseQueryHookResult = ReturnType<typeof useGetStripeIntegrationCollectionMappingsSuspenseQuery>;
 export type GetStripeIntegrationCollectionMappingsQueryResult = Apollo.QueryResult<GetStripeIntegrationCollectionMappingsQuery, GetStripeIntegrationCollectionMappingsQueryVariables>;
+export const GetProductsForStripeItemsListDocument = gql`
+    query getProductsForStripeItemsList($page: Int, $limit: Int, $searchTerm: String, $integrationId: ID!) {
+  products(page: $page, limit: $limit, searchTerm: $searchTerm) {
+    metadata {
+      currentPage
+      totalPages
+      totalCount
+    }
+    collection {
+      id
+      ...StripeIntegrationItemsListProducts
+    }
+  }
+}
+    ${StripeIntegrationItemsListProductsFragmentDoc}`;
+
+/**
+ * __useGetProductsForStripeItemsListQuery__
+ *
+ * To run a query within a React component, call `useGetProductsForStripeItemsListQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetProductsForStripeItemsListQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetProductsForStripeItemsListQuery({
+ *   variables: {
+ *      page: // value for 'page'
+ *      limit: // value for 'limit'
+ *      searchTerm: // value for 'searchTerm'
+ *      integrationId: // value for 'integrationId'
+ *   },
+ * });
+ */
+export function useGetProductsForStripeItemsListQuery(baseOptions: Apollo.QueryHookOptions<GetProductsForStripeItemsListQuery, GetProductsForStripeItemsListQueryVariables> & ({ variables: GetProductsForStripeItemsListQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetProductsForStripeItemsListQuery, GetProductsForStripeItemsListQueryVariables>(GetProductsForStripeItemsListDocument, options);
+      }
+export function useGetProductsForStripeItemsListLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetProductsForStripeItemsListQuery, GetProductsForStripeItemsListQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetProductsForStripeItemsListQuery, GetProductsForStripeItemsListQueryVariables>(GetProductsForStripeItemsListDocument, options);
+        }
+// @ts-ignore
+export function useGetProductsForStripeItemsListSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetProductsForStripeItemsListQuery, GetProductsForStripeItemsListQueryVariables>): Apollo.UseSuspenseQueryResult<GetProductsForStripeItemsListQuery, GetProductsForStripeItemsListQueryVariables>;
+export function useGetProductsForStripeItemsListSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetProductsForStripeItemsListQuery, GetProductsForStripeItemsListQueryVariables>): Apollo.UseSuspenseQueryResult<GetProductsForStripeItemsListQuery | undefined, GetProductsForStripeItemsListQueryVariables>;
+export function useGetProductsForStripeItemsListSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetProductsForStripeItemsListQuery, GetProductsForStripeItemsListQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetProductsForStripeItemsListQuery, GetProductsForStripeItemsListQueryVariables>(GetProductsForStripeItemsListDocument, options);
+        }
+export type GetProductsForStripeItemsListQueryHookResult = ReturnType<typeof useGetProductsForStripeItemsListQuery>;
+export type GetProductsForStripeItemsListLazyQueryHookResult = ReturnType<typeof useGetProductsForStripeItemsListLazyQuery>;
+export type GetProductsForStripeItemsListSuspenseQueryHookResult = ReturnType<typeof useGetProductsForStripeItemsListSuspenseQuery>;
+export type GetProductsForStripeItemsListQueryResult = Apollo.QueryResult<GetProductsForStripeItemsListQuery, GetProductsForStripeItemsListQueryVariables>;
 export const GetStripeIntegrationsSettingsDocument = gql`
     query getStripeIntegrationsSettings($id: ID!, $limit: Int, $type: ProviderTypeEnum) {
   paymentProvider(id: $id) {
