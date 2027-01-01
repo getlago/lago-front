@@ -41,7 +41,7 @@ type CloseButtonProps = Omit<
   'data-test'?: string
 }
 
-export type PageBannerHeaderProps = {
+type PageBannerHeaderProps = {
   title: string
   badge?: ReactNode
   titleProps?: Omit<TypographyProps, 'variant' | 'color' | 'children'> & { 'data-test'?: string }

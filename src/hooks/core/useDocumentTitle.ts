@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-export const DOCUMENT_TITLE_SEPARATOR = ' · '
+const DOCUMENT_TITLE_SEPARATOR = ' · '
 
 const EMPTY_VALUE_PLACEHOLDER = '-'
 

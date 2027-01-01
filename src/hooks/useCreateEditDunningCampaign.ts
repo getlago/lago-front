@@ -16,7 +16,7 @@ import {
   useUpdateDunningCampaignMutation,
 } from '~/generated/graphql'
 
-export type DunningCampaignFormInput = Omit<
+type DunningCampaignFormInput = Omit<
   CreateDunningCampaignInput,
   'daysBetweenAttempts' | 'maxAttempts' | 'bccEmails'
 > & {

@@ -75,7 +75,7 @@ gql`
 `
 
 // The drawer shows these on the tax code field instead of the generic error toast.
-export const QUICKBOOKS_TAX_CODE_ERROR_DETAILS = ['tax_code_not_found', 'tax_rate_must_be_zero']
+const QUICKBOOKS_TAX_CODE_ERROR_DETAILS = ['tax_code_not_found', 'tax_rate_must_be_zero']
 
 const MAPPING_CACHE_FRAGMENT = gql`
   fragment QuickbooksMappingCacheFields on Mapping {

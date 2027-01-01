@@ -16,7 +16,7 @@ export const SSO_DETAILS_EDIT_TEST_ID = 'sso-details-edit'
 export const SSO_DETAILS_DELETE_TEST_ID = 'sso-details-delete'
 export const SSO_DETAILS_INLINE_EDIT_TEST_ID = 'sso-details-inline-edit'
 
-export type SSOAuthenticationDetailsRow = {
+type SSOAuthenticationDetailsRow = {
   icon: ComponentProps<typeof IntegrationsPage.DetailsItem>['icon']
   labelKey: string
   value: ComponentProps<typeof IntegrationsPage.DetailsItem>['value']

@@ -2,9 +2,9 @@ import { ReactNode, TdHTMLAttributes, ThHTMLAttributes } from 'react'
 
 import { tw } from '~/styles/utils'
 
-export type ComposableTablePinned = false | 'start' | 'end'
-export type ComposableTableAlign = 'left' | 'right'
-export type ComposableTableTone = 'default' | 'muted'
+type ComposableTablePinned = false | 'start' | 'end'
+type ComposableTableAlign = 'left' | 'right'
+type ComposableTableTone = 'default' | 'muted'
 
 export type ComposableTableCellVariants = {
   pinned?: ComposableTablePinned

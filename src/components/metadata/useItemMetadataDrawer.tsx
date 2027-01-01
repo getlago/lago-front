@@ -39,7 +39,7 @@ export type ItemMetadataDrawerCopy = {
   removeRowTooltip?: string
 }
 
-export type OpenItemMetadataDrawerOptions = { appendEmptyRow?: boolean }
+type OpenItemMetadataDrawerOptions = { appendEmptyRow?: boolean }
 
 export type UseItemMetadataDrawerProps = {
   description: string

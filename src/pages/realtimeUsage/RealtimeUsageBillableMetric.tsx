@@ -64,7 +64,7 @@ gql`
 `
 
 export const REALTIME_USAGE_BILLABLE_METRIC_TOTAL_TEST_ID = 'realtime-usage-billable-metric-total'
-export const REALTIME_USAGE_BACK_BUTTON_TEST_ID = 'realtime-usage-back-button'
+const REALTIME_USAGE_BACK_BUTTON_TEST_ID = 'realtime-usage-back-button'
 
 const RealtimeUsageBillableMetric = (): JSX.Element => {
   const { translate } = useInternationalization()

@@ -33,7 +33,7 @@ export const getIntegrationConnectionFieldErrors = (
   }, {})
 }
 
-export const hasIntegrationConnectionGlobalError = (
+const hasIntegrationConnectionGlobalError = (
   errors: readonly GraphQLFormattedError[] | undefined,
 ): boolean =>
   errors?.some((error) => error.extensions?.code === PspErrorCode.ThirdPartyError) || false

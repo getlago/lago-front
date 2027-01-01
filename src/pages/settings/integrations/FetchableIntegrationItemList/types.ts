@@ -30,7 +30,7 @@ type SupportedMappableType =
   | MappableTypeEnum.Product
   | MappableTypeEnum.Tax
 
-export type FetchMoreFunction = ReturnType<
+type FetchMoreFunction = ReturnType<
   | typeof useGetAddOnsForNetsuiteItemsListLazyQuery
   | typeof useGetBillableMetricsForNetsuiteItemsListLazyQuery
   | typeof useGetAddOnsForAnrokItemsListLazyQuery

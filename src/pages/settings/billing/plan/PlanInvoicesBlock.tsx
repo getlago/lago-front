@@ -24,7 +24,7 @@ import { BillingInvoice, BillingInvoicePaymentStatus } from '../common/types'
 import { useBillingInvoices } from '../common/useBillingInvoices'
 import { useBillingReturn } from '../common/useBillingReturn'
 
-export const BILLING_INVOICES_BLOCK_TEST_ID = 'billing-invoices-block'
+const BILLING_INVOICES_BLOCK_TEST_ID = 'billing-invoices-block'
 export const BILLING_INVOICES_SEARCH_TEST_ID = 'billing-invoices-search'
 export const BILLING_INVOICES_EMPTY_STATE_TEST_ID = 'billing-invoices-empty-state'
 export const BILLING_INVOICES_NO_MATCH_STATE_TEST_ID = 'billing-invoices-no-match-state'

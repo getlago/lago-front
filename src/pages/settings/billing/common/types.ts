@@ -19,7 +19,7 @@ export type BillingGraduatedRange = {
   flat_amount: string
 }
 
-export type BillingPrice =
+type BillingPrice =
   | { rate_model: 'standard'; currency: CurrencyEnum; amount: string }
   | { rate_model: 'percentage'; currency: CurrencyEnum; rate: string }
   | { rate_model: 'graduated'; currency: CurrencyEnum; graduated_ranges: BillingGraduatedRange[] }
@@ -33,7 +33,7 @@ export type BillingPlanProduct = {
 }
 
 // `name` is null for the products outside the listed categories, sent last.
-export type BillingPlanCategory = {
+type BillingPlanCategory = {
   name: string | null
   products: BillingPlanProduct[]
 }

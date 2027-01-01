@@ -62,11 +62,11 @@ import { TMembershipPermissions, usePermissions } from '~/hooks/usePermissions'
 import { NavLayout } from './NavLayout'
 
 // Test IDs
-export const SETTINGS_NAV_BURGER_BUTTON_TEST_ID = 'settings-nav-burger-button'
+const SETTINGS_NAV_BURGER_BUTTON_TEST_ID = 'settings-nav-burger-button'
 export const SETTINGS_NAV_BACK_BUTTON_TEST_ID = 'settings-nav-back-button'
-export const SETTINGS_NAV_CREATE_BILLING_ENTITY_BUTTON_TEST_ID =
+const SETTINGS_NAV_CREATE_BILLING_ENTITY_BUTTON_TEST_ID =
   'settings-nav-create-billing-entity-button'
-export const SETTINGS_NAV_BILLING_ENTITY_ITEM_TEST_ID = 'settings-nav-billing-entity-item'
+const SETTINGS_NAV_BILLING_ENTITY_ITEM_TEST_ID = 'settings-nav-billing-entity-item'
 
 const generateTabs = ({
   translate,

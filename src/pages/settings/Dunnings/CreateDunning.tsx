@@ -33,9 +33,9 @@ import {
   DunningCampaignFormValues,
 } from './createDunning/validationSchema'
 
-export const CREATE_DUNNING_FORM_ID = 'create-dunning-form'
+const CREATE_DUNNING_FORM_ID = 'create-dunning-form'
 export const CREATE_DUNNING_CLOSE_BUTTON_TEST_ID = 'create-dunning-close'
-export const CREATE_DUNNING_CANCEL_BUTTON_TEST_ID = 'create-dunning-cancel'
+const CREATE_DUNNING_CANCEL_BUTTON_TEST_ID = 'create-dunning-cancel'
 export const CREATE_DUNNING_SUBMIT_BUTTON_TEST_ID = 'create-dunning-submit'
 export const CREATE_DUNNING_SHOW_DESCRIPTION_TEST_ID = 'show-description'
 export const CREATE_DUNNING_DELETE_DESCRIPTION_TEST_ID = 'create-dunning-delete-description'
@@ -43,7 +43,7 @@ export const CREATE_DUNNING_SHOW_BCC_EMAILS_TEST_ID = 'show-bcc-emails'
 export const CREATE_DUNNING_DELETE_BCC_EMAILS_TEST_ID = 'create-dunning-delete-bcc-emails'
 export const CREATE_DUNNING_ADD_THRESHOLD_TEST_ID = 'create-dunning-add-threshold'
 export const CREATE_DUNNING_DELETE_THRESHOLD_TEST_ID = 'create-dunning-delete-threshold'
-export const CREATE_DUNNING_PREVIEW_EMAIL_TEST_ID = 'create-dunning-preview-email'
+const CREATE_DUNNING_PREVIEW_EMAIL_TEST_ID = 'create-dunning-preview-email'
 
 const CreateDunning = () => {
   const {
