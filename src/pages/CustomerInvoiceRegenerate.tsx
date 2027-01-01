@@ -380,6 +380,7 @@ const CustomerInvoiceRegenerate = () => {
         chargeId: fee?.charge?.id,
         chargeFilterId: fee?.chargeFilter?.id,
         description: fee?.description,
+        fixedChargeId: fee?.fixedCharge?.id,
         subscriptionId: fee?.subscription?.id,
         unitAmountCents: (fee as { wasOnlyUnitsUpdate?: boolean })?.wasOnlyUnitsUpdate
           ? null

@@ -631,6 +631,146 @@ describe('CustomerInvoiceRegenerate - hook integration', () => {
       })
     })
 
+    it.each([
+      {
+        adjustment: 'units and unit amount',
+        input: { units: 3, unitPreciseAmount: '12.5' },
+        expectedUnitAmount: { unitAmountCents: '12.5' },
+      },
+      {
+        adjustment: 'units only',
+        input: { units: 3 },
+        expectedUnitAmount: {},
+      },
+    ])(
+      'THEN submits a newly added fixed charge with its identifiers when adjusting $adjustment',
+      async ({ input, expectedUnitAmount }) => {
+        mockRegenerateInvoice.mockResolvedValue({})
+        mockVoidInvoice.mockResolvedValue({})
+        mockPreviewAdjustedFee.mockResolvedValue({
+          data: {
+            previewAdjustedFee: {
+              fixedCharge: { id: 'fixed-charge-123' },
+              subscription: { id: 'subscription-123' },
+              preciseUnitAmount: '12.5',
+              units: input.units,
+            },
+          },
+        })
+
+        render(<CustomerInvoiceRegenerate />, {
+          useParams: { invoiceId: 'invoice-123', customerId: 'customer-123' },
+        })
+
+        const { onAdd } = MockInvoiceDetailsTable.mock.calls.at(-1)[0]
+
+        await act(() =>
+          onAdd({
+            ...input,
+            fixedCharge: { id: 'fixed-charge-123' },
+            invoiceSubscriptionId: 'subscription-123',
+          }),
+        )
+
+        expect(mockPreviewAdjustedFee).toHaveBeenCalledWith({
+          variables: {
+            input: {
+              invoiceId: 'invoice-123',
+              fixedChargeId: 'fixed-charge-123',
+              invoiceSubscriptionId: 'subscription-123',
+              ...input,
+            },
+          },
+        })
+
+        fireEvent.click(screen.getByTestId(REGENERATE_INVOICE_SUBMIT_TEST_ID))
+
+        await waitFor(() => {
+          expect(mockRegenerateInvoice).toHaveBeenCalledWith({
+            variables: {
+              input: {
+                voidedInvoiceId: 'invoice-123',
+                purchaseOrderNumber: null,
+                fees: [
+                  {
+                    fixedChargeId: 'fixed-charge-123',
+                    invoiceDisplayName: null,
+                    subscriptionId: 'subscription-123',
+                    units: 3,
+                    ...expectedUnitAmount,
+                  },
+                ],
+              },
+            },
+          })
+        })
+      },
+    )
+
+    it('THEN keeps usage charge and add-on identifiers in the regeneration payload', async () => {
+      mockRegenerateInvoice.mockResolvedValue({})
+      mockVoidInvoice.mockResolvedValue({})
+
+      const fees = [
+        {
+          id: 'usage-fee-123',
+          charge: { id: 'charge-123' },
+          chargeFilter: { id: 'charge-filter-123' },
+          subscription: { id: 'subscription-123' },
+          preciseUnitAmount: '10',
+          units: 2,
+        },
+        {
+          id: 'add-on-fee-123',
+          addOn: { id: 'add-on-123' },
+          description: 'Priority support',
+          preciseUnitAmount: '25',
+          units: 1,
+        },
+      ]
+
+      mockUseInvoiceBuildRegenerationPreview.mockReturnValue({
+        invoiceBuildRegenerationPreview: { ...mockInvoice, fees },
+        loading: false,
+      })
+
+      render(<CustomerInvoiceRegenerate />, {
+        useParams: { invoiceId: 'invoice-123', customerId: 'customer-123' },
+      })
+
+      fireEvent.click(screen.getByTestId(REGENERATE_INVOICE_SUBMIT_TEST_ID))
+
+      await waitFor(() => {
+        expect(mockRegenerateInvoice).toHaveBeenCalledWith({
+          variables: {
+            input: {
+              voidedInvoiceId: 'invoice-123',
+              purchaseOrderNumber: null,
+              fees: [
+                {
+                  id: 'usage-fee-123',
+                  chargeId: 'charge-123',
+                  chargeFilterId: 'charge-filter-123',
+                  invoiceDisplayName: null,
+                  subscriptionId: 'subscription-123',
+                  unitAmountCents: '10',
+                  units: 2,
+                },
+                {
+                  id: 'add-on-fee-123',
+                  addOnId: 'add-on-123',
+                  description: 'Priority support',
+                  invoiceDisplayName: null,
+                  unitAmountCents: '25',
+                  units: 1,
+                },
+              ],
+            },
+          },
+        })
+      })
+    })
+
     it('THEN resetting a fee already adjusted from a prior regenerate round fetches and restores its calculated values instead of deleting it', async () => {
       mockRegenerateInvoice.mockResolvedValue({})
       mockVoidInvoice.mockResolvedValue({})
