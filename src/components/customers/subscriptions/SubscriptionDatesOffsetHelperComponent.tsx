@@ -9,7 +9,7 @@ import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
 /** The four sentences the caption is built from. Only the billing object's noun
  *  changes between surfaces ("subscription", "contract"); the date maths is the same. */
-export interface DatesOffsetHelperTranslationKeys {
+interface DatesOffsetHelperTranslationKeys {
   /** "The … will start on {{date}} at {{time}} UTC {{offset}} for your customer." */
   willStart: string
   /** "The … started on {{date}} at {{time}} UTC {{offset}} for your customer." */

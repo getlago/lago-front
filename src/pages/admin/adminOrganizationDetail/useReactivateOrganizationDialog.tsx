@@ -34,9 +34,8 @@ gql`
   ${AdminOrganizationActivationFragmentDoc}
 `
 
-export const REACTIVATE_ORGANIZATION_FORM_ID = 'admin-reactivate-organization-form'
-export const REACTIVATE_ORGANIZATION_SUBMIT_BUTTON_TEST_ID =
-  'admin-reactivate-organization-submit-button'
+const REACTIVATE_ORGANIZATION_FORM_ID = 'admin-reactivate-organization-form'
+const REACTIVATE_ORGANIZATION_SUBMIT_BUTTON_TEST_ID = 'admin-reactivate-organization-submit-button'
 
 type ReactivatedOrganization = { id: string; name: string }
 

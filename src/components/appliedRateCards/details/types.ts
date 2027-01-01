@@ -3,7 +3,7 @@ import {
   PlanAppliedRateCardForDetailsFragment,
 } from '~/generated/graphql'
 
-export type AppliedRateCardParent = {
+type AppliedRateCardParent = {
   id: string
   name: string
   isLocked: boolean

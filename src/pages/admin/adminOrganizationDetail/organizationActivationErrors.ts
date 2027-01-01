@@ -43,7 +43,7 @@ const OUTDATED_ACTIVATION_CODES: string[] = [
 export const isOutdatedActivationState = (errors: readonly GraphQLFormattedError[]): boolean =>
   OUTDATED_ACTIVATION_CODES.includes(getGraphQLErrorCode(errors[0]?.extensions))
 
-export const ACTIVATION_FAILED_MESSAGE = 'Failed to save the change. Please try again.'
+const ACTIVATION_FAILED_MESSAGE = 'Failed to save the change. Please try again.'
 
 const getNoteError = (
   errors: readonly GraphQLFormattedError[],

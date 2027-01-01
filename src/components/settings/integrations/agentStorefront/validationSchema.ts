@@ -4,7 +4,7 @@ import { CreateAgentStorefrontIntegrationInput } from '~/generated/graphql'
 
 const REQUIRED_ERROR = 'text_624ea7c29103fd010732ab7d'
 
-export const AGENT_STOREFRONT_REFUSAL_REASONS = ['eventsTargetingWallets', 'walletRefresh'] as const
+const AGENT_STOREFRONT_REFUSAL_REASONS = ['eventsTargetingWallets', 'walletRefresh'] as const
 
 export type AgentStorefrontRefusalReason = (typeof AGENT_STOREFRONT_REFUSAL_REASONS)[number]
 

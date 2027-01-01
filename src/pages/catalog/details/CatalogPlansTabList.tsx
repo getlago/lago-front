@@ -63,7 +63,7 @@ gql`
   ${CatalogPlanForDeleteCatalogPlanDialogFragmentDoc}
 `
 
-export type CatalogPlansTabListScope =
+type CatalogPlansTabListScope =
   | { productId: string }
   | { productFilterId: string }
   | { productCategoryId: string }

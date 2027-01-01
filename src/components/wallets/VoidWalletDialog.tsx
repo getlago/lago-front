@@ -1,4 +1,3 @@
-import { gql } from '@apollo/client'
 import InputAdornment from '@mui/material/InputAdornment'
 import { revalidateLogic } from '@tanstack/react-form'
 import { useRef } from 'react'
@@ -15,15 +14,6 @@ import { CurrencyEnum, useCreateCustomerWalletTransactionMutation } from '~/gene
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useAppForm } from '~/hooks/forms/useAppform'
 import { WalletDetailsTabsOptionsEnum } from '~/pages/wallet/WalletDetails'
-
-gql`
-  fragment WalletForVoidTransaction on Wallet {
-    id
-    currency
-    rateAmount
-    creditsBalance
-  }
-`
 
 const VOID_WALLET_FORM_ID = 'void-wallet-form'
 

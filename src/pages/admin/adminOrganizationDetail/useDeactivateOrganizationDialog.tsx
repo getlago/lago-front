@@ -38,9 +38,8 @@ gql`
   ${AdminOrganizationActivationFragmentDoc}
 `
 
-export const DEACTIVATE_ORGANIZATION_FORM_ID = 'admin-deactivate-organization-form'
-export const DEACTIVATE_ORGANIZATION_SUBMIT_BUTTON_TEST_ID =
-  'admin-deactivate-organization-submit-button'
+const DEACTIVATE_ORGANIZATION_FORM_ID = 'admin-deactivate-organization-form'
+const DEACTIVATE_ORGANIZATION_SUBMIT_BUTTON_TEST_ID = 'admin-deactivate-organization-submit-button'
 export const DEACTIVATE_ORGANIZATION_SANDBOX_LOCKED_ALERT_TEST_ID =
   'admin-deactivate-organization-sandbox-locked-alert'
 

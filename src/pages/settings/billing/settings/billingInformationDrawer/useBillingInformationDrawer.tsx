@@ -20,7 +20,7 @@ import { updateBillingInformation } from '../../common/billingApi'
 import { BillingInformation } from '../../common/types'
 
 export const BILLING_INFORMATION_FORM_ID = 'billing-information-drawer-form'
-export const BILLING_INFORMATION_DRAWER_SUBMIT_TEST_ID = 'billing-information-drawer-submit'
+const BILLING_INFORMATION_DRAWER_SUBMIT_TEST_ID = 'billing-information-drawer-submit'
 
 const SAVED_TOAST_KEY = 'text_1796405859947nz7uufjxjhf'
 const SAVE_FAILED_TOAST_KEY = 'text_62b31e1f6a5b8b1b745ece48'

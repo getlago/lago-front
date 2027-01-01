@@ -18,7 +18,7 @@ gql`
   }
 `
 
-export type SendSignupLinkOutcome =
+type SendSignupLinkOutcome =
   | { type: 'sent'; resendAvailableInSeconds: number | null; resendLimitReached: boolean }
   | { type: 'tooSoon'; retryAfterSeconds: number }
   | { type: 'limitReached'; retryAfterSeconds: number }

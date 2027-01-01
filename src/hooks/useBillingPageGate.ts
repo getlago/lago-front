@@ -6,7 +6,7 @@ import { MainOrganizationInfosFragment, OrganizationEnvironmentEnum } from '~/ge
 import { useCurrentUser } from '~/hooks/useCurrentUser'
 import { useOrganizationInfos } from '~/hooks/useOrganizationInfos'
 
-export type BillingPageRefusal = 'organization' | 'role'
+type BillingPageRefusal = 'organization' | 'role'
 
 export type BillingPageGate =
   | { status: 'loading' }

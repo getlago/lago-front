@@ -4,13 +4,7 @@ import { createRef } from 'react'
 
 import { render } from '~/test-utils'
 
-import {
-  ColumnConfig,
-  defaultRowLabelContent,
-  RowConfig,
-  TableWithGroups,
-  TableWithGroupsRef,
-} from '../TableWithGroups'
+import { ColumnConfig, RowConfig, TableWithGroups, TableWithGroupsRef } from '../TableWithGroups'
 
 // Mock ResizeObserver
 class MockResizeObserver {
@@ -75,7 +69,12 @@ const createTestColumns = (): ColumnConfig[] => [
     label: 'Name',
     sticky: true,
     isFullWidth: true,
-    content: defaultRowLabelContent,
+    content: (row, { ChevronIcon }) => (
+      <div>
+        {ChevronIcon}
+        {row.label}
+      </div>
+    ),
   },
   {
     key: 'value',
@@ -621,34 +620,7 @@ describe('TableWithGroups', () => {
     })
   })
 
-  describe('defaultRowLabelContent helper', () => {
-    it('renders group label with bold styling', async () => {
-      await prepare()
-
-      const group1Label = screen.getByText('Group 1')
-
-      expect(group1Label).toBeInTheDocument()
-      // The group label should have the Typography component with bodyHl variant
-      expect(group1Label).toHaveAttribute('data-test', 'bodyHl')
-    })
-
-    it('renders line label with regular styling and padding', async () => {
-      const ref = createRef<TableWithGroupsRef>()
-
-      await prepare({ ref })
-
-      await act(async () => {
-        ref.current?.expandAll()
-      })
-
-      await waitFor(() => {
-        const lineLabel = screen.getByText('Line 1')
-
-        expect(lineLabel).toBeInTheDocument()
-        expect(lineLabel).toHaveClass('pl-8')
-      })
-    })
-
+  describe('Group chevron', () => {
     it('renders chevron icon for groups', async () => {
       await prepare()
 

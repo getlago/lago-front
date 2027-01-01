@@ -77,34 +77,6 @@ const getGroupKeys = (rows: RowConfig[]): string[] => {
   return rows.filter((row) => row.type === 'group').map((row) => row.key)
 }
 
-/**
- * Default render function for the row label column.
- * Renders the chevron (for groups) and the row label with appropriate styling.
- */
-export const defaultRowLabelContent = (
-  row: RowConfig,
-  { ChevronIcon }: ColumnHelpers,
-): ReactNode => {
-  const isGroup = row.type === 'group'
-
-  return (
-    <div className="flex flex-row items-center gap-2">
-      {ChevronIcon}
-      {typeof row.label !== 'string' && row.label}
-      {typeof row.label === 'string' && isGroup && (
-        <Typography variant="bodyHl" color="grey700" noWrap>
-          {row.label}
-        </Typography>
-      )}
-      {typeof row.label === 'string' && !isGroup && (
-        <Typography variant="body" color="grey600" noWrap className="pl-8">
-          {row.label}
-        </Typography>
-      )}
-    </div>
-  )
-}
-
 // --------------------------------
 // Component
 // --------------------------------

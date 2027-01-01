@@ -9,7 +9,7 @@ import { Typography } from './Typography'
 
 export type AvatarSize = 'tiny' | 'small' | 'intermediate' | 'medium' | 'big' | 'large'
 type AvatarUserCompanyVariant = 'user' | 'company'
-export type AvatarConnectorVariant = 'connector' | 'connector-full'
+type AvatarConnectorVariant = 'connector' | 'connector-full'
 
 interface AvatarConnectorProps {
   variant: AvatarConnectorVariant

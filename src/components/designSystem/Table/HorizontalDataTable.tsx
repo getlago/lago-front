@@ -15,7 +15,7 @@ type DataItem = {
   [key: string]: unknown
 }
 
-export enum InitScrollTo {
+enum InitScrollTo {
   START,
   END,
 }

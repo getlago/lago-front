@@ -26,10 +26,6 @@ import {
 import { useTaxIntegrationItemsListFetch } from './useTaxIntegrationItemsListFetch'
 
 gql`
-  fragment AvalaraIntegrationItems on AvalaraIntegration {
-    id # integrationId received in props
-  }
-
   query getAvalaraIntegrationCollectionMappings($integrationId: ID!) {
     integrationCollectionMappings(integrationId: $integrationId) {
       collection {

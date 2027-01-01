@@ -25,7 +25,7 @@ gql`
   }
 `
 
-export type NangoConnectIntegrationType =
+type NangoConnectIntegrationType =
   | IntegrationTypeEnum.Anrok
   | IntegrationTypeEnum.Avalara
   | IntegrationTypeEnum.Hubspot

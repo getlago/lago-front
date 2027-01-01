@@ -55,13 +55,6 @@ gql`
     }
   }
 
-  mutation updateDunningCampaignStatus($input: UpdateDunningCampaignInput!) {
-    updateDunningCampaign(input: $input) {
-      id
-      appliedToOrganization
-    }
-  }
-
   ${DeleteCampaignFragmentDoc}
 `
 

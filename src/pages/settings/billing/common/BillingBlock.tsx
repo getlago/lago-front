@@ -7,7 +7,7 @@ import { useInternationalization } from '~/hooks/core/useInternationalization'
 
 export const BILLING_BLOCK_ERROR_TEST_ID = 'billing-block-error'
 export const BILLING_BLOCK_RETRY_BUTTON_TEST_ID = 'billing-block-retry-button'
-export const BILLING_BLOCK_LOADING_TEST_ID = 'billing-block-loading'
+const BILLING_BLOCK_LOADING_TEST_ID = 'billing-block-loading'
 
 type BillingBlockQuery<T> = { refetch: () => void } & (
   { status: 'loading' } | { status: 'error' } | { status: 'success'; data: T }

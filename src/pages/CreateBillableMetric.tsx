@@ -66,7 +66,7 @@ import {
 import { PageHeader } from '~/styles'
 import { FormLoadingSkeleton, Main, Side, Subtitle, Title } from '~/styles/mainObjectsForm'
 
-export const BILLABLE_METRIC_FORM_ID = 'create-billable-metric-form'
+const BILLABLE_METRIC_FORM_ID = 'create-billable-metric-form'
 
 gql`
   fragment EditBillableMetric on BillableMetric {

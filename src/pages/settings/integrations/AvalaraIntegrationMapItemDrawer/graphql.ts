@@ -1,14 +1,6 @@
 import { gql } from '@apollo/client'
 
 gql`
-  fragment AvalaraIntegrationMapItemDrawer on IntegrationItem {
-    id
-    externalId
-    externalName
-    externalAccountCode
-    itemType
-  }
-
   fragment AvalaraIntegrationMapItemDrawerCollectionMappingItem on CollectionMapping {
     id
     externalId

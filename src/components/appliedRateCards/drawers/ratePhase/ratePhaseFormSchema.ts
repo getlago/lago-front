@@ -17,9 +17,9 @@ import {
   RateModelConfiguration,
 } from '~/pages/catalog/utils/rateModelAvailability'
 
-export type DurationType = 'finite' | 'forever'
+type DurationType = 'finite' | 'forever'
 
-export type PositionMode = 'before' | 'after'
+type PositionMode = 'before' | 'after'
 
 export type RatePhaseReference = { code: string; name: string }
 

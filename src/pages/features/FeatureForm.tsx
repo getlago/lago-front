@@ -40,7 +40,7 @@ import {
 } from '~/pages/features/utils'
 import { FormLoadingSkeleton } from '~/styles/mainObjectsForm'
 
-export const FEATURE_FORM_ID = 'feature-form'
+const FEATURE_FORM_ID = 'feature-form'
 
 export const FEATURE_FORM_CLOSE_BUTTON_TEST_ID = 'feature-form-close-button'
 export const FEATURE_FORM_CANCEL_BUTTON_TEST_ID = 'feature-form-cancel-button'
