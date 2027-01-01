@@ -13466,6 +13466,7 @@ export type StripeProvider = {
   code: Scalars['String']['output'];
   id: Scalars['ID']['output'];
   invoiceInStripe: Scalars['Boolean']['output'];
+  invoicingIntegrationId?: Maybe<Scalars['ID']['output']>;
   name: Scalars['String']['output'];
   requireTermsOfServiceConsent?: Maybe<Scalars['Boolean']['output']>;
   secretKey?: Maybe<Scalars['ObfuscatedString']['output']>;
@@ -18422,14 +18423,14 @@ export type AddStripeApiKeyMutationVariables = Exact<{
 }>;
 
 
-export type AddStripeApiKeyMutation = { __typename?: 'Mutation', addStripePaymentProvider?: { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, invoiceInStripe: boolean, sellerProfile?: string | null, successRedirectUrl?: string | null } | null };
+export type AddStripeApiKeyMutation = { __typename?: 'Mutation', addStripePaymentProvider?: { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, invoiceInStripe: boolean, sellerProfile?: string | null, invoicingIntegrationId?: string | null } | null };
 
 export type UpdateStripeApiKeyMutationVariables = Exact<{
   input: UpdateStripePaymentProviderInput;
 }>;
 
 
-export type UpdateStripeApiKeyMutation = { __typename?: 'Mutation', updateStripePaymentProvider?: { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, invoiceInStripe: boolean, sellerProfile?: string | null, successRedirectUrl?: string | null } | null };
+export type UpdateStripeApiKeyMutation = { __typename?: 'Mutation', updateStripePaymentProvider?: { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, invoiceInStripe: boolean, sellerProfile?: string | null, invoicingIntegrationId?: string | null } | null };
 
 export type AddWhopProviderDialogFragment = { __typename?: 'WhopProvider', id: string, name: string, code: string, apiKey?: any | null, accountId?: string | null, sandbox: boolean, successRedirectUrl?: string | null };
 
@@ -19017,6 +19018,33 @@ export type GetQuickbooksIntegrationsSettingsQuery = { __typename?: 'Query', int
       | { __typename?: 'QuickbooksIntegration', id: string }
       | { __typename?: 'SalesforceIntegration' }
       | { __typename?: 'XeroIntegration' }
+    > } | null };
+
+export type StripeIntegrationSettingsFragment = { __typename?: 'StripeProvider', id: string, code: string, name: string, secretKey?: any | null, successRedirectUrl?: string | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, invoiceInStripe: boolean };
+
+export type GetStripeIntegrationsSettingsQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  type?: InputMaybe<ProviderTypeEnum>;
+}>;
+
+
+export type GetStripeIntegrationsSettingsQuery = { __typename?: 'Query', paymentProvider?:
+    | { __typename?: 'AdyenProvider' }
+    | { __typename?: 'CashfreeProvider' }
+    | { __typename?: 'FlutterwaveProvider' }
+    | { __typename?: 'GocardlessProvider' }
+    | { __typename?: 'MoneyhashProvider' }
+    | { __typename?: 'StripeProvider', id: string, code: string, name: string, secretKey?: any | null, successRedirectUrl?: string | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, invoiceInStripe: boolean, sellerProfile?: string | null }
+    | { __typename?: 'WhopProvider' }
+   | null, paymentProviders?: { __typename?: 'PaymentProviderCollection', collection: Array<
+      | { __typename?: 'AdyenProvider' }
+      | { __typename?: 'CashfreeProvider' }
+      | { __typename?: 'FlutterwaveProvider' }
+      | { __typename?: 'GocardlessProvider' }
+      | { __typename?: 'MoneyhashProvider' }
+      | { __typename?: 'StripeProvider', id: string }
+      | { __typename?: 'WhopProvider' }
     > } | null };
 
 export type AdyenForCreateAndEditSuccessRedirectUrlFragment = { __typename?: 'AdyenProvider', id: string, successRedirectUrl?: string | null };
@@ -23224,7 +23252,7 @@ export type GetSalesforceIntegrationsListQuery = { __typename?: 'Query', integra
       | { __typename?: 'XeroIntegration' }
     > } | null };
 
-export type StripeIntegrationDetailsFragment = { __typename?: 'StripeProvider', id: string, code: string, name: string, secretKey?: any | null, successRedirectUrl?: string | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, invoiceInStripe: boolean };
+export type StripeIntegrationDetailsFragment = { __typename?: 'StripeProvider', id: string, name: string, invoiceInStripe: boolean, invoicingIntegrationId?: string | null };
 
 export type GetStripeIntegrationsDetailsQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -23239,7 +23267,7 @@ export type GetStripeIntegrationsDetailsQuery = { __typename?: 'Query', paymentP
     | { __typename?: 'FlutterwaveProvider' }
     | { __typename?: 'GocardlessProvider' }
     | { __typename?: 'MoneyhashProvider' }
-    | { __typename?: 'StripeProvider', id: string, code: string, name: string, secretKey?: any | null, successRedirectUrl?: string | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, invoiceInStripe: boolean, sellerProfile?: string | null }
+    | { __typename?: 'StripeProvider', id: string, name: string, invoiceInStripe: boolean, invoicingIntegrationId?: string | null, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, sellerProfile?: string | null }
     | { __typename?: 'WhopProvider' }
    | null, paymentProviders?: { __typename?: 'PaymentProviderCollection', collection: Array<
       | { __typename?: 'AdyenProvider' }
@@ -27571,6 +27599,18 @@ export const QuickbooksIntegrationSettingsFragmentDoc = gql`
   syncPayments
 }
     `;
+export const StripeIntegrationSettingsFragmentDoc = gql`
+    fragment StripeIntegrationSettings on StripeProvider {
+  id
+  code
+  name
+  secretKey
+  successRedirectUrl
+  supports3ds
+  requireTermsOfServiceConsent
+  invoiceInStripe
+}
+    `;
 export const AdyenForCreateAndEditSuccessRedirectUrlFragmentDoc = gql`
     fragment AdyenForCreateAndEditSuccessRedirectUrl on AdyenProvider {
   id
@@ -31688,13 +31728,9 @@ ${DeleteSalesforceIntegrationDialogFragmentDoc}`;
 export const StripeIntegrationDetailsFragmentDoc = gql`
     fragment StripeIntegrationDetails on StripeProvider {
   id
-  code
   name
-  secretKey
-  successRedirectUrl
-  supports3ds
-  requireTermsOfServiceConsent
   invoiceInStripe
+  invoicingIntegrationId
 }
     `;
 export const StripeIntegrationsFragmentDoc = gql`
@@ -45883,6 +45919,65 @@ export type GetQuickbooksIntegrationsSettingsQueryHookResult = ReturnType<typeof
 export type GetQuickbooksIntegrationsSettingsLazyQueryHookResult = ReturnType<typeof useGetQuickbooksIntegrationsSettingsLazyQuery>;
 export type GetQuickbooksIntegrationsSettingsSuspenseQueryHookResult = ReturnType<typeof useGetQuickbooksIntegrationsSettingsSuspenseQuery>;
 export type GetQuickbooksIntegrationsSettingsQueryResult = Apollo.QueryResult<GetQuickbooksIntegrationsSettingsQuery, GetQuickbooksIntegrationsSettingsQueryVariables>;
+export const GetStripeIntegrationsSettingsDocument = gql`
+    query getStripeIntegrationsSettings($id: ID!, $limit: Int, $type: ProviderTypeEnum) {
+  paymentProvider(id: $id) {
+    ... on StripeProvider {
+      id
+      ...StripeIntegrationSettings
+      ...AddStripeProviderDialog
+      ...StripeForCreateAndEditSuccessRedirectUrl
+    }
+  }
+  paymentProviders(limit: $limit, type: $type) {
+    collection {
+      ... on StripeProvider {
+        id
+      }
+    }
+  }
+}
+    ${StripeIntegrationSettingsFragmentDoc}
+${AddStripeProviderDialogFragmentDoc}
+${StripeForCreateAndEditSuccessRedirectUrlFragmentDoc}`;
+
+/**
+ * __useGetStripeIntegrationsSettingsQuery__
+ *
+ * To run a query within a React component, call `useGetStripeIntegrationsSettingsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetStripeIntegrationsSettingsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetStripeIntegrationsSettingsQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *      limit: // value for 'limit'
+ *      type: // value for 'type'
+ *   },
+ * });
+ */
+export function useGetStripeIntegrationsSettingsQuery(baseOptions: Apollo.QueryHookOptions<GetStripeIntegrationsSettingsQuery, GetStripeIntegrationsSettingsQueryVariables> & ({ variables: GetStripeIntegrationsSettingsQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetStripeIntegrationsSettingsQuery, GetStripeIntegrationsSettingsQueryVariables>(GetStripeIntegrationsSettingsDocument, options);
+      }
+export function useGetStripeIntegrationsSettingsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetStripeIntegrationsSettingsQuery, GetStripeIntegrationsSettingsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetStripeIntegrationsSettingsQuery, GetStripeIntegrationsSettingsQueryVariables>(GetStripeIntegrationsSettingsDocument, options);
+        }
+// @ts-ignore
+export function useGetStripeIntegrationsSettingsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetStripeIntegrationsSettingsQuery, GetStripeIntegrationsSettingsQueryVariables>): Apollo.UseSuspenseQueryResult<GetStripeIntegrationsSettingsQuery, GetStripeIntegrationsSettingsQueryVariables>;
+export function useGetStripeIntegrationsSettingsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetStripeIntegrationsSettingsQuery, GetStripeIntegrationsSettingsQueryVariables>): Apollo.UseSuspenseQueryResult<GetStripeIntegrationsSettingsQuery | undefined, GetStripeIntegrationsSettingsQueryVariables>;
+export function useGetStripeIntegrationsSettingsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetStripeIntegrationsSettingsQuery, GetStripeIntegrationsSettingsQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetStripeIntegrationsSettingsQuery, GetStripeIntegrationsSettingsQueryVariables>(GetStripeIntegrationsSettingsDocument, options);
+        }
+export type GetStripeIntegrationsSettingsQueryHookResult = ReturnType<typeof useGetStripeIntegrationsSettingsQuery>;
+export type GetStripeIntegrationsSettingsLazyQueryHookResult = ReturnType<typeof useGetStripeIntegrationsSettingsLazyQuery>;
+export type GetStripeIntegrationsSettingsSuspenseQueryHookResult = ReturnType<typeof useGetStripeIntegrationsSettingsSuspenseQuery>;
+export type GetStripeIntegrationsSettingsQueryResult = Apollo.QueryResult<GetStripeIntegrationsSettingsQuery, GetStripeIntegrationsSettingsQueryVariables>;
 export const UpdateAdyenPaymentProviderDocument = gql`
     mutation updateAdyenPaymentProvider($input: UpdateAdyenPaymentProviderInput!) {
   updateAdyenPaymentProvider(input: $input) {
@@ -64175,7 +64270,6 @@ export const GetStripeIntegrationsDetailsDocument = gql`
       ...StripeIntegrationDetails
       ...DeleteStripeIntegrationDialog
       ...AddStripeProviderDialog
-      ...StripeForCreateAndEditSuccessRedirectUrl
     }
   }
   paymentProviders(limit: $limit, type: $type) {
@@ -64188,8 +64282,7 @@ export const GetStripeIntegrationsDetailsDocument = gql`
 }
     ${StripeIntegrationDetailsFragmentDoc}
 ${DeleteStripeIntegrationDialogFragmentDoc}
-${AddStripeProviderDialogFragmentDoc}
-${StripeForCreateAndEditSuccessRedirectUrlFragmentDoc}`;
+${AddStripeProviderDialogFragmentDoc}`;
 
 /**
  * __useGetStripeIntegrationsDetailsQuery__

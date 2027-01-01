@@ -166,6 +166,7 @@ export const SALESFORCE_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/salesforce`
 export const SALESFORCE_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/salesforce/:integrationId`
 export const STRIPE_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/stripe`
 export const STRIPE_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/stripe/:integrationId`
+export const STRIPE_INTEGRATION_DETAILS_TAB_ROUTE = `${STRIPE_INTEGRATION_DETAILS_ROUTE}/:tab`
 export const X402_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/coinbase`
 export const X402_INTEGRATION_DETAILS_ROUTE = `${INTEGRATIONS_ROUTE}/coinbase/:integrationId`
 export const CASHFREE_INTEGRATION_ROUTE = `${INTEGRATIONS_ROUTE}/cashfree`
@@ -435,7 +436,7 @@ export const settingRoutes: CustomRouteObject[] = [
         permissions: ['organizationIntegrationsView'],
       },
       {
-        path: STRIPE_INTEGRATION_DETAILS_ROUTE,
+        path: [STRIPE_INTEGRATION_DETAILS_ROUTE, STRIPE_INTEGRATION_DETAILS_TAB_ROUTE],
         private: true,
         element: <StripeIntegrationDetails />,
         permissions: ['organizationIntegrationsView'],
