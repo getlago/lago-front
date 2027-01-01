@@ -3,7 +3,7 @@ import userEvent, { UserEvent } from '@testing-library/user-event'
 
 import { FormDrawerProps } from '~/components/drawers/FormDrawer'
 import { ComboBoxProps } from '~/components/form/ComboBox/types'
-import { MappingTypeEnum } from '~/generated/graphql'
+import { MappableTypeEnum, MappingTypeEnum } from '~/generated/graphql'
 import { render } from '~/test-utils'
 
 import { toStripeOption } from '../toStripeOption'
@@ -110,6 +110,39 @@ const UNMAPPED_DRAWER_PROPS: StripeIntegrationMapItemDrawerProps = {
   },
 }
 
+const PRODUCT_MAPPING_ID = 'mapping-product'
+
+// What the products list gives when a product row is clicked.
+const MAPPED_PRODUCT_DRAWER_PROPS: StripeIntegrationMapItemDrawerProps = {
+  type: MappableTypeEnum.Product,
+  integrationId: INTEGRATION_ID,
+  billingEntities: [{ id: null, key: 'default', name: 'Default' }],
+  itemMappings: {
+    default: {
+      itemId: PRODUCT_MAPPING_ID,
+      itemExternalId: MAPPED_PRODUCT.externalId,
+      itemExternalName: MAPPED_PRODUCT.externalName,
+      itemExternalCode: undefined,
+      lagoMappableId: 'product-1',
+      lagoMappableName: 'API calls',
+    },
+  },
+}
+
+const UNMAPPED_PRODUCT_DRAWER_PROPS: StripeIntegrationMapItemDrawerProps = {
+  ...MAPPED_PRODUCT_DRAWER_PROPS,
+  itemMappings: {
+    default: {
+      itemId: null,
+      itemExternalId: null,
+      itemExternalName: undefined,
+      itemExternalCode: undefined,
+      lagoMappableId: 'product-1',
+      lagoMappableName: 'API calls',
+    },
+  },
+}
+
 const DrawerHost = ({ drawerProps }: { drawerProps: StripeIntegrationMapItemDrawerProps }) => {
   const { openDrawer } = useStripeIntegrationMapItemDrawer()
 
@@ -158,6 +191,11 @@ describe('useStripeIntegrationMapItemDrawer', () => {
     })
     mockUpdateCollectionMapping.mockResolvedValue({})
     mockDeleteCollectionMapping.mockResolvedValue({})
+    mockCreateMapping.mockResolvedValue({
+      data: { createIntegrationMapping: { id: PRODUCT_MAPPING_ID } },
+    })
+    mockUpdateMapping.mockResolvedValue({})
+    mockDeleteMapping.mockResolvedValue({})
   })
 
   describe('GIVEN the prepaid credits are mapped', () => {
@@ -288,6 +326,88 @@ describe('useStripeIntegrationMapItemDrawer', () => {
         await submit(payload)
 
         await waitFor(() => expect(mockClose).toHaveBeenCalled())
+        expect(mockCreateCollectionMapping).not.toHaveBeenCalled()
+      })
+    })
+  })
+
+  describe('GIVEN a product that is mapped', () => {
+    describe('WHEN the drawer opens', () => {
+      it('THEN should name the product and preselect its Stripe product', async () => {
+        const { payload } = await openDrawerAndRenderBody(MAPPED_PRODUCT_DRAWER_PROPS)
+
+        expect(payload.title).toBe('Map API calls with a Stripe item')
+        expect(
+          screen.getByText(
+            'To link this product with Stripe, define the corresponding item in your Stripe account.',
+          ),
+        ).toBeInTheDocument()
+        expect(getComboBoxInput()).toHaveValue('Lago credits')
+      })
+    })
+
+    describe('WHEN another Stripe product is selected and the form is submitted', () => {
+      it('THEN should change the mapping of that product, sending no account code', async () => {
+        const { payload, user } = await openDrawerAndRenderBody(MAPPED_PRODUCT_DRAWER_PROPS)
+
+        await selectOtherProduct(user)
+        await submit(payload)
+
+        await waitFor(() => expect(mockClose).toHaveBeenCalled())
+        expect(mockUpdateMapping).toHaveBeenCalledWith({
+          variables: {
+            input: {
+              id: PRODUCT_MAPPING_ID,
+              integrationId: INTEGRATION_ID,
+              mappableType: MappableTypeEnum.Product,
+              mappableId: 'product-1',
+              externalId: OTHER_PRODUCT.externalId,
+              externalName: OTHER_PRODUCT.externalName,
+            },
+          },
+        })
+        expect(mockUpdateCollectionMapping).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('WHEN the selection is cleared and the form is submitted', () => {
+      it('THEN should remove the mapping of that product', async () => {
+        const { payload, user } = await openDrawerAndRenderBody(MAPPED_PRODUCT_DRAWER_PROPS)
+
+        await user.click(
+          document.querySelector('.MuiAutocomplete-clearIndicator') as HTMLButtonElement,
+        )
+        await submit(payload)
+
+        await waitFor(() => expect(mockClose).toHaveBeenCalled())
+        expect(mockDeleteMapping).toHaveBeenCalledWith({
+          variables: { input: { id: PRODUCT_MAPPING_ID } },
+        })
+        expect(mockDeleteCollectionMapping).not.toHaveBeenCalled()
+      })
+    })
+  })
+
+  describe('GIVEN a product that is not mapped', () => {
+    describe('WHEN a Stripe product is selected and the form is submitted', () => {
+      it('THEN should map the product for the organization, with the id and name only', async () => {
+        const { payload, user } = await openDrawerAndRenderBody(UNMAPPED_PRODUCT_DRAWER_PROPS)
+
+        await selectOtherProduct(user)
+        await submit(payload)
+
+        await waitFor(() => expect(mockClose).toHaveBeenCalled())
+        expect(mockCreateMapping).toHaveBeenCalledWith({
+          variables: {
+            input: {
+              integrationId: INTEGRATION_ID,
+              mappableType: MappableTypeEnum.Product,
+              mappableId: 'product-1',
+              externalId: OTHER_PRODUCT.externalId,
+              externalName: OTHER_PRODUCT.externalName,
+            },
+          },
+        })
         expect(mockCreateCollectionMapping).not.toHaveBeenCalled()
       })
     })

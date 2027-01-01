@@ -357,12 +357,71 @@ describe('StripeIntegrationItemsList', () => {
       expect(screen.queryByText(PREPAID_CREDITS)).not.toBeInTheDocument()
     })
 
-    it('THEN shows one mapping per product, on rows without an action', () => {
+    it('THEN shows one mapping per product, without a column per billing entity', () => {
       renderWith(MappableTypeEnum.Product)
 
       expect(screen.getByText(DEFAULT_MAPPING_COLUMN)).toBeInTheDocument()
       expect(screen.queryByText('Hooli France')).not.toBeInTheDocument()
-      expect(screen.getByTestId(FIRST_ROW_TEST_ID)).not.toHaveAttribute('tabindex')
+    })
+
+    it('WHEN the user may change the mappings THEN a mapped row opens the drawer on its mapping', async () => {
+      const user = userEvent.setup()
+
+      renderWith(MappableTypeEnum.Product)
+      await user.click(screen.getByTestId(FIRST_ROW_TEST_ID))
+
+      expect(mockOpenDrawer).toHaveBeenCalledTimes(1)
+      expect(mockOpenDrawer).toHaveBeenCalledWith({
+        integrationId: 'invoicing-id',
+        type: MappableTypeEnum.Product,
+        billingEntities: [expect.objectContaining({ id: null, key: 'default' })],
+        itemMappings: {
+          default: {
+            itemId: 'mapping-2',
+            itemExternalId: 'prod_api',
+            itemExternalName: 'Stripe API calls',
+            itemExternalCode: 'txcd_10103001',
+            lagoMappableId: 'product-1',
+            lagoMappableName: 'API calls',
+          },
+        },
+      })
+    })
+
+    it('WHEN the product is not mapped THEN its row opens the drawer with the product alone', async () => {
+      const user = userEvent.setup()
+
+      renderWith(MappableTypeEnum.Product)
+      await user.click(screen.getByTestId(SECOND_ROW_TEST_ID))
+
+      expect(mockOpenDrawer).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: MappableTypeEnum.Product,
+          itemMappings: {
+            default: {
+              itemId: null,
+              itemExternalId: null,
+              itemExternalName: undefined,
+              itemExternalCode: undefined,
+              lagoMappableId: 'product-2',
+              lagoMappableName: 'Platform fee',
+            },
+          },
+        }),
+      )
+    })
+
+    it('WHEN the user may not change the mappings THEN the rows show the mappings and open nothing', async () => {
+      const user = userEvent.setup()
+
+      renderWith(MappableTypeEnum.Product, { canUpdateMappings: false })
+
+      const row = screen.getByTestId(FIRST_ROW_TEST_ID)
+
+      await user.click(row)
+
+      expect(row).toHaveTextContent('Stripe API calls (prod_api)')
+      expect(row).not.toHaveAttribute('tabindex')
       expect(screen.getByTestId(SECOND_ROW_TEST_ID)).not.toHaveAttribute('tabindex')
       expect(mockOpenDrawer).not.toHaveBeenCalled()
     })

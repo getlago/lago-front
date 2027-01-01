@@ -30,8 +30,9 @@ const productsData: GetProductsForStripeItemsListQuery = {
 }
 
 describe('StripeIntegrationItemsListProducts', () => {
-  it('hands the products to the shared list as Stripe mappings that open nothing', () => {
+  it('hands the products and the drawer it is given to the shared list, as Stripe mappings', () => {
     const fetchMoreProducts = jest.fn()
+    const openIntegrationMapItemDrawer = jest.fn()
 
     render(
       <StripeIntegrationItemsListProducts
@@ -41,6 +42,7 @@ describe('StripeIntegrationItemsListProducts', () => {
         integrationId="invoicing-id"
         isLoading={false}
         searchTerm="calls"
+        openIntegrationMapItemDrawer={openIntegrationMapItemDrawer}
       />,
     )
 
@@ -56,6 +58,22 @@ describe('StripeIntegrationItemsListProducts', () => {
       provider: STRIPE_MAPPING_PROVIDER,
       firstColumnName: 'text_1783980718114nwd34e3ji77',
       displayBillingEntities: false,
+      openIntegrationMapItemDrawer,
     })
+  })
+
+  it('gives no drawer to the shared list when it has none, so that the rows open nothing', () => {
+    render(
+      <StripeIntegrationItemsListProducts
+        data={productsData}
+        fetchMoreProducts={jest.fn()}
+        hasError={false}
+        integrationId="invoicing-id"
+        isLoading={false}
+        searchTerm={undefined}
+      />,
+    )
+
+    expect(capturedListProps?.openIntegrationMapItemDrawer).toBeUndefined()
   })
 })

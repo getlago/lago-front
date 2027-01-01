@@ -125,6 +125,7 @@ const StripeIntegrationItemsList = ({ integrationId }: StripeIntegrationItemsLis
           isLoading={search.isLoadingProducts}
           hasError={!!productsError}
           searchTerm={productsVariables?.searchTerm}
+          openIntegrationMapItemDrawer={canUpdateMappings ? openDrawer : undefined}
         />
       )}
     </>

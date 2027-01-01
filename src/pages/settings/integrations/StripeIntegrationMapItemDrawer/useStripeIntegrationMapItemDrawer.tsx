@@ -119,7 +119,7 @@ export const useStripeIntegrationMapItemDrawer = (): UseStripeIntegrationMapItem
     setLocalData(drawerProps)
     form.reset(getFormInitialValues(drawerProps), { keepDefaultValues: true })
 
-    const { title, description } = getTitleAndDescription(drawerProps.type)
+    const { title, description } = getTitleAndDescription(drawerProps)
 
     void drawer.open({
       title,
