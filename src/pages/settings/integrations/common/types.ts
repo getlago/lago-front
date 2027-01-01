@@ -40,6 +40,8 @@ import {
   useCreateNetsuiteIntegrationMappingMutation,
   useCreateQuickbooksIntegrationCollectionMappingMutation,
   useCreateQuickbooksIntegrationMappingMutation,
+  useCreateStripeIntegrationCollectionMappingMutation,
+  useCreateStripeIntegrationMappingMutation,
   useCreateXeroIntegrationCollectionMappingMutation,
   useCreateXeroIntegrationMappingMutation,
   useDeleteAnrokIntegrationCollectionMappingMutation,
@@ -52,6 +54,8 @@ import {
   useDeleteNetsuiteIntegrationMappingMutation,
   useDeleteQuickbooksIntegrationCollectionMappingMutation,
   useDeleteQuickbooksIntegrationMappingMutation,
+  useDeleteStripeIntegrationCollectionMappingMutation,
+  useDeleteStripeIntegrationMappingMutation,
   useDeleteXeroIntegrationCollectionMappingMutation,
   useDeleteXeroIntegrationMappingMutation,
   useUpdateAnrokIntegrationCollectionMappingMutation,
@@ -64,6 +68,8 @@ import {
   useUpdateNetsuiteIntegrationMappingMutation,
   useUpdateQuickbooksIntegrationCollectionMappingMutation,
   useUpdateQuickbooksIntegrationMappingMutation,
+  useUpdateStripeIntegrationCollectionMappingMutation,
+  useUpdateStripeIntegrationMappingMutation,
   useUpdateXeroIntegrationCollectionMappingMutation,
   useUpdateXeroIntegrationMappingMutation,
   XeroIntegrationItemsListDefaultFragment,
@@ -101,7 +107,7 @@ export type MappableIntegrationProvider = PickEnum<
   | IntegrationTypeEnum.Xero
 >
 
-// What a mapping list can show: Stripe has a list, but none of the drawers and mutations of the others.
+// Stripe has no integration type in the API: its list and its drawer go by a key of their own.
 export type MappingListProvider = MappableIntegrationProvider | typeof STRIPE_MAPPING_PROVIDER
 
 export type ItemMapping =
@@ -190,6 +196,7 @@ export type CreateUpdateDeleteFunctions = {
     | ReturnType<typeof useCreateNetsuiteIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useCreateXeroIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useCreateQuickbooksIntegrationCollectionMappingMutation>[0]
+    | ReturnType<typeof useCreateStripeIntegrationCollectionMappingMutation>[0]
   createMapping:
     | ReturnType<typeof useCreateAnrokIntegrationMappingMutation>[0]
     | ReturnType<typeof useCreateAvalaraIntegrationMappingMutation>[0]
@@ -197,6 +204,7 @@ export type CreateUpdateDeleteFunctions = {
     | ReturnType<typeof useCreateNetsuiteIntegrationMappingMutation>[0]
     | ReturnType<typeof useCreateXeroIntegrationMappingMutation>[0]
     | ReturnType<typeof useCreateQuickbooksIntegrationMappingMutation>[0]
+    | ReturnType<typeof useCreateStripeIntegrationMappingMutation>[0]
   deleteCollectionMapping:
     | ReturnType<typeof useDeleteAnrokIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useDeleteAvalaraIntegrationCollectionMappingMutation>[0]
@@ -204,6 +212,7 @@ export type CreateUpdateDeleteFunctions = {
     | ReturnType<typeof useDeleteNetsuiteIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useDeleteXeroIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useDeleteQuickbooksIntegrationCollectionMappingMutation>[0]
+    | ReturnType<typeof useDeleteStripeIntegrationCollectionMappingMutation>[0]
   deleteMapping:
     | ReturnType<typeof useDeleteAnrokIntegrationMappingMutation>[0]
     | ReturnType<typeof useDeleteAvalaraIntegrationMappingMutation>[0]
@@ -211,6 +220,7 @@ export type CreateUpdateDeleteFunctions = {
     | ReturnType<typeof useDeleteNetsuiteIntegrationMappingMutation>[0]
     | ReturnType<typeof useDeleteXeroIntegrationMappingMutation>[0]
     | ReturnType<typeof useDeleteQuickbooksIntegrationMappingMutation>[0]
+    | ReturnType<typeof useDeleteStripeIntegrationMappingMutation>[0]
   updateCollectionMapping:
     | ReturnType<typeof useUpdateAnrokIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useUpdateAvalaraIntegrationCollectionMappingMutation>[0]
@@ -218,6 +228,7 @@ export type CreateUpdateDeleteFunctions = {
     | ReturnType<typeof useUpdateNetsuiteIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useUpdateXeroIntegrationCollectionMappingMutation>[0]
     | ReturnType<typeof useUpdateQuickbooksIntegrationCollectionMappingMutation>[0]
+    | ReturnType<typeof useUpdateStripeIntegrationCollectionMappingMutation>[0]
   updateMapping:
     | ReturnType<typeof useUpdateAnrokIntegrationMappingMutation>[0]
     | ReturnType<typeof useUpdateAvalaraIntegrationMappingMutation>[0]
@@ -225,6 +236,7 @@ export type CreateUpdateDeleteFunctions = {
     | ReturnType<typeof useUpdateNetsuiteIntegrationMappingMutation>[0]
     | ReturnType<typeof useUpdateXeroIntegrationMappingMutation>[0]
     | ReturnType<typeof useUpdateQuickbooksIntegrationMappingMutation>[0]
+    | ReturnType<typeof useUpdateStripeIntegrationMappingMutation>[0]
 }
 
 export type AvalaraAndAnrokParameters = {

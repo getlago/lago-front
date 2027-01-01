@@ -8,14 +8,14 @@ import {
   isItemMappingForKeyNotForCurrenciesMapping,
   ItemMappingPerBillingEntity,
   MappableIntegrationMapItemDrawerData,
-  MappableIntegrationProvider,
 } from '~/pages/settings/integrations/common'
+import { MappingListProvider } from '~/pages/settings/integrations/common/types'
 
 type SubmitIntegrationMapItemMappingsArgs<Entry> = {
   values: Record<string, Entry>
   drawerData: MappableIntegrationMapItemDrawerData | undefined
   mappingFunctions: CreateUpdateDeleteFunctions
-  provider: MappableIntegrationProvider
+  provider: MappingListProvider
 }
 
 export const submitIntegrationMapItemMappings = async <Entry>({

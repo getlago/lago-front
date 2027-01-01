@@ -10,7 +10,7 @@ import type {
   ItemMappingForMappable,
   ItemMappingForNonTaxMapping,
   ItemMappingForTaxMapping,
-  MappableIntegrationProvider,
+  MappingListProvider,
   NetsuiteParameters,
   XeroParameters,
 } from './types'
@@ -27,7 +27,7 @@ const isNetsuiteParameters = (
 
 const getHasItemValues = (
   parameters: AvalaraAndAnrokParameters | NetsuiteParameters | XeroParameters,
-  provider: MappableIntegrationProvider,
+  provider: MappingListProvider,
   formType: MappingTypeEnum | MappableTypeEnum,
 ): parameters is NonNullableFields<typeof parameters> => {
   if (provider === IntegrationTypeEnum.Netsuite && isNetsuiteParameters(parameters)) {
@@ -86,7 +86,7 @@ export const handleIntegrationMappingCreateUpdateDelete = async <FormValues>(
     updateMapping,
   }: CreateUpdateDeleteFunctions,
   billingEntity: BillingEntityForIntegrationMapping,
-  integrationProvider: MappableIntegrationProvider,
+  integrationProvider: MappingListProvider,
 ): Promise<CreateUpdateDeleteSuccessAnswer> => {
   const { success, parameters } = getParametersFromProvider<FormValues>(
     inputValues,

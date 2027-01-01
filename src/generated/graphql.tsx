@@ -23835,6 +23835,48 @@ export type TriggerStripeIntegrationItemsRefetchMutationVariables = Exact<{
 
 export type TriggerStripeIntegrationItemsRefetchMutation = { __typename?: 'Mutation', fetchIntegrationItems: { __typename?: 'IntegrationItemCollection', collection: Array<{ __typename?: 'IntegrationItem', id: string, externalId: string, externalName?: string | null }> } };
 
+export type CreateStripeIntegrationCollectionMappingMutationVariables = Exact<{
+  input: CreateIntegrationCollectionMappingInput;
+}>;
+
+
+export type CreateStripeIntegrationCollectionMappingMutation = { __typename?: 'Mutation', createIntegrationCollectionMapping?: { __typename?: 'CollectionMapping', id: string } | null };
+
+export type CreateStripeIntegrationMappingMutationVariables = Exact<{
+  input: CreateIntegrationMappingInput;
+}>;
+
+
+export type CreateStripeIntegrationMappingMutation = { __typename?: 'Mutation', createIntegrationMapping?: { __typename?: 'Mapping', id: string } | null };
+
+export type UpdateStripeIntegrationCollectionMappingMutationVariables = Exact<{
+  input: UpdateIntegrationCollectionMappingInput;
+}>;
+
+
+export type UpdateStripeIntegrationCollectionMappingMutation = { __typename?: 'Mutation', updateIntegrationCollectionMapping?: { __typename?: 'CollectionMapping', id: string } | null };
+
+export type UpdateStripeIntegrationMappingMutationVariables = Exact<{
+  input: UpdateIntegrationMappingInput;
+}>;
+
+
+export type UpdateStripeIntegrationMappingMutation = { __typename?: 'Mutation', updateIntegrationMapping?: { __typename?: 'Mapping', id: string } | null };
+
+export type DeleteStripeIntegrationCollectionMappingMutationVariables = Exact<{
+  input: DestroyIntegrationCollectionMappingInput;
+}>;
+
+
+export type DeleteStripeIntegrationCollectionMappingMutation = { __typename?: 'Mutation', destroyIntegrationCollectionMapping?: { __typename?: 'DestroyIntegrationCollectionMappingPayload', id?: string | null } | null };
+
+export type DeleteStripeIntegrationMappingMutationVariables = Exact<{
+  input: DestroyIntegrationMappingInput;
+}>;
+
+
+export type DeleteStripeIntegrationMappingMutation = { __typename?: 'Mutation', destroyIntegrationMapping?: { __typename?: 'DestroyIntegrationMappingPayload', id?: string | null } | null };
+
 export type TestTaxMappingsFragment = { __typename?: 'Tax', id: string, integrationMappings?: Array<{ __typename?: 'Mapping', id: string, externalId: string, mappableId: string }> | null };
 
 export type XeroIntegrationMapItemDrawerFragment = { __typename?: 'IntegrationItem', id: string, externalId: string, externalName?: string | null, externalAccountCode?: string | null, itemType: IntegrationItemTypeEnum };
@@ -66669,6 +66711,204 @@ export function useTriggerStripeIntegrationItemsRefetchMutation(baseOptions?: Ap
 export type TriggerStripeIntegrationItemsRefetchMutationHookResult = ReturnType<typeof useTriggerStripeIntegrationItemsRefetchMutation>;
 export type TriggerStripeIntegrationItemsRefetchMutationResult = Apollo.MutationResult<TriggerStripeIntegrationItemsRefetchMutation>;
 export type TriggerStripeIntegrationItemsRefetchMutationOptions = Apollo.BaseMutationOptions<TriggerStripeIntegrationItemsRefetchMutation, TriggerStripeIntegrationItemsRefetchMutationVariables>;
+export const CreateStripeIntegrationCollectionMappingDocument = gql`
+    mutation createStripeIntegrationCollectionMapping($input: CreateIntegrationCollectionMappingInput!) {
+  createIntegrationCollectionMapping(input: $input) {
+    id
+  }
+}
+    `;
+export type CreateStripeIntegrationCollectionMappingMutationFn = Apollo.MutationFunction<CreateStripeIntegrationCollectionMappingMutation, CreateStripeIntegrationCollectionMappingMutationVariables>;
+
+/**
+ * __useCreateStripeIntegrationCollectionMappingMutation__
+ *
+ * To run a mutation, you first call `useCreateStripeIntegrationCollectionMappingMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateStripeIntegrationCollectionMappingMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createStripeIntegrationCollectionMappingMutation, { data, loading, error }] = useCreateStripeIntegrationCollectionMappingMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateStripeIntegrationCollectionMappingMutation(baseOptions?: Apollo.MutationHookOptions<CreateStripeIntegrationCollectionMappingMutation, CreateStripeIntegrationCollectionMappingMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateStripeIntegrationCollectionMappingMutation, CreateStripeIntegrationCollectionMappingMutationVariables>(CreateStripeIntegrationCollectionMappingDocument, options);
+      }
+export type CreateStripeIntegrationCollectionMappingMutationHookResult = ReturnType<typeof useCreateStripeIntegrationCollectionMappingMutation>;
+export type CreateStripeIntegrationCollectionMappingMutationResult = Apollo.MutationResult<CreateStripeIntegrationCollectionMappingMutation>;
+export type CreateStripeIntegrationCollectionMappingMutationOptions = Apollo.BaseMutationOptions<CreateStripeIntegrationCollectionMappingMutation, CreateStripeIntegrationCollectionMappingMutationVariables>;
+export const CreateStripeIntegrationMappingDocument = gql`
+    mutation createStripeIntegrationMapping($input: CreateIntegrationMappingInput!) {
+  createIntegrationMapping(input: $input) {
+    id
+  }
+}
+    `;
+export type CreateStripeIntegrationMappingMutationFn = Apollo.MutationFunction<CreateStripeIntegrationMappingMutation, CreateStripeIntegrationMappingMutationVariables>;
+
+/**
+ * __useCreateStripeIntegrationMappingMutation__
+ *
+ * To run a mutation, you first call `useCreateStripeIntegrationMappingMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateStripeIntegrationMappingMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createStripeIntegrationMappingMutation, { data, loading, error }] = useCreateStripeIntegrationMappingMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateStripeIntegrationMappingMutation(baseOptions?: Apollo.MutationHookOptions<CreateStripeIntegrationMappingMutation, CreateStripeIntegrationMappingMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateStripeIntegrationMappingMutation, CreateStripeIntegrationMappingMutationVariables>(CreateStripeIntegrationMappingDocument, options);
+      }
+export type CreateStripeIntegrationMappingMutationHookResult = ReturnType<typeof useCreateStripeIntegrationMappingMutation>;
+export type CreateStripeIntegrationMappingMutationResult = Apollo.MutationResult<CreateStripeIntegrationMappingMutation>;
+export type CreateStripeIntegrationMappingMutationOptions = Apollo.BaseMutationOptions<CreateStripeIntegrationMappingMutation, CreateStripeIntegrationMappingMutationVariables>;
+export const UpdateStripeIntegrationCollectionMappingDocument = gql`
+    mutation updateStripeIntegrationCollectionMapping($input: UpdateIntegrationCollectionMappingInput!) {
+  updateIntegrationCollectionMapping(input: $input) {
+    id
+  }
+}
+    `;
+export type UpdateStripeIntegrationCollectionMappingMutationFn = Apollo.MutationFunction<UpdateStripeIntegrationCollectionMappingMutation, UpdateStripeIntegrationCollectionMappingMutationVariables>;
+
+/**
+ * __useUpdateStripeIntegrationCollectionMappingMutation__
+ *
+ * To run a mutation, you first call `useUpdateStripeIntegrationCollectionMappingMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateStripeIntegrationCollectionMappingMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateStripeIntegrationCollectionMappingMutation, { data, loading, error }] = useUpdateStripeIntegrationCollectionMappingMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateStripeIntegrationCollectionMappingMutation(baseOptions?: Apollo.MutationHookOptions<UpdateStripeIntegrationCollectionMappingMutation, UpdateStripeIntegrationCollectionMappingMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateStripeIntegrationCollectionMappingMutation, UpdateStripeIntegrationCollectionMappingMutationVariables>(UpdateStripeIntegrationCollectionMappingDocument, options);
+      }
+export type UpdateStripeIntegrationCollectionMappingMutationHookResult = ReturnType<typeof useUpdateStripeIntegrationCollectionMappingMutation>;
+export type UpdateStripeIntegrationCollectionMappingMutationResult = Apollo.MutationResult<UpdateStripeIntegrationCollectionMappingMutation>;
+export type UpdateStripeIntegrationCollectionMappingMutationOptions = Apollo.BaseMutationOptions<UpdateStripeIntegrationCollectionMappingMutation, UpdateStripeIntegrationCollectionMappingMutationVariables>;
+export const UpdateStripeIntegrationMappingDocument = gql`
+    mutation updateStripeIntegrationMapping($input: UpdateIntegrationMappingInput!) {
+  updateIntegrationMapping(input: $input) {
+    id
+  }
+}
+    `;
+export type UpdateStripeIntegrationMappingMutationFn = Apollo.MutationFunction<UpdateStripeIntegrationMappingMutation, UpdateStripeIntegrationMappingMutationVariables>;
+
+/**
+ * __useUpdateStripeIntegrationMappingMutation__
+ *
+ * To run a mutation, you first call `useUpdateStripeIntegrationMappingMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateStripeIntegrationMappingMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateStripeIntegrationMappingMutation, { data, loading, error }] = useUpdateStripeIntegrationMappingMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateStripeIntegrationMappingMutation(baseOptions?: Apollo.MutationHookOptions<UpdateStripeIntegrationMappingMutation, UpdateStripeIntegrationMappingMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateStripeIntegrationMappingMutation, UpdateStripeIntegrationMappingMutationVariables>(UpdateStripeIntegrationMappingDocument, options);
+      }
+export type UpdateStripeIntegrationMappingMutationHookResult = ReturnType<typeof useUpdateStripeIntegrationMappingMutation>;
+export type UpdateStripeIntegrationMappingMutationResult = Apollo.MutationResult<UpdateStripeIntegrationMappingMutation>;
+export type UpdateStripeIntegrationMappingMutationOptions = Apollo.BaseMutationOptions<UpdateStripeIntegrationMappingMutation, UpdateStripeIntegrationMappingMutationVariables>;
+export const DeleteStripeIntegrationCollectionMappingDocument = gql`
+    mutation deleteStripeIntegrationCollectionMapping($input: DestroyIntegrationCollectionMappingInput!) {
+  destroyIntegrationCollectionMapping(input: $input) {
+    id
+  }
+}
+    `;
+export type DeleteStripeIntegrationCollectionMappingMutationFn = Apollo.MutationFunction<DeleteStripeIntegrationCollectionMappingMutation, DeleteStripeIntegrationCollectionMappingMutationVariables>;
+
+/**
+ * __useDeleteStripeIntegrationCollectionMappingMutation__
+ *
+ * To run a mutation, you first call `useDeleteStripeIntegrationCollectionMappingMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeleteStripeIntegrationCollectionMappingMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deleteStripeIntegrationCollectionMappingMutation, { data, loading, error }] = useDeleteStripeIntegrationCollectionMappingMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useDeleteStripeIntegrationCollectionMappingMutation(baseOptions?: Apollo.MutationHookOptions<DeleteStripeIntegrationCollectionMappingMutation, DeleteStripeIntegrationCollectionMappingMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DeleteStripeIntegrationCollectionMappingMutation, DeleteStripeIntegrationCollectionMappingMutationVariables>(DeleteStripeIntegrationCollectionMappingDocument, options);
+      }
+export type DeleteStripeIntegrationCollectionMappingMutationHookResult = ReturnType<typeof useDeleteStripeIntegrationCollectionMappingMutation>;
+export type DeleteStripeIntegrationCollectionMappingMutationResult = Apollo.MutationResult<DeleteStripeIntegrationCollectionMappingMutation>;
+export type DeleteStripeIntegrationCollectionMappingMutationOptions = Apollo.BaseMutationOptions<DeleteStripeIntegrationCollectionMappingMutation, DeleteStripeIntegrationCollectionMappingMutationVariables>;
+export const DeleteStripeIntegrationMappingDocument = gql`
+    mutation deleteStripeIntegrationMapping($input: DestroyIntegrationMappingInput!) {
+  destroyIntegrationMapping(input: $input) {
+    id
+  }
+}
+    `;
+export type DeleteStripeIntegrationMappingMutationFn = Apollo.MutationFunction<DeleteStripeIntegrationMappingMutation, DeleteStripeIntegrationMappingMutationVariables>;
+
+/**
+ * __useDeleteStripeIntegrationMappingMutation__
+ *
+ * To run a mutation, you first call `useDeleteStripeIntegrationMappingMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeleteStripeIntegrationMappingMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deleteStripeIntegrationMappingMutation, { data, loading, error }] = useDeleteStripeIntegrationMappingMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useDeleteStripeIntegrationMappingMutation(baseOptions?: Apollo.MutationHookOptions<DeleteStripeIntegrationMappingMutation, DeleteStripeIntegrationMappingMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DeleteStripeIntegrationMappingMutation, DeleteStripeIntegrationMappingMutationVariables>(DeleteStripeIntegrationMappingDocument, options);
+      }
+export type DeleteStripeIntegrationMappingMutationHookResult = ReturnType<typeof useDeleteStripeIntegrationMappingMutation>;
+export type DeleteStripeIntegrationMappingMutationResult = Apollo.MutationResult<DeleteStripeIntegrationMappingMutation>;
+export type DeleteStripeIntegrationMappingMutationOptions = Apollo.BaseMutationOptions<DeleteStripeIntegrationMappingMutation, DeleteStripeIntegrationMappingMutationVariables>;
 export const GetXeroIntegrationItemsDocument = gql`
     query getXeroIntegrationItems($integrationId: ID!, $itemType: IntegrationItemTypeEnum, $page: Int, $limit: Int, $searchTerm: String) {
   integrationItems(
