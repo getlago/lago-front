@@ -28,6 +28,7 @@ import {
   NetsuiteIntegrationAdditionalItemsListFragment,
   NetsuiteIntegrationItemsListDefaultFragment,
   QuickbooksIntegrationItemsListDefaultFragment,
+  StripeIntegrationItemsListDefaultFragment,
   useCreateAnrokIntegrationCollectionMappingMutation,
   useCreateAnrokIntegrationMappingMutation,
   useCreateAvalaraIntegrationCollectionMappingMutation,
@@ -67,6 +68,8 @@ import {
   XeroIntegrationItemsListDefaultFragment,
 } from '~/generated/graphql'
 
+import { STRIPE_MAPPING_PROVIDER } from './const'
+
 export type FetchableIntegrationItemsListData =
   | GetAddOnsForNetsuiteItemsListQuery['addOns']
   | GetBillableMetricsForNetsuiteItemsListQuery['billableMetrics']
@@ -96,6 +99,9 @@ export type MappableIntegrationProvider = PickEnum<
   | IntegrationTypeEnum.Xero
 >
 
+// What a mapping list can show: Stripe has a list, but none of the drawers and mutations of the others.
+export type MappingListProvider = MappableIntegrationProvider | typeof STRIPE_MAPPING_PROVIDER
+
 export type ItemMapping =
   | NonNullable<
       NonNullable<FetchableIntegrationItemsListData>['collection'][0]['integrationMappings']
@@ -106,6 +112,7 @@ export type ItemMapping =
   | FonoaIntegrationItemsListDefaultFragment
   | XeroIntegrationItemsListDefaultFragment
   | QuickbooksIntegrationItemsListDefaultFragment
+  | StripeIntegrationItemsListDefaultFragment
   | NetsuiteIntegrationAdditionalItemsListFragment
 
 export type BillingEntityForIntegrationMapping = {

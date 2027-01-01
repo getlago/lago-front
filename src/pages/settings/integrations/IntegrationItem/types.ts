@@ -2,9 +2,9 @@ import { IconName } from '~/components/designSystem/Icon'
 import { MappableTypeEnum, MappingTypeEnum } from '~/generated/graphql'
 import {
   ItemMapping,
-  MappableIntegrationProvider,
   OpenMappableIntegrationMapItemDrawer,
 } from '~/pages/settings/integrations/common'
+import { MappingListProvider } from '~/pages/settings/integrations/common/types'
 import { NetsuiteAdditionalMappingDrawerProps } from '~/pages/settings/integrations/NetsuiteAdditionalMappings/types'
 
 type IntegrationMappings = Array<ItemMapping> | undefined | null
@@ -25,7 +25,7 @@ export type IntegrationItemData = IntegrationItem & {
 export type IntegrationItemsTableProps = {
   integrationId: string
   items: Array<IntegrationItem>
-  provider: MappableIntegrationProvider
+  provider: MappingListProvider
   isLoading: boolean
   firstColumnName?: string
   displayBillingEntities?: boolean
@@ -37,5 +37,10 @@ export type IntegrationItemsTableProps = {
   | {
       openIntegrationMapItemDrawer?: never
       openCurrenciesMappingDrawer: (drawerProps: NetsuiteAdditionalMappingDrawerProps) => void
+    }
+  // A list that only shows its mappings: its rows open nothing.
+  | {
+      openIntegrationMapItemDrawer?: never
+      openCurrenciesMappingDrawer?: never
     }
 )

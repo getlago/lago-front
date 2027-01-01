@@ -92,10 +92,10 @@ const StripeIntegrationDetails = () => {
   const canDeleteIntegration = hasPermissions(['organizationIntegrationsDelete'])
   // The mappings belong to the invoicing integration, which exists once the option was turned on.
   // Stripe only gets the invoices of the product catalog.
-  const hasMapping =
-    hasFeatureFlag(FeatureFlagEnum.ProductCatalog) &&
-    !!stripePaymentProvider?.invoiceInStripe &&
-    !!stripePaymentProvider.invoicingIntegrationId
+  const invoicingIntegrationId =
+    hasFeatureFlag(FeatureFlagEnum.ProductCatalog) && stripePaymentProvider?.invoiceInStripe
+      ? stripePaymentProvider.invoicingIntegrationId
+      : undefined
 
   // Without mappings the page keeps a single tab, which the header does not draw.
   const tabs: MainHeaderTab[] = [
@@ -109,7 +109,7 @@ const StripeIntegrationDetails = () => {
     },
   ]
 
-  if (hasMapping) {
+  if (invoicingIntegrationId) {
     tabs.push({
       title: translate('text_1798653305674qsmjwlhaxbi'),
       link: generatePath(STRIPE_INTEGRATION_DETAILS_TAB_ROUTE, {
@@ -117,7 +117,7 @@ const StripeIntegrationDetails = () => {
         tab: StripeIntegrationDetailsTabs.Mapping,
         integrationGroup: IntegrationsTabsOptionsEnum.Lago,
       }),
-      content: <StripeIntegrationItemsList />,
+      content: <StripeIntegrationItemsList integrationId={invoicingIntegrationId} />,
     })
   }
 

@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react'
 
 import { StatusType } from '~/components/designSystem/Status'
 import { IntegrationTypeEnum, MappableTypeEnum, MappingTypeEnum } from '~/generated/graphql'
+import { STRIPE_MAPPING_PROVIDER } from '~/pages/settings/integrations/common/const'
 import { AllTheProviders } from '~/test-utils'
 
 import type { IntegrationItemData } from '../types'
@@ -422,6 +423,38 @@ describe('useGetStatusDetails', () => {
       )
 
       expect(statusDetails.type).toBe(StatusType.success)
+    })
+  })
+
+  describe('Stripe mappings', () => {
+    const prepaidCreditItem = createMockItem({ mappingType: MappingTypeEnum.PrepaidCredit })
+
+    it('should show the Stripe product of a mapped item', () => {
+      const { result } = renderUseGetStatusDetails()
+      const mapping = createMockMapping({
+        mappingType: MappingTypeEnum.PrepaidCredit,
+        mappableType: undefined,
+        externalId: 'prod_credits',
+        externalName: 'Lago credits',
+        externalAccountCode: 'txcd_10000000',
+      })
+
+      expect(
+        result.current.getStatusDetails(prepaidCreditItem, null, mapping, STRIPE_MAPPING_PROVIDER),
+      ).toEqual({ type: StatusType.success, label: 'Lago credits (prod_credits)' })
+    })
+
+    it('should warn that an item without a mapping is undefined', () => {
+      const { result } = renderUseGetStatusDetails()
+
+      expect(
+        result.current.getStatusDetails(
+          prepaidCreditItem,
+          null,
+          undefined,
+          STRIPE_MAPPING_PROVIDER,
+        ),
+      ).toEqual({ type: StatusType.warning, label: 'Undefined' })
     })
   })
 })

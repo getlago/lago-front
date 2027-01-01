@@ -1,11 +1,8 @@
 import { StatusType } from '~/components/designSystem/Status'
 import { IntegrationTypeEnum } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
-import {
-  getMappingInfos,
-  ItemMapping,
-  MappableIntegrationProvider,
-} from '~/pages/settings/integrations/common'
+import { getMappingInfos, ItemMapping } from '~/pages/settings/integrations/common'
+import { MappingListProvider } from '~/pages/settings/integrations/common/types'
 
 import { isNetsuiteIntegrationAdditionalItemsListFragment } from './isNetsuiteIntegrationAdditionalItemsListFragment'
 import { IntegrationItemData } from './types'
@@ -22,7 +19,7 @@ export const useGetStatusDetails = () => {
     item: IntegrationItemData,
     columnId: string | null,
     itemMapping: ItemMapping | undefined,
-    provider: MappableIntegrationProvider,
+    provider: MappingListProvider,
   ): { type: StatusType; label: string } => {
     const mappingInfos = getMappingInfos(itemMapping, provider)
 

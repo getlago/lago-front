@@ -19020,6 +19020,15 @@ export type GetQuickbooksIntegrationsSettingsQuery = { __typename?: 'Query', int
       | { __typename?: 'XeroIntegration' }
     > } | null };
 
+export type GetStripeIntegrationCollectionMappingsQueryVariables = Exact<{
+  integrationId: Scalars['ID']['input'];
+}>;
+
+
+export type GetStripeIntegrationCollectionMappingsQuery = { __typename?: 'Query', integrationCollectionMappings?: { __typename?: 'CollectionMappingCollection', collection: Array<{ __typename?: 'CollectionMapping', id: string, mappingType: MappingTypeEnum, externalId?: string | null, externalAccountCode?: string | null, externalName?: string | null, billingEntityId?: string | null }> } | null };
+
+export type StripeIntegrationItemsListDefaultFragment = { __typename?: 'CollectionMapping', id: string, mappingType: MappingTypeEnum, externalId?: string | null, externalAccountCode?: string | null, externalName?: string | null, billingEntityId?: string | null };
+
 export type StripeIntegrationSettingsFragment = { __typename?: 'StripeProvider', id: string, code: string, name: string, secretKey?: any | null, successRedirectUrl?: string | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, invoiceInStripe: boolean };
 
 export type GetStripeIntegrationsSettingsQueryVariables = Exact<{
@@ -27597,6 +27606,16 @@ export const QuickbooksIntegrationSettingsFragmentDoc = gql`
   syncCreditNotes
   syncInvoices
   syncPayments
+}
+    `;
+export const StripeIntegrationItemsListDefaultFragmentDoc = gql`
+    fragment StripeIntegrationItemsListDefault on CollectionMapping {
+  id
+  mappingType
+  externalId
+  externalAccountCode
+  externalName
+  billingEntityId
 }
     `;
 export const StripeIntegrationSettingsFragmentDoc = gql`
@@ -45919,6 +45938,52 @@ export type GetQuickbooksIntegrationsSettingsQueryHookResult = ReturnType<typeof
 export type GetQuickbooksIntegrationsSettingsLazyQueryHookResult = ReturnType<typeof useGetQuickbooksIntegrationsSettingsLazyQuery>;
 export type GetQuickbooksIntegrationsSettingsSuspenseQueryHookResult = ReturnType<typeof useGetQuickbooksIntegrationsSettingsSuspenseQuery>;
 export type GetQuickbooksIntegrationsSettingsQueryResult = Apollo.QueryResult<GetQuickbooksIntegrationsSettingsQuery, GetQuickbooksIntegrationsSettingsQueryVariables>;
+export const GetStripeIntegrationCollectionMappingsDocument = gql`
+    query getStripeIntegrationCollectionMappings($integrationId: ID!) {
+  integrationCollectionMappings(integrationId: $integrationId) {
+    collection {
+      id
+      ...StripeIntegrationItemsListDefault
+    }
+  }
+}
+    ${StripeIntegrationItemsListDefaultFragmentDoc}`;
+
+/**
+ * __useGetStripeIntegrationCollectionMappingsQuery__
+ *
+ * To run a query within a React component, call `useGetStripeIntegrationCollectionMappingsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetStripeIntegrationCollectionMappingsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetStripeIntegrationCollectionMappingsQuery({
+ *   variables: {
+ *      integrationId: // value for 'integrationId'
+ *   },
+ * });
+ */
+export function useGetStripeIntegrationCollectionMappingsQuery(baseOptions: Apollo.QueryHookOptions<GetStripeIntegrationCollectionMappingsQuery, GetStripeIntegrationCollectionMappingsQueryVariables> & ({ variables: GetStripeIntegrationCollectionMappingsQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetStripeIntegrationCollectionMappingsQuery, GetStripeIntegrationCollectionMappingsQueryVariables>(GetStripeIntegrationCollectionMappingsDocument, options);
+      }
+export function useGetStripeIntegrationCollectionMappingsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetStripeIntegrationCollectionMappingsQuery, GetStripeIntegrationCollectionMappingsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetStripeIntegrationCollectionMappingsQuery, GetStripeIntegrationCollectionMappingsQueryVariables>(GetStripeIntegrationCollectionMappingsDocument, options);
+        }
+// @ts-ignore
+export function useGetStripeIntegrationCollectionMappingsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetStripeIntegrationCollectionMappingsQuery, GetStripeIntegrationCollectionMappingsQueryVariables>): Apollo.UseSuspenseQueryResult<GetStripeIntegrationCollectionMappingsQuery, GetStripeIntegrationCollectionMappingsQueryVariables>;
+export function useGetStripeIntegrationCollectionMappingsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetStripeIntegrationCollectionMappingsQuery, GetStripeIntegrationCollectionMappingsQueryVariables>): Apollo.UseSuspenseQueryResult<GetStripeIntegrationCollectionMappingsQuery | undefined, GetStripeIntegrationCollectionMappingsQueryVariables>;
+export function useGetStripeIntegrationCollectionMappingsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetStripeIntegrationCollectionMappingsQuery, GetStripeIntegrationCollectionMappingsQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetStripeIntegrationCollectionMappingsQuery, GetStripeIntegrationCollectionMappingsQueryVariables>(GetStripeIntegrationCollectionMappingsDocument, options);
+        }
+export type GetStripeIntegrationCollectionMappingsQueryHookResult = ReturnType<typeof useGetStripeIntegrationCollectionMappingsQuery>;
+export type GetStripeIntegrationCollectionMappingsLazyQueryHookResult = ReturnType<typeof useGetStripeIntegrationCollectionMappingsLazyQuery>;
+export type GetStripeIntegrationCollectionMappingsSuspenseQueryHookResult = ReturnType<typeof useGetStripeIntegrationCollectionMappingsSuspenseQuery>;
+export type GetStripeIntegrationCollectionMappingsQueryResult = Apollo.QueryResult<GetStripeIntegrationCollectionMappingsQuery, GetStripeIntegrationCollectionMappingsQueryVariables>;
 export const GetStripeIntegrationsSettingsDocument = gql`
     query getStripeIntegrationsSettings($id: ID!, $limit: Int, $type: ProviderTypeEnum) {
   paymentProvider(id: $id) {

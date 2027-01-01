@@ -1,11 +1,12 @@
 import { IntegrationTypeEnum, MappableTypeEnum } from '~/generated/graphql'
 
+import { STRIPE_MAPPING_PROVIDER } from './const'
 import { isItemMapping } from './isItemMapping'
-import { ItemMapping, MappableIntegrationProvider } from './types'
+import { ItemMapping, MappingListProvider } from './types'
 
 const isXeroTaxMapping = (
   itemMapping: unknown,
-  provider: MappableIntegrationProvider,
+  provider: MappingListProvider,
 ): itemMapping is Extract<ItemMapping, { externalId: string }> =>
   provider === IntegrationTypeEnum.Xero &&
   typeof itemMapping === 'object' &&
@@ -18,12 +19,12 @@ const isXeroTaxMapping = (
 /**
  * Get mapping information for a specific item mapping and integration provider.
  * @param itemMapping unknown The item mapping to test
- * @param provider MappableIntegrationProvider The integration provider
+ * @param provider MappingListProvider The integration provider
  * @returns A formatted object containing the mapping info or undefined if the itemMapping is invalid
  */
 export const getMappingInfos = (
   itemMapping: unknown,
-  provider: MappableIntegrationProvider,
+  provider: MappingListProvider,
 ): { id: string | undefined; name: string } | undefined => {
   // A Xero tax type has no name nor account code
   if (isXeroTaxMapping(itemMapping, provider)) {
@@ -34,13 +35,14 @@ export const getMappingInfos = (
     return undefined
   }
 
-  const authorizedProviders = [
+  const authorizedProviders: MappingListProvider[] = [
     IntegrationTypeEnum.Anrok,
     IntegrationTypeEnum.Avalara,
     IntegrationTypeEnum.Fonoa,
     IntegrationTypeEnum.Netsuite,
     IntegrationTypeEnum.Quickbooks,
     IntegrationTypeEnum.Xero,
+    STRIPE_MAPPING_PROVIDER,
   ]
 
   if (!authorizedProviders.includes(provider)) {

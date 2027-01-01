@@ -5,7 +5,6 @@ import { DocumentNode, Kind, visit } from 'graphql'
 import { MainHeader } from '~/components/MainHeader/MainHeader'
 import { ENTITY_SECTION_VIEW_NAME_TEST_ID } from '~/components/MainHeader/mainHeaderTestIds'
 import { NAVIGATION_TAB_BAR_TEST_ID } from '~/components/MainHeader/NavigationTabBar'
-import { STRIPE_INTEGRATION_ITEMS_LIST_TEST_ID } from '~/components/settings/integrations/StripeIntegrationItemsList'
 import {
   FeatureFlagEnum,
   GetStripeIntegrationsDetailsDocument,
@@ -26,6 +25,8 @@ const MAPPING_TAB = 'text_1798653305674qsmjwlhaxbi'
 const ACTIONS = 'text_626162c62f790600f850b6fe'
 const EDIT_ACTION = 'text_65845f35d7d69c3ab4793dac'
 
+const STRIPE_INTEGRATION_ITEMS_LIST_TEST_ID = 'stripe-integration-items-list'
+
 const CONNECTION_URL = '/settings/integrations/lago/stripe/test-id'
 const MAPPING_URL = `${CONNECTION_URL}/mapping`
 
@@ -33,6 +34,13 @@ const mockOpenAddStripeDialog = jest.fn()
 
 jest.mock('~/components/settings/integrations/AddStripeDialog', () => ({
   useAddStripeDialog: () => ({ openAddStripeDialog: mockOpenAddStripeDialog }),
+}))
+// The list reads its own mappings: the page only hands it the invoicing integration.
+jest.mock('~/components/settings/integrations/StripeIntegrationItemsList', () => ({
+  __esModule: true,
+  default: ({ integrationId }: { integrationId: string }) => (
+    <div data-test="stripe-integration-items-list">{integrationId}</div>
+  ),
 }))
 jest.mock('~/components/settings/integrations/DeleteStripeIntegrationDialog', () => ({
   useDeleteStripeIntegrationDialog: () => ({ openDeleteStripeIntegrationDialog: jest.fn() }),
@@ -231,7 +239,9 @@ describe('StripeIntegrationDetails', () => {
 
       await renderPage()
 
-      expect(screen.getByTestId(STRIPE_INTEGRATION_ITEMS_LIST_TEST_ID)).toBeInTheDocument()
+      expect(screen.getByTestId(STRIPE_INTEGRATION_ITEMS_LIST_TEST_ID)).toHaveTextContent(
+        'invoicing-id',
+      )
       expect(screen.queryByText(CONNECTION_DETAILS_HEADLINE)).not.toBeInTheDocument()
       expect(screen.getAllByRole('tab')[1]).toHaveAttribute('aria-selected', 'true')
     })

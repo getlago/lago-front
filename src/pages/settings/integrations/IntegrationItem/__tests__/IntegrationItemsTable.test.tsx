@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { CurrencyEnum, IntegrationTypeEnum, MappingTypeEnum } from '~/generated/graphql'
+import { STRIPE_MAPPING_PROVIDER } from '~/pages/settings/integrations/common/const'
 import { render } from '~/test-utils'
 
 import IntegrationItemsTable from '../IntegrationItemsTable'
@@ -96,6 +97,8 @@ describe('IntegrationItemsTable', () => {
           />,
         )
 
+        expect(screen.getByTestId(FIRST_ROW_TEST_ID)).toHaveAttribute('tabindex', '0')
+
         await user.click(screen.getByTestId(FIRST_ROW_TEST_ID))
 
         expect(openIntegrationMapItemDrawer).toHaveBeenCalledWith(
@@ -104,6 +107,49 @@ describe('IntegrationItemsTable', () => {
             type: MappingTypeEnum.Coupon,
           }),
         )
+      })
+    })
+  })
+
+  describe('GIVEN a list with no drawer to open', () => {
+    describe('WHEN the row is clicked', () => {
+      it('THEN should show the mapping and leave the row without an action', async () => {
+        const user = userEvent.setup()
+
+        render(
+          <IntegrationItemsTable
+            integrationId={INTEGRATION_ID}
+            items={[
+              {
+                ...couponItem,
+                integrationMappings: [
+                  {
+                    __typename: 'CollectionMapping',
+                    id: ITEM_ID,
+                    mappingType: MappingTypeEnum.Coupon,
+                    externalId: 'prod_1',
+                    externalAccountCode: null,
+                    externalName: 'Stripe product',
+                    billingEntityId: null,
+                  },
+                ],
+              },
+            ]}
+            provider={STRIPE_MAPPING_PROVIDER}
+            isLoading={false}
+            displayBillingEntities={false}
+          />,
+        )
+
+        const row = screen.getByTestId(FIRST_ROW_TEST_ID)
+
+        expect(row).toHaveTextContent('Stripe product (prod_1)')
+        expect(row).not.toHaveAttribute('tabindex')
+        expect(row).not.toHaveClass('cursor-pointer')
+
+        await user.click(row)
+
+        expect(row).toBeInTheDocument()
       })
     })
   })
