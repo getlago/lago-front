@@ -99,7 +99,7 @@
     "eslint-plugin-tailwindcss": "3.18.3",
     "gettext-extractor": "4.0.6",
     "glob": "15.0.9",
-    "globals": "17.15.0",
+    "globals": "17.15.1",
     "husky": "9.1.7",
     "istanbul-lib-coverage": "3.2.2",
     "istanbul-lib-source-maps": "5.0.6",
