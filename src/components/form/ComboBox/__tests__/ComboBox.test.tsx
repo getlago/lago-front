@@ -1,5 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 
 import { render } from '~/test-utils'
 
@@ -7,6 +8,17 @@ import { ComboBox } from '../ComboBox'
 import { COMBOBOX_LOADING_TEST_ID } from '../ComboBoxInput'
 import { COMBOBOX_ADD_VALUE_ITEM_TEST_ID } from '../ComboBoxItemWrapper'
 import { ComboBoxProps } from '../types'
+
+// Spied, not replaced: counts the popper.js instances MUI creates.
+jest.mock('@popperjs/core', () => {
+  const actual = jest.requireActual('@popperjs/core')
+
+  return { ...actual, createPopper: jest.fn(actual.createPopper) }
+})
+
+// MUI's own dependency, read through the mock registry rather than imported.
+const createPopper = (): jest.Mock =>
+  (jest.requireMock('@popperjs/core') as { createPopper: jest.Mock }).createPopper
 
 describe('ComboBox', () => {
   describe('GIVEN an add-value row', () => {
@@ -347,6 +359,45 @@ describe('ComboBox', () => {
       expect(input).toHaveValue('Support')
       expect(await screen.findByRole('option', { name: /Sales/ })).toBeInTheDocument()
       expect(screen.queryByRole('option', { name: /Support/ })).not.toBeInTheDocument()
+    })
+  })
+
+  describe('GIVEN an open list', () => {
+    it('WHEN its parent re-renders THEN it keeps its popper.js instance', async () => {
+      let rerenderParent = (): void => undefined
+
+      const Parent = () => {
+        const [renders, setRenders] = useState(0)
+
+        rerenderParent = () => setRenders(renders + 1)
+
+        return (
+          <ComboBox
+            name="team"
+            placeholder={`Team ${renders}`}
+            data={[
+              { value: 'sales', label: 'Sales' },
+              { value: 'support', label: 'Support' },
+            ]}
+            value=""
+            onChange={jest.fn()}
+            virtualized={false}
+          />
+        )
+      }
+
+      render(<Parent />)
+      await userEvent.click(screen.getByRole('combobox'))
+      expect(await screen.findByRole('option', { name: /Sales/ })).toBeInTheDocument()
+
+      const instancesWhenOpened = createPopper().mock.calls.length
+
+      act(() => rerenderParent())
+      act(() => rerenderParent())
+
+      expect(screen.getByRole('combobox')).toHaveAttribute('placeholder', 'Team 2')
+      expect(screen.getByRole('option', { name: /Sales/ })).toBeInTheDocument()
+      expect(createPopper()).toHaveBeenCalledTimes(instancesWhenOpened)
     })
   })
 })

@@ -9,6 +9,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -93,6 +94,25 @@ export const Popper = forwardRef<PopperRef, PopperProps>(
 
     const close = useCallback(() => updateIsOpen(false), [updateIsOpen])
 
+    // Memoized: MUI recreates the popper.js instance whenever `modifiers` changes identity, which
+    // on every parent re-render made an open popper jump.
+    const modifiers = useMemo<MUIPopperProps['modifiers']>(
+      () => [
+        {
+          name: 'flip',
+          enabled: enableFlip,
+        },
+        {
+          name: 'offset',
+          enabled: true,
+          options: {
+            offset: [0, 8],
+          },
+        },
+      ],
+      [enableFlip],
+    )
+
     // Single-open coordination: when this popper opens, close any other open
     // popper in the same group; keep the registry in sync as it opens/closes.
     useEffect(() => {
@@ -176,19 +196,7 @@ export const Popper = forwardRef<PopperRef, PopperProps>(
             }}
             open={isOpen}
             anchorEl={openerRef.current}
-            modifiers={[
-              {
-                name: 'flip',
-                enabled: enableFlip,
-              },
-              {
-                name: 'offset',
-                enabled: true,
-                options: {
-                  offset: [0, 8],
-                },
-              },
-            ]}
+            modifiers={modifiers}
             {...PopperProps}
           >
             <div

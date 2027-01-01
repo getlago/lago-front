@@ -1,10 +1,21 @@
 import { act, cleanup, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createRef } from 'react'
+import { createRef, useState } from 'react'
 
 import { render } from '~/test-utils'
 
 import { isPopperGroupTracked, Popper } from '../Popper'
+
+// Spied, not replaced: counts the popper.js instances MUI creates.
+jest.mock('@popperjs/core', () => {
+  const actual = jest.requireActual('@popperjs/core')
+
+  return { ...actual, createPopper: jest.fn(actual.createPopper) }
+})
+
+// MUI's own dependency, read through the mock registry rather than imported.
+const createPopper = (): jest.Mock =>
+  (jest.requireMock('@popperjs/core') as { createPopper: jest.Mock }).createPopper
 
 async function prepare({
   children,
@@ -514,6 +525,36 @@ describe('Popper', () => {
       )
 
       expect(container).toMatchSnapshot()
+    })
+  })
+
+  describe('GIVEN an open popper', () => {
+    it('WHEN its parent re-renders THEN it keeps its popper.js instance', async () => {
+      let rerenderParent = (): void => undefined
+
+      const Parent = () => {
+        const [renders, setRenders] = useState(0)
+
+        rerenderParent = () => setRenders(renders + 1)
+
+        return (
+          <Popper opener={<button data-test="opener-button">Open</button>}>
+            <div data-test="popper-content">Popper content {renders}</div>
+          </Popper>
+        )
+      }
+
+      render(<Parent />)
+      await userEvent.click(screen.getByTestId('opener-button'))
+      expect(await screen.findByTestId('popper-content')).toBeInTheDocument()
+
+      const instancesWhenOpened = createPopper().mock.calls.length
+
+      act(() => rerenderParent())
+      act(() => rerenderParent())
+
+      expect(screen.getByTestId('popper-content')).toHaveTextContent('Popper content 2')
+      expect(createPopper()).toHaveBeenCalledTimes(instancesWhenOpened)
     })
   })
 })
