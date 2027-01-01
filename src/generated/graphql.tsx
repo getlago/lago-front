@@ -436,6 +436,7 @@ export type AddStripePaymentProviderInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   code: Scalars['String']['input'];
+  invoiceInStripe?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   requireTermsOfServiceConsent?: InputMaybe<Scalars['Boolean']['input']>;
   secretKey?: InputMaybe<Scalars['String']['input']>;
@@ -13464,6 +13465,7 @@ export type StripeProvider = {
   __typename?: 'StripeProvider';
   code: Scalars['String']['output'];
   id: Scalars['ID']['output'];
+  invoiceInStripe: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
   requireTermsOfServiceConsent?: Maybe<Scalars['Boolean']['output']>;
   secretKey?: Maybe<Scalars['ObfuscatedString']['output']>;
@@ -15048,6 +15050,7 @@ export type UpdateStripePaymentProviderInput = {
   code?: InputMaybe<Scalars['String']['input']>;
   flowId?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
+  invoiceInStripe?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   requireTermsOfServiceConsent?: InputMaybe<Scalars['Boolean']['input']>;
   secretKey?: InputMaybe<Scalars['String']['input']>;
@@ -18397,7 +18400,7 @@ export type UpdateSalesforceIntegrationMutationVariables = Exact<{
 
 export type UpdateSalesforceIntegrationMutation = { __typename?: 'Mutation', updateSalesforceIntegration?: { __typename?: 'SalesforceIntegration', id: string, name: string, code: string, instanceId: string } | null };
 
-export type AddStripeProviderDialogFragment = { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, sellerProfile?: string | null };
+export type AddStripeProviderDialogFragment = { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, invoiceInStripe: boolean, sellerProfile?: string | null };
 
 export type GetProviderByCodeForStripeQueryVariables = Exact<{
   code?: InputMaybe<Scalars['String']['input']>;
@@ -18419,14 +18422,14 @@ export type AddStripeApiKeyMutationVariables = Exact<{
 }>;
 
 
-export type AddStripeApiKeyMutation = { __typename?: 'Mutation', addStripePaymentProvider?: { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, sellerProfile?: string | null, successRedirectUrl?: string | null } | null };
+export type AddStripeApiKeyMutation = { __typename?: 'Mutation', addStripePaymentProvider?: { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, invoiceInStripe: boolean, sellerProfile?: string | null, successRedirectUrl?: string | null } | null };
 
 export type UpdateStripeApiKeyMutationVariables = Exact<{
   input: UpdateStripePaymentProviderInput;
 }>;
 
 
-export type UpdateStripeApiKeyMutation = { __typename?: 'Mutation', updateStripePaymentProvider?: { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, sellerProfile?: string | null, successRedirectUrl?: string | null } | null };
+export type UpdateStripeApiKeyMutation = { __typename?: 'Mutation', updateStripePaymentProvider?: { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, invoiceInStripe: boolean, sellerProfile?: string | null, successRedirectUrl?: string | null } | null };
 
 export type AddWhopProviderDialogFragment = { __typename?: 'WhopProvider', id: string, name: string, code: string, apiKey?: any | null, accountId?: string | null, sandbox: boolean, successRedirectUrl?: string | null };
 
@@ -23221,7 +23224,7 @@ export type GetSalesforceIntegrationsListQuery = { __typename?: 'Query', integra
       | { __typename?: 'XeroIntegration' }
     > } | null };
 
-export type StripeIntegrationDetailsFragment = { __typename?: 'StripeProvider', id: string, code: string, name: string, secretKey?: any | null, successRedirectUrl?: string | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null };
+export type StripeIntegrationDetailsFragment = { __typename?: 'StripeProvider', id: string, code: string, name: string, secretKey?: any | null, successRedirectUrl?: string | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, invoiceInStripe: boolean };
 
 export type GetStripeIntegrationsDetailsQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -23236,7 +23239,7 @@ export type GetStripeIntegrationsDetailsQuery = { __typename?: 'Query', paymentP
     | { __typename?: 'FlutterwaveProvider' }
     | { __typename?: 'GocardlessProvider' }
     | { __typename?: 'MoneyhashProvider' }
-    | { __typename?: 'StripeProvider', id: string, code: string, name: string, secretKey?: any | null, successRedirectUrl?: string | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, sellerProfile?: string | null }
+    | { __typename?: 'StripeProvider', id: string, code: string, name: string, secretKey?: any | null, successRedirectUrl?: string | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, invoiceInStripe: boolean, sellerProfile?: string | null }
     | { __typename?: 'WhopProvider' }
    | null, paymentProviders?: { __typename?: 'PaymentProviderCollection', collection: Array<
       | { __typename?: 'AdyenProvider' }
@@ -23262,7 +23265,7 @@ export type GetStripeIntegrationsListQuery = { __typename?: 'Query', paymentProv
       | { __typename?: 'FlutterwaveProvider' }
       | { __typename?: 'GocardlessProvider' }
       | { __typename?: 'MoneyhashProvider' }
-      | { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, sellerProfile?: string | null }
+      | { __typename?: 'StripeProvider', id: string, name: string, code: string, secretKey?: any | null, supports3ds?: boolean | null, requireTermsOfServiceConsent?: boolean | null, invoiceInStripe: boolean, sellerProfile?: string | null }
       | { __typename?: 'WhopProvider' }
     > } | null };
 
@@ -27173,6 +27176,7 @@ export const AddStripeProviderDialogFragmentDoc = gql`
   secretKey
   supports3ds
   requireTermsOfServiceConsent
+  invoiceInStripe
   sellerProfile
 }
     `;
@@ -31690,6 +31694,7 @@ export const StripeIntegrationDetailsFragmentDoc = gql`
   successRedirectUrl
   supports3ds
   requireTermsOfServiceConsent
+  invoiceInStripe
 }
     `;
 export const StripeIntegrationsFragmentDoc = gql`

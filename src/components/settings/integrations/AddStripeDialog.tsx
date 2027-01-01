@@ -20,6 +20,7 @@ import { STRIPE_INTEGRATION_DETAILS_ROUTE, useNavigate } from '~/core/router'
 import {
   AddStripePaymentProviderInput,
   AddStripeProviderDialogFragment,
+  FeatureFlagEnum,
   LagoApiError,
   PremiumIntegrationTypeEnum,
   StripeIntegrationDetailsFragmentDoc,
@@ -41,6 +42,7 @@ gql`
     secretKey
     supports3ds
     requireTermsOfServiceConsent
+    invoiceInStripe
     sellerProfile
   }
 
@@ -102,6 +104,7 @@ const defaultFormValues: AddStripePaymentProviderInput = {
   secretKey: '',
   supports3ds: false,
   requireTermsOfServiceConsent: false,
+  invoiceInStripe: false,
   sellerProfile: '',
 }
 
@@ -111,6 +114,7 @@ const validationSchema = z.object({
   secretKey: z.string().min(1, { message: 'text_624ea7c29103fd010732ab7d' }),
   supports3ds: z.boolean().optional(),
   requireTermsOfServiceConsent: z.boolean().optional(),
+  invoiceInStripe: z.boolean(),
   sellerProfile: z.string().optional(),
 })
 
@@ -118,7 +122,9 @@ export const useAddStripeDialog = () => {
   const formDialogOpeningDialog = useFormDialogOpeningDialog()
   const { translate } = useInternationalization()
   const navigate = useNavigate()
-  const { hasOrganizationPremiumAddon } = useOrganizationInfos()
+  const { hasFeatureFlag, hasOrganizationPremiumAddon } = useOrganizationInfos()
+  // Stripe only gets the invoices of the product catalog.
+  const canInvoiceInStripe = hasFeatureFlag(FeatureFlagEnum.ProductCatalog)
   const { getDeleteStripeIntegrationDialogProps } = useDeleteStripeIntegrationDialog()
 
   const isStorefrontEnabled = hasOrganizationPremiumAddon(
@@ -244,6 +250,7 @@ export const useAddStripeDialog = () => {
         'requireTermsOfServiceConsent',
         stripeProvider.requireTermsOfServiceConsent || false,
       )
+      form.setFieldValue('invoiceInStripe', stripeProvider.invoiceInStripe)
       form.setFieldValue('sellerProfile', stripeProvider.sellerProfile || '')
     }
 
@@ -292,6 +299,17 @@ export const useAddStripeDialog = () => {
                 />
               )}
             </form.AppField>
+
+            {canInvoiceInStripe && (
+              <form.AppField name="invoiceInStripe">
+                {(field) => (
+                  <field.SwitchField
+                    label={translate('text_1798651489625m2qudx20nwa')}
+                    subLabel={translate('text_1798651489626fd9p0diwy63')}
+                  />
+                )}
+              </form.AppField>
+            )}
 
             {isStorefrontEnabled && (
               <form.AppField name="sellerProfile">
