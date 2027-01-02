@@ -274,7 +274,7 @@ describe('useAddWhopDialog', () => {
         expect(mockNavigate).toHaveBeenCalledWith(
           generatePath(WHOP_INTEGRATION_DETAILS_ROUTE, {
             integrationId: 'whop-new-id',
-            integrationGroup: IntegrationsTabsOptionsEnum.Community,
+            integrationGroup: IntegrationsTabsOptionsEnum.Lago,
           }),
         )
       })

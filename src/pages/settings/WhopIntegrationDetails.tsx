@@ -1,7 +1,6 @@
 import { gql } from '@apollo/client'
 import { generatePath, useParams } from 'react-router'
 
-import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
 import { Popper } from '~/components/designSystem/Popper'
 import { Skeleton } from '~/components/designSystem/Skeleton'
@@ -81,13 +80,13 @@ const WhopIntegrationDetails = () => {
     if ((data?.paymentProviders?.collection.length || 0) >= PROVIDER_CONNECTION_LIMIT) {
       navigate(
         generatePath(WHOP_INTEGRATION_ROUTE, {
-          integrationGroup: IntegrationsTabsOptionsEnum.Community,
+          integrationGroup: IntegrationsTabsOptionsEnum.Lago,
         }),
       )
     } else {
       navigate(
         generatePath(INTEGRATIONS_ROUTE, {
-          integrationGroup: IntegrationsTabsOptionsEnum.Community,
+          integrationGroup: IntegrationsTabsOptionsEnum.Lago,
         }),
       )
     }
@@ -106,13 +105,13 @@ const WhopIntegrationDetails = () => {
           {
             label: translate('text_62b1edddbf5f461ab9712750'),
             path: generatePath(INTEGRATIONS_ROUTE, {
-              integrationGroup: IntegrationsTabsOptionsEnum.Community,
+              integrationGroup: IntegrationsTabsOptionsEnum.Lago,
             }),
           },
           {
             label: translate('text_17969379157672lqjahn6hwg'),
             path: generatePath(WHOP_INTEGRATION_ROUTE, {
-              integrationGroup: IntegrationsTabsOptionsEnum.Community,
+              integrationGroup: IntegrationsTabsOptionsEnum.Lago,
             }),
           },
         ]}
@@ -160,8 +159,6 @@ const WhopIntegrationDetails = () => {
       />
 
       <div className="mb-12 flex max-w-[672px] flex-col gap-8 px-4 py-0 md:px-12">
-        <Alert type="warning">{translate('text_1733303404277q80b216p5zr')}</Alert>
-
         <section>
           <div className="flex h-18 w-full items-center justify-between">
             <Typography className="flex h-18 w-full items-center" variant="subhead1">

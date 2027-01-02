@@ -51,6 +51,7 @@ const PROVIDER = {
 
 const ACTIONS = 'text_626162c62f790600f850b6fe'
 const EDIT_ACTION = 'text_65845f35d7d69c3ab4793dac'
+const COMMUNITY_WARNING = 'text_1733303404277q80b216p5zr'
 
 const PageWithHeader = () => (
   <>
@@ -100,6 +101,14 @@ describe('WhopIntegrationDetails', () => {
       expect(container).toHaveTextContent('••••••••key')
       expect(container).toHaveTextContent('biz_123')
       expect(container).toHaveTextContent('https://example.com/success')
+    })
+
+    it('THEN does not show the community integration warning', async () => {
+      await renderIntegrationPage(WhopIntegrationDetails, {
+        useParams: { integrationId: 'whop-1' },
+      })
+
+      expect(screen.queryByText(COMMUNITY_WARNING)).not.toBeInTheDocument()
     })
 
     it('THEN queries the connection with the Whop provider type', async () => {
