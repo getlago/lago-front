@@ -10,6 +10,8 @@ interface GenerateActionColumnParams {
   translate: TranslateFunc
   setPaymentMethodAsDefault: (input: SetAsDefaultInput) => Promise<void>
   onDeletePaymentMethod: (item: PaymentMethodItem) => void
+  canSetDefault: boolean
+  canDelete: boolean
 }
 
 export const generatePaymentMethodsActions = ({
@@ -17,6 +19,8 @@ export const generatePaymentMethodsActions = ({
   translate,
   setPaymentMethodAsDefault,
   onDeletePaymentMethod,
+  canSetDefault,
+  canDelete,
 }: GenerateActionColumnParams): ActionItem<PaymentMethodItem>[] => {
   const { id, isDefault, deletedAt } = item
   const isDeleted = !!deletedAt
@@ -57,5 +61,9 @@ export const generatePaymentMethodsActions = ({
     },
   }
 
-  return [setPaymentMethodAsDefaultAction, copyPaymentMethodAction, deletePaymentMethodAction]
+  return [
+    ...(canSetDefault ? [setPaymentMethodAsDefaultAction] : []),
+    copyPaymentMethodAction,
+    ...(canDelete ? [deletePaymentMethodAction] : []),
+  ]
 }

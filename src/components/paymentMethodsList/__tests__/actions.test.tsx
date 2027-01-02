@@ -30,6 +30,8 @@ describe('generatePaymentMethodsActions', () => {
         translate: mockTranslate,
         setPaymentMethodAsDefault: mockSetPaymentMethodAsDefault,
         onDeletePaymentMethod: mockOnDeletePaymentMethod,
+        canSetDefault: true,
+        canDelete: true,
       })
 
       const setAsDefaultAction = actions.find((action) => action.startIcon === 'star-filled')
@@ -48,6 +50,8 @@ describe('generatePaymentMethodsActions', () => {
         translate: mockTranslate,
         setPaymentMethodAsDefault: mockSetPaymentMethodAsDefault,
         onDeletePaymentMethod: mockOnDeletePaymentMethod,
+        canSetDefault: true,
+        canDelete: true,
       })
 
       const setAsDefaultAction = actions.find((action) => action.startIcon === 'star-filled')
@@ -65,6 +69,8 @@ describe('generatePaymentMethodsActions', () => {
         translate: mockTranslate,
         setPaymentMethodAsDefault: mockSetPaymentMethodAsDefault,
         onDeletePaymentMethod: mockOnDeletePaymentMethod,
+        canSetDefault: true,
+        canDelete: true,
       })
 
       const setAsDefaultAction = actions.find((action) => action.startIcon === 'star-filled')
@@ -85,6 +91,8 @@ describe('generatePaymentMethodsActions', () => {
         translate: mockTranslate,
         setPaymentMethodAsDefault: mockSetPaymentMethodAsDefault,
         onDeletePaymentMethod: mockOnDeletePaymentMethod,
+        canSetDefault: true,
+        canDelete: true,
       })
 
       const setAsDefaultAction = actions.find((action) => action.startIcon === 'star-filled')
@@ -112,6 +120,8 @@ describe('generatePaymentMethodsActions', () => {
         translate: mockTranslate,
         setPaymentMethodAsDefault: mockSetPaymentMethodAsDefault,
         onDeletePaymentMethod: mockOnDeletePaymentMethod,
+        canSetDefault: true,
+        canDelete: true,
       })
 
       const copyAction = actions.find((action) => action.startIcon === 'duplicate')
@@ -139,6 +149,8 @@ describe('generatePaymentMethodsActions', () => {
         translate: mockTranslate,
         setPaymentMethodAsDefault: mockSetPaymentMethodAsDefault,
         onDeletePaymentMethod: mockOnDeletePaymentMethod,
+        canSetDefault: true,
+        canDelete: true,
       })
 
       const deleteAction = actions.find((action) => action.startIcon === 'trash')
@@ -149,6 +161,37 @@ describe('generatePaymentMethodsActions', () => {
       deleteAction.onAction?.(paymentMethod)
 
       expect(mockOnDeletePaymentMethod).toHaveBeenCalledWith(paymentMethod)
+    })
+  })
+
+  describe.each([
+    {
+      name: 'cannot set default',
+      canSetDefault: false,
+      canDelete: true,
+      expected: ['duplicate', 'trash'],
+    },
+    {
+      name: 'cannot delete',
+      canSetDefault: true,
+      canDelete: false,
+      expected: ['star-filled', 'duplicate'],
+    },
+    { name: 'has neither', canSetDefault: false, canDelete: false, expected: ['duplicate'] },
+  ])('GIVEN the user $name', ({ canSetDefault, canDelete, expected }) => {
+    describe('WHEN generating actions', () => {
+      it('THEN only keeps the permitted actions and always the copy action', () => {
+        const actions = generatePaymentMethodsActions({
+          item: createMockPaymentMethod(),
+          translate: mockTranslate,
+          setPaymentMethodAsDefault: mockSetPaymentMethodAsDefault,
+          onDeletePaymentMethod: mockOnDeletePaymentMethod,
+          canSetDefault,
+          canDelete,
+        })
+
+        expect(actions.map((action) => action.startIcon)).toEqual(expected)
+      })
     })
   })
 })

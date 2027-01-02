@@ -12,6 +12,8 @@ import { PaymentMethodStatusCell } from './PaymentMethodStatusCell'
 interface UsePaymentMethodsTableColumnsParams {
   setPaymentMethodAsDefault: (input: SetAsDefaultInput) => Promise<void>
   onDeletePaymentMethod: (item: PaymentMethodItem) => void
+  canSetDefault: boolean
+  canDelete: boolean
 }
 
 interface UsePaymentMethodsTableColumnsReturn {
@@ -22,6 +24,8 @@ interface UsePaymentMethodsTableColumnsReturn {
 export const usePaymentMethodsTableColumns = ({
   setPaymentMethodAsDefault,
   onDeletePaymentMethod,
+  canSetDefault,
+  canDelete,
 }: UsePaymentMethodsTableColumnsParams): UsePaymentMethodsTableColumnsReturn => {
   const { translate } = useInternationalization()
 
@@ -45,9 +49,11 @@ export const usePaymentMethodsTableColumns = ({
           translate,
           setPaymentMethodAsDefault,
           onDeletePaymentMethod,
+          canSetDefault,
+          canDelete,
           item,
         }),
     }),
-    [translate, setPaymentMethodAsDefault, onDeletePaymentMethod],
+    [translate, setPaymentMethodAsDefault, onDeletePaymentMethod, canSetDefault, canDelete],
   )
 }
