@@ -22,10 +22,11 @@ if [[ -z "$COMMAND" ]]; then
 fi
 
 # Check if a token appears in command position (not inside a path or variable name).
-# Matches after: start of string, &&, ||, ;, |, `, $(, or common prefixes like sudo/env.
+# Matches after: start of string, &&, ||, ;, |, `, $(, a quoted `sh -c '...'` body,
+# or common prefixes like sudo/env/pnpm exec.
 check_command_position() {
   local token="$1"
-  echo "$COMMAND" | grep -qE "(^|[;&|)\`(]|&&|\|\|)\s*(sudo\s+|env\s+|command\s+|xargs\s+|exec\s+|time\s+)*${token}(\s|$|[;&|)])"
+  echo "$COMMAND" | grep -qE "(^|[;&|)\`(]|&&|\|\||(^|[;&|(\`[:space:]])(ba|z|da|k)?sh\s+(-[a-zA-Z]+\s+)*-[a-zA-Z]*c\s+['\"])\s*(sudo\s+|env\s+|command\s+|xargs\s+|exec\s+|time\s+|pnpm\s+(exec|dlx)\s+)*${token}(\s|$|[;&|)'\"])"
 }
 
 # --- Rule 1: Block npm ---
