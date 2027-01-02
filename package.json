@@ -84,7 +84,7 @@
     "baseline-browser-mapping": "2.11.46",
     "class-variance-authority": "catalog:",
     "cssnano": "9.9.0",
-    "cypress": "16.5.1",
+    "cypress": "16.7.0",
     "cypress-on-fix": "1.1.0",
     "cypress-split": "1.25.4",
     "cypress-vite": "1.10.2",
